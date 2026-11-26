@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Unidades Principais</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.manage-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.manage-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.manage-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.manage-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.manage-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.manage-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.manage-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.manage-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.manage-page .table-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--border);
+}
+
+.manage-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.manage-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.manage-page .table-tools {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.manage-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.manage-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.manage-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.manage-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.manage-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.manage-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.manage-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+}
+
+.manage-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.manage-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.manage-page .status.status-warn {
+	background: #fef3c7;
+	color: #b45309;
+}
+
+.manage-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.manage-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.manage-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.manage-page .row-actions .ui-button.action-warn {
+	color: #b45309;
+}
+
+.manage-page .row-actions .ui-button.action-warn:hover {
+	background: #fef3c7 !important;
+}
+
+.manage-page .ui-paginator .ui-paginator-page, .manage-page .ui-paginator .ui-paginator-next,
+	.manage-page .ui-paginator .ui-paginator-prev, .manage-page .ui-paginator .ui-paginator-first,
+	.manage-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.manage-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+@media ( max-width : 640px) {
+	.manage-page .table-search {
+		width: 100%;
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+
+		<div class="manage-page">
+
+			<!-- CABEÇALHO -->
+			<div class="page-heading">
+				<div>
+					<h1>Unidades Principais</h1>
+					<p>Gestão das direcções, departamentos e unidades orgânicas.</p>
+				</div>
+				<h:form id="headerForm">
+					<!-- NOVA PÁGINA, SEM MODAL -->
+					<p:commandButton value="Nova Unidade Central" icon="pi pi-plus"
+						styleClass="primary-button" process="@this"
+						action="#{mainUnitBean.prepareNew}" />
+				</h:form>
+			</div>
+
+			<!-- INDICADORES -->
+			<h:panelGroup id="stats" layout="block">
+				<div class="statistics-grid">
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue">
+							<i class="pi pi-sitemap"></i>
+						</div>
+						<div>
+							<span>Total</span>
+							<h2>#{mainUnitBean.totalCount}</h2>
+						</div>
+					</div>
+
+					<div class="stat-card">
+						<div class="stat-icon green">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span>Activas</span>
+							<h2>#{mainUnitBean.activeCount}</h2>
+						</div>
+					</div>
+
+					<div class="stat-card is-gray">
+						<div class="stat-icon gray">
+							<i class="pi pi-pause-circle"></i>
+						</div>
+						<div>
+							<span>Inactivas</span>
+							<h2>#{mainUnitBean.inactiveCount}</h2>
+						</div>
+					</div>
+				</div>
+			</h:panelGroup>
+
+			<!-- LISTAGEM -->
+			<h:form id="listForm">
+				<p:defaultCommand target="searchBtn" />
+
+				<div class="content-card table-card">
+
+					<div class="table-header">
+						<div class="table-heading-left">
+							<span class="table-title">Lista de unidades principais</span> <span
+								class="table-count">#{mainUnitBean.totalCount} registos</span>
+						</div>
+						<div class="table-tools">
+							<span class="table-search"> <i class="pi pi-search"></i> <p:inputText
+									id="searchTerm" value="#{mainUnitBean.searchTerm}"
+									placeholder="Pesquisar por código ou descrição..." />
+							</span>
+							<p:commandButton id="searchBtn" value="Pesquisar"
+								icon="pi pi-search" action="#{mainUnitBean.search}"
+								process="@form" update="table :stats" />
+							<p:commandButton value="Limpar" icon="pi pi-times"
+								styleClass="ui-button-flat" process="@this" resetValues="true"
+								action="#{mainUnitBean.clearSearch}"
+								update="table searchTerm :stats" />
+						</div>
+					</div>
+
+					<p:dataTable id="table" value="#{mainUnitBean.list}" var="m"
+						rowKey="#{m.id}" paginator="true" rows="10"
+						rowsPerPageTemplate="10,25,50" paginatorPosition="bottom"
+						emptyMessage="Nenhuma unidade principal encontrada." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<p:column headerText="Código" sortBy="#{m.code}"
+							style="width:130px">
+							<span class="code-badge">#{m.code}</span>
+						</p:column>
+
+						<p:column headerText="Descrição da Unidade" sortBy="#{m.description}">
+							<div class="cell-main">#{m.description}</div>
+							<h:panelGroup rendered="#{not empty m.remarks}">
+								<div class="cell-sub">#{m.remarks}</div>
+							</h:panelGroup>
+						</p:column>
+
+						<p:column headerText="Sector">
+							<h:outputText
+								value="#{empty m.sector.name ? m.sector.description : m.sector.name}" />
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{m.status}"
+							style="width:130px">
+							<span
+								class="status #{m.status eq 'ACTIVE' ? '' : (m.status eq 'DRAFT' ? 'status-warn' : 'status-muted')}">#{m.status
+								eq 'DRAFT' ? 'Rascunho' : m.status eq 'ACTIVE' ? 'Activa' :
+								m.status eq 'INACTIVE' ? 'Inactiva' : m.status eq 'ARCHIVED' ?
+								'Arquivada' : 'Eliminada'}</span>
+						</p:column>
+
+						<p:column headerText="Criado em" sortBy="#{m.createdAt}"
+							style="width:140px">
+							<h:outputText value="#{m.createdAt}">
+								<f:convertDateTime type="localDateTime"
+									pattern="dd/MM/yyyy HH:mm" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="Acções" exportable="false"
+							style="width:150px; text-align:center">
+							<div class="row-actions">
+								<!-- EDITAR: NOVA PÁGINA, SEM MODAL -->
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									action="#{mainUnitBean.prepareEdit(m)}" />
+
+								<p:commandButton icon="pi pi-check" title="Activar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									rendered="#{m.status ne 'ACTIVE'}"
+									action="#{mainUnitBean.activate(m)}"
+									update="table :stats :growl" />
+
+								<p:commandButton icon="pi pi-ban" title="Desactivar"
+									styleClass="ui-button-flat action-warn" process="@this"
+									rendered="#{m.active}" action="#{mainUnitBean.deactivate(m)}"
+									update="table :stats :growl" />
+
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									action="#{mainUnitBean.delete(m)}" update="table :stats :growl">
+									<p:confirm header="Confirmação"
+										message="Eliminar #{m.description}?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
+				</div>
+			</h:form>
+
+		</div>
+	</ui:define>
+</ui:composition>

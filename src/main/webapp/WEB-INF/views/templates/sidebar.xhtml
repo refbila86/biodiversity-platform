@@ -183,7 +183,8 @@
 	transition: transform .2s;
 }
 
-.sb-group[open] .sb-chev {
+/* Só roda o chevron do summary directo, não os dos filhos */
+.sb-group[open]>.sb-summary>.sb-chev {
 	transform: rotate(180deg);
 }
 
@@ -237,6 +238,34 @@
 	background: rgba(239, 68, 68, .18);
 	color: #fff;
 }
+
+/* ---------- Submenu aninhado dentro de Estratégia e Indicadores ---------- */
+.sb-nested {
+	margin: 2px 0;
+}
+
+.sb-nested>.sb-sub-summary {
+	padding: 7px 10px;
+	font-size: 13.5px;
+	font-weight: 500;
+	color: #cfe6d6;
+}
+
+.sb-nested>.sb-sub-summary:hover, .sb-nested[open]>.sb-sub-summary {
+	background: rgba(255, 255, 255, .09);
+	color: #fff;
+}
+
+.sb-nested>.sb-sub-list-nested {
+	margin: 4px 0 4px 12px;
+	padding-left: 12px;
+	border-left: 1px solid rgba(255, 255, 255, .2);
+}
+
+.sidebar.sb a.sb-sub-nested {
+	padding: 7px 10px;
+	font-size: 13px;
+}
 /*]]>*/
 </style>
 
@@ -244,7 +273,7 @@
 
 		<!-- ===== Brand ===== -->
 		<h:link outcome="/dashboard" styleClass="sb-brand"
-			title="Go to dashboard">
+			title="Ir para o painel">
 			<span class="sb-tile"> <svg viewBox="0 0 48 48" width="30"
 					height="30" aria-hidden="true">
 					<path
@@ -255,133 +284,160 @@
 					<circle cx="36" cy="12" r="3.2" fill="#f59e0b" />
 				</svg>
 			</span>
-			<span class="sb-brand-text"> <strong>Biodiversity</strong> <span>Management
-					Platform</span>
+			<span class="sb-brand-text"> <strong>Biodiversidade</strong> <span>Plataforma
+					de Gestão</span>
 			</span>
 		</h:link>
 
-		<nav class="sb-nav" aria-label="Main navigation">
+		<nav class="sb-nav" aria-label="Navegação principal">
 
-			<span class="sb-label">Main menu</span>
+			<span class="sb-label">Menu principal</span>
 
 			<h:link outcome="/dashboard"
 				styleClass="sb-link #{view.viewId.contains('dashboard') ? 'active' : ''}">
 				<span class="sb-ico t-green"><i class="pi pi-home"></i></span>
-				<span>Dashboard</span>
+				<span>Painel</span>
 			</h:link>
 
-			<span class="sb-label">Management</span>
+			<span class="sb-label">Gestão</span>
 
-			<!-- Administration -->
+			<!-- Administração -->
 			<details class="sb-group">
 				<summary class="sb-summary">
-					<span class="sb-ico t-amber"><i class="pi pi-cog"></i></span> <span>Administration</span>
+					<span class="sb-ico t-amber"><i class="pi pi-cog"></i></span> <span>Administração</span>
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
+					<h:link outcome="/pages/administration/sectors" value="Sectores"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/sectors') ? 'active' : ''}" />
+					<h:link outcome="/pages/administration/main-unit"
+						value="Unidades Principais"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/main-unit') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/institutions"
-						value="Institutions"
+						value="Instituições"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/institutions') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/users" value="Users"
+					<h:link outcome="/pages/administration/users" value="Utilizadores"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/users') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/roles"
-						value="Roles and Permissions"
+						value="Papéis e Permissões"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/roles') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/sectors" value="Sectors"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/sectors') ? 'active' : ''}" />
+					<h:link outcome="/pages/administration/measure-unit"
+						value="Unidades de Medida"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/measure-unit') ? 'active' : ''}" />
+
 					<h:link outcome="/pages/administration/focal-points"
-						value="Focal Points"
+						value="Pontos Focais"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/focal-points') ? 'active' : ''}" />
 				</div>
 			</details>
 
-			<!-- Biodiversity -->
+			<!-- Biodiversidade -->
 			<details class="sb-group">
 				<summary class="sb-summary">
-					<span class="sb-ico t-green"><i class="pi pi-globe"></i></span> <span>Biodiversity</span>
+					<span class="sb-ico t-green"><i class="pi pi-globe"></i></span> <span>Biodiversidade</span>
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
 					<h:link outcome="/pages/biodiversity/classifications"
-						value="Classifications"
+						value="Classificações"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/biodiversity/classifications') ? 'active' : ''}" />
 					<h:link outcome="/pages/biodiversity/tagging"
-						value="Biodiversity Tagging"
+						value="Etiquetagem de Biodiversidade"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/biodiversity/tagging') ? 'active' : ''}" />
-					<h:link outcome="/pages/location/locations" value="Locations"
+					<h:link outcome="/pages/location/locations" value="Localizações"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/location/locations') ? 'active' : ''}" />
 				</div>
 			</details>
 
-			<!-- Planning -->
+			<!-- Planeamento -->
 			<details class="sb-group">
 				<summary class="sb-summary">
-					<span class="sb-ico t-sky"><i class="pi pi-calendar"></i></span> <span>Planning</span>
+					<span class="sb-ico t-sky"><i class="pi pi-calendar"></i></span> <span>Planeamento</span>
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
-					<h:link outcome="/pages/planning/programs" value="Programs"
+					<h:link outcome="/pages/planning/pillars" value="Pilares"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/pillars') ? 'active' : ''}" />
+					<h:link outcome="/pages/planning/programs" value="Programas"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/programs') ? 'active' : ''}" />
-					<h:link outcome="/pages/planning/projects" value="Projects"
+					<!-- 					<h:link outcome="/pages/planning/subprograms" value="Subprogramas" -->
+					<!-- 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" /> -->
+					<h:link outcome="/pages/planning/projects" value="Projetos"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/projects') ? 'active' : ''}" />
-					<h:link outcome="/pages/planning/actions" value="Actions"
+					<h:link outcome="/pages/planning/actions" value="Ações"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/actions') ? 'active' : ''}" />
 				</div>
 			</details>
 
-			<!-- Strategy and Indicators -->
+			<!-- Estratégia e Indicadores -->
 			<details class="sb-group">
 				<summary class="sb-summary">
 					<span class="sb-ico t-violet"><i class="pi pi-chart-line"></i></span>
-					<span>Strategy and Indicators</span> <i
+					<span>Estratégia e Indicadores</span> <i
 						class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
 					<h:link outcome="/pages/strategy/instruments"
-						value="Strategic Instruments"
+						value="Instrumentos Estratégicos"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/strategy/instruments') ? 'active' : ''}" />
-					<h:link outcome="/pages/strategy/targets" value="Targets"
+					<h:link outcome="/pages/strategy/targets" value="Metas"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/strategy/targets') ? 'active' : ''}" />
-					<h:link outcome="/pages/indicators/indicators" value="Indicators"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/indicators/indicators') ? 'active' : ''}" />
-					<h:link outcome="/pages/indicators/indicator-values"
-						value="Indicator Values"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/indicators/indicator-values') ? 'active' : ''}" />
+
+					<!-- SUBMENU INDICADORES -->
+					<details class="sb-group sb-nested">
+						<summary class="sb-summary sb-sub-summary">
+							<span>Indicadores</span> <i class="pi pi-chevron-down sb-chev"></i>
+						</summary>
+						<div class="sb-sub-list sb-sub-list-nested">
+							<h:link outcome="/pages/indicators/impact-indicator"
+								value="Indicadores de Impacto"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/impact-indicator') or view.viewId.contains('/indicators/impact-indicator') ? 'active' : ''}" />
+							<h:link outcome="/pages/indicators/result-indicator"
+								value="Indicadores de Resultado"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/result-indicator') or view.viewId.contains('/indicators/result-indicator') ? 'active' : ''}" />
+							<h:link outcome="/pages/indicators/product-indicator"
+								value="Indicadores de Produto"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/product-indicator') or view.viewId.contains('/indicators/product-indicator') ? 'active' : ''}" />
+							<h:link outcome="/pages/indicators/indicator-values"
+								value="Valores dos Indicadores"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/indicator-values') ? 'active' : ''}" />
+						</div>
+					</details>
 				</div>
 			</details>
 
-			<!-- Monitoring -->
+			<!-- Monitorização -->
 			<details class="sb-group">
 				<summary class="sb-summary">
 					<span class="sb-ico t-rose"><i class="pi pi-chart-bar"></i></span>
-					<span>Monitoring</span> <i class="pi pi-chevron-down sb-chev"></i>
+					<span>Monitorização</span> <i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
-					<h:link outcome="/pages/monitoring/budgets" value="Budgets"
+					<h:link outcome="/pages/monitoring/budgets" value="Orçamentos"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/budgets') ? 'active' : ''}" />
-					<h:link outcome="/pages/monitoring/executions" value="Executions"
+					<h:link outcome="/pages/monitoring/executions" value="Execuções"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/executions') ? 'active' : ''}" />
 				</div>
 			</details>
 
-			<span class="sb-label">Other</span>
+			<span class="sb-label">Outros</span>
 
 			<h:link outcome="/pages/evidence/evidence"
 				styleClass="sb-link #{view.viewId.contains('/evidence/') ? 'active' : ''}">
 				<span class="sb-ico t-amber"><i class="pi pi-folder"></i></span>
-				<span>Evidence</span>
+				<span>Evidências</span>
 			</h:link>
 
 			<h:link outcome="/pages/audit/audit-history"
 				styleClass="sb-link #{view.viewId.contains('/audit/') ? 'active' : ''}">
 				<span class="sb-ico t-sky"><i class="pi pi-history"></i></span>
-				<span>Audit History</span>
+				<span>Histórico de Auditoria</span>
 			</h:link>
 
 			<h:link outcome="/pages/interoperability/imports"
 				styleClass="sb-link #{view.viewId.contains('/interoperability/') ? 'active' : ''}">
 				<span class="sb-ico t-teal"><i class="pi pi-sync"></i></span>
-				<span>Interoperability</span>
+				<span>Interoperabilidade</span>
 			</h:link>
 
 		</nav>
@@ -401,10 +457,14 @@
 		<script type="text/javascript">
 //<![CDATA[
 (function () {
-	// Opens the group that contains the current page
-	document.querySelectorAll('.sidebar.sb .sb-sub.active').forEach(function (a) {
+	// Abre TODOS os <details> ancestrais da página actual
+	// (ex: Estratégia e Indicadores + Indicadores)
+	document.querySelectorAll('.sidebar.sb a.sb-link.active').forEach(function (a) {
 		var d = a.closest('details');
-		if (d) { d.open = true; }
+		while (d) {
+			d.open = true;
+			d = d.parentElement ? d.parentElement.closest('details') : null;
+		}
 	});
 })();
 //]]>

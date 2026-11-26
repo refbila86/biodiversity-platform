@@ -1,36 +1,57 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
-	xmlns:ui="jakarta.faces.facelets">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui">
 
 <h:head>
-	<title><ui:insert name="title">Biodiversity Management Platform</ui:insert>
-	</title>
+	<f:facet name="first">
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	</f:facet>
 
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title><ui:insert name="title">Início</ui:insert> · Plataforma
+		de Gestão de Biodiversidade</title>
 
 	<link rel="stylesheet" href="#{request.contextPath}/css/platform.css" />
+
+	<!-- CSS/JS específico de cada página -->
+	<ui:insert name="head" />
 </h:head>
 
 <h:body>
+	<f:view locale="#{localeBean.resolve(param.lang)}">
 
-	<div class="app-container">
+		<!-- Mensagens globais: keepAlive mantém-nas após redirect (nova página / editar) -->
+		<p:growl id="growl" showDetail="true" life="4000" keepAlive="true" />
 
-		<ui:include src="/WEB-INF/views/templates/sidebar.xhtml" />
+		<!-- Diálogo global usado por todos os <p:confirm> -->
+		<h:form id="confirmForm">
+			<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
+				responsive="true" width="380">
+				<p:commandButton value="Cancelar" type="button"
+					styleClass="ui-confirmdialog-no ui-button-flat" />
+				<p:commandButton value="Confirmar" type="button"
+					styleClass="ui-confirmdialog-yes ui-button-danger" />
+			</p:confirmDialog>
+		</h:form>
 
-		<div class="main-content">
+		<div class="app-container">
 
-			<ui:include src="/WEB-INF/views/templates/header.xhtml" />
+			<ui:include src="/WEB-INF/views/templates/sidebar.xhtml" />
 
-			<main class="page-content">
-				<ui:insert name="content" />
-			</main>
+			<div class="main-content">
 
-			<!-- 			<ui:include src="/WEB-INF/views/templates/footer.xhtml" /> -->
+				<ui:include src="/WEB-INF/views/templates/header.xhtml" />
+
+				<main class="page-content">
+					<ui:insert name="content" />
+				</main>
+
+				<!-- <ui:include src="/WEB-INF/views/templates/footer.xhtml" /> -->
+
+			</div>
 
 		</div>
-
-	</div>
-
+	</f:view>
 </h:body>
 </html>

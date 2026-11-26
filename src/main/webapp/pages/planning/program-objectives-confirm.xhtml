@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="programId" value="#{programBean.id}" />
+		<f:event type="preRenderView" listener="#{programBean.load}" />
+	</f:metadata>
+
+	<ui:define name="title">Confirmar Objectivos</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.confirm-page .info-card {
+	display: grid;
+	grid-template-columns: 140px 1fr 1fr;
+	gap: 16px;
+	padding: 18px;
+	background: #f0fdf4;
+	border: 1px solid #dcfce7;
+	border-radius: 12px;
+	margin-bottom: 20px;
+}
+
+.confirm-page .info-item span {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: #6b7280;
+}
+
+.confirm-page .info-item b {
+	display: block;
+	margin-top: 4px;
+	font-size: 15px;
+	color: #0b3d2e;
+}
+
+.confirm-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: 2px;
+	font-weight: 700;
+	color: #0b3d2e;
+	background: #e8f5ee;
+	padding: 3px 8px;
+	border-radius: 6px;
+}
+
+.confirm-page .readonly-box {
+	background: #f9fafb;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	padding: 14px;
+	white-space: pre-line;
+	color: #111827;
+}
+
+.confirm-page .bottom-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page confirm-page">
+			<div class="page-heading">
+				<div>
+					<h1>Confirmar Objectivos</h1>
+					<p>Revê os dados antes de confirmar. Nada aqui é editável.</p>
+				</div>
+			</div>
+
+			<!-- DADOS DO PROGRAMA - NÃO EDITÁVEL -->
+			<div class="info-card">
+				<div class="info-item">
+					<span>Código</span> <b><span class="code-badge">#{programBean.selected.code}</span></b>
+				</div>
+				<div class="info-item">
+					<span>Designação</span> <b>#{programBean.selected.name}</b>
+				</div>
+				<div class="info-item">
+					<span>Instituição Responsável</span> <b> <h:outputText
+							value="#{programBean.selected.institution.code} - #{programBean.selected.institution.name}"
+							rendered="#{programBean.selected.institution != null}" /> <h:outputText
+							value="#{programBean.selected.responsibleInstitution.code} - #{programBean.selected.responsibleInstitution.name}"
+							rendered="#{programBean.selected.institution == null and programBean.selected.responsibleInstitution != null}" />
+						<h:outputText value="—"
+							rendered="#{programBean.selected.institution == null and programBean.selected.responsibleInstitution == null}" />
+					</b>
+				</div>
+			</div>
+
+			<h:form id="confirmObjectivesForm">
+				<div class="content-card" style="padding: 18px; margin-bottom: 20px">
+					<h2 style="margin: 0 0 4px; font-size: 17px; color: #0b3d2e">
+						<i class="pi pi-bullseye" style="color: #0f7a4d"></i> Objectivo
+						Geral
+					</h2>
+					<p style="margin: 0 0 12px; font-size: 13px; color: #6b7280">Único</p>
+					<div class="readonly-box">#{programObjectiveBean.generalObjective}</div>
+				</div>
+
+				<div class="content-card" style="padding: 18px; margin-bottom: 20px">
+					<h2 style="margin: 0 0 4px; font-size: 17px; color: #0b3d2e">
+						<i class="pi pi-list" style="color: #0f7a4d"></i> Objectivos
+						Específicos
+					</h2>
+					<p style="margin: 0 0 12px; font-size: 13px; color: #6b7280">#{programObjectiveBean.specificObjectives.size()}
+						objectivo(s)</p>
+					<p:dataTable var="obj"
+						value="#{programObjectiveBean.specificObjectives}" reflow="true"
+						rowIndexVar="idx" emptyMessage="Sem objectivos específicos.">
+						<p:column headerText="#" style="width:50px; text-align:center">
+							<b>#{idx + 1}</b>
+						</p:column>
+						<p:column headerText="Objectivo Específico">
+							<h:outputText value="#{obj.description}"
+								style="white-space:pre-line" />
+						</p:column>
+					</p:dataTable>
+				</div>
+
+				<div class="bottom-actions">
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						styleClass="ui-button-secondary"
+						action="#{programObjectiveBean.goBackToObjectives}"
+						update=":growl" />
+					<p:commandButton value="Confirmar" icon="pi pi-check"
+						styleClass="ui-button-success"
+						action="#{programObjectiveBean.confirmAll}" update=":growl" />
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

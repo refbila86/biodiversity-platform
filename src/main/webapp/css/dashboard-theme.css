@@ -1,0 +1,188 @@
+/* ===== Dashboard: verde gradiente + largura total ===== */
+:root {
+	--g-grad: linear-gradient(135deg, #14532d 0%, #15803d 55%, #4ade80 100%);
+	--g-grad-soft: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+}
+
+/* ---------- Preencher de ponta a ponta ---------- */
+.page-content:has(.dash) {
+	padding: 0;
+}
+
+.dash {
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 24px 28px 32px;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+.dash>* {
+	margin-bottom: 0;
+}
+
+.dash .page-heading, .dash .statistics-grid, .dash .charts-grid, .dash .dashboard-grid,
+	.dash .dash-hero {
+	width: 100%;
+	margin-bottom: 0;
+}
+
+.dash .statistics-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 18px;
+}
+
+.dash .charts-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+	gap: 24px;
+}
+
+.dash .dashboard-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+	gap: 24px;
+	align-items: stretch;
+}
+
+.dash .content-card {
+	height: 100%;
+}
+
+@media ( max-width : 1100px) {
+	.dash .dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media ( max-width : 640px) {
+	.dash {
+		padding: 16px;
+	}
+	.dash .charts-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ---------- Hero em gradiente verde ---------- */
+.dash .dash-hero {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 32px;
+	padding: 28px 32px;
+	border: 0;
+	border-radius: 16px;
+	background: var(--g-grad);
+	color: #fff;
+	box-shadow: 0 10px 30px rgba(21, 128, 61, .25);
+}
+
+.dash .dash-hero h2, .dash .dash-hero dt, .dash .dash-hero dd, .dash .dash-hero small,
+	.dash .hero-year-label {
+	color: #fff;
+}
+
+.dash .dash-hero dt, .dash .hero-year-label {
+	opacity: .8;
+}
+
+.dash .hero-figures {
+	flex: 1;
+	min-width: 260px;
+}
+
+.dash .hero-figures dl {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 40px;
+}
+
+.dash .hero-ring {
+	background: conic-gradient(#ffffff calc(var(--pct)* 1%),
+		rgba(255, 255, 255, .25) 0);
+}
+
+.dash .hero-ring-inner {
+	background: #14532d;
+	color: #fff;
+}
+
+.dash .hero-year {
+	margin-left: auto;
+}
+
+.dash .year-toggle .ui-button {
+	background: rgba(255, 255, 255, .15);
+	border: 1px solid rgba(255, 255, 255, .35);
+	color: #fff;
+}
+
+.dash .year-toggle .ui-button.ui-state-active {
+	background: #fff;
+	border-color: #fff;
+	color: #14532d;
+}
+
+/* ---------- Cards KPI: sem azul ---------- */
+.dash .stat-card {
+	border-left: 4px solid var(--green-600);
+	background: #fff;
+	transition: box-shadow .15s, transform .15s;
+}
+
+.dash .stat-card:hover {
+	box-shadow: 0 10px 24px rgba(21, 128, 61, .15);
+	transform: translateY(-2px);
+}
+
+.dash .stat-icon.blue, .dash .stat-icon.green, .dash .stat-icon.orange,
+	.dash .stat-icon.purple {
+	background: var(--g-grad);
+	color: #fff;
+	box-shadow: 0 6px 14px rgba(21, 128, 61, .25);
+}
+
+/* ---------- Cartões, chips e estados ---------- */
+.dash .content-card h3 {
+	color: var(--green-900);
+}
+
+.dash .status-chips .chip.is-active {
+	background: var(--g-grad);
+	border-color: transparent;
+	color: #fff;
+}
+
+.dash .status-pill.is-ongoing {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.dash .status-pill.is-planned {
+	background: #fef9c3;
+	color: #854d0e;
+}
+
+.dash .shortcut:hover {
+	background: var(--g-grad-soft);
+	color: var(--green-900);
+}
+
+.dash .dash-search-wrap input:focus, .dash .dash-search:focus {
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+}
+
+.dash .ui-paginator .ui-state-active {
+	background: var(--g-grad);
+	border-color: transparent;
+	color: #fff;
+}
+
+.dash .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}

@@ -807,3 +807,196 @@ tr:last-child td {
 .sidebar-logout-btn:hover {
 	background: rgba(255, 255, 255, 0.1);
 }
+
+/* ===== Páginas de gestão (.manage-page) ===== */
+.manage-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.manage-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.manage-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.manage-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.manage-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.manage-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.manage-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.manage-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.manage-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.manage-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.manage-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.manage-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.manage-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.manage-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.manage-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.manage-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.manage-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.manage-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+}
+
+.manage-page .level-badge {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 6px;
+	background: #f3f4f6;
+	color: #4b5563;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.manage-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.manage-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.manage-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.manage-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.manage-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.manage-page .ui-paginator .ui-paginator-page, .manage-page .ui-paginator .ui-paginator-next,
+	.manage-page .ui-paginator .ui-paginator-prev, .manage-page .ui-paginator .ui-paginator-first,
+	.manage-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.manage-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+/* Diálogo de formulário (fica fora de .manage-page) */
+.form-dialog .ui-dialog-title {
+	font-weight: 600;
+}
+
+.form-dialog .form-field .ui-inputtext, .form-dialog .form-field .ui-inputtextarea
+	{
+	width: 100%;
+}
+
+.form-dialog .form-hint {
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.form-dialog .check-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 4px 0;
+}
+
+.form-dialog .ui-message-error {
+	font-size: 12px;
+}
+
+@media ( max-width : 640px) {
+	.manage-page .table-search {
+		width: 100%;
+	}
+}

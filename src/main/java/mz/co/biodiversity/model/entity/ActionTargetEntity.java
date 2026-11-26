@@ -21,10 +21,13 @@ public class ActionTargetEntity implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
     private Long id;
+    
     @Column(name = "ACTION_ID", nullable = true)
     private Long action_id;
+   
     @Column(name = "TARGET_ID", nullable = true)
     private Long target_id;
+   
     @Column(name = "EXPECTED_CONTRIBUTION", nullable = false)
     private String expected_contribution;
 

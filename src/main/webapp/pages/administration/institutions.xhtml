@@ -4,169 +4,360 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
+
 	<ui:define name="title">Instituições</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+/* ===== Instituições (igual aos Sectores) ===== */
+.inst-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.inst-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.inst-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.inst-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.inst-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.inst-page .ui-paginator .ui-paginator-page, .inst-page .ui-paginator .ui-paginator-next,
+	.inst-page .ui-paginator .ui-paginator-prev, .inst-page .ui-paginator .ui-paginator-first,
+	.inst-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.inst-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+.inst-page .status.status-warn {
+	background: transparent;
+	color: #b45309;
+}
+
+.inst-page .muted-text {
+	color: var(--muted);
+	font-style: italic;
+}
+
+.inst-page .unit-badge {
+	display: inline-block;
+	background: var(--green-100);
+	color: var(--green-700);
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+@media ( max-width : 640px) {
+	.inst-page .table-search {
+		width: 100%;
+	}
+}
+</style>
+	</ui:define>
 
 	<ui:define name="content">
 
-		<div class="page-heading">
-			<div>
-				<h1>Instituições</h1>
-				<p>Gestão das instituições envolvidas na biodiversidade.</p>
-			</div>
-			<h:form id="headerForm">
-				<p:commandButton value="Nova instituição" icon="pi pi-plus"
-					styleClass="primary-button" process="@this"
-					actionListener="#{institutionBean.prepareNew}"
-					update=":editForm:fields" oncomplete="PF('editDlg').show()" />
-			</h:form>
-		</div>
+		<div class="inst-page">
 
-		<h:form id="listForm">
-			<div class="content-card table-card">
-				<p:dataTable id="table" var="item" value="#{institutionBean.items}"
-					rowKey="#{item.id}" paginator="true" rows="10"
-					rowsPerPageTemplate="10,25,50" paginatorPosition="bottom"
-					emptyMessage="Sem registos." reflow="true">
-
-					<f:facet name="header">
-						<div class="table-header">
-							<span class="table-title">Lista de instituições</span> <span
-								class="table-count">#{institutionBean.items.size()}
-								registos</span>
-						</div>
-					</f:facet>
-
-					<p:column headerText="Código" sortBy="#{item.code}"
-						style="width:110px">
-						<span class="code-badge">#{item.code}</span>
-					</p:column>
-
-					<p:column headerText="Instituição" sortBy="#{item.name}">
-						<div class="cell-main">#{item.name}</div>
-						<div class="cell-sub">#{item.acronym}</div>
-					</p:column>
-
-					<p:column headerText="Mandato" sortBy="#{item.mandate}">
-						<h:outputText value="#{item.mandate}" />
-					</p:column>
-
-					<p:column headerText="Sector (ID)" sortBy="#{item.sector_id}"
-						style="width:110px">
-						<h:outputText value="#{item.sector_id}" />
-					</p:column>
-
-					<p:column headerText="Nível" sortBy="#{item.administrative_level}"
-						style="width:140px">
-						<h:outputText value="#{item.administrative_level}" />
-					</p:column>
-
-					<p:column headerText="Estado" sortBy="#{item.status}"
-						style="width:110px">
-						<h:panelGroup rendered="#{not empty item.status}">
-							<span
-								class="status #{item.status eq 'ACTIVE' or item.status eq 'ACTIVO' or item.status eq 'Activo' ? '' : 'status-muted'}">#{item.status}</span>
-						</h:panelGroup>
-					</p:column>
-
-					<p:column headerText="Acções" exportable="false"
-						style="width:110px; text-align:center">
-						<p:commandButton icon="pi pi-pencil" title="Editar"
-							styleClass="ui-button-flat" process="@this"
-							update=":editForm:fields" oncomplete="PF('editDlg').show()">
-							<f:setPropertyActionListener value="#{item}"
-								target="#{institutionBean.selected}" />
-						</p:commandButton>
-						<p:commandButton icon="pi pi-trash" title="Eliminar"
-							styleClass="ui-button-danger ui-button-flat" process="@this"
-							update="table :growl" action="#{institutionBean.delete(item.id)}">
-							<p:confirm header="Confirmação" message="Eliminar este registo?"
-								icon="pi pi-exclamation-triangle" />
-						</p:commandButton>
-					</p:column>
-
-				</p:dataTable>
-			</div>
-		</h:form>
-
-		<p:dialog id="editDlg" widgetVar="editDlg" header="Instituição"
-			modal="true" resizable="false" closeOnEscape="true" responsive="true"
-			width="720" styleClass="form-dialog">
-			<h:form id="editForm">
-
-				<h:panelGroup id="fields" layout="block"
-					styleClass="form-grid ui-fluid">
-
-					<div class="form-field">
-						<p:outputLabel for="f_code" value="Código" />
-						<p:inputText id="f_code" required="true"
-							requiredMessage="O código é obrigatório."
-							value="#{institutionBean.selected.code}" />
-					</div>
-
-					<div class="form-field">
-						<p:outputLabel for="f_acronym" value="Sigla" />
-						<p:inputText id="f_acronym"
-							value="#{institutionBean.selected.acronym}" />
-					</div>
-
-					<div class="form-field full">
-						<p:outputLabel for="f_name" value="Nome" />
-						<p:inputText id="f_name" required="true"
-							requiredMessage="O nome é obrigatório."
-							value="#{institutionBean.selected.name}" />
-					</div>
-
-					<div class="form-field full">
-						<p:outputLabel for="f_mandate" value="Mandato" />
-						<p:inputTextarea id="f_mandate" rows="3" autoResize="false"
-							value="#{institutionBean.selected.mandate}" />
-					</div>
-
-					<div class="form-field">
-						<p:outputLabel for="f_sector_id" value="Sector (ID)" />
-						<p:inputNumber id="f_sector_id" decimalPlaces="0"
-							thousandSeparator=""
-							value="#{institutionBean.selected.sector_id}" />
-					</div>
-
-					<div class="form-field">
-						<p:outputLabel for="f_administrative_level"
-							value="Nível administrativo" />
-						<p:inputText id="f_administrative_level"
-							value="#{institutionBean.selected.administrative_level}" />
-					</div>
-
-					<div class="form-field">
-						<p:outputLabel for="f_institutional_email" value="Email" />
-						<p:inputText id="f_institutional_email"
-							value="#{institutionBean.selected.institutional_email}" />
-					</div>
-
-					<div class="form-field">
-						<p:outputLabel for="f_phone" value="Telefone" />
-						<p:inputText id="f_phone"
-							value="#{institutionBean.selected.phone}" />
-					</div>
-
-					<div class="form-field">
-						<p:outputLabel for="f_status" value="Estado" />
-						<p:inputText id="f_status"
-							value="#{institutionBean.selected.status}" />
-					</div>
-
-				</h:panelGroup>
-
-				<div class="dialog-actions">
-					<p:commandButton value="Cancelar" icon="pi pi-times" type="button"
-						styleClass="ui-button-flat" onclick="PF('editDlg').hide()" />
-					<p:commandButton value="Guardar" icon="pi pi-check"
-						styleClass="primary-button" process="@form"
-						actionListener="#{institutionBean.save}"
-						update="fields :listForm:table :growl"
-						oncomplete="if (!args.validationFailed) PF('editDlg').hide()" />
+			<!-- CABEÇALHO -->
+			<div class="page-heading">
+				<div>
+					<h1>Instituições</h1>
+					<p>Gestão das instituições parceiras — com a sua unidade mãe e
+						se é pública ou privada.</p>
 				</div>
-			</h:form>
-		</p:dialog>
+				<h:form id="headerForm">
+					<p:commandButton value="Nova instituição" icon="pi pi-plus"
+						styleClass="primary-button" process="@this"
+						action="#{institutionBean.prepareNew}" />
+				</h:form>
+			</div>
 
+			<!-- INDICADORES -->
+			<div class="statistics-grid">
+				<div class="stat-card is-blue">
+					<div class="stat-icon blue">
+						<i class="pi pi-building"></i>
+					</div>
+					<div>
+						<span>Total</span>
+						<h2>#{institutionBean.items.size()}</h2>
+					</div>
+				</div>
+
+				<div class="stat-card">
+					<div class="stat-icon green">
+						<i class="pi pi-check-circle"></i>
+					</div>
+					<div>
+						<span>Activas</span>
+						<h2>#{institutionBean.activeCount}</h2>
+					</div>
+				</div>
+
+				<div class="stat-card is-gray">
+					<div class="stat-icon gray">
+						<i class="pi pi-pause-circle"></i>
+					</div>
+					<div>
+						<span>Inactivas</span>
+						<h2>#{institutionBean.inactiveCount}</h2>
+					</div>
+				</div>
+
+				<div class="stat-card">
+					<div class="stat-icon green">
+						<i class="pi pi-sitemap"></i>
+					</div>
+					<div>
+						<span>Unidades mãe</span>
+						<h2>#{institutionBean.mainUnits.size()}</h2>
+					</div>
+				</div>
+			</div>
+
+			<!-- LISTAGEM -->
+			<h:form id="listForm">
+				<p:growl id="growl" showDetail="true" />
+
+				<div class="content-card table-card">
+					<p:dataTable id="tbl" widgetVar="instTable" var="it"
+						value="#{institutionBean.items}" rowKey="#{it.id}"
+						filteredValue="#{institutionBean.filteredItems}"
+						globalFilterOnly="true" paginator="true" rows="10"
+						rowsPerPageTemplate="10,25,50" paginatorPosition="bottom"
+						emptyMessage="Nenhuma instituição encontrada." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de instituições</span> <span
+										class="table-count">#{institutionBean.items.size()}
+										registos</span>
+								</div>
+								<span class="table-search"> <i class="pi pi-search"></i>
+									<p:inputText id="globalFilter"
+										placeholder="Pesquisar instituição..."
+										onkeyup="PF('instTable').filter()" />
+								</span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Código" sortBy="#{it.code}"
+							filterBy="#{it.code}" filterMatchMode="contains"
+							style="width:130px">
+							<span class="code-badge">#{it.code}</span>
+						</p:column>
+
+						<p:column headerText="Instituição" sortBy="#{it.name}"
+							filterBy="#{it.name}" filterMatchMode="contains">
+							<div class="cell-main">#{it.name}</div>
+							<h:panelGroup rendered="#{not empty it.acronym}">
+								<div class="cell-sub">#{it.acronym}</div>
+							</h:panelGroup>
+						</p:column>
+
+						<p:column headerText="Unidade Mãe"
+							sortBy="#{it.mainUnit.description}"
+							filterBy="#{it.mainUnit.description}" filterMatchMode="contains">
+							<h:panelGroup rendered="#{it.mainUnit != null}">
+								<span class="unit-badge">#{it.mainUnit.code}</span>
+								<div class="cell-sub">#{it.mainUnit.description}</div>
+							</h:panelGroup>
+							<h:panelGroup rendered="#{it.mainUnit == null}">
+								<span class="muted-text">— Sem unidade mãe —</span>
+							</h:panelGroup>
+						</p:column>
+
+						<p:column headerText="Tipo" sortBy="#{it.public_entity}"
+							style="width:120px">
+							<h:panelGroup rendered="#{it.public_entity == true}">
+								<span class="status">Pública</span>
+							</h:panelGroup>
+							<h:panelGroup rendered="#{it.public_entity == false}">
+								<span class="status status-warn">Privada</span>
+							</h:panelGroup>
+							<h:panelGroup rendered="#{it.public_entity == null}">
+								<span class="muted-text">—</span>
+							</h:panelGroup>
+						</p:column>
+
+						<p:column headerText="Nível" sortBy="#{it.administrative_level}"
+							filterBy="#{it.administrative_level}" filterMatchMode="contains"
+							style="width:110px">
+							#{it.administrative_level}
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{it.status}"
+							style="width:120px">
+							<span
+								class="status #{it.status eq 'ACTIVE' ? '' : 'status-muted'}">#{it.status
+								eq 'ACTIVE' ? 'Activa' : (it.status eq 'INACTIVE' ? 'Inactiva' :
+								it.status)}</span>
+						</p:column>
+
+						<p:column headerText="Acções" exportable="false"
+							style="width:110px; text-align:center">
+							<div class="row-actions">
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									action="#{institutionBean.prepareEdit(it)}" />
+
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									action="#{institutionBean.delete(it.id)}" update="tbl growl">
+									<p:confirm header="Confirmação" message="Eliminar #{it.name}?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
+				</div>
+
+				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+					<p:commandButton value="Sim" type="button"
+						styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+					<p:commandButton value="Não" type="button"
+						styleClass="ui-confirmdialog-no ui-button-secondary"
+						icon="pi pi-times" />
+				</p:confirmDialog>
+			</h:form>
+
+		</div>
 	</ui:define>
 </ui:composition>

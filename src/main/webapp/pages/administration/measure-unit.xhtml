@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Unidades de Medida</ui:define>
+
+	<ui:define name="content">
+		<style>
+.mu-hero {
+	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%);
+	border-radius: 18px;
+	padding: 22px 26px;
+	color: #fff;
+	display: flex;
+	gap: 20px;
+	align-items: center;
+	margin-bottom: 20px
+}
+
+.mu-hero-icon {
+	background: #fff;
+	border-radius: 16px;
+	width: 88px;
+	height: 88px;
+	display: flex;
+	align-items: center;
+	justify-content: center
+}
+
+.mu-hero h1 {
+	margin: 0;
+	font-size: 26px
+}
+
+.mu-hero p {
+	margin: 6px 0 0;
+	opacity: .88
+}
+
+.mu-cards {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+	margin-bottom: 20px
+}
+
+.mu-card {
+	background: #fff;
+	border-radius: 16px;
+	padding: 18px;
+	box-shadow: 0 6px 22px rgba(0, 0, 0, .06)
+}
+
+.mu-card b {
+	font-size: 28px;
+	color: #0b3d2e
+}
+
+.mu-card span {
+	color: #7a8a82;
+	font-size: 13px
+}
+
+.mu-table {
+	background: #fff;
+	border-radius: 16px;
+	padding: 20px;
+	box-shadow: 0 6px 22px rgba(0, 0, 0, .06)
+}
+
+.mu-field label {
+	font-weight: 600;
+	font-size: 13px;
+	display: block;
+	margin-bottom: 6px
+}
+
+.mu-field input, .mu-field .ui-inputfield, .mu-field .ui-selectonemenu {
+	width: 100%;
+	border-radius: 10px !important
+}
+
+.mu-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px
+}
+
+.mu-grid .full {
+	grid-column: 1/-1
+}
+/* BOTÃO VERDE SEM FUNDO - IGUAL AO SECTOR E UNIDADES PRINCIPAIS */
+.mu-green-btn {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #0f5c40 !important;
+	font-weight: 700 !important;
+	padding: 10px 18px !important;
+	border-radius: 10px !important
+}
+
+.mu-green-btn:hover, .mu-green-btn:focus {
+	background: #e8f5ee !important;
+	border: none !important;
+	color: #0b3d2e !important
+}
+
+.mu-green-btn .ui-button-icon-left {
+	color: #0f5c40 !important
+}
+
+.mu-green-btn .ui-button-text {
+	color: #0f5c40 !important
+}
+
+@media ( max-width :700px) {
+	.mu-cards {
+		grid-template-columns: 1fr
+	}
+	.mu-grid {
+		grid-template-columns: 1fr
+	}
+}
+</style>
+
+		<div class="mu-hero">
+			<div class="mu-hero-icon">
+				<i class="pi pi-ruler" style="font-size: 42px; color: #0f5c40" />
+			</div>
+			<div style="flex: 1">
+				<h1>Unidades de Medida</h1>
+				<p>Gestão das unidades usadas nos indicadores: %, nº, ha, km²,
+					USD...</p>
+			</div>
+			<h:form>
+				<p:commandButton value="Nova Unidade" icon="pi pi-plus"
+					styleClass="mu-green-btn"
+					style="background:#fff !important;color:#0f5c40 !important"
+					action="#{measureUnitBean.prepareNew}"
+					oncomplete="PF('measureUnitDlg').show()" update=":measureUnitForm" />
+			</h:form>
+		</div>
+
+		<div class="mu-cards">
+			<div class="mu-card">
+				<span>Total</span><br />
+				<b>#{measureUnitBean.total}</b>
+			</div>
+			<div class="mu-card">
+				<span>Activas</span><br />
+				<b>#{measureUnitBean.totalActive}</b>
+			</div>
+			<div class="mu-card">
+				<span>Inactivas</span><br />
+				<b>#{measureUnitBean.totalInactive}</b>
+			</div>
+		</div>
+
+		<h:form id="listForm">
+			<p:messages showDetail="true" closable="true" />
+			<div class="mu-table">
+				<p:dataTable value="#{measureUnitBean.items}" var="m"
+					paginator="true" rows="10"
+					filteredValue="#{measureUnitBean.filteredItems}"
+					widgetVar="muTable"
+					emptyMessage="Nenhuma unidade de medida encontrada.">
+					<f:facet name="header">
+						<p:inputText placeholder="Pesquisar..."
+							onkeyup="PF('muTable').filter()" style="width:300px" />
+					</f:facet>
+					<p:column headerText="Nome" sortBy="#{m.name}" filterBy="#{m.name}">
+						<h:outputText value="#{m.name}" />
+					</p:column>
+					<p:column headerText="Símbolo" sortBy="#{m.symbol}"
+						filterBy="#{m.symbol}">
+						<h:outputText value="#{m.symbol}" rendered="#{m.symbol != null}" />
+						<h:outputText value="—" rendered="#{m.symbol == null}"
+							style="color:#999" />
+					</p:column>
+					<p:column headerText="Ano" sortBy="#{m.year}" filterBy="#{m.year}">
+						<h:outputText value="#{m.year}" />
+					</p:column>
+					<p:column headerText="Estado" sortBy="#{m.active}">
+						<p:tag value="#{m.active ? 'Activo' : 'Inactivo'}"
+							severity="#{m.active ? 'success' : 'danger'}" />
+					</p:column>
+					<p:column headerText="Acções" style="width:140px">
+						<p:commandButton icon="pi pi-pencil" styleClass="ui-button-flat"
+							action="#{measureUnitBean.prepareEdit(m)}"
+							oncomplete="PF('measureUnitDlg').show()"
+							update=":measureUnitForm" />
+						<p:commandButton icon="pi pi-trash"
+							styleClass="ui-button-flat ui-button-danger"
+							action="#{measureUnitBean.delete(m)}" update=":listForm"
+							onclick="return confirm('Remover esta unidade?')" />
+					</p:column>
+				</p:dataTable>
+			</div>
+		</h:form>
+
+		<p:dialog header="Unidade de Medida" widgetVar="measureUnitDlg"
+			modal="true" width="600" responsive="true">
+			<h:form id="measureUnitForm">
+				<div class="mu-grid">
+					<div class="mu-field">
+						<p:outputLabel for="f_name" value="Nome *" />
+						<p:inputText id="f_name" required="true"
+							placeholder="Ex: Percentagem"
+							value="#{measureUnitBean.selected.name}" />
+					</div>
+					<div class="mu-field">
+						<p:outputLabel for="f_symbol" value="Símbolo" />
+						<p:inputText id="f_symbol"
+							placeholder="Ex: % , nº, ha, km² (pode ficar vazio)"
+							value="#{measureUnitBean.selected.symbol}" />
+					</div>
+					<div class="mu-field">
+						<p:outputLabel for="f_year" value="Ano *" />
+						<p:inputNumber id="f_year" required="true" decimalPlaces="0"
+							thousandSeparator="" placeholder="Ex: 2026"
+							value="#{measureUnitBean.selected.year}" />
+					</div>
+					<div class="mu-field">
+						<p:outputLabel for="f_active" value="Estado" />
+						<p:selectOneMenu id="f_active"
+							value="#{measureUnitBean.selected.active}">
+							<f:selectItem itemLabel="Activo" itemValue="true" />
+							<f:selectItem itemLabel="Inactivo" itemValue="false" />
+						</p:selectOneMenu>
+					</div>
+				</div>
+				<div
+					style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px">
+					<p:commandButton value="Cancelar" styleClass="ui-button-flat"
+						onclick="PF('measureUnitDlg').hide();return false;" />
+					<p:commandButton value="Guardar" icon="pi pi-check"
+						styleClass="mu-green-btn" action="#{measureUnitBean.save}"
+						update=":listForm :measureUnitForm" />
+				</div>
+			</h:form>
+		</p:dialog>
+	</ui:define>
+</ui:composition>

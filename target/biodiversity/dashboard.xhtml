@@ -5,516 +5,15 @@
 
 <ui:composition template="/WEB-INF/views/templates/main-template.xhtml">
 
-	<ui:define name="title">Dashboard | Biodiversity Platform</ui:define>
+	<ui:define name="title">Dashboard</ui:define>
+
+	<ui:define name="head">
+		<link rel="stylesheet" href="#{request.contextPath}/css/dashboard.css" />
+		<link rel="stylesheet"
+			href="#{request.contextPath}/css/dashboard-theme.css" />
+	</ui:define>
 
 	<ui:define name="content">
-
-		<style type="text/css">
-/*<![CDATA[*/
-@
-property --pct {
-	syntax: '<number>';
-	inherits: false;
-	initial-value: 0;
-}
-
-.dash {
-	--mangrove: #14532d;
-	--teal: #15803d;
-	--ocean: #2d6a9f;
-	--sun: #e8b13a;
-	--clay: #b8452f;
-	--ink: #1f2937;
-	--muted: #6b7280;
-	--line: #e5e7eb;
-	--mist: #f3f4f6;
-	--paper: #ffffff;
-	color: var(--ink);
-}
-
-/* ---------- Page heading + User ---------- */
-.dash .page-heading {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 16px;
-	margin-bottom: 20px;
-}
-
-.dash-top-actions {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-}
-
-.user-area {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	padding: 6px 6px 6px 12px;
-	background: var(--paper);
-	border: 1px solid var(--line);
-	border-radius: 999px;
-}
-
-.dash .user-avatar {
-	width: 36px;
-	height: 36px;
-	display: grid;
-	place-items: center;
-	border-radius: 50%;
-	background: var(--mangrove);
-	color: #fff;
-	font-weight: 700;
-	font-size: 0.85rem;
-	flex-shrink: 0;
-}
-
-.user-info {
-	display: flex;
-	flex-direction: column;
-	line-height: 1.2;
-}
-
-.user-info strong {
-	font-size: 0.9rem;
-}
-
-.user-info span {
-	font-size: 0.75rem;
-	color: var(--muted);
-}
-
-.logout-btn {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	background: transparent;
-	border: none;
-	color: var(--clay);
-	font: inherit;
-	font-size: 0.85rem;
-	font-weight: 600;
-	cursor: pointer;
-	padding: 8px 12px;
-	border-radius: 999px;
-}
-
-.logout-btn:hover {
-	background: #f7e0da;
-}
-
-/* ---------- Hero: budget execution ---------- */
-.dash-hero {
-	display: grid;
-	grid-template-columns: auto 1fr auto;
-	align-items: center;
-	gap: 32px;
-	padding: 28px 32px;
-	margin-bottom: 20px;
-	border-radius: 20px;
-	color: #fff;
-	background: radial-gradient(120% 140% at 0% 0%, #1f7a43 0%, var(--mangrove)
-		65%);
-}
-
-.hero-ring {
-	--size: 132px;
-	width: var(--size);
-	height: var(--size);
-	border-radius: 50%;
-	display: grid;
-	place-items: center;
-	background: conic-gradient(var(--sun) calc(var(--pct)* 1%),
-		rgba(255, 255, 255, 0.14) 0);
-	animation: ring-fill 1.1s cubic-bezier(.2, .7, .2, 1) both;
-}
-
-@
-keyframes ring-fill {from { --pct:0;
-	
-}
-
-}
-.hero-ring-inner {
-	width: calc(var(--size)- 22px);
-	height: calc(var(--size)- 22px);
-	border-radius: 50%;
-	background: var(--mangrove);
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-}
-
-.hero-ring-inner strong {
-	font-size: 2rem;
-	line-height: 1;
-	font-variant-numeric: tabular-nums;
-}
-
-.hero-ring-inner span {
-	font-size: 0.8rem;
-	opacity: 0.75;
-	margin-top: 4px;
-}
-
-.hero-figures h2 {
-	margin: 0 0 14px;
-	font-size: 1.15rem;
-	font-weight: 600;
-}
-
-.hero-figures dl {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px 40px;
-	margin: 0;
-}
-
-.hero-figures dt {
-	font-size: 0.85rem;
-	opacity: 0.7;
-}
-
-.hero-figures dd {
-	margin: 2px 0 0;
-	font-size: 1.6rem;
-	font-weight: 700;
-	font-variant-numeric: tabular-nums;
-}
-
-.hero-figures dd small {
-	font-size: 0.8rem;
-	font-weight: 500;
-	opacity: 0.7;
-	margin-left: 4px;
-}
-
-.hero-year {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	align-items: flex-start;
-}
-
-.hero-year-label {
-	font-size: 0.85rem;
-	opacity: 0.75;
-}
-
-.dash .year-toggle .ui-button {
-	background: rgba(255, 255, 255, 0.08);
-	border: 1px solid rgba(255, 255, 255, 0.25);
-	color: #fff;
-}
-
-.dash .year-toggle .ui-button:hover {
-	background: rgba(255, 255, 255, 0.18);
-}
-
-.dash .year-toggle .ui-button.ui-state-active, .dash .year-toggle .ui-button.ui-state-active:hover
-	{
-	background: var(--sun);
-	border-color: var(--sun);
-	color: var(--mangrove);
-	font-weight: 700;
-}
-
-/* ---------- KPI cards ---------- */
-.dash .statistics-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-	gap: 16px;
-	margin-bottom: 20px;
-}
-
-.dash .stat-card {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 18px 20px;
-	background: var(--paper);
-	border: 1px solid var(--line);
-	border-radius: 14px;
-	color: inherit;
-	text-decoration: none;
-	box-shadow: none;
-	transition: border-color .15s, transform .15s;
-}
-
-.dash .stat-card:hover, .dash .stat-card:focus-visible {
-	border-color: var(--teal);
-	transform: translateY(-2px);
-	outline: none;
-}
-
-.dash .stat-card:focus-visible {
-	box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.35);
-}
-
-.dash .stat-card>span {
-	margin: 0;
-	color: var(--muted);
-	font-size: 0.9rem;
-}
-
-.dash .stat-card h2 {
-	margin: 0;
-	font-size: 2.1rem;
-	line-height: 1.1;
-	font-variant-numeric: tabular-nums;
-}
-
-.dash .stat-card small {
-	color: var(--muted);
-}
-
-.dash .stat-icon {
-	width: 40px;
-	height: 40px;
-	display: grid;
-	place-items: center;
-	border-radius: 10px;
-	margin-bottom: 10px;
-	font-size: 1.1rem;
-}
-
-.dash .stat-icon.blue {
-	background: #e1edf7;
-	color: var(--ocean);
-}
-
-.dash .stat-icon.green {
-	background: #dcfce7;
-	color: var(--teal);
-}
-
-.dash .stat-icon.orange {
-	background: #fbefd2;
-	color: #9a6a00;
-}
-
-.dash .stat-icon.purple {
-	background: #ece4f4;
-	color: #6b4a8f;
-}
-
-/* ---------- Cards, charts, table ---------- */
-.dash .content-card {
-	background: var(--paper);
-	border: 1px solid var(--line);
-	border-radius: 14px;
-	padding: 20px 22px;
-	box-shadow: none;
-}
-
-.dash .content-card h3 {
-	margin: 0 0 4px;
-	font-size: 1.05rem;
-}
-
-.dash .card-hint {
-	margin: 0 0 14px;
-	color: var(--muted);
-	font-size: 0.88rem;
-}
-
-.dash .charts-grid {
-	display: grid;
-	grid-template-columns: 3fr 2fr;
-	gap: 16px;
-	margin-bottom: 20px;
-}
-
-.dash .dashboard-grid {
-	display: grid;
-	grid-template-columns: 2fr 1fr;
-	gap: 16px;
-	align-items: start;
-}
-
-.dash .card-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-	margin-bottom: 12px;
-}
-
-.dash .card-head h3 {
-	margin: 0;
-}
-
-.status-chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-
-.dash .chip {
-	border: 1px solid var(--line);
-	background: var(--mist);
-	color: var(--ink);
-	padding: 5px 12px;
-	border-radius: 999px;
-	font: inherit;
-	font-size: 0.82rem;
-	cursor: pointer;
-	transition: background .15s, color .15s, border-color .15s;
-}
-
-.dash .chip:hover {
-	border-color: var(--teal);
-}
-
-.dash .chip:focus-visible {
-	outline: 3px solid rgba(15, 118, 110, 0.4);
-	outline-offset: 1px;
-}
-
-.dash .chip.is-active {
-	background: var(--mangrove);
-	border-color: var(--mangrove);
-	color: #fff;
-}
-
-.dash-search-wrap {
-	position: relative;
-	display: block;
-	margin-bottom: 12px;
-}
-
-.dash-search-wrap>i {
-	position: absolute;
-	left: 12px;
-	top: 50%;
-	transform: translateY(-50%);
-	color: var(--muted);
-}
-
-.dash input.dash-search {
-	width: 100%;
-	padding: 9px 12px 9px 36px;
-	border-radius: 10px;
-	border: 1px solid var(--line);
-}
-
-.dash .dash-table th {
-	background: #f9fafb;
-	color: var(--muted);
-	border: 0;
-	border-bottom: 1px solid var(--line);
-	padding: 12px 16px;
-}
-
-.dash .dash-table td {
-	border: 0;
-	border-bottom: 1px solid var(--line);
-	padding: 12px 16px;
-}
-
-.dash .dash-table tr.ui-widget-content:hover td {
-	background: #f9fafb;
-}
-
-.dash .cell-title {
-	font-weight: 600;
-}
-
-.status-pill {
-	display: inline-block;
-	padding: 3px 10px;
-	border-radius: 999px;
-	font-size: 0.8rem;
-	font-weight: 600;
-	background: var(--mist);
-	color: var(--muted);
-}
-
-.status-pill.is-done {
-	background: #dcfce7;
-	color: #15803d;
-}
-
-.status-pill.is-ongoing {
-	background: #e1edf7;
-	color: #1f5483;
-}
-
-.status-pill.is-planned {
-	background: #fbefd2;
-	color: #8a5d00;
-}
-
-.status-pill.is-late {
-	background: #f7e0da;
-	color: var(--clay);
-}
-
-/* ---------- Shortcuts ---------- */
-.shortcuts {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 10px;
-}
-
-.dash .shortcut {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	padding: 12px;
-	border: 1px solid var(--line);
-	border-radius: 10px;
-	color: var(--ink);
-	text-decoration: none;
-	font-size: 0.9rem;
-	transition: background .15s, border-color .15s;
-}
-
-.dash .shortcut i {
-	color: var(--teal);
-}
-
-.dash .shortcut:hover, .dash .shortcut:focus-visible {
-	background: var(--mist);
-	border-color: var(--teal);
-	outline: none;
-}
-
-/* ---------- Responsive ---------- */
-@media ( max-width : 1100px) {
-	.dash .charts-grid, .dash .dashboard-grid {
-		grid-template-columns: 1fr;
-	}
-}
-
-@media ( max-width : 800px) {
-	.dash-hero {
-		grid-template-columns: 1fr;
-		justify-items: start;
-		padding: 22px;
-	}
-	.dash .page-heading {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-}
-
-@media ( prefers-reduced-motion : reduce) {
-	.hero-ring {
-		animation: none;
-	}
-	.dash .stat-card {
-		transition: none;
-	}
-	.dash .stat-card:hover {
-		transform: none;
-	}
-}
-/*]]>*/
-</style>
 
 		<script type="text/javascript">
 //<![CDATA[
@@ -577,7 +76,22 @@ keyframes ring-fill {from { --pct:0;
 
 			<p:messages id="dashMessages" closable="true" />
 
-			<!-- ===== Hero: budget execution ===== -->
+			<!-- 			<header class="page-heading"> -->
+			<!-- 				<div class="dash-brand"> -->
+			<!-- 					<img src="#{request.contextPath}/images/emblema.png" -->
+			<!-- 						alt="Emblema institucional" /> -->
+			<!-- 					<div class="dash-brand-copy"> -->
+			<!-- 						<span class="eyebrow">Plataforma institucional</span> -->
+			<!-- 						<h1>Dashboard</h1> -->
+			<!-- 						<p class="page-sub">Visão geral da execução e monitorização</p> -->
+			<!-- 					</div> -->
+			<!-- 				</div> -->
+			<!-- 				<div class="dash-top-actions"> -->
+			<!-- 					user-area e logout mantêm-se -->
+			<!-- 				</div> -->
+			<!-- 			</header> -->
+
+			<!-- ===== Hero: execução orçamental ===== -->
 			<h:panelGroup id="heroPanel" layout="block">
 				<section class="dash-hero">
 					<div class="hero-ring" style="--pct:#{dashboardBean.executionRate}"
@@ -633,27 +147,40 @@ keyframes ring-fill {from { --pct:0;
 					<span>Institutions</span>
 					<h2 class="kpi-value"
 						data-count="#{dashboardBean.totalInstitutions}">#{dashboardBean.totalInstitutions}</h2>
-					<small>Registered institutions</small>
+					<small>#{dashboardBean.activeInstitutions} active</small>
 				</h:link>
-				<h:link outcome="/pages/planning/projects" styleClass="stat-card">
+
+				<h:link outcome="/pages/administration/sectors"
+					styleClass="stat-card">
 					<div class="stat-icon green">
+						<i class="pi pi-th-large"></i>
+					</div>
+					<span>Sectors</span>
+					<h2 class="kpi-value" data-count="#{dashboardBean.totalSectors}">#{dashboardBean.totalSectors}</h2>
+					<small>#{dashboardBean.activeSectors} active</small>
+				</h:link>
+
+				<h:link outcome="/pages/planning/projects" styleClass="stat-card">
+					<div class="stat-icon orange">
 						<i class="pi pi-folder-open"></i>
 					</div>
 					<span>Projects</span>
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalProjects}">#{dashboardBean.totalProjects}</h2>
 					<small>Registered projects</small>
 				</h:link>
+
 				<h:link outcome="/pages/planning/actions" styleClass="stat-card">
-					<div class="stat-icon orange">
+					<div class="stat-icon purple">
 						<i class="pi pi-list-check"></i>
 					</div>
 					<span>Actions</span>
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalActions}">#{dashboardBean.totalActions}</h2>
 					<small>Implemented and ongoing</small>
 				</h:link>
+
 				<h:link outcome="/pages/indicators/indicators"
 					styleClass="stat-card">
-					<div class="stat-icon purple">
+					<div class="stat-icon blue">
 						<i class="pi pi-chart-line"></i>
 					</div>
 					<span>Indicators</span>
@@ -662,7 +189,7 @@ keyframes ring-fill {from { --pct:0;
 				</h:link>
 			</div>
 
-			<!-- ===== Charts ===== -->
+			<!-- ===== Gráficos (dependem do ano) ===== -->
 			<h:panelGroup id="chartsPanel" layout="block"
 				styleClass="charts-grid">
 				<section class="content-card">
@@ -680,6 +207,17 @@ keyframes ring-fill {from { --pct:0;
 						style="width:100%;height:280px" />
 				</section>
 			</h:panelGroup>
+
+			<!-- ===== Instituições por sector (dados reais, não depende do ano) ===== -->
+			<div class="charts-grid">
+				<section class="content-card">
+					<h3>Institutions by sector</h3>
+					<p class="card-hint">Number of registered institutions in each
+						sector.</p>
+					<p:chart value="#{dashboardBean.sectorChartModel}"
+						style="width:100%;height:320px" />
+				</section>
+			</div>
 
 			<div class="dashboard-grid">
 				<section class="content-card">
@@ -730,6 +268,16 @@ keyframes ring-fill {from { --pct:0;
 					<p class="card-hint">Jump straight to the records you update
 						most.</p>
 					<nav class="shortcuts" aria-label="Quick access">
+						<h:link outcome="/pages/administration/institutions"
+							styleClass="shortcut">
+							<i class="pi pi-building"></i>
+							<span>Institutions</span>
+						</h:link>
+						<h:link outcome="/pages/administration/sectors"
+							styleClass="shortcut">
+							<i class="pi pi-th-large"></i>
+							<span>Sectors</span>
+						</h:link>
 						<h:link outcome="/pages/planning/projects" styleClass="shortcut">
 							<i class="pi pi-folder-open"></i>
 							<span>Projects</span>
@@ -746,15 +294,6 @@ keyframes ring-fill {from { --pct:0;
 						<h:link outcome="/pages/monitoring/budgets" styleClass="shortcut">
 							<i class="pi pi-wallet"></i>
 							<span>Budgets</span>
-						</h:link>
-						<h:link outcome="/pages/monitoring/executions"
-							styleClass="shortcut">
-							<i class="pi pi-chart-bar"></i>
-							<span>Executions</span>
-						</h:link>
-						<h:link outcome="/pages/evidence/evidence" styleClass="shortcut">
-							<i class="pi pi-folder"></i>
-							<span>Evidence</span>
 						</h:link>
 					</nav>
 				</section>

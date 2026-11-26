@@ -1,0 +1,433 @@
+.institution-page {
+	--c-primary: #2463c5;
+	--c-primary-dark: #194f9f;
+	--c-primary-soft: #eaf2ff;
+	--c-green: #1f9254;
+	--c-green-soft: #e6f6ee;
+	--c-gray: #6b7788;
+	--c-gray-soft: #eff2f6;
+	--c-red: #d64545;
+	--c-text: #1f2d3d;
+	--c-muted: #7a8699;
+	--c-border: #e6eaf0;
+	--radius: 14px;
+	padding: 8px 4px 28px;
+	color: var(--c-text);
+	width: 100%;
+}
+
+/* ---------- Cabeçalho ---------- */
+.institution-page .institution-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 20px;
+	margin-bottom: 26px;
+	flex-wrap: wrap;
+}
+
+.institution-page .heading-title {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.institution-page .heading-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 14px;
+	background: linear-gradient(135deg, #3b82f6, var(--c-primary));
+	color: #fff;
+	font-size: 21px;
+	box-shadow: 0 6px 14px rgba(36, 99, 197, .28);
+}
+
+.institution-page .institution-heading h1 {
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: -.5px;
+	margin: 0 0 4px;
+	color: #14233a;
+}
+
+.institution-page .institution-heading p {
+	margin: 0;
+	font-size: 14px;
+	color: var(--c-muted);
+}
+
+.institution-page .new-institution-btn.ui-button {
+	background: var(--c-primary);
+	border: 1px solid var(--c-primary);
+	border-radius: 10px;
+	padding: 11px 18px;
+	font-weight: 600;
+	box-shadow: 0 6px 14px rgba(36, 99, 197, .22);
+	transition: all .15s ease;
+}
+
+.institution-page .new-institution-btn.ui-button:hover {
+	background: var(--c-primary-dark);
+	transform: translateY(-1px);
+}
+
+/* ---------- Cards de indicadores (lado a lado) ---------- */
+.institution-page .institution-stats {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+	gap: 16px;
+	margin-bottom: 24px;
+}
+
+.institution-page .institution-stat {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 20px 22px;
+	background: #fff;
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius);
+	box-shadow: 0 2px 10px rgba(20, 40, 70, .04);
+	overflow: hidden;
+	transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.institution-page .institution-stat:hover {
+	box-shadow: 0 8px 22px rgba(20, 40, 70, .08);
+	transform: translateY(-2px);
+}
+
+.institution-page .institution-stat::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 4px;
+	background: var(--accent, var(--c-primary));
+}
+
+.institution-page .stat-blue {
+	--accent: var(--c-primary);
+}
+
+.institution-page .stat-green {
+	--accent: var(--c-green);
+}
+
+.institution-page .stat-gray {
+	--accent: #9aa5b5;
+}
+
+.institution-page .stat-icon {
+	flex: 0 0 auto;
+	width: 48px;
+	height: 48px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 12px;
+	font-size: 20px;
+}
+
+.institution-page .stat-blue  .stat-icon {
+	background: var(--c-primary-soft);
+	color: var(--c-primary);
+}
+
+.institution-page .stat-green .stat-icon {
+	background: var(--c-green-soft);
+	color: var(--c-green);
+}
+
+.institution-page .stat-gray  .stat-icon {
+	background: var(--c-gray-soft);
+	color: var(--c-gray);
+}
+
+.institution-page .stat-label {
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .5px;
+	color: var(--c-muted);
+	margin-bottom: 4px;
+}
+
+.institution-page .stat-value {
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.1;
+	color: #14233a;
+}
+
+/* ---------- Card da listagem ---------- */
+.institution-page .institution-card {
+	background: #fff;
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius);
+	box-shadow: 0 2px 12px rgba(20, 40, 70, .04);
+	overflow: hidden;
+}
+
+.institution-page .institution-card-header {
+	padding: 20px 24px 6px;
+}
+
+.institution-page .institution-card-title {
+	font-size: 17px;
+	font-weight: 700;
+	color: #14233a;
+	margin-bottom: 3px;
+}
+
+.institution-page .institution-card-description {
+	font-size: 13px;
+	color: var(--c-muted);
+}
+
+/* ---------- Toolbar (pesquisa) ---------- */
+.institution-page .inst-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 24px;
+	flex-wrap: wrap;
+}
+
+.institution-page .inst-search {
+	position: relative;
+	display: inline-block;
+	width: 320px;
+	max-width: 100%;
+}
+
+.institution-page .inst-search .pi {
+	position: absolute;
+	left: 13px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--c-muted);
+	font-size: 14px;
+	pointer-events: none;
+}
+
+.institution-page .inst-search input.ui-inputtext {
+	width: 100%;
+	padding: 10px 14px 10px 36px;
+	font-size: 13px;
+	border: 1px solid #dde3ec;
+	border-radius: 10px;
+	background: #f8fafc;
+	transition: all .15s ease;
+}
+
+.institution-page .inst-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--c-primary);
+	box-shadow: 0 0 0 3px rgba(36, 99, 197, .12);
+	outline: none;
+}
+
+/* ---------- Tabela ---------- */
+.institution-page .institution-table {
+	border: 0;
+}
+
+.institution-page .institution-table .ui-datatable-header {
+	background: #fff;
+	border: 0;
+	padding: 0;
+}
+
+.institution-page .institution-table .ui-datatable-tablewrapper>table {
+	border-collapse: collapse;
+}
+
+.institution-page .institution-table .ui-datatable-thead>tr>th {
+	background: #f7f9fc;
+	color: #64748b;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .6px;
+	padding: 13px 16px;
+	border: 0;
+	border-top: 1px solid var(--c-border);
+	border-bottom: 1px solid var(--c-border);
+}
+
+.institution-page .institution-table .ui-datatable-data>tr>td {
+	padding: 14px 16px;
+	font-size: 13px;
+	color: #475569;
+	border: 0;
+	border-bottom: 1px solid #f0f3f7;
+	vertical-align: middle;
+}
+
+.institution-page .institution-table .ui-datatable-data>tr:hover>td {
+	background: #f6f9ff;
+}
+
+.institution-page .institution-table .ui-datatable-data>tr:last-child>td
+	{
+	border-bottom: 0;
+}
+
+.institution-page .code-badge {
+	display: inline-block;
+	padding: 5px 10px;
+	border-radius: 7px;
+	background: var(--c-primary-soft);
+	color: var(--c-primary);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .3px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.institution-page .institution-name {
+	font-weight: 600;
+	color: #1f2d3d;
+	margin-bottom: 2px;
+}
+
+.institution-page .institution-acronym {
+	font-size: 11px;
+	color: var(--c-muted);
+	font-weight: 500;
+}
+
+.institution-page .sector-value {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.institution-page .level-badge {
+	display: inline-block;
+	padding: 5px 10px;
+	border-radius: 7px;
+	background: var(--c-gray-soft);
+	color: #536074;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+/* Estado */
+.institution-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 5px 11px;
+	border-radius: 999px;
+	background: var(--c-green-soft);
+	color: var(--c-green);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.institution-page .status::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--c-green);
+}
+
+.institution-page .status.status-muted {
+	background: var(--c-gray-soft);
+	color: var(--c-gray);
+}
+
+.institution-page .status.status-muted::before {
+	background: #9aa5b5;
+}
+
+/* Acções */
+.institution-page .institution-actions {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+}
+
+.institution-page .institution-actions .ui-button {
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border-radius: 8px;
+	background: transparent;
+	border: 1px solid transparent;
+	transition: all .15s ease;
+}
+
+.institution-page .institution-actions .edit-action {
+	color: var(--c-primary);
+}
+
+.institution-page .institution-actions .edit-action:hover {
+	background: var(--c-primary-soft);
+}
+
+.institution-page .institution-actions .delete-action {
+	color: var(--c-red);
+}
+
+.institution-page .institution-actions .delete-action:hover {
+	background: #fdecec;
+}
+
+/* Paginador */
+.institution-page .institution-table .ui-paginator {
+	background: #fff;
+	border: 0;
+	border-top: 1px solid var(--c-border);
+	padding: 12px 16px;
+	font-size: 12px;
+	color: var(--c-muted);
+}
+
+.institution-page .institution-table .ui-paginator .ui-paginator-page,
+	.institution-page .institution-table .ui-paginator .ui-paginator-next,
+	.institution-page .institution-table .ui-paginator .ui-paginator-prev,
+	.institution-page .institution-table .ui-paginator .ui-paginator-first,
+	.institution-page .institution-table .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.institution-page .institution-table .ui-paginator .ui-state-active {
+	background: var(--c-primary);
+	border-color: var(--c-primary);
+	color: #fff;
+}
+
+.institution-page .institution-footer {
+	padding: 12px 24px;
+	font-size: 11px;
+	color: #94a0b0;
+	border-top: 1px solid #f0f3f7;
+	background: #fbfcfe;
+}
+
+/* ---------- Responsivo ---------- */
+@media ( max-width : 768px) {
+	.institution-page .institution-heading {
+		align-items: flex-start;
+	}
+	.institution-page .inst-search {
+		width: 100%;
+	}
+	.institution-page .inst-toolbar, .institution-page .institution-card-header
+		{
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+}

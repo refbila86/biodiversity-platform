@@ -7,144 +7,406 @@
 	<title>Entrar - Plataforma de Biodiversidade</title>
 	<link rel="stylesheet" href="#{request.contextPath}/css/login.css" />
 </h:head>
+
 <h:body styleClass="login-page">
 
+	<!-- ================= CENA ANIMADA ================= -->
+	<svg class="scene" viewBox="0 0 1600 900"
+		preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0b2a3b" />
+                <stop offset=".45" stop-color="#256a63" />
+                <stop offset=".72" stop-color="#e9a65a" />
+                <stop offset="1" stop-color="#f6cf86" />
+            </linearGradient>
+            <radialGradient id="glow">
+                <stop offset="0" stop-color="#ffd98a" stop-opacity=".9" />
+                <stop offset="1" stop-color="#ffd98a" stop-opacity="0" />
+            </radialGradient>
+            <filter id="blur">
+				<feGaussianBlur stdDeviation="14" />
+			</filter>
+
+            <!-- ELEFANTE -->
+            <g id="elephant" fill="#5a574f">
+                <path d="M72 218C66 230 66 244 70 252" stroke="#4a4740"
+			stroke-width="3" fill="none" stroke-linecap="round" />
+                <rect class="leg" x="99" y="240" width="14" height="22"
+			rx="5" fill="#46433c" />
+                <rect class="leg r" x="147" y="238" width="14"
+			height="24" rx="5" fill="#46433c" />
+                <ellipse cx="120" cy="226" rx="50" ry="30" />
+                <rect class="leg r" x="82" y="238" width="14"
+			height="24" rx="5" />
+                <rect class="leg" x="130" y="240" width="14" height="22"
+			rx="5" />
+                <circle cx="170" cy="210" r="21" />
+                <path
+			d="M182 214C200 218 206 242 197 259L188 257C195 242 190 230 178 226Z" />
+                <ellipse cx="158" cy="214" rx="12" ry="18"
+			fill="#6e6a60" />
+                <circle cx="176" cy="206" r="2" fill="#17150f" />
+                <path
+			d="M184 224C195 227 201 233 203 241L199 242C196 235 191 231 184 229Z"
+			fill="#f1ead6" />
+            </g>
+
+            <!-- GIRAFA -->
+            <g id="giraffe" fill="#d9a441">
+                <path d="M424 200C431 210 431 222 428 232"
+			stroke="#8a5a1c" stroke-width="2.5" fill="none"
+			stroke-linecap="round" />
+                <rect class="leg" x="389" y="209" width="6" height="54"
+			rx="3" fill="#b9852c" />
+                <rect class="leg r" x="420" y="208" width="6"
+			height="55" rx="3" fill="#b9852c" />
+                <ellipse cx="402" cy="204" rx="26" ry="13" />
+                <rect class="leg r" x="380" y="208" width="6"
+			height="55" rx="3" />
+                <rect class="leg" x="412" y="209" width="6" height="54"
+			rx="3" />
+                <g fill="#7a4a14">
+                    <circle cx="398" cy="200" r="3.4" />
+                    <circle cx="410" cy="208" r="3" />
+                    <circle cx="390" cy="207" r="2.8" />
+                    <circle cx="415" cy="199" r="2.6" />
+                </g>
+                <g class="neck">
+                    <path d="M382 198L371 132L380 128L398 196Z" />
+                    <ellipse cx="368" cy="126" rx="12" ry="6"
+			transform="rotate(-18 368 126)" />
+                    <path d="M372 120L373 111M378 121L380 112"
+			stroke="#7a4a14" stroke-width="2.2" stroke-linecap="round" />
+                    <g fill="#7a4a14">
+                        <circle cx="384" cy="172" r="2.4" />
+                        <circle cx="379" cy="152" r="2.2" />
+                        <circle cx="388" cy="186" r="2.6" />
+                    </g>
+                </g>
+            </g>
+
+            <!-- ZEBRA (virada para a esquerda) -->
+            <g id="zebra" fill="#1d2421">
+                <path d="M56 188C63 196 64 206 60 215" stroke="#1d2421"
+			stroke-width="2.2" fill="none" stroke-linecap="round" />
+                <rect class="leg" x="28" y="200" width="4.5" height="32"
+			rx="2" fill="#121715" />
+                <rect class="leg r" x="48" y="200" width="4.5"
+			height="32" rx="2" fill="#121715" />
+                <ellipse cx="38" cy="192" rx="21" ry="11" />
+                <rect class="leg r" x="21" y="201" width="4.5"
+			height="31" rx="2" />
+                <rect class="leg" x="42" y="201" width="4.5" height="31"
+			rx="2" />
+                <path d="M22 189L11 164L21 161L31 186Z" />
+                <ellipse cx="10" cy="161" rx="9" ry="4.8"
+			transform="rotate(-24 10 161)" />
+                <path d="M15 155L17 148M19 156L22 149" stroke="#1d2421"
+			stroke-width="2" stroke-linecap="round" />
+                <g stroke="#e9e4d5" stroke-width="1.6"
+			stroke-linecap="round" opacity=".75">
+                    <path d="M29 183L27 199" />
+                    <path d="M35 182L34 200" />
+                    <path d="M41 182L41 200" />
+                    <path d="M47 184L48 199" />
+                    <path d="M16 171L23 174" />
+                    <path d="M18 177L26 180" />
+                </g>
+            </g>
+
+            <!-- IMPALA / ANTÍLOPE (virada para a direita) -->
+            <g id="impala" fill="#8f5626">
+                <path d="M12 194C7 199 6 205 8 210" stroke="#6e3f19"
+			stroke-width="2" fill="none" stroke-linecap="round" />
+                <rect class="leg" x="18" y="202" width="3.8" height="30"
+			rx="1.8" fill="#6e3f19" />
+                <rect class="leg r" x="38" y="202" width="3.8"
+			height="30" rx="1.8" fill="#6e3f19" />
+                <ellipse cx="29" cy="195" rx="18" ry="9" />
+                <rect class="leg r" x="13" y="203" width="3.8"
+			height="29" rx="1.8" />
+                <rect class="leg" x="33" y="203" width="3.8" height="29"
+			rx="1.8" />
+                <path d="M41 192L49 167L56 169L47 195Z" />
+                <ellipse cx="56" cy="166" rx="8" ry="4"
+			transform="rotate(15 56 166)" />
+                <path
+			d="M51 162C47 151 50 143 46 136M54 162C52 151 55 143 52 136"
+			stroke="#3d220c" stroke-width="1.8" fill="none"
+			stroke-linecap="round" />
+            </g>
+
+            <!-- FLAMINGO (virado para a direita) -->
+            <g id="flamingo" fill="#e87a72">
+                <rect class="leg" x="23" y="196" width="2.2" height="34"
+			rx="1" fill="#c45850" />
+                <rect class="leg r" x="28" y="196" width="2.2"
+			height="34" rx="1" fill="#c45850" />
+                <ellipse cx="25" cy="191" rx="12" ry="6.5" />
+                <path
+			d="M34 189C43 185 43 172 36 165C31 160 35 151 43 153"
+			stroke="#e87a72" stroke-width="3.2" fill="none"
+			stroke-linecap="round" />
+                <path d="M43 153C48 154 50 158 49 162L44 159Z"
+			fill="#2b1d1d" />
+            </g>
+
+            <!-- GARÇA EM VOO RASANTE -->
+            <g id="heron" fill="#f7eedc" opacity=".88">
+                <ellipse cx="28" cy="12" rx="13" ry="3.2" />
+                <path d="M40 12C46 10 50 11 56 12L49 13.5Z" />
+                <path d="M15 12L2 13" stroke="#f7eedc"
+			stroke-width="1.8" stroke-linecap="round" />
+                <g class="flap">
+                    <path d="M22 11C25 -4 34 -4 36 11Z" />
+                </g>
+            </g>
+
+            <!-- ACÁCIA -->
+            <g id="acacia" fill="#0a2e21" stroke="#0a2e21"
+			stroke-linecap="round">
+                <path
+			d="M0 0C-1 -18 -5 -28 -13 -40M-2 -18C3 -28 9 -35 18 -42" fill="none"
+			stroke-width="3" />
+                <ellipse cx="-2" cy="-46" rx="34" ry="7" stroke="none" />
+                <ellipse cx="20" cy="-42" rx="20" ry="5.5" stroke="none" />
+            </g>
+
+            <!-- BAOBÁ -->
+            <g id="baobab" fill="#0a2e21" stroke="#0a2e21"
+			stroke-linecap="round">
+                <path
+			d="M-15 0C-12 -26 -10 -42 -8 -54L8 -54C10 -42 12 -26 15 0Z"
+			stroke="none" />
+                <path
+			d="M0 -54C-8 -62 -20 -68 -30 -72M0 -54C2 -64 8 -72 14 -78M4 -54C14 -60 24 -64 32 -66"
+			fill="none" stroke-width="3" />
+                <circle cx="-30" cy="-73" r="7" stroke="none" />
+                <circle cx="14" cy="-79" r="8" stroke="none" />
+                <circle cx="32" cy="-67" r="7" stroke="none" />
+                <circle cx="-6" cy="-70" r="6" stroke="none" />
+            </g>
+        </defs>
+
+        <rect width="1600" height="900" fill="url(#sky)" />
+
+        <!-- Sol pulsante -->
+        <circle cx="1050" cy="560" r="300" fill="url(#glow)"
+			class="pulse" />
+        <circle cx="1050" cy="560" r="62" fill="#ffe0a0" />
+
+        <!-- Nuvens -->
+        <g transform="translate(0 130)">
+            <g class="cloud c1">
+                <ellipse rx="90" ry="16" />
+                <ellipse cx="40" cy="-12" rx="60" ry="14" />
+                <ellipse cx="-40" cy="-10" rx="46" ry="12" />
+            </g>
+        </g>
+        <g transform="translate(0 230)">
+            <g class="cloud c2">
+                <ellipse rx="120" ry="18" />
+                <ellipse cx="50" cy="-14" rx="70" ry="15" />
+            </g>
+        </g>
+        <g transform="translate(0 70)">
+            <g class="cloud c3">
+                <ellipse rx="70" ry="12" />
+                <ellipse cx="-30" cy="-9" rx="40" ry="10" />
+            </g>
+        </g>
+
+        <!-- Aves -->
+        <g fill="none" stroke="#fff6e4" stroke-width="2"
+			stroke-linecap="round" opacity=".8">
+            <g transform="translate(0 200)">
+                <g class="fly f1">
+					<g class="flap">
+						<path d="M0 0q7 -9 14 0q7 -9 14 0" />
+					</g>
+				</g>
+            </g>
+            <g transform="translate(0 250)">
+                <g class="fly f2">
+					<g class="flap">
+						<path d="M0 0q6 -8 12 0q6 -8 12 0" />
+					</g>
+				</g>
+            </g>
+            <g transform="translate(0 170)">
+                <g class="fly f3">
+					<g class="flap">
+						<path d="M0 0q5 -7 10 0q5 -7 10 0" />
+					</g>
+				</g>
+            </g>
+        </g>
+
+        <!-- Colinas -->
+        <path
+			d="M0 600C200 560 400 610 650 585S1050 545 1300 585 1500 570 1600 560L1600 900L0 900Z"
+			fill="#3f8a63" opacity=".55" />
+        <g id="forestBack" fill="#1b6246"></g>
+        <path
+			d="M0 660C250 630 450 675 700 655S1100 625 1350 660 1520 650 1600 640L1600 900L0 900Z"
+			fill="#15513a" />
+        <g id="forestMid" fill="#0f432f"></g>
+
+        <!-- Árvores principais -->
+        <g transform="translate(210 740) scale(2.4)">
+            <g class="sway">
+				<use href="#baobab" />
+			</g>
+        </g>
+        <g transform="translate(1400 740) scale(2)">
+            <g class="sway s2">
+				<use href="#baobab" />
+			</g>
+        </g>
+        <g transform="translate(700 745) scale(2.6)">
+            <g class="sway s3">
+				<use href="#acacia" />
+			</g>
+        </g>
+
+        <path
+			d="M0 770C300 750 600 785 900 768S1400 750 1600 765L1600 900L0 900Z"
+			fill="#082a1d" />
+        <g id="forestFront" fill="#082a1d"></g>
+
+        <!-- ===== ANIMAIS ===== -->
+        <!-- Garça em voo rasante -->
+        <g transform="translate(0 450) scale(.9)">
+            <g class="walk w-heron">
+                <use href="#heron" />
+            </g>
+        </g>
+
+        <!-- Elefante pequeno ao fundo -->
+        <g transform="translate(0 592) scale(.7)">
+            <g class="walk w2">
+                <g class="bob">
+					<use href="#elephant" />
+				</g>
+            </g>
+        </g>
+
+        <!-- Zebra no plano médio (direita -> esquerda) -->
+        <g transform="translate(0 545) scale(.95)">
+            <g class="walk w-zebra">
+                <g class="bob">
+					<use href="#zebra" />
+				</g>
+            </g>
+        </g>
+
+        <!-- Impala ágil (esquerda -> direita) -->
+        <g transform="translate(0 572) scale(.9)">
+            <g class="walk w-impala">
+                <g class="bob b2">
+					<use href="#impala" />
+				</g>
+            </g>
+        </g>
+
+        <!-- Girafa (direita -> esquerda) -->
+        <g transform="translate(0 420) scale(1.35)">
+            <g class="walk wl">
+                <g class="bob b2">
+					<use href="#giraffe" />
+				</g>
+            </g>
+        </g>
+
+        <!-- Flamingo na zona baixa -->
+        <g transform="translate(0 618) scale(.92)">
+            <g class="walk w-flamingo">
+                <g class="bob">
+					<use href="#flamingo" />
+				</g>
+            </g>
+        </g>
+
+        <!-- Elefante grande à frente -->
+        <g transform="translate(0 520) scale(1.05)">
+            <g class="walk w1">
+                <g class="bob b2">
+					<use href="#elephant" />
+				</g>
+            </g>
+        </g>
+
+        <path
+			d="M0 862C200 842 420 872 700 856S1200 842 1600 860L1600 900L0 900Z"
+			fill="#051a12" />
+
+        <!-- Névoa -->
+        <ellipse cx="400" cy="700" rx="420" ry="40" fill="#fff"
+			opacity=".12" filter="url(#blur)" class="mist" />
+        <ellipse cx="1200" cy="740" rx="460" ry="36" fill="#fff"
+			opacity=".1" filter="url(#blur)" class="mist m2" />
+
+        <!-- Pirilampos (gerados por JS) -->
+        <g id="fireflies"></g>
+    </svg>
+
+	<!-- ================= SHELL ================= -->
 	<div class="shell">
 
-		<!-- ESQUERDA -->
 		<aside class="hero">
-
-			<!-- Paisagem: baobás, acácias, elefantes e girafa ao pôr do sol -->
-			<svg class="scene" viewBox="0 0 500 320" aria-hidden="true">
-				<defs>
-					<g id="elephant" fill="#08261c">
-						<path d="M72 218C66 230 66 244 70 252" stroke="#08261c"
-					stroke-width="3" fill="none" stroke-linecap="round" />
-						<ellipse cx="120" cy="226" rx="50" ry="30" />
-						<rect x="82" y="238" width="14" height="24" rx="5" />
-						<rect x="99" y="240" width="14" height="22" rx="5" />
-						<rect x="130" y="240" width="14" height="22" rx="5" />
-						<rect x="147" y="238" width="14" height="24" rx="5" />
-						<circle cx="170" cy="210" r="21" />
-						<path
-					d="M182 214C200 218 206 242 197 259L188 257C195 242 190 230 178 226Z" />
-						<ellipse cx="158" cy="214" rx="12" ry="18" fill="#0d3a2a"
-					stroke="#14523a" stroke-width="1.2" />
-						<path
-					d="M184 224C195 227 201 233 203 241L199 242C196 235 191 231 184 229Z"
-					fill="#e9e2cf" />
-					</g>
-					<g id="giraffe" fill="#08261c">
-						<path d="M424 200C431 210 431 222 428 232" stroke="#08261c"
-					stroke-width="2.5" fill="none" stroke-linecap="round" />
-						<ellipse cx="402" cy="204" rx="26" ry="13" />
-						<rect x="380" y="208" width="6" height="55" rx="3" />
-						<rect x="389" y="209" width="6" height="54" rx="3" />
-						<rect x="412" y="209" width="6" height="54" rx="3" />
-						<rect x="420" y="208" width="6" height="55" rx="3" />
-						<path d="M382 198L371 132L380 128L398 196Z" />
-						<ellipse cx="368" cy="126" rx="12" ry="6"
-					transform="rotate(-18 368 126)" />
-						<path d="M372 120L373 111M378 121L380 112" stroke="#08261c"
-					stroke-width="2.2" stroke-linecap="round" />
-						<g fill="#145239">
-							<circle cx="398" cy="200" r="3.2" />
-				<circle cx="410" cy="208" r="3" />
-				<circle cx="390" cy="207" r="2.6" />
-							<circle cx="384" cy="172" r="2.4" />
-				<circle cx="379" cy="152" r="2.2" />
-				<circle cx="388" cy="186" r="2.6" />
-						</g>
-					</g>
-					<g id="acacia" fill="#0b3325" stroke="#0b3325"
-					stroke-linecap="round">
-						<path d="M0 0C-1 -18 -5 -28 -13 -40M-2 -18C3 -28 9 -35 18 -42"
-					fill="none" stroke-width="3" />
-						<ellipse cx="-2" cy="-46" rx="34" ry="7" stroke="none" />
-						<ellipse cx="20" cy="-42" rx="20" ry="5.5" stroke="none" />
-					</g>
-					<g id="baobab" fill="#0b3325" stroke="#0b3325"
-					stroke-linecap="round">
-						<path d="M-15 0C-12 -26 -10 -42 -8 -54L8 -54C10 -42 12 -26 15 0Z"
-					stroke="none" />
-						<path
-					d="M0 -54C-8 -62 -20 -68 -30 -72M0 -54C2 -64 8 -72 14 -78M4 -54C14 -60 24 -64 32 -66"
-					fill="none" stroke-width="3" />
-						<circle cx="-30" cy="-73" r="7" stroke="none" />
-				<circle cx="14" cy="-79" r="8" stroke="none" />
-						<circle cx="32" cy="-67" r="7" stroke="none" />
-				<circle cx="-6" cy="-70" r="6" stroke="none" />
-					</g>
-				</defs>
-
-				<!-- sol -->
-				<circle cx="330" cy="156" r="52" fill="#e8b64e" opacity=".16" />
-				<circle cx="330" cy="156" r="27" fill="#e8b64e" opacity=".92" />
-
-				<!-- aves -->
-				<g fill="none" stroke="#f5f1e8" stroke-width="1.6"
-					stroke-linecap="round" opacity=".75">
-					<g transform="translate(120 96)">
-				<g class="bird">
-				<path d="M0 0q6 -6 12 0q6 -6 12 0" /></g></g>
-					<g transform="translate(190 118)">
-				<g class="bird b2">
-				<path d="M0 0q5 -5 10 0q5 -5 10 0" /></g></g>
-					<g transform="translate(250 84)">
-				<g class="bird b3">
-				<path d="M0 0q4 -4 8 0q4 -4 8 0" /></g></g>
-				</g>
-
-				<!-- colinas -->
-				<path
-					d="M-100 192C0 168 120 186 190 174S330 152 400 174 520 166 600 158L600 340L-100 340Z"
-					fill="#1f7a4d" opacity=".5" />
-				<path
-					d="M-100 216C0 202 140 224 220 212S360 198 430 216 540 210 600 204L600 340L-100 340Z"
-					fill="#0f4630" />
-
-				<!-- árvores -->
-				<use href="#acacia" transform="translate(22 238) scale(.72)" />
-				<use href="#baobab" transform="translate(318 238)" />
-				<use href="#acacia" transform="translate(462 234) scale(.8)" />
-
-				<!-- chão e animais -->
-				<path
-					d="M-100 258C0 250 100 262 220 258S400 250 600 258L600 340L-100 340Z"
-					fill="#08261c" />
-				<use href="#elephant" />
-				<use href="#elephant" transform="translate(171 131) scale(.5)" />
-				<use href="#giraffe" />
-			</svg>
-
 			<div class="brand">
 				<div class="brand-mark">
-					<svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
-						<path
-							d="M9 31C9 19 18 11 38 10C39 28 31 38 19 38C15 38 12 36 9 34Z"
-							fill="#1f7a4d" />
-						<path d="M12 37C18 28 25 21 34 16" stroke="#f5f1e8"
-							stroke-width="2.6" fill="none" stroke-linecap="round" />
-						<circle cx="36" cy="12" r="3.2" fill="#d9a441" />
-					</svg>
+					<img src="#{request.contextPath}/images/emblema.png"
+						alt="Emblema institucional" />
 				</div>
 				<div>
-					<strong>Biodiversity</strong> <small>Management Platform</small>
+					<strong>Biodiversidade</strong> <small>Plataforma de Gestão</small>
 				</div>
 			</div>
-
 			<div class="hero-body">
 				<h2>Decisões melhores para proteger a biodiversidade.</h2>
 				<p>Reúna instituições, projetos, indicadores e execução
 					orçamental num só lugar, com dados que a sua equipa pode consultar
 					e confiar.</p>
 			</div>
-
 			<div class="hero-foot">Moçambique · Gestão e monitorização da
 				biodiversidade</div>
 		</aside>
 
-		<!-- DIREITA -->
+		<div class="side side-l">
+			<article class="info">
+				<span class="info-ico"> <svg width="22" height="22"
+						viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+                        <circle cx="7" cy="10" r="1.6" />
+						<circle cx="11" cy="6.5" r="1.6" />
+                        <circle cx="16" cy="7.5" r="1.6" />
+						<circle cx="19" cy="12" r="1.6" />
+                        <path
+							d="M8 18c0-3 2.5-5.5 5-5.5s4.5 2 4.5 4.5c0 2-2 2.5-4 2s-5.5 1-5.5-1z" />
+                    </svg>
+				</span>
+				<h3>Reserva do Niassa</h3>
+				<p>Uma das maiores áreas de conservação de África, no norte do
+					país.</p>
+			</article>
+			<article class="info">
+				<span class="info-ico"> <svg width="22" height="22"
+						viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+                        <path d="M12 21v-6" />
+                        <path
+							d="M12 15c-4 0-6-2.5-6-5.5C6 6 8.5 3 12 3s6 3 6 6.5c0 3-2 5.5-6 5.5z" />
+                    </svg>
+				</span>
+				<h3>Parque da Gorongosa</h3>
+				<p>Planícies, floresta e fauna em recuperação no vale do Rift.</p>
+			</article>
+		</div>
+
 		<main class="form-wrap">
 			<div class="form-head">
 				<h1>Entrar na plataforma</h1>
@@ -156,10 +418,10 @@
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none"
 					stroke="currentColor" stroke-width="2" stroke-linecap="round"
 					aria-hidden="true">
-					<circle cx="12" cy="12" r="10" />
-					<line x1="12" y1="8" x2="12" y2="12" />
-					<line x1="12" y1="16" x2="12.01" y2="16" />
-				</svg>
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                </svg>
 				<span>Email ou palavra-passe incorretos. Verifique os dados e
 					tente novamente.</span>
 			</h:panelGroup>
@@ -169,8 +431,8 @@
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none"
 					stroke="currentColor" stroke-width="2" stroke-linecap="round"
 					stroke-linejoin="round" aria-hidden="true">
-					<path d="M20 6L9 17l-5-5" />
-				</svg>
+                    <path d="M20 6L9 17l-5-5" />
+                </svg>
 				<span>Sessão terminada.</span>
 			</h:panelGroup>
 
@@ -184,8 +446,11 @@
 								viewBox="0 0 24 24" fill="none" stroke="currentColor"
 								stroke-width="1.8" stroke-linecap="round"
 								stroke-linejoin="round" aria-hidden="true">
-								<rect x="2" y="4" width="20" height="16" rx="3" />
-								<path d="M2.5 7.5l8.4 5.4a2.2 2.2 0 0 0 2.2 0l8.4-5.4" /></svg>
+                                <rect x="2" y="4" width="20" height="16"
+									rx="3" />
+                                <path
+									d="M2.5 7.5l8.4 5.4a2.2 2.2 0 0 0 2.2 0l8.4-5.4" />
+                            </svg>
 						</span> <input id="username" name="username" type="email"
 							required="required" placeholder="nome@organizacao.org"
 							autocomplete="username" autofocus="autofocus" />
@@ -199,10 +464,13 @@
 								viewBox="0 0 24 24" fill="none" stroke="currentColor"
 								stroke-width="1.8" stroke-linecap="round"
 								stroke-linejoin="round" aria-hidden="true">
-								<rect x="3.5" y="10.5" width="17" height="11" rx="3" />
-								<path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5" />
-								<circle cx="12" cy="16" r="1.3" fill="currentColor"
-									stroke="none" /></svg>
+                                <rect x="3.5" y="10.5" width="17"
+									height="11" rx="3" />
+                                <path
+									d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5" />
+                                <circle cx="12" cy="16" r="1.3"
+									fill="currentColor" stroke="none" />
+                            </svg>
 						</span> <input id="password" name="password" type="password"
 							required="required" placeholder="Introduza a palavra-passe"
 							autocomplete="current-password" />
@@ -233,9 +501,37 @@
 			<p class="legal">Acesso restrito a utilizadores autorizados.</p>
 		</main>
 
+		<div class="side side-r">
+			<article class="info">
+				<span class="info-ico"> <svg width="22" height="22"
+						viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+                        <path
+							d="M2 9c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1.5 5-1" />
+                        <path
+							d="M2 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3-1.5 5-1" />
+                    </svg>
+				</span>
+				<h3>Arquipélago do Bazaruto</h3>
+				<p>Recifes de coral, tartarugas marinhas e dugongos.</p>
+			</article>
+			<article class="info">
+				<span class="info-ico"> <svg width="22" height="22"
+						viewBox="0 0 24 24" fill="none" stroke="currentColor"
+						stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+						aria-hidden="true">
+                        <path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z" />
+                        <path d="M5 19c3-5 6-8 10-10" />
+                    </svg>
+				</span>
+				<h3>Mangais da costa</h3>
+				<p>Protegem o litoral, abrigam peixes e armazenam carbono.</p>
+			</article>
+		</div>
+
 	</div>
 
 	<script src="#{request.contextPath}/js/login.js"></script>
-
 </h:body>
 </html>

@@ -1,16 +1,21 @@
 package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.context.annotation.Scope;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import mz.co.biodiversity.model.dto.UserAccountDTO;
+import mz.co.biodiversity.model.entity.RoleEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
+import mz.co.biodiversity.repository.RoleRepository;
 import mz.co.biodiversity.service.IUserAccountService;
-
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 @Component("loggedUserBean")
 @Scope("session")
@@ -19,11 +24,16 @@ public class LoggedUserBean implements Serializable
 	private static final long serialVersionUID = 1L;
 
 	private final IUserAccountService userAccountService;
-	private UserAccountDTO cachedUser;
+	private final RoleRepository roleRepository;
 
-	public LoggedUserBean(IUserAccountService userAccountService)
+	private UserAccountDTO cachedUser;
+	private String cachedPerfilLabel;
+	private String cachedPerfilFuncao;
+
+	public LoggedUserBean(IUserAccountService userAccountService, RoleRepository roleRepository)
 	{
 		this.userAccountService = userAccountService;
+		this.roleRepository = roleRepository;
 	}
 
 	private UserAccountDTO getLoggedUser()
@@ -52,6 +62,34 @@ public class LoggedUserBean implements Serializable
 			cachedUser = new UserAccountDTO(entity);
 		}
 		return cachedUser;
+	}
+
+	private void loadPerfil()
+	{
+		if (cachedPerfilLabel != null)
+		{
+			return;
+		}
+
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
+		{
+			return; // sem sessão: tenta de novo no próximo acesso
+		}
+
+		cachedPerfilLabel = "";
+		cachedPerfilFuncao = "";
+
+		Collection<String> codes = auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).filter(a -> a.startsWith("ROLE_"))
+				.map(a -> a.substring(5)).collect(Collectors.toList());
+
+		List<RoleEntity> roles = roleRepository.findByCodeIn(codes).stream().filter(r -> Boolean.TRUE.equals(r.getActive())).collect(Collectors.toList());
+
+		if (!roles.isEmpty())
+		{
+			cachedPerfilLabel = roles.stream().map(RoleEntity::getName).collect(Collectors.joining(", "));
+			cachedPerfilFuncao = roles.stream().map(RoleEntity::getDescription).collect(Collectors.joining(" · "));
+		}
 	}
 
 	public String getDisplayName()
@@ -88,6 +126,22 @@ public class LoggedUserBean implements Serializable
 			return user.getRoleLabel();
 		}
 		return "Sessão ativa";
+	}
+
+	public String getPerfilLabel()
+	{
+		loadPerfil();
+		if (cachedPerfilLabel != null && !cachedPerfilLabel.isBlank())
+		{
+			return cachedPerfilLabel;
+		}
+		return getRoleLabel();
+	}
+
+	public String getPerfilFuncao()
+	{
+		loadPerfil();
+		return cachedPerfilFuncao != null ? cachedPerfilFuncao : "";
 	}
 
 	public String getEmail()

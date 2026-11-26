@@ -21,20 +21,28 @@ public class FocalPointEntity implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
     private Long id;
+   
     @Column(name = "INSTITUTION_ID", nullable = true)
     private Long institution_id;
+   
     @Column(name = "NAME", nullable = true)
     private String name;
+   
     @Column(name = "POSITION", nullable = false)
     private String position;
+   
     @Column(name = "EMAIL", nullable = false)
     private String email;
+    
     @Column(name = "PHONE", nullable = false)
     private String phone;
+   
     @Column(name = "START_DATE", nullable = false)
     private java.time.LocalDate start_date;
+   
     @Column(name = "END_DATE", nullable = false)
     private java.time.LocalDate end_date;
+   
     @Column(name = "ACTIVE", nullable = true)
     private Boolean active;
 

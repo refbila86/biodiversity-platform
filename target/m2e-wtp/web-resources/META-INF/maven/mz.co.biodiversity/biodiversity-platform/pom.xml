@@ -42,6 +42,8 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
+		<!-- Traz o PrimeFaces (Jakarta) e o Mojarra; versão gerida pelo BOM do
+		JoinFaces -->
 		<dependency>
 			<groupId>org.joinfaces</groupId>
 			<artifactId>primefaces-spring-boot-starter</artifactId>
