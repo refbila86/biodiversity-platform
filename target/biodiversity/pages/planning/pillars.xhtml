@@ -381,13 +381,13 @@
 						<div class="table-footer-actions">
 							<p:commandButton value="Associar Indicador de Impacto"
 								icon="pi pi-chart-line" styleClass="ui-button-success"
-								disabled="#{pillarBean.selectedPillar == null or pillarBean.selectedPillar.id == null}"
+								disabled="#{pillarBean.selected == null or pillarBean.selected.id == null}"
 								action="#{pillarBean.goToImpactIndicators}" ajax="false" />
 
 							<p:commandButton value="Incluir Objetivos Específicos"
 								icon="pi pi-list"
 								styleClass="ui-button-success ui-button-outlined"
-								disabled="#{pillarBean.selectedPillar == null or pillarBean.selectedPillar.id == null}"
+								disabled="#{pillarBean.selected == null or pillarBean.selected.id == null}"
 								action="#{pillarBean.goToSpecificObjectives}" ajax="false" />
 						</div>
 					</h:panelGroup>

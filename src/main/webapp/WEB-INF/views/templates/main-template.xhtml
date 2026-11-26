@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="pt"
+<html xmlns="http://www.w3.org/1999/xhtml"
+	lang="#{empty localeBean.language ? 'pt' : localeBean.language}"
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui">
 
@@ -7,6 +8,7 @@
 	<f:facet name="first">
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#14532d" />
 	</f:facet>
 
 	<title><ui:insert name="title">Início</ui:insert> · Plataforma
@@ -21,16 +23,20 @@
 <h:body>
 	<f:view locale="#{localeBean.resolve(param.lang)}">
 
+		<!-- Acessibilidade: saltar directamente para o conteúdo -->
+		<a class="skip-link" href="#main-content">Saltar para o conteúdo</a>
+
 		<!-- Mensagens globais: keepAlive mantém-nas após redirect (nova página / editar) -->
 		<p:growl id="growl" showDetail="true" life="4000" keepAlive="true" />
 
 		<!-- Diálogo global usado por todos os <p:confirm> -->
 		<h:form id="confirmForm">
 			<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
-				responsive="true" width="380">
-				<p:commandButton value="Cancelar" type="button"
+				responsive="true" width="380" header="Confirmação"
+				closeOnEscape="true">
+				<p:commandButton value="Cancelar" type="button" icon="pi pi-times"
 					styleClass="ui-confirmdialog-no ui-button-flat" />
-				<p:commandButton value="Confirmar" type="button"
+				<p:commandButton value="Confirmar" type="button" icon="pi pi-check"
 					styleClass="ui-confirmdialog-yes ui-button-danger" />
 			</p:confirmDialog>
 		</h:form>
@@ -43,7 +49,7 @@
 
 				<ui:include src="/WEB-INF/views/templates/header.xhtml" />
 
-				<main class="page-content">
+				<main id="main-content" class="page-content" tabindex="-1">
 					<ui:insert name="content" />
 				</main>
 

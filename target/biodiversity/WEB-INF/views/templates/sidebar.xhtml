@@ -221,7 +221,7 @@
 	border-top: 1px solid rgba(255, 255, 255, .18);
 }
 
-.sidebar.sb a.sb-logout {
+.sidebar.sb .sb-logout {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -234,7 +234,7 @@
 	transition: background .15s;
 }
 
-.sidebar.sb a.sb-logout:hover {
+.sidebar.sb .sb-logout:hover {
 	background: rgba(239, 68, 68, .18);
 	color: #fff;
 }
@@ -265,6 +265,82 @@
 .sidebar.sb a.sb-sub-nested {
 	padding: 7px 10px;
 	font-size: 13px;
+}
+
+/* ---------- Melhorias ---------- */
+.sb-label {
+	color: rgba(255, 255, 255, .62);
+	text-transform: uppercase;
+	font-size: 11px;
+}
+
+.sidebar.sb .sb-logout {
+	width: 100%;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	text-align: left;
+}
+
+.sidebar.sb .sb-logout .pi {
+	font-size: 18px;
+}
+
+.sidebar.sb .sb-logout:focus-visible {
+	outline: 2px solid #fca5a5;
+	outline-offset: 1px;
+}
+
+/* Grupo que contém a página activa fica destacado */
+.sb-group:has(a.sb-link.active)>.sb-summary {
+	background: rgba(255, 255, 255, .09);
+}
+
+.sb-group:has(a.sb-link.active)>.sb-summary .sb-ico {
+	box-shadow: 0 0 0 2px rgba(255, 255, 255, .55);
+}
+
+/* Sub-link activo: barra lateral em vez de bloco branco */
+.sidebar.sb a.sb-link.sb-sub.active {
+	background: rgba(255, 255, 255, .16);
+	color: #fff;
+	box-shadow: inset 3px 0 0 #86efac;
+}
+
+.sidebar.sb a.sb-link.sb-sub:hover {
+	transform: translateX(2px);
+}
+
+.sidebar.sb a.sb-link {
+	transition: background .15s, color .15s, transform .15s;
+}
+
+/* Abertura suave dos grupos */
+.sb-group[open]>.sb-sub-list {
+	animation: sb-open .2s ease;
+}
+
+@
+keyframes sb-open {from { opacity:0;
+	transform: translateY(-4px);
+}
+
+to {
+	opacity: 1;
+	transform: none;
+}
+
+}
+@media ( prefers-reduced-motion : reduce) {
+	.sb-group[open]>.sb-sub-list {
+		animation: none;
+	}
+	.sidebar.sb a.sb-link.sb-sub:hover {
+		transform: none;
+	}
 }
 /*]]>*/
 </style>
@@ -391,13 +467,13 @@
 						<div class="sb-sub-list sb-sub-list-nested">
 							<h:link outcome="/pages/indicators/impact-indicator"
 								value="Indicadores de Impacto"
-								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/impact-indicator') or view.viewId.contains('/indicators/impact-indicator') ? 'active' : ''}" />
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/impact-indicator') ? 'active' : ''}" />
 							<h:link outcome="/pages/indicators/result-indicator"
 								value="Indicadores de Resultado"
-								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/result-indicator') or view.viewId.contains('/indicators/result-indicator') ? 'active' : ''}" />
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/result-indicator') ? 'active' : ''}" />
 							<h:link outcome="/pages/indicators/product-indicator"
 								value="Indicadores de Produto"
-								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/product-indicator') or view.viewId.contains('/indicators/product-indicator') ? 'active' : ''}" />
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/product-indicator') ? 'active' : ''}" />
 							<h:link outcome="/pages/indicators/indicator-values"
 								value="Valores dos Indicadores"
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/indicator-values') ? 'active' : ''}" />
@@ -446,9 +522,9 @@
 		<div class="sb-footer">
 			<form method="post" action="#{request.contextPath}/logout"
 				style="margin: 0;">
-				<button type="submit" class="sb-logout"
-					style="width: 100%; background: transparent; border: none; cursor: pointer; font: inherit;">
-					<i class="pi pi-sign-out" style="font-size: 18px;"></i> <span>Terminar
+				<input type="hidden" name="_csrf" value="#{_csrf.token}" />
+				<button type="submit" class="sb-logout">
+					<i class="pi pi-sign-out" aria-hidden="true"></i> <span>Terminar
 						sessão</span>
 				</button>
 			</form>
@@ -457,8 +533,18 @@
 		<script type="text/javascript">
 //<![CDATA[
 (function () {
+	var KEY = 'sb-open-groups';
+	var groups = document.querySelectorAll('.sidebar.sb details');
+	var saved = [];
+	try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { saved = []; }
+
+	// Restaura os grupos que o utilizador deixou abertos
+	groups.forEach(function (d, i) {
+		if (saved.indexOf(i) !== -1) { d.open = true; }
+	});
+
 	// Abre TODOS os <details> ancestrais da página actual
-	// (ex: Estratégia e Indicadores + Indicadores)
+	var active = document.querySelector('.sidebar.sb a.sb-link.active');
 	document.querySelectorAll('.sidebar.sb a.sb-link.active').forEach(function (a) {
 		var d = a.closest('details');
 		while (d) {
@@ -466,6 +552,19 @@
 			d = d.parentElement ? d.parentElement.closest('details') : null;
 		}
 	});
+
+	// Guarda o estado ao abrir/fechar (depois da restauração inicial)
+	setTimeout(function () {
+		groups.forEach(function (d) {
+			d.addEventListener('toggle', function () {
+				var open = [];
+				groups.forEach(function (g, i) { if (g.open) { open.push(i); } });
+				try { localStorage.setItem(KEY, JSON.stringify(open)); } catch (e) {}
+			});
+		});
+	}, 50);
+
+	if (active && active.scrollIntoView) { active.scrollIntoView({ block: 'nearest' }); }
 })();
 //]]>
 		</script>

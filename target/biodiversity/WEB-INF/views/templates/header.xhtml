@@ -3,6 +3,27 @@
 	xmlns:f="jakarta.faces.core">
 
 	<style type="text/css">
+/*<![CDATA[*/
+/* ---------- Acessibilidade ---------- */
+.skip-link {
+	position: absolute;
+	left: 12px;
+	top: -60px;
+	z-index: 2000;
+	padding: 10px 16px;
+	border-radius: 10px;
+	background: #14532d;
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+	transition: top .15s;
+}
+
+.skip-link:focus {
+	top: 12px;
+}
+
+/* ---------- Idioma ---------- */
 .lang-switch {
 	display: inline-flex;
 	gap: 2px;
@@ -38,54 +59,98 @@
 	outline: 2px solid #16a34a;
 	outline-offset: 2px;
 }
+
+/* ---------- Botões da barra ---------- */
+.topbar .notification-button, .topbar .logout-btn {
+	cursor: pointer;
+	transition: background .15s, color .15s, transform .15s;
+}
+
+.topbar .notification-button:hover {
+	background: #e5e7eb;
+	transform: translateY(-1px);
+}
+
+.topbar .logout-btn:hover {
+	background: #fee2e2;
+	color: #b91c1c;
+	transform: translateY(-1px);
+}
+
+.topbar .notification-button:focus-visible, .topbar .logout-btn:focus-visible
+	{
+	outline: 2px solid #16a34a;
+	outline-offset: 2px;
+}
+
+.topbar .user-avatar {
+	box-shadow: 0 0 0 2px #fff, 0 0 0 4px #bbf7d0;
+}
+
+/* ---------- Responsivo ---------- */
+@media ( max-width : 760px) {
+	.topbar .user-information {
+		display: none;
+	}
+	.topbar .topbar-title span {
+		display: none;
+	}
+}
+
+@media ( prefers-reduced-motion : reduce) {
+	.skip-link, .lang-switch a.lang-btn, .topbar .notification-button,
+		.topbar .logout-btn {
+		transition: none;
+	}
+}
+/*]]>*/
 </style>
 
-	<!-- Aplica o idioma escolhido a toda a página -->
-	<f:view locale="#{localeBean.resolve(param.lang)}">
+	<!-- O idioma já é aplicado pelo f:view do main-template -->
+	<header class="topbar" role="banner">
 
-		<header class="topbar">
+		<div class="topbar-title">
+			<span>#{msg['header.platform']}</span>
+			<h2>#{msg['header.portal']}</h2>
+		</div>
 
-			<div class="topbar-title">
-				<span>#{msg['header.platform']}</span>
-				<h2>#{msg['header.portal']}</h2>
+		<div class="topbar-actions">
+
+			<!-- Idioma -->
+			<div class="lang-switch" role="group" aria-label="Idioma / Language">
+				<a href="?lang=pt" title="Português" lang="pt"
+					aria-current="#{localeBean.language eq 'pt' ? 'true' : 'false'}"
+					class="lang-btn#{localeBean.language eq 'pt' ? ' active' : ''}">PT</a>
+				<a href="?lang=en" title="English" lang="en"
+					aria-current="#{localeBean.language eq 'en' ? 'true' : 'false'}"
+					class="lang-btn#{localeBean.language eq 'en' ? ' active' : ''}">EN</a>
 			</div>
 
-			<div class="topbar-actions">
+			<button type="button" class="notification-button"
+				title="#{msg['header.notifications']}"
+				aria-label="#{msg['header.notifications']}">
+				<i class="pi pi-bell" aria-hidden="true"></i>
+			</button>
 
-				<!-- Idioma -->
-				<div class="lang-switch">
-					<a href="?lang=pt" title="Português" lang="pt"
-						class="lang-btn#{localeBean.language eq 'pt' ? ' active' : ''}">PT</a>
-					<a href="?lang=en" title="English" lang="en"
-						class="lang-btn#{localeBean.language eq 'en' ? ' active' : ''}">EN</a>
+			<!-- Utilizador logado + Logout -->
+			<div class="user-profile">
+				<div class="user-avatar" aria-hidden="true">#{loggedUserBean.initials}</div>
+				<div class="user-information">
+					<strong>#{loggedUserBean.displayName}</strong> <span>#{loggedUserBean.roleLabel}</span>
 				</div>
 
-				<button type="button" class="notification-button"
-					title="#{msg['header.notifications']}">
-					<i class="pi pi-bell"></i>
-				</button>
-
-				<!-- Utilizador logado + Logout -->
-				<div class="user-profile">
-					<div class="user-avatar">#{loggedUserBean.initials}</div>
-					<div class="user-information">
-						<strong>#{loggedUserBean.displayName}</strong>
-						<span>#{loggedUserBean.roleLabel}</span>
-					</div>
-
-					<form method="post" action="#{request.contextPath}/logout"
-						style="margin: 0;">
-						<button type="submit" class="logout-btn"
-							title="#{msg['menu.logout']}">
-							<i class="pi pi-sign-out"></i>
-						</button>
-					</form>
-				</div>
-
+				<form method="post" action="#{request.contextPath}/logout"
+					style="margin: 0;">
+					<input type="hidden" name="_csrf" value="#{_csrf.token}" />
+					<button type="submit" class="logout-btn"
+						title="#{msg['menu.logout']}" aria-label="#{msg['menu.logout']}">
+						<i class="pi pi-sign-out" aria-hidden="true"></i>
+					</button>
+				</form>
 			</div>
 
-		</header>
+		</div>
 
-	</f:view>
+	</header>
 
 </ui:composition>
