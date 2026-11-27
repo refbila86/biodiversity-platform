@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="programId"
+			value="#{programProductIndicatorBean.programId}" />
+		<f:viewAction action="#{programProductIndicatorBean.init}" />
+	</f:metadata>
+
+	<ui:define name="title">Confirmar Indicadores de Produto</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.page-header h1 {
+	margin: 0;
+	font-size: 1.5rem;
+}
+
+.page-header p {
+	margin: 4px 0 0;
+	color: #6b7280;
+}
+
+.pillar-banner {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	border-radius: 10px;
+	padding: 16px 20px;
+	margin-bottom: 16px;
+}
+
+.pillar-banner h2 {
+	margin: 0 0 6px;
+	font-size: 1.2rem;
+	color: #14532d;
+}
+
+.pillar-banner p {
+	margin: 0;
+	color: #374151;
+	line-height: 1.5;
+}
+
+.pillar-banner-warning {
+	background: #fef2f2;
+	border-color: #fecaca;
+}
+
+.pillar-banner-warning p {
+	color: #991b1b;
+}
+
+.status {
+	font-size: .8rem;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #dcfce7;
+	color: #166534;
+	white-space: nowrap;
+}
+
+.status-muted {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.status-pending {
+	background: #fef9c3;
+	color: #854d0e;
+}
+
+.stats-row {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.stat-card {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	padding: 14px 18px;
+	min-width: 160px;
+}
+
+.stat-card span {
+	display: block;
+	font-size: .85rem;
+	color: #6b7280;
+}
+
+.stat-card strong {
+	font-size: 1.4rem;
+}
+
+.panel {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	overflow: hidden;
+}
+
+.panel-title {
+	padding: 12px 16px;
+	border-bottom: 1px solid #e5e7eb;
+	font-weight: 600;
+	display: flex;
+	justify-content: space-between;
+}
+
+.panel-title small {
+	color: #6b7280;
+	font-weight: 400;
+}
+
+.footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	align-items: center;
+	flex-wrap: wrap;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0;
+}
+
+.footer-actions .ui-button {
+	height: 38px;
+	padding: 0 16px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.hint {
+	color: #6b7280;
+	font-size: .9rem;
+	margin: 0;
+}
+
+@media ( max-width : 900px) {
+	.page-header {
+		flex-direction: column;
+	}
+	.stats-row {
+		flex-wrap: wrap;
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<h:form id="form">
+
+			<div class="page-header">
+				<div>
+					<h1>Confirmar Indicadores de Produto</h1>
+					<p>Revê os indicadores associados a este programa. Podes
+						activar/inactivar ou eliminar antes de confirmar. Nada é gravado
+						até clicares em Confirmar.</p>
+				</div>
+				<p:commandButton value="Voltar aos Programas"
+					icon="pi pi-arrow-left" styleClass="ui-button-flat"
+					action="#{programProductIndicatorBean.closeForm}" ajax="false" />
+			</div>
+
+			<p:growl id="msgs" showDetail="true" life="4000" />
+
+			<h:panelGroup id="pillarBanner" layout="block">
+				<div
+					class="pillar-banner #{programProductIndicatorBean.program == null ? 'pillar-banner-warning' : ''}">
+					<div>
+						<h:panelGroup
+							rendered="#{programProductIndicatorBean.program != null}">
+							<h2>#{programProductIndicatorBean.program.code} -
+								#{programProductIndicatorBean.program.name}</h2>
+							<p>
+								<h:outputText
+									value="#{programProductIndicatorBean.program.generalObjective}"
+									rendered="#{not empty programProductIndicatorBean.program.generalObjective}" />
+								<h:outputText value="Sem objectivo geral definido."
+									rendered="#{empty programProductIndicatorBean.program.generalObjective}"
+									style="font-style: italic;" />
+							</p>
+						</h:panelGroup>
+						<h:panelGroup
+							rendered="#{programProductIndicatorBean.program == null}">
+							<h2>Nenhum programa selecionado</h2>
+							<p>Volta aos Programas, clica numa linha e depois em
+								"Associar Indicador de Produto".</p>
+						</h:panelGroup>
+					</div>
+					<h:panelGroup
+						rendered="#{programProductIndicatorBean.program != null}">
+						<span
+							class="status #{programProductIndicatorBean.program.status == 'ACTIVE' ? '' : 'status-muted'}">
+							#{programProductIndicatorBean.program.status == 'ACTIVE' ?
+							'Activo' : 'Inactivo'} </span>
+					</h:panelGroup>
+				</div>
+			</h:panelGroup>
+
+			<h:panelGroup id="stats" layout="block">
+				<div class="stats-row">
+					<div class="stat-card">
+						<span>Total associados</span> <strong>#{programProductIndicatorBean.associatedCount}</strong>
+					</div>
+					<div class="stat-card">
+						<span>Activos</span> <strong>#{programProductIndicatorBean.activeCount}</strong>
+					</div>
+					<div class="stat-card">
+						<span>Inactivos</span> <strong>#{programProductIndicatorBean.inactiveCount}</strong>
+					</div>
+				</div>
+			</h:panelGroup>
+
+			<div class="panel">
+				<div class="panel-title">
+					<span>Indicadores Associados a este Programa</span> <small>#{programProductIndicatorBean.associatedCount}</small>
+				</div>
+				<p:dataTable id="confirmTable"
+					value="#{programProductIndicatorBean.displayItems}" var="row"
+					rowKey="#{row.productIndicator.id}" paginator="true" rows="10"
+					emptyMessage="Nenhum indicador associado a este programa ainda. Volta e associa pelo menos um.">
+					<p:column headerText="Nome" style="width:28%">
+						<h:outputText value="#{row.productIndicator.name}" />
+					</p:column>
+					<p:column headerText="Descrição">
+						<h:outputText value="#{row.productIndicator.description}" />
+					</p:column>
+					<p:column headerText="Unidade" style="width:13%">
+						<h:outputText
+							value="#{row.productIndicator.measureUnit != null ? row.productIndicator.measureUnit.name : '-'}" />
+					</p:column>
+					<p:column headerText="Ano" style="width:8%">
+						<h:outputText value="#{row.year}" />
+					</p:column>
+					<p:column headerText="Estado" style="width:14%">
+						<h:panelGroup>
+							<span
+								class="status #{row.status == 'ACTIVE' ? '' : 'status-muted'}">
+								<h:outputText
+									value="#{row.status == 'ACTIVE' ? 'Activo' : 'Inactivo'}" />
+							</span>
+							<h:outputText value=" (novo)"
+								style="font-size:.8rem;color:#854d0e;font-weight:600;"
+								rendered="#{row.pending}" />
+						</h:panelGroup>
+					</p:column>
+					<p:column headerText="Acções" style="width:18%">
+						<p:commandButton
+							value="#{row.status == 'ACTIVE' ? 'Inactivar' : 'Activar'}"
+							icon="#{row.status == 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'}"
+							styleClass="ui-button-flat"
+							action="#{programProductIndicatorBean.toggleStatus(row)}"
+							update=":form:confirmTable :form:stats :form:footerActions :form:msgs" />
+						<p:commandButton value="Eliminar" icon="pi pi-trash"
+							styleClass="ui-button-flat ui-button-danger"
+							action="#{programProductIndicatorBean.delete(row)}"
+							update=":form:confirmTable :form:stats :form:footerActions :form:msgs" />
+					</p:column>
+				</p:dataTable>
+			</div>
+
+			<h:panelGroup id="footerActions" layout="block">
+				<div class="footer-actions">
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						styleClass="ui-button-flat"
+						action="#{programProductIndicatorBean.goBackToIndicators}"
+						ajax="false" />
+					<p:commandButton value="Cancelar" icon="pi pi-times"
+						styleClass="ui-button-flat"
+						action="#{programProductIndicatorBean.closeForm}" ajax="false" />
+					<p class="hint">Só ao clicares em Confirmar é que as
+						associações, activações e eliminações são gravadas.</p>
+					<div style="margin-left: auto;">
+						<p:commandButton value="Confirmar" icon="pi pi-check"
+							styleClass="ui-button-success"
+							disabled="#{programProductIndicatorBean.associatedCount == 0}"
+							action="#{programProductIndicatorBean.confirm}" ajax="false" />
+					</div>
+				</div>
+			</h:panelGroup>
+
+		</h:form>
+	</ui:define>
+</ui:composition>

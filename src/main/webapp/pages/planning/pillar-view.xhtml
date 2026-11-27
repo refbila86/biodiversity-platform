@@ -142,10 +142,30 @@
 .objective-item {
 	padding: 10px 16px;
 	border-bottom: 1px solid #f3f4f6;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
 }
 
 .objective-item:last-child {
 	border-bottom: none;
+}
+
+.objective-item .obj-desc {
+	flex: 1;
+}
+
+.objective-item .obj-meta {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.obj-year {
+	font-size: .8rem;
+	color: #6b7280;
 }
 /*]]>*/
 </style>
@@ -154,7 +174,6 @@
 			<div class="page-header">
 				<div>
 					<h1>Visualizar Pilar</h1>
-					<p>Dados do pilar e todas as associações.</p>
 				</div>
 				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
 					styleClass="ui-button-flat" action="#{pillarBean.backFromView}"
@@ -221,22 +240,33 @@
 					<p:column headerText="Unidade" style="width:15%">
                         #{ind.measureUnit != null ? ind.measureUnit.name : '-'}
                     </p:column>
-					<p:column headerText="Ano" style="width:10%">#{ind.year}</p:column>
+					 
 				</p:dataTable>
 			</div>
 
 			<!-- ================= OBJECTIVOS ESPECÍFICOS ================= -->
+			<!-- CORRIGIDO: usa viewSpecificObjectiveItems (entidade completa) -->
+			<!-- em vez de viewSpecificObjectives (só a descrição) -->
 			<div class="view-card">
 				<div class="view-card-title">
-					<span>Objectivos Específicos</span> <small>#{pillarBean.viewSpecificObjectives.size()}</small>
+					<span>Objectivos Específicos</span> <small>#{pillarBean.viewSpecificObjectiveItems.size()}</small>
 				</div>
-				<h:panelGroup rendered="#{empty pillarBean.viewSpecificObjectives}">
+				<h:panelGroup
+					rendered="#{empty pillarBean.viewSpecificObjectiveItems}">
 					<div class="empty">Nenhum objectivo específico registado para
 						este pilar.</div>
 				</h:panelGroup>
-				<ui:repeat value="#{pillarBean.viewSpecificObjectives}" var="obj"
-					rendered="#{not empty pillarBean.viewSpecificObjectives}">
-					<div class="objective-item">#{obj}</div>
+				<ui:repeat value="#{pillarBean.viewSpecificObjectiveItems}"
+					var="obj"
+					rendered="#{not empty pillarBean.viewSpecificObjectiveItems}">
+					<div class="objective-item">
+						<span class="obj-desc">#{obj.description}</span> <span
+							class="obj-meta">  
+							<span
+							class="status #{obj.status == 'ACTIVE' ? '' : 'status-muted'}">
+								#{obj.status == 'ACTIVE' ? 'Activo' : 'Inactivo'} </span>
+						</span>
+					</div>
 				</ui:repeat>
 			</div>
 
@@ -244,11 +274,6 @@
 				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
 					styleClass="ui-button-flat" action="#{pillarBean.backFromView}"
 					ajax="false" />
-				<div style="margin-left: auto;">
-					<p:commandButton value="Editar" icon="pi pi-pencil"
-						action="#{pillarBean.goToEdit(pillarBean.selectedPillar)}"
-						ajax="false" />
-				</div>
 			</div>
 		</h:form>
 	</ui:define>

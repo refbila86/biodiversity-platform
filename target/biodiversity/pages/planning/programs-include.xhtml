@@ -175,6 +175,16 @@
 	margin: 18px 0
 }
 
+.inst-specific-row {
+	display: flex;
+	gap: 10px;
+	align-items: flex-end
+}
+
+.inst-specific-row .inst-field {
+	flex: 1
+}
+
 @media ( max-width :700px) {
 	.inst-hero {
 		flex-direction: column;
@@ -214,11 +224,10 @@
 					<i class="pi pi-columns" /> Pilar e Instituição <span
 						class="inst-step">1ª SESSÃO</span>
 				</h3>
-				<p class="inst-section-sub">Cada programa deve estar associado a
-					um pilar activo e a uma instituição activa.</p>
+				<hr class="inst-divider full" />
 				<h:panelGroup layout="block" styleClass="inst-grid">
 					<div class="inst-field">
-						<p:outputLabel for="f_pillar" value="Pilar *" />
+						<p:outputLabel for="f_pillar" value="Pilar " />
 						<p:selectOneMenu id="f_pillar" required="true"
 							requiredMessage="Selecione o pilar."
 							value="#{programBean.selected.pillar}"
@@ -233,7 +242,7 @@
 					</div>
 
 					<div class="inst-field">
-						<p:outputLabel for="f_institution" value="Instituição *" />
+						<p:outputLabel for="f_institution" value="Unidade Responsavel Pelo Programa " />
 						<p:selectOneMenu id="f_institution" required="true"
 							requiredMessage="Selecione a instituição."
 							value="#{programBean.selected.institution}"
@@ -276,7 +285,7 @@
 					<i class="pi pi-briefcase" /> Dados do Programa <span
 						class="inst-step">2ª SESSÃO</span>
 				</h3>
-				<p class="inst-section-sub">Identificação, período e estado.</p>
+				<p class="inst-section-sub"></p>
 				<h:panelGroup id="fields" layout="block" styleClass="inst-grid">
 					<div class="inst-field">
 						<p:outputLabel for="f_code" value="Código *" />
@@ -319,7 +328,7 @@
 							autoResize="false"
 							placeholder="Ex: Reduzir a perda de biodiversidade nas áreas protegidas"
 							value="#{programBean.selected.generalObjective}" />
-						<div class="inst-hint">Pode ficar vazio — é opcional.</div>
+						<div class="inst-hint"></div>
 						<p:message for="f_generalObjective" />
 					</div>
 

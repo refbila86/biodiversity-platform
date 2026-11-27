@@ -44,4 +44,12 @@ public class InstitutionRepositoryImpl implements InstitutionRepositoryCustom
 	{
 		return em.createNamedQuery("InstitutionEntity.findBySectorId", InstitutionEntity.class).setParameter("sectorId", sectorId).getResultList();
 	}
+
+	@Override
+	public List<InstitutionEntity> findByMainUnitId(Long mainUnitId)
+	{
+		return em.createNamedQuery("InstitutionEntity.findByMainUnitId", InstitutionEntity.class)
+				.setParameter("mainUnitId", mainUnitId)
+				.getResultList();
+	}
 }

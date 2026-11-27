@@ -24,6 +24,7 @@ import jakarta.persistence.Table;
 		@NamedQuery(name = "InstitutionEntity.countAll", query = "SELECT COUNT(e) FROM InstitutionEntity e"),
 		@NamedQuery(name = "InstitutionEntity.findByCode", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit WHERE e.code = :code ORDER BY e.id DESC"),
 		@NamedQuery(name = "InstitutionEntity.findByStatus", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit WHERE e.status = :status ORDER BY e.id DESC"),
+		@NamedQuery(name = "InstitutionEntity.findByMainUnitId", query = "SELECT e FROM InstitutionEntity e WHERE e.mainUnit.id = :mainUnitId ORDER BY e.code ASC"),
 		@NamedQuery(name = "InstitutionEntity.findBySectorId", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit WHERE e.sector_id = :sectorId ORDER BY e.id DESC") })
 public class InstitutionEntity implements Serializable
 {
@@ -33,47 +34,47 @@ public class InstitutionEntity implements Serializable
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ID")
 	private Long id;
-	
+
 	@Column(name = "CODE", nullable = false)
 	private String code;
-	
+
 	@Column(name = "NAME", nullable = true)
 	private String name;
-	
+
 	@Column(name = "ACRONYM", nullable = false)
 	private String acronym;
-	
+
 	@Column(name = "MANDATE", nullable = false)
 	private String mandate;
-	
+
 	@Column(name = "SECTOR_ID", nullable = true)
 	private Long sector_id;
-	
+
 	@Column(name = "ADMINISTRATIVE_LEVEL", nullable = false)
 	private String administrative_level;
-	
+
 	@Column(name = "INSTITUTIONAL_EMAIL", nullable = false)
 	private String institutional_email;
-	
+
 	@Column(name = "PHONE", nullable = false)
 	private String phone;
-	
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "main_unit_id", foreignKey = @ForeignKey(name = "fk_institution_main_unit"))
 	private MainUnitEntity mainUnit;
-	
+
 	@Column(name = "STATUS", nullable = true)
 	private String status;
-	
+
 	@Column(name = "REMARKS", nullable = true)
 	private String remarks;
-	
+
 	@Column(name = "PUBLIC_ENTITY", nullable = true)
 	private Boolean public_entity;
 
 	@Column(name = "CREATED_AT", nullable = true)
 	private java.time.OffsetDateTime created_at;
-	
+
 	@Column(name = "UPDATED_AT", nullable = true)
 	private java.time.OffsetDateTime updated_at;
 

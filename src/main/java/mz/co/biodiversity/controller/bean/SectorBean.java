@@ -75,13 +75,6 @@ public class SectorBean implements Serializable
 		return getTotalCount() - getActiveCount();
 	}
 
-	// ---------- Acções ----------
-	public void prepareNew()
-	{
-		selected = new SectorEntity();
-		selected.setActive(true);
-	}
-
 	public void prepareEdit(SectorEntity item)
 	{
 		// edita uma cópia: se cancelar, a tabela não fica alterada

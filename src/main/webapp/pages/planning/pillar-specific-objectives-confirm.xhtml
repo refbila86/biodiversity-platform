@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="pillarId"
+			value="#{pillarSpecificObjectiveBean.pillarId}" />
+		<f:viewAction action="#{pillarSpecificObjectiveBean.initByPillar}" />
+	</f:metadata>
+
+	<ui:define name="title">Objectivos Específicos do Pilar</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+			<h:form id="pageForm">
+
+				<div class="page-heading">
+					<div>
+						<h1>Objectivos Específicos</h1>
+						<p>
+							Pilar: <b>#{pillarSpecificObjectiveBean.pillar.code} -
+								#{pillarSpecificObjectiveBean.pillar.description}</b> <br />
+							<h:outputText
+								value="Objectivo Geral: #{pillarSpecificObjectiveBean.pillar.generalObjective}"
+								rendered="#{pillarSpecificObjectiveBean.pillar.generalObjective != null and pillarSpecificObjectiveBean.pillar.generalObjective != ''}" />
+						</p>
+					</div>
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						styleClass="ui-button-flat"
+						action="#{pillarSpecificObjectiveBean.goBackToObjectives}"
+						ajax="false" />
+				</div>
+
+				<h:panelGroup id="stats" layout="block">
+					<div class="statistics-grid">
+						<div class="stat-card is-blue">
+							<div>
+								<span>Total</span>
+								<h2>#{pillarSpecificObjectiveBean.totalCount}</h2>
+							</div>
+						</div>
+						<div class="stat-card">
+							<div>
+								<span>Activos</span>
+								<h2>#{pillarSpecificObjectiveBean.activeCount}</h2>
+							</div>
+						</div>
+						<div class="stat-card is-gray">
+							<div>
+								<span>Inactivos</span>
+								<h2>#{pillarSpecificObjectiveBean.inactiveCount}</h2>
+							</div>
+						</div>
+					</div>
+				</h:panelGroup>
+
+				<div class="content-card">
+					<h3 style="margin: 0 0 8px">Confirmar Objectivos Específicos —
+						Ano #{pillarSpecificObjectiveBean.currentYear}</h3>
+					<p style="margin: 0; color: var(--text-muted)">Revê os
+						objectivos abaixo antes de confirmar. Só ao clicar em Confirmar é
+						que serão gravados.</p>
+				</div>
+
+				<div class="content-card table-card" style="margin-top: 16px">
+					<p:dataTable id="table" var="item"
+						value="#{pillarSpecificObjectiveBean.pendingItems}"
+						rowKey="#{item.description}" paginator="true" rows="5"
+						emptyMessage="Nenhum objectivo específico para confirmar.">
+						<p:column headerText="Descrição">
+							<h:outputText value="#{item.description}" />
+						</p:column>
+						<p:column headerText="Ano" style="width:90px; text-align:center">
+							<h:outputText value="#{item.year}" />
+						</p:column>
+						<p:column headerText="Estado"
+							style="width:120px; text-align:center">
+							<span
+								class="status #{item.status == 'ACTIVE' ? '' : 'status-muted'}">#{item.status
+								== 'ACTIVE' ? 'Activo' : 'Inactivo'}</span>
+						</p:column>
+					</p:dataTable>
+
+					<div class="table-footer-actions">
+						<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+							styleClass="ui-button-flat"
+							action="#{pillarSpecificObjectiveBean.goBackToObjectives}"
+							ajax="false" />
+						<p:commandButton value="Confirmar" icon="pi pi-check"
+							iconPos="right" styleClass="ui-button-success"
+							disabled="#{empty pillarSpecificObjectiveBean.pendingItems}"
+							action="#{pillarSpecificObjectiveBean.confirm}" ajax="false" />
+					</div>
+				</div>
+
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

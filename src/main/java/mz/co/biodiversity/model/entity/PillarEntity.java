@@ -7,7 +7,6 @@ import java.time.OffsetDateTime;
 @NamedQueries(
 { @NamedQuery(name = "PillarEntity.findAll", query = "SELECT e FROM PillarEntity e ORDER BY e.id DESC"),
 		@NamedQuery(name = "PillarEntity.findById", query = "SELECT e FROM PillarEntity e WHERE e.id = :id"),
-		@NamedQuery(name = "PillarEntity.countAll", query = "SELECT COUNT(e) FROM PillarEntity e"),
 		@NamedQuery(name = "PillarEntity.findByCode", query = "SELECT e FROM PillarEntity e WHERE e.code = :code ORDER BY e.id DESC"),
 		@NamedQuery(name = "PillarEntity.findByStatus", query = "SELECT e FROM PillarEntity e WHERE e.status = :status ORDER BY e.id DESC"),
 		@NamedQuery(name = "PillarEntity.findByDescription", query = "SELECT e FROM PillarEntity e WHERE LOWER(e.description) LIKE LOWER(CONCAT('%', :description, '%')) ORDER BY e.id DESC") })

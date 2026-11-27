@@ -201,12 +201,6 @@
 					<p>Gestão dos sectores utilizados na classificação das
 						instituições.</p>
 				</div>
-				<h:form id="headerForm">
-					<p:commandButton value="Novo sector" icon="pi pi-plus"
-						styleClass="primary-button" process="@this" resetValues="true"
-						actionListener="#{sectorBean.prepareNew}" update=":editDlg"
-						oncomplete="PF('editDlg').show()" />
-				</h:form>
 			</div>
 
 			<!-- INDICADORES -->
@@ -281,6 +275,11 @@
 								rendered="#{not empty item.name and not empty item.description}">
 								<div class="cell-sub">#{item.description}</div>
 							</h:panelGroup>
+						</p:column>
+
+						<p:column headerText="Acronimo" sortBy="#{item.acronym}"
+							filterBy="#{item.acronym}" filterMatchMode="contains">
+							<div class="cell-main">#{item.acronym}</div>
 						</p:column>
 
 						<p:column headerText="Estado" sortBy="#{item.active}"

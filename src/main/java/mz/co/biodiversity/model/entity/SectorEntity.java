@@ -33,6 +33,9 @@ public class SectorEntity implements Serializable
 	@Column(name = "NAME", nullable = true)
 	private String name;
 	
+	@Column(name = "ACRONYM", nullable = true)
+	private String acronym;
+	
 	@Column(name = "DESCRIPTION", nullable = false)
 	private String description;
 	
@@ -100,5 +103,15 @@ public class SectorEntity implements Serializable
 	public void setCreated_at(java.time.OffsetDateTime created_at)
 	{
 		this.created_at = created_at;
+	}
+
+	public String getAcronym()
+	{
+		return acronym;
+	}
+
+	public void setAcronym(String acronym)
+	{
+		this.acronym = acronym;
 	}
 }

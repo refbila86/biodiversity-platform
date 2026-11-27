@@ -47,4 +47,11 @@ public class InstitutionServiceImpl implements IInstitutionService
 	{
 		repository.deleteById(id);
 	}
+
+	@Override
+	public List<InstitutionEntity> findByMainUnitId(Long mainUnitId)
+	{
+		// TODO Auto-generated method stub
+		return repository.findByMainUnitId(mainUnitId);
+	}
 }

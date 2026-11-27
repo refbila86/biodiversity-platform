@@ -14,4 +14,6 @@ public interface InstitutionRepositoryCustom
 	List<InstitutionEntity> findByStatus(String status);
 
 	List<InstitutionEntity> findBySectorId(Long sectorId);
+	
+	List<InstitutionEntity> findByMainUnitId(Long mainUnitId);
 }

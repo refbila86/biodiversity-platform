@@ -177,6 +177,14 @@
 .inst-page .selected-hint b {
 	color: #0b3d2e;
 }
+
+.inst-page .objective-cell {
+	display: block;
+	max-width: 260px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
 </style>
 	</ui:define>
 
@@ -269,15 +277,7 @@
 								<div class="cell-sub">#{item.description}</div>
 							</h:panelGroup>
 						</p:column>
-						<p:column headerText="Pilar" sortBy="#{item.pillar.description}"
-							filterBy="#{item.pillar.description}" filterMatchMode="contains"
-							style="width:180px">
-							<h:outputText
-								value="#{item.pillar.code} - #{item.pillar.description}"
-								rendered="#{item.pillar != null}" />
-							<h:outputText value="—" rendered="#{item.pillar == null}"
-								style="color:#999" />
-						</p:column>
+
 						<p:column headerText="Instituição Responsável"
 							sortBy="#{item.responsibleInstitution.name}"
 							filterBy="#{item.responsibleInstitution.name}"
@@ -292,12 +292,13 @@
 						<p:column headerText="Início" sortBy="#{item.start_date}"
 							style="width:150px">
 							<span class="date-cell"><i class="pi pi-calendar" /> <h:outputText
-									value="#{item.startDateFormatted}" /> </span>
+									value="#{programBean.formatDate(item.start_date)}" /> </span>
 						</p:column>
 						<p:column headerText="Fim" sortBy="#{item.end_date}"
 							style="width:150px">
 							<span class="date-cell"><i class="pi pi-calendar-times" />
-								<h:outputText value="#{item.endDateFormatted}" /> </span>
+								<h:outputText value="#{programBean.formatDate(item.end_date)}" />
+							</span>
 						</p:column>
 						<p:column headerText="Estado" sortBy="#{item.status}"
 							style="width:110px">
@@ -312,7 +313,7 @@
 								<p:button icon="pi pi-eye" title="Visualizar"
 									styleClass="ui-button-flat action-eye"
 									outcome="/pages/planning/programs-view">
-									<f:param name="id" value="#{item.id}" />
+									<f:param name="programId" value="#{item.id}" />
 								</p:button>
 
 								<p:button icon="pi pi-pencil" title="Editar"
@@ -342,7 +343,6 @@
 						</p:column>
 					</p:dataTable>
 
-					<!-- ✅ ESTE BLOCO ESTÁ FORA DA TABELA, POR ISSO APARECE SEMPRE -->
 					<h:panelGroup id="selectedHint" layout="block">
 						<div class="selected-hint">
 							<h:outputText
@@ -358,9 +358,13 @@
 						<div class="table-footer-actions">
 							<p:commandButton value="1 - Associar Indicador de Produto"
 								icon="pi pi-chart-line" styleClass="ui-button-success"
+								ajax="false"
+								disabled="#{programBean.selected == null or programBean.selected.id == null}"
 								action="#{programBean.goToIndicators}" update=":growl" />
 							<p:commandButton value="2 - Incluir Objectivos"
 								icon="pi pi-bullseye" styleClass="ui-button-warning"
+								ajax="false"
+								disabled="#{programBean.selected == null or programBean.selected.id == null}"
 								action="#{programBean.goToObjectives}" update=":growl" />
 						</div>
 					</h:panelGroup>

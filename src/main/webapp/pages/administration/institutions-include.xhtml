@@ -4,16 +4,13 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
-
 	<ui:define name="metadata">
 		<f:metadata>
 			<f:viewParam name="id" value="#{institutionBean.id}" />
 			<f:viewAction action="#{institutionBean.load}" />
 		</f:metadata>
 	</ui:define>
-
 	<ui:define name="title">#{empty institutionBean.selected.id ? 'Nova instituição' : 'Editar instituição'}</ui:define>
-
 	<ui:define name="content">
 		<style>
 .inst-hero {
@@ -189,7 +186,6 @@
 	}
 }
 </style>
-
 		<div class="inst-hero">
 			<div class="inst-hero-icon">
 				<i class="pi pi-building" style="font-size: 42px; color: #0f5c40" />
@@ -208,11 +204,9 @@
 					outcome="/pages/administration/institutions" />
 			</h:form>
 		</div>
-
 		<h:form id="editForm">
 			<p:messages id="msgs" showDetail="true" closable="true" />
-
-			<!-- SESSÃO 1 - TIPO + UNIDADE CENTRAL -->
+			<!-- SESSÃO 1 - TIPO + UNIDADE CENTRAL + ASSOCIADAS -->
 			<div class="inst-card inst-card-first">
 				<h3 class="inst-section-title">
 					<i class="pi pi-sitemap" /> Tipo e Unidade Central <span
@@ -221,7 +215,6 @@
 				<p class="inst-section-sub">Primeiro escolhe o tipo de entidade.
 					Só se for pública é que escolhes a unidade central.</p>
 				<h:panelGroup layout="block" styleClass="inst-grid">
-					<!-- 1º - TIPO DE ENTIDADE - SÓ 1x -->
 					<div class="inst-field">
 						<p:outputLabel for="f_public_entity" value="Entidade pública *" />
 						<p:selectOneMenu id="f_public_entity" required="true"
@@ -232,11 +225,10 @@
 							<f:selectItem itemLabel="Sim" itemValue="true" />
 							<f:selectItem itemLabel="Não" itemValue="false" />
 							<p:ajax listener="#{institutionBean.onPublicEntityChange}"
-								process="@this" update="mainUnitWrapper motherPreview" />
+								process="@this"
+								update="mainUnitWrapper motherPreview associatedWrapper" />
 						</p:selectOneMenu>
 					</div>
-
-					<!-- 2º - UNIDADE CENTRAL - SÓ 1x -->
 					<h:panelGroup id="mainUnitWrapper" layout="block"
 						styleClass="inst-field #{institutionBean.selected.public_entity != true ? 'disabled' : ''}">
 						<p:outputLabel for="f_main_unit"
@@ -251,18 +243,18 @@
 								itemValue="#{null}" noSelectionOption="true" />
 							<f:selectItems value="#{institutionBean.mainUnits}" var="mu"
 								itemLabel="#{mu.code} - #{mu.description}" itemValue="#{mu}" />
-							<p:ajax process="@this" update="motherPreview" />
+							<p:ajax process="@this"
+								listener="#{institutionBean.onMainUnitChange}"
+								update="motherPreview associatedWrapper :editForm:f_acronym" />
+
 						</p:selectOneMenu>
 						<div class="inst-hint">
 							<h:outputText value="Só para entidades públicas."
 								rendered="#{institutionBean.selected.public_entity != true}" />
-							<h:outputText
-								value="Ex: 58A000141 - 【entity-MINISTERIO DA SAUDE¦canonical_name=Ministério da Saúde】"
+							<h:outputText value="Ex: 58A000141 - MINISTÉRIO DA SAÚDE"
 								rendered="#{institutionBean.selected.public_entity == true}" />
 						</div>
 					</h:panelGroup>
-
-					<!-- PREVIEW - SÓ 1x -->
 					<div class="inst-field full">
 						<h:panelGroup id="motherPreview">
 							<h:panelGroup
@@ -273,9 +265,30 @@
 							</h:panelGroup>
 						</h:panelGroup>
 					</div>
+					<!-- INSTITUIÇÕES ASSOCIADAS À UNIDADE CENTRAL - SÓ PÚBLICA + COM CENTRAL -->
+					<h:panelGroup id="associatedWrapper" layout="block"
+						styleClass="inst-field full">
+						<h:panelGroup layout="block"
+							rendered="#{institutionBean.selected.public_entity == true and institutionBean.selected.mainUnit != null}">
+							<p:outputLabel for="f_associated"
+								value="Instituições associadas a esta Unidade Central" />
+							<p:selectOneMenu id="f_associated"
+								value="#{institutionBean.selectedAssociatedInstitution}"
+								converter="institutionConverter" filter="true"
+								filterMatchMode="contains">
+								<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
+									noSelectionOption="true" />
+								<f:selectItems value="#{institutionBean.associatedInstitutions}"
+									var="assoc" itemLabel="#{assoc.code} - #{assoc.name}"
+									itemValue="#{assoc}" />
+								<p:ajax process="@this"
+									listener="#{institutionBean.onAssociatedInstitutionChange}"
+									update=":editForm:f_acronym" />
+							</p:selectOneMenu>
+						</h:panelGroup>
+					</h:panelGroup>
 				</h:panelGroup>
 			</div>
-
 			<!-- SESSÃO 2 - DADOS GERAIS + CONTACTO -->
 			<div class="inst-card">
 				<h3 class="inst-section-title">
@@ -293,10 +306,12 @@
 							value="#{institutionBean.selected.code}" />
 					</div>
 					<div class="inst-field">
-						<p:outputLabel for="f_acronym" value="Sigla *" />
-						<p:inputText id="f_acronym" required="true" placeholder="Ex: MTA"
-							requiredMessage="A sigla é obrigatória."
-							value="#{institutionBean.selected.acronym}" />
+						<p:outputLabel for="f_acronym" value="Sigla" />
+						<p:inputText id="f_acronym"
+							value="#{institutionBean.selected.acronym}"
+							placeholder="Preenchimento automático" readonly="true" />
+						<div class="inst-hint">Sigla obtida automaticamente através
+							do código do sector.</div>
 					</div>
 					<div class="inst-field full">
 						<p:outputLabel for="f_name" value="Nome da instituição *" />
@@ -312,9 +327,7 @@
 							placeholder="O que esta instituição faz pela biodiversidade?"
 							value="#{institutionBean.selected.mandate}" />
 					</div>
-
 					<hr class="inst-divider full" />
-
 					<div class="inst-field">
 						<p:outputLabel for="f_institutional_email"
 							value="Email institucional *" />
@@ -330,7 +343,6 @@
 							requiredMessage="O telefone é obrigatório."
 							value="#{institutionBean.selected.phone}" />
 					</div>
-
 					<div class="inst-field">
 						<p:outputLabel for="f_administrative_level"
 							value="Nível administrativo *" />
@@ -360,14 +372,13 @@
 					</div>
 				</h:panelGroup>
 			</div>
-
 			<div class="inst-actions">
 				<p:button value="Cancelar" icon="pi pi-times"
 					styleClass="ui-button-flat"
 					outcome="/pages/administration/institutions" />
 				<p:commandButton value="Guardar instituição" icon="pi pi-check"
 					styleClass="primary-button" process="@form"
-					action="#{institutionBean.save}" update="fields msgs :growl" />
+					action="#{institutionBean.save}" update="@form msgs :growl" />
 			</div>
 		</h:form>
 	</ui:define>

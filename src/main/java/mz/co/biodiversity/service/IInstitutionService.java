@@ -13,4 +13,7 @@ public interface IInstitutionService
 	InstitutionEntity save(InstitutionEntity entity);
 
 	void deleteById(Long id);
+	
+	List<InstitutionEntity> findByMainUnitId(Long mainUnitId);
+
 }
