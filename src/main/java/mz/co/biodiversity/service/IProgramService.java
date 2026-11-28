@@ -13,4 +13,6 @@ public interface IProgramService
 	ProgramEntity save(ProgramEntity entity);
 
 	void deleteById(Long id);
+	
+    public List<ProgramEntity> findOnlyActive();
 }

@@ -175,16 +175,6 @@
 	margin: 18px 0
 }
 
-.inst-specific-row {
-	display: flex;
-	gap: 10px;
-	align-items: flex-end
-}
-
-.inst-specific-row .inst-field {
-	flex: 1
-}
-
 @media ( max-width :700px) {
 	.inst-hero {
 		flex-direction: column;
@@ -218,7 +208,7 @@
 		<h:form id="editForm">
 			<p:messages id="msgs" showDetail="true" closable="true" />
 
-			<!-- SESSÃO 1 - PILAR + INSTITUIÇÃO -->
+			<!-- SESSÃO 1 - PILAR + UNIDADE CENTRAL + INSTITUIÇÃO -->
 			<div class="inst-card inst-card-first">
 				<h3 class="inst-section-title">
 					<i class="pi pi-columns" /> Pilar e Instituição <span
@@ -226,7 +216,8 @@
 				</h3>
 				<hr class="inst-divider full" />
 				<h:panelGroup layout="block" styleClass="inst-grid">
-					<div class="inst-field">
+
+					<div class="inst-field full">
 						<p:outputLabel for="f_pillar" value="Pilar " />
 						<p:selectOneMenu id="f_pillar" required="true"
 							requiredMessage="Selecione o pilar."
@@ -242,7 +233,23 @@
 					</div>
 
 					<div class="inst-field">
-						<p:outputLabel for="f_institution" value="Unidade Responsavel Pelo Programa " />
+						<p:outputLabel for="f_central" value="Unidade Central " />
+						<p:selectOneMenu id="f_central"
+							value="#{programBean.selectedCentralUnitId}" filter="true"
+							filterMatchMode="contains"
+							filterPlaceholder="Pesquisar unidade central...">
+							<f:selectItem itemLabel="Selecione a Unidade Central..."
+								itemValue="#{null}" noSelectionOption="true" />
+							<f:selectItems value="#{programBean.centralUnits}" var="cu"
+								itemLabel="#{cu.code} - #{cu.description}" itemValue="#{cu.id}" />
+							<p:ajax listener="#{programBean.onCentralUnitChange}"
+								process="@this" update="f_institution instPreview" />
+						</p:selectOneMenu>
+					</div>
+
+					<div class="inst-field">
+						<p:outputLabel for="f_institution"
+							value="Unidade Responsável Pelo Programa " />
 						<p:selectOneMenu id="f_institution" required="true"
 							requiredMessage="Selecione a instituição."
 							value="#{programBean.selected.institution}"
@@ -251,7 +258,7 @@
 							filterPlaceholder="Pesquisar instituição...">
 							<f:selectItem itemLabel="Selecione a instituição..."
 								itemValue="#{null}" noSelectionOption="true" />
-							<f:selectItems value="#{programBean.activeInstitutions}"
+							<f:selectItems value="#{programBean.filteredInstitutionss}"
 								var="inst" itemLabel="#{inst.code} - #{inst.name}"
 								itemValue="#{inst}" />
 							<p:ajax process="@this" update="instPreview" />
@@ -328,7 +335,6 @@
 							autoResize="false"
 							placeholder="Ex: Reduzir a perda de biodiversidade nas áreas protegidas"
 							value="#{programBean.selected.generalObjective}" />
-						<div class="inst-hint"></div>
 						<p:message for="f_generalObjective" />
 					</div>
 
@@ -385,7 +391,7 @@
 					styleClass="ui-button-flat" outcome="/pages/planning/programs" />
 				<p:commandButton value="Guardar programa" icon="pi pi-check"
 					styleClass="primary-button" process="@form"
-					action="#{programBean.save}" update="fields msgs :growl" />
+					action="#{programBean.save}" update="@form :growl" />
 			</div>
 		</h:form>
 	</ui:define>

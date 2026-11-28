@@ -17,6 +17,12 @@ public class ProgramRepositoryImpl implements ProgramRepositoryCustom {
         return entityManager.createNamedQuery("ProgramEntity.findAll", ProgramEntity.class)
                 .getResultList();
     }
+    
+    @Override
+    public List<ProgramEntity> findOnlyActive() {
+        return entityManager.createNamedQuery("ProgramEntity.findOnlyActive", ProgramEntity.class)
+                .getResultList();
+    }
 
     @Override
     public long countAll() {

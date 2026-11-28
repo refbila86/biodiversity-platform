@@ -194,6 +194,7 @@ mz/co/biodiversity/repository/impl/ActionTargetRepositoryImpl.class
 mz/co/biodiversity/repository/impl/ProgramRepositoryImpl.class
 mz/co/biodiversity/repository/impl/ImportBatchRepositoryImpl.class
 mz/co/biodiversity/model/entity/FocalPointEntity.class
+mz/co/biodiversity/controller/converter/ProgramConverter.class
 mz/co/biodiversity/repository/ActionExecutionRepositoryCustom.class
 mz/co/biodiversity/service/IStrategicInstrumentService.class
 mz/co/biodiversity/controller/bean/RoleBean.class

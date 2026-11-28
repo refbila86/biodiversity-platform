@@ -43,11 +43,8 @@ public class ProgramBean implements Serializable
 	private String newSpecificObjective;
 	private List<String> pendingSpecificObjectives = new ArrayList<>();
 
-	// NOVA ABORDAGEM - Unidade Central / Entidade Pública vs Privada
-	private String institutionType = "PUBLIC"; // PUBLIC ou PRIVATE
+	// Unidade Central (filtro das instituições)
 	private Long selectedCentralUnitId;
-	private String customInstitutionCode;
-	private String customInstitutionDescription;
 
 	// VIEW
 	private Long viewProgramId;
@@ -71,13 +68,10 @@ public class ProgramBean implements Serializable
 	}
 
 	// ------------------------------------------------------------------
-	// NOVA ABORDAGEM - Unidade Central
+	// Unidade Central
 	// ------------------------------------------------------------------
 
-	/**
-	 * Opção da combo de Unidade Central, montada a partir das próprias
-	 * instituições.
-	 */
+	/** Opção da combo de Unidade Central, montada a partir das instituições. */
 	public static class CentralUnitOption implements Serializable
 	{
 		private static final long serialVersionUID = 1L;
@@ -130,15 +124,9 @@ public class ProgramBean implements Serializable
 		return new ArrayList<>(map.values());
 	}
 
-	/**
-	 * Pública: só as instituições que têm a Unidade Central seleccionada. Privada:
-	 * lista vazia, o user digita código + descrição. Sem Unidade Central
-	 * seleccionada: lista vazia.
-	 */
+	/** Instituições activas que pertencem à Unidade Central seleccionada. */
 	public List<InstitutionEntity> getFilteredInstitutionss()
 	{
-		if (!"PUBLIC".equals(institutionType))
-			return new ArrayList<>();
 		if (selectedCentralUnitId == null)
 			return new ArrayList<>();
 		List<InstitutionEntity> result = new ArrayList<>();
@@ -157,18 +145,6 @@ public class ProgramBean implements Serializable
 	public List<InstitutionEntity> getFilteredInstitutions()
 	{
 		return getActiveInstitutions();
-	}
-
-	public void onInstitutionTypeChange()
-	{
-		selectedCentralUnitId = null;
-		customInstitutionCode = null;
-		customInstitutionDescription = null;
-		if (selected != null)
-		{
-			selected.setInstitution(null);
-			selected.setResponsibleInstitution(null);
-		}
 	}
 
 	public void onCentralUnitChange()
@@ -196,34 +172,7 @@ public class ProgramBean implements Serializable
 		central = getObject(inst, "getMain_unit");
 		if (central != null)
 			return central;
-		central = getObject(inst, "getUnidadeCentral");
-		if (central != null)
-			return central;
-		return null;
-	}
-
-	/**
-	 * Vai buscar o flag público/privado da instituição, sem assumir o nome do
-	 * getter.
-	 */
-	private Boolean readPublicFlag(InstitutionEntity inst)
-	{
-		if (inst == null)
-			return null;
-		Boolean v = readBoolean(inst, "isPublicEntity");
-		if (v != null)
-			return v;
-		v = readBoolean(inst, "getPublicEntity");
-		if (v != null)
-			return v;
-		v = readBoolean(inst, "isPublic");
-		if (v != null)
-			return v;
-		v = readBoolean(inst, "getIsPublic");
-		if (v != null)
-			return v;
-		v = readBoolean(inst, "getPublic");
-		return v;
+		return getObject(inst, "getUnidadeCentral");
 	}
 
 	private Object getObject(Object obj, String getter)
@@ -251,50 +200,29 @@ public class ProgramBean implements Serializable
 		}
 	}
 
-	private Boolean readBoolean(Object obj, String getter)
+	private String readString(Object obj, String getter)
 	{
 		try
 		{
 			Object v = obj.getClass().getMethod(getter).invoke(obj);
-			if (v instanceof Boolean)
-				return (Boolean) v;
-			return null;
+			if (v == null)
+				return null;
+			String s = String.valueOf(v).trim();
+			return s.isEmpty() ? null : s;
 		} catch (Exception e)
 		{
 			return null;
 		}
 	}
 
-	private boolean setStringField(Object obj, String setter, String value)
+	private String firstNonBlank(String... values)
 	{
-		try
+		for (String v : values)
 		{
-			obj.getClass().getMethod(setter, String.class).invoke(obj, value);
-			return true;
-		} catch (Exception e)
-		{
-			return false;
+			if (v != null && !v.isBlank())
+				return v;
 		}
-	}
-
-	private InstitutionEntity currentInstitution()
-	{
-		if (selected == null)
-			return null;
-		InstitutionEntity inst = selected.getResponsibleInstitution();
-		if (inst == null)
-			inst = selected.getInstitution();
-		return inst;
-	}
-
-	public String getInstitutionType()
-	{
-		return institutionType;
-	}
-
-	public void setInstitutionType(String institutionType)
-	{
-		this.institutionType = institutionType;
+		return null;
 	}
 
 	public Long getSelectedCentralUnitId()
@@ -305,26 +233,6 @@ public class ProgramBean implements Serializable
 	public void setSelectedCentralUnitId(Long selectedCentralUnitId)
 	{
 		this.selectedCentralUnitId = selectedCentralUnitId;
-	}
-
-	public String getCustomInstitutionCode()
-	{
-		return customInstitutionCode;
-	}
-
-	public void setCustomInstitutionCode(String customInstitutionCode)
-	{
-		this.customInstitutionCode = customInstitutionCode;
-	}
-
-	public String getCustomInstitutionDescription()
-	{
-		return customInstitutionDescription;
-	}
-
-	public void setCustomInstitutionDescription(String customInstitutionDescription)
-	{
-		this.customInstitutionDescription = customInstitutionDescription;
 	}
 
 	// ------------------------------------------------------------------
@@ -425,12 +333,7 @@ public class ProgramBean implements Serializable
 		if (inst == null)
 			inst = selected.getInstitution();
 		if (inst == null)
-		{
-			// Privada digitada, ainda sem instituição persistida
-			if ("PRIVATE".equals(institutionType) && customInstitutionCode != null && !customInstitutionCode.isBlank())
-				return customInstitutionCode + " - " + (customInstitutionDescription != null ? customInstitutionDescription : "");
 			return "—";
-		}
 		try
 		{
 			inst = (InstitutionEntity) org.hibernate.Hibernate.unproxy(inst);
@@ -449,31 +352,6 @@ public class ProgramBean implements Serializable
 		{
 			return "—";
 		}
-	}
-
-	private String readString(Object obj, String getter)
-	{
-		try
-		{
-			Object v = obj.getClass().getMethod(getter).invoke(obj);
-			if (v == null)
-				return null;
-			String s = String.valueOf(v).trim();
-			return s.isEmpty() ? null : s;
-		} catch (Exception e)
-		{
-			return null;
-		}
-	}
-
-	private String firstNonBlank(String... values)
-	{
-		for (String v : values)
-		{
-			if (v != null && !v.isBlank())
-				return v;
-		}
-		return null;
 	}
 
 	public List<ProgramEntity> getItems()
@@ -510,15 +388,13 @@ public class ProgramBean implements Serializable
 
 		pendingSpecificObjectives = new ArrayList<>();
 		newSpecificObjective = null;
-
-		// NOVA ABORDAGEM - repõe o estado ao abrir novo / editar
-		institutionType = "PUBLIC";
 		selectedCentralUnitId = null;
-		customInstitutionCode = null;
-		customInstitutionDescription = null;
+
 		if (selected != null && selected.getId() != null)
 		{
-			InstitutionEntity inst = currentInstitution();
+			InstitutionEntity inst = selected.getInstitution();
+			if (inst == null)
+				inst = selected.getResponsibleInstitution();
 			if (inst != null)
 			{
 				try
@@ -530,21 +406,13 @@ public class ProgramBean implements Serializable
 				{
 					// mantém a instância que veio no programa
 				}
-				Boolean isPublic = readPublicFlag(inst);
-				if (Boolean.FALSE.equals(isPublic))
-				{
-					// Veio uma privada: mostra os campos digitáveis
-					institutionType = "PRIVATE";
-					customInstitutionCode = readString(inst, "getCode");
-					customInstitutionDescription = firstNonBlank(readString(inst, "getDescription"), readString(inst, "getName"));
-				} else
-				{
-					// Pública: pré-selecciona a Unidade Central dela
-					institutionType = "PUBLIC";
-					Object central = getCentralUnitOf(inst);
-					if (central != null)
-						selectedCentralUnitId = readLong(central, "getId");
-				}
+				// pré-selecciona a Unidade Central da instituição
+				Object central = getCentralUnitOf(inst);
+				if (central != null)
+					selectedCentralUnitId = readLong(central, "getId");
+				// garante que a combo de instituição tem valor
+				if (selected.getInstitution() == null)
+					selected.setInstitution(inst);
 			}
 			for (ProgramSpecificObjectiveEntity e : programSpecificObjectiveService.findByProgramId(selected.getId()))
 			{
@@ -571,46 +439,14 @@ public class ProgramBean implements Serializable
 			return null;
 		}
 
-		// NOVA ABORDAGEM - validação por tipo
-		if ("PRIVATE".equals(institutionType))
+		if (selected.getInstitution() == null)
 		{
-			if (customInstitutionCode == null || customInstitutionCode.isBlank())
-			{
-				FacesContext.getCurrentInstance().addMessage(null,
-						new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Digita o código da instituição (entidade privada)."));
-				return null;
-			}
-			if (customInstitutionDescription == null || customInstitutionDescription.isBlank())
-			{
-				FacesContext.getCurrentInstance().addMessage(null,
-						new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Digita a descrição da instituição (entidade privada)."));
-				return null;
-			}
-			// Instituição privada digitada: monta em memória e associa ao programa
-			InstitutionEntity custom = currentInstitution();
-			if (custom == null || custom.getId() != null)
-				custom = new InstitutionEntity();
-			setStringField(custom, "setCode", customInstitutionCode.trim().toUpperCase());
-			if (!setStringField(custom, "setDescription", customInstitutionDescription.trim()))
-				setStringField(custom, "setName", customInstitutionDescription.trim());
-			setStringField(custom, "setName", customInstitutionDescription.trim());
-			setStringField(custom, "setStatus", "ACTIVE");
-			selected.setInstitution(custom);
-			selected.setResponsibleInstitution(custom);
-		} else
-		{
-			if (selectedCentralUnitId == null)
-			{
-				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a Unidade Central."));
-				return null;
-			}
-			if (selected.getInstitution() == null && selected.getResponsibleInstitution() == null)
-			{
-				FacesContext.getCurrentInstance().addMessage(null,
-						new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Cada programa deve estar associado a uma instituição."));
-				return null;
-			}
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Cada programa deve estar associado a uma instituição."));
+			return null;
 		}
+		// mantém as duas colunas sincronizadas
+		selected.setResponsibleInstitution(selected.getInstitution());
 
 		if (selected.getCode() != null)
 		{
@@ -730,23 +566,7 @@ public class ProgramBean implements Serializable
 
 	public String saved()
 	{
-		if (selected.getPillar() == null)
-		{
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Cada programa deve estar associado a um pilar."));
-			return null;
-		}
-		if (selected.getInstitution() == null && selected.getResponsibleInstitution() == null)
-		{
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Cada programa deve estar associado a uma instituição."));
-			return null;
-		}
-
-		service.save(selected);
-		saveSpecificObjectives();
-		items = null;
-		return "/pages/planning/programs?faces-redirect=true";
+		return save();
 	}
 
 	public void delete(Long id)

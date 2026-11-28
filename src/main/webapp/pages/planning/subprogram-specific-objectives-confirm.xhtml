@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+	<ui:define name="title">Confirmar Objectivos Específicos</ui:define>
+	<ui:define name="content">
+		<div class="inst-page">
+			<div class="page-heading">
+				<div>
+					<h1>Confirmar Objectivos Específicos</h1>
+					<p>
+						Subprograma: <b>#{subprogramBean.selected.name}</b> — confirma os
+						#{subprogramBean.selectedObjectivesToAdd.size()} objectivo(s)
+						seleccionado(s).
+					</p>
+				</div>
+			</div>
+			<h:form id="confirmForm">
+				<div class="content-card table-card">
+					<p:dataTable var="o"
+						value="#{subprogramBean.selectedObjectivesToAdd}"
+						emptyMessage="Nenhum objectivo seleccionado." reflow="true"
+						style="padding:16px 20px 0;">
+						<p:column headerText="Objectivo">#{o.description}</p:column>
+					</p:dataTable>
+					<div class="dialog-actions" style="padding: 16px 20px;">
+						<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+							styleClass="ui-button-flat" process="@this"
+							action="#{subprogramBean.goToSpecificObjectives}" />
+						<p:commandButton value="Confirmar e Guardar" icon="pi pi-check"
+							process="@form" styleClass="institution-create-button"
+							action="#{subprogramBean.saveSpecificObjectives}"
+							update="@form :growl" />
+					</div>
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

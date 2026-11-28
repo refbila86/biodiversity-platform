@@ -25,6 +25,13 @@ public class ProgramServiceImpl implements IProgramService
 	{
 		return repository.findAllOrdered();
 	}
+	
+	@Override
+	@Transactional(readOnly = true)
+	public List<ProgramEntity> findOnlyActive()
+	{
+		return repository.findOnlyActive();
+	}
 
 	@Override
 	@Transactional(readOnly = true)

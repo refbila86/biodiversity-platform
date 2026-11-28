@@ -35,6 +35,7 @@ public class SubprogramBean implements Serializable
 	private List<SubprogramEntity> items;
 	private List<ProgramEntity> programs;
 	private SubprogramEntity selected;
+	private Long id;
 
 	@PostConstruct
 	public void init()
@@ -45,7 +46,38 @@ public class SubprogramBean implements Serializable
 	public void load()
 	{
 		items = subprogramService.findAll();
-		programs = programService.findAll();
+		programs = programService.findOnlyActive();
+	}
+
+	// ------------------------------------------------------------------
+	// Chamado pelo subprogram-include.xhtml
+	// ------------------------------------------------------------------
+	public String loadSelected()
+	{
+		if (id != null)
+		{
+			selected = subprogramService.findById(id);
+			if (selected == null)
+				selected = new SubprogramEntity();
+		} else
+		{
+			selected = new SubprogramEntity();
+			selected.setActive(true);
+		}
+
+		// ✅ SEMPRE vai buscar os activos — sem cache, senão o inactivado continua a
+		programs = programService.findOnlyActive();
+
+		// ✅ Mas se estás a EDITAR um subprograma cujo programa entretanto foi
+
+		if (selected != null && selected.getProgram() != null && selected.getProgram().getId() != null)
+		{
+			boolean jaEsta = programs.stream().anyMatch(p -> p.getId() != null && p.getId().equals(selected.getProgram().getId()));
+			if (!jaEsta)
+				programs.add(selected.getProgram());
+		}
+
+		return null;
 	}
 
 	public void prepareNew()
@@ -59,18 +91,42 @@ public class SubprogramBean implements Serializable
 		selected = subprogramService.findById(item.getId());
 	}
 
-	public void save()
+	// ------------------------------------------------------------------
+	// SÓ SUBPROGRAMA - sem objectivos, sem indicadores aqui
+	// ------------------------------------------------------------------
+	public String save()
 	{
+		// Validação igual ao ProgramBean
+		if (selected == null || selected.getProgram() == null)
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Cada subprograma deve estar associado a um programa."));
+			return null;
+		}
+
+		if (selected.getCode() != null)
+			selected.setCode(selected.getCode().trim().toUpperCase());
+
+		if (selected.getCode() == null || !selected.getCode().matches("^[A-Z]{3}(0[1-9]|[1-9][0-9])$"))
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro",
+					"Código inválido. Use o formato ###NN: 3 letras maiúsculas + números de 01 a 99. Ex: ABC12"));
+			return null;
+		}
+
 		try
 		{
+			if (selected.getStatus() == null)
+				selected.setStatus("ACTIVE");
+
 			subprogramService.save(selected);
-			load();
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Subprograma guardado com sucesso."));
+			items = null;
+			return "/pages/planning/subprograms?faces-redirect=true";
 		} catch (Exception e)
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Erro ao guardar subprograma: " + e.getMessage()));
-			FacesContext.getCurrentInstance().validationFailed();
+			return null;
 		}
 	}
 
@@ -112,10 +168,13 @@ public class SubprogramBean implements Serializable
 		return date == null ? "—" : date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 	}
 
-	public void onRowDblSelect(SelectEvent<SubprogramEntity> event)
+	public void onRowDblSelect(SelectEvent<SubprogramEntity> event) throws java.io.IOException
 	{
-		// duplo clique abre a view, igual ao programa
-		// se o teu ProgramBean faz redirect, copia a mesma linha
+		SubprogramEntity s = event.getObject();
+		if (s != null && s.getId() != null)
+		{
+			FacesContext.getCurrentInstance().getExternalContext().redirect("subprogram-include.xhtml?id=" + s.getId());
+		}
 	}
 
 	public void toggleStatus(SubprogramEntity item)
@@ -127,13 +186,23 @@ public class SubprogramBean implements Serializable
 
 	public String goToIndicators()
 	{
-		// igual ao ProgramBean.goToIndicators(), só muda o destino
+		if (selected == null || selected.getId() == null)
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um subprograma."));
+			return null;
+		}
 		return "/pages/planning/subprogram-product-indicator?subprogramId=" + selected.getId() + "&faces-redirect=true";
 	}
 
 	public String goToObjectives()
 	{
-		// igual ao ProgramBean.goToObjectives(), só muda o destino
+		if (selected == null || selected.getId() == null)
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um subprograma."));
+			return null;
+		}
 		return "/pages/planning/subprogram-specific-objectives?subprogramId=" + selected.getId() + "&faces-redirect=true";
 	}
 
@@ -170,5 +239,15 @@ public class SubprogramBean implements Serializable
 	public void setSelected(SubprogramEntity selected)
 	{
 		this.selected = selected;
+	}
+
+	public Long getId()
+	{
+		return id;
+	}
+
+	public void setId(Long id)
+	{
+		this.id = id;
 	}
 }

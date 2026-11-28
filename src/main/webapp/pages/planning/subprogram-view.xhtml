@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+	<f:metadata>
+		<f:viewParam name="id" value="#{subprogramBean.selectedId}" />
+		<f:viewAction action="#{subprogramBean.loadSelected}" />
+	</f:metadata>
+	<ui:define name="title">Ver Subprograma</ui:define>
+	<ui:define name="content">
+		<div class="inst-page">
+			<div class="page-heading">
+				<div>
+					<h1>#{subprogramBean.selected.name}</h1>
+					<p>#{subprogramBean.selected.code} —
+						#{subprogramBean.selected.program.name}</p>
+				</div>
+				<h:form>
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						styleClass="ui-button-flat" process="@this"
+						action="#{subprogramBean.goToList}" />
+					<p:commandButton value="Editar" icon="pi pi-pencil"
+						styleClass="institution-create-button" process="@this"
+						action="#{subprogramBean.goToEdit(subprogramBean.selected)}" />
+				</h:form>
+			</div>
+			<div class="content-card" style="padding: 20px; margin-bottom: 16px;">
+				<p>
+					<b>Tipo:</b> #{subprogramBean.selected.subprogramType.label}
+				</p>
+				<p>
+					<b>Descrição:</b> #{subprogramBean.selected.description}
+				</p>
+				<p>
+					<b>Objectivo Geral:</b> #{subprogramBean.selected.generalObjective}
+				</p>
+				<p>
+					<b>Período:</b>
+					<h:outputText value="#{subprogramBean.selected.startDate}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+					—
+					<h:outputText value="#{subprogramBean.selected.endDate}">
+						<f:convertDateTime pattern="dd/MM/yyyy" />
+					</h:outputText>
+				</p>
+				<p>
+					<b>Status:</b> #{subprogramBean.selected.status} | <b>Estado:</b>
+					#{subprogramBean.selected.active ? 'Activo' : 'Inactivo'}
+				</p>
+			</div>
+			<div class="content-card table-card" style="margin-bottom: 16px;">
+				<div class="table-header" style="padding: 16px 20px 0;">
+					<div class="table-heading-left">
+						<span class="table-title">Objectivos Específicos</span><span
+							class="table-count">#{subprogramBean.specificObjectives.size()}
+							registos</span>
+					</div>
+				</div>
+				<p:dataTable var="o" value="#{subprogramBean.specificObjectives}"
+					emptyMessage="Nenhum objectivo específico associado." reflow="true"
+					style="padding:16px 20px 20px;">
+					<p:column headerText="Objectivo">#{o.specificObjective.description}</p:column>
+				</p:dataTable>
+			</div>
+			<div class="content-card table-card">
+				<div class="table-header" style="padding: 16px 20px 0;">
+					<div class="table-heading-left">
+						<span class="table-title">Indicadores de Produto</span><span
+							class="table-count">#{subprogramBean.productIndicators.size()}
+							registos</span>
+					</div>
+				</div>
+				<p:dataTable var="pi" value="#{subprogramBean.productIndicators}"
+					emptyMessage="Nenhum indicador de produto associado." reflow="true"
+					style="padding:16px 20px 20px;">
+					<p:column headerText="Indicador">#{pi.productIndicator.name}</p:column>
+					<p:column headerText="Unidade" style="width:140px">#{pi.productIndicator.measureUnit.name}</p:column>
+				</p:dataTable>
+			</div>
+		</div>
+	</ui:define>
+</ui:composition>
