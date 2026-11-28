@@ -436,8 +436,8 @@ to {
 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/pillars') ? 'active' : ''}" />
 					<h:link outcome="/pages/planning/programs" value="Programas"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/programs') ? 'active' : ''}" />
-					<!-- 					<h:link outcome="/pages/planning/subprograms" value="Subprogramas" -->
-					<!-- 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" /> -->
+					<h:link outcome="/pages/planning/subprograms" value="Subprogramas"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" />
 					<h:link outcome="/pages/planning/projects" value="Projetos"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/projects') ? 'active' : ''}" />
 					<h:link outcome="/pages/planning/actions" value="Ações"
@@ -453,9 +453,9 @@ to {
 						class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
-					<h:link outcome="/pages/strategy/instruments"
+					<h:link outcome="/pages/strategy/strategic-instruments"
 						value="Instrumentos Estratégicos"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/strategy/instruments') ? 'active' : ''}" />
+						styleClass="sb-link sb-sub #{view.viewId.contains('/strategy/strategic-instruments') ? 'active' : ''}" />
 					<h:link outcome="/pages/strategy/targets" value="Metas"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/strategy/targets') ? 'active' : ''}" />
 
@@ -474,9 +474,10 @@ to {
 							<h:link outcome="/pages/indicators/product-indicator"
 								value="Indicadores de Produto"
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/product-indicator') ? 'active' : ''}" />
-							<h:link outcome="/pages/indicators/indicator-values"
-								value="Valores dos Indicadores"
-								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/indicator-values') ? 'active' : ''}" />
+							<h:link outcome="/pages/indicators/priority-indicators"
+								value="Indicadores de Prioridade"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/priority-indicators') ? 'active' : ''}" />
+							
 						</div>
 					</details>
 				</div>

@@ -15,11 +15,11 @@ import jakarta.faces.context.FacesContext;
 import mz.co.biodiversity.model.entity.InstitutionEntity;
 import mz.co.biodiversity.model.entity.PillarEntity;
 import mz.co.biodiversity.model.entity.ProgramEntity;
-import mz.co.biodiversity.model.entity.ProgramProductIndicatorEntity;
+import mz.co.biodiversity.model.entity.ProgramResultIndicatorEntity;
 import mz.co.biodiversity.model.entity.ProgramSpecificObjectiveEntity;
 import mz.co.biodiversity.service.IInstitutionService;
 import mz.co.biodiversity.service.IPillarService;
-import mz.co.biodiversity.service.IProgramProductIndicatorService;
+import mz.co.biodiversity.service.IProgramResultIndicatorService;
 import mz.co.biodiversity.service.IProgramService;
 import mz.co.biodiversity.service.IProgramSpecificObjectiveService;
 
@@ -33,7 +33,7 @@ public class ProgramBean implements Serializable
 	private final IPillarService pillarService;
 	private final IInstitutionService institutionService;
 	private final IProgramSpecificObjectiveService programSpecificObjectiveService;
-	private final IProgramProductIndicatorService programProductIndicatorService;
+	private final IProgramResultIndicatorService programProductIndicatorService;
 
 	private List<ProgramEntity> items;
 
@@ -51,11 +51,11 @@ public class ProgramBean implements Serializable
 
 	// VIEW
 	private Long viewProgramId;
-	private List<ProgramProductIndicatorEntity> viewProductIndicators = new ArrayList<>();
+	private List<ProgramResultIndicatorEntity> viewProductIndicators = new ArrayList<>();
 	private List<ProgramSpecificObjectiveEntity> viewSpecificObjectives = new ArrayList<>();
 
 	public ProgramBean(IProgramService service, IPillarService pillarService, IInstitutionService institutionService,
-			IProgramSpecificObjectiveService programSpecificObjectiveService, IProgramProductIndicatorService programProductIndicatorService)
+			IProgramSpecificObjectiveService programSpecificObjectiveService, IProgramResultIndicatorService programProductIndicatorService)
 	{
 		this.service = service;
 		this.pillarService = pillarService;
@@ -698,7 +698,7 @@ public class ProgramBean implements Serializable
 					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um programa."));
 			return;
 		}
-		FacesContext.getCurrentInstance().getExternalContext().redirect("program-product-indicator.xhtml?programId=" + selected.getId());
+		FacesContext.getCurrentInstance().getExternalContext().redirect("program-result-indicator.xhtml?programId=" + selected.getId());
 	}
 
 	public void goToObjectives() throws java.io.IOException
@@ -854,12 +854,12 @@ public class ProgramBean implements Serializable
 		this.viewProgramId = viewProgramId;
 	}
 
-	public List<ProgramProductIndicatorEntity> getViewProductIndicators()
+	public List<ProgramResultIndicatorEntity> getViewProductIndicators()
 	{
 		return viewProductIndicators;
 	}
 
-	public void setViewProductIndicators(List<ProgramProductIndicatorEntity> viewProductIndicators)
+	public void setViewProductIndicators(List<ProgramResultIndicatorEntity> viewProductIndicators)
 	{
 		this.viewProductIndicators = viewProductIndicators;
 	}

@@ -7,230 +7,344 @@
 
 	<ui:define name="title">Indicadores de Produto</ui:define>
 
-	<ui:define name="content">
-		<style>
-.pi-hero {
-	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%);
-	border-radius: 18px;
-	padding: 22px 26px;
-	color: #fff;
-	display: flex;
-	gap: 20px;
-	align-items: center;
-	margin-bottom: 20px
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
-.pi-hero-icon {
-	background: #fff;
-	border-radius: 16px;
-	width: 88px;
-	height: 88px;
+.inst-page .stat-card {
 	display: flex;
 	align-items: center;
-	justify-content: center
-}
-
-.pi-hero h1 {
-	margin: 0;
-	font-size: 26px
-}
-
-.pi-hero p {
-	margin: 6px 0 0;
-	opacity: .88
-}
-
-.pi-cards {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
 	gap: 16px;
-	margin-bottom: 20px
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
 }
 
-.pi-card {
-	background: #fff;
-	border-radius: 16px;
-	padding: 18px;
-	box-shadow: 0 6px 22px rgba(0, 0, 0, .06)
+.inst-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
 }
 
-.pi-card b {
-	font-size: 28px;
-	color: #0b3d2e
+.inst-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
 }
 
-.pi-card span {
-	color: #7a8a82;
-	font-size: 13px
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
 }
 
-.pi-table {
-	background: #fff;
-	border-radius: 16px;
-	padding: 20px;
-	box-shadow: 0 6px 22px rgba(0, 0, 0, .06)
-}
-
-.pi-field label {
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
 	font-weight: 600;
-	font-size: 13px;
-	display: block;
-	margin-bottom: 6px
+	text-transform: uppercase;
+	letter-spacing: .05em;
 }
 
-.pi-field input, .pi-field textarea, .pi-field .ui-inputfield, .pi-field .ui-selectonemenu
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.inst-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.inst-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.inst-page .ui-paginator .ui-paginator-page, .inst-page .ui-paginator .ui-paginator-next,
+	.inst-page .ui-paginator .ui-paginator-prev, .inst-page .ui-paginator .ui-paginator-first,
+	.inst-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.inst-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+.inst-page .institution-create-button {
+	background: var(--green-600) !important;
+	border-color: var(--green-600) !important;
+	color: #fff !important;
+	font-weight: 600;
+}
+
+.form-dialog .ui-dialog-title {
+	font-weight: 600;
+}
+
+.form-dialog .form-field .ui-inputtext, .form-dialog .form-field .ui-inputtextarea
 	{
 	width: 100%;
-	border-radius: 10px !important
 }
 
-.pi-grid {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px
+.form-dialog .form-hint {
+	font-size: 12px;
+	color: var(--muted);
 }
 
-.pi-grid .full {
-	grid-column: 1/-1
+.inst-page .cell-main {
+	font-weight: 400;
 }
 
-.pi-green-btn {
-	background: transparent !important;
-	border: none !important;
-	box-shadow: none !important;
-	color: #0f5c40 !important;
-	font-weight: 700 !important;
-	padding: 10px 18px !important;
-	border-radius: 10px !important
-}
-
-.pi-green-btn:hover, .pi-green-btn:focus {
-	background: #e8f5ee !important;
-	border: none !important;
-	color: #0b3d2e !important
-}
-
-.pi-green-btn .ui-button-icon-left {
-	color: #0f5c40 !important
-}
-
-.pi-green-btn .ui-button-text {
-	color: #0f5c40 !important
-}
-
-.pi-year-locked {
-	background: #f1f5f2 !important;
-	color: #0b3d2e !important;
-	font-weight: 700 !important;
-	cursor: not-allowed
-}
-
-@media ( max-width :700px) {
-	.pi-cards {
-		grid-template-columns: 1fr
-	}
-	.pi-grid {
-		grid-template-columns: 1fr
+@media ( max-width : 640px) {
+	.inst-page .table-search {
+		width: 100%;
 	}
 }
 </style>
+	</ui:define>
 
-		<div class="pi-hero">
-			<div class="pi-hero-icon">
-				<i class="pi pi-box" style="font-size: 42px; color: #0f5c40" />
+	<ui:define name="content">
+		<div class="inst-page">
+			<div class="page-heading">
+				<div>
+					<h1>Indicadores de Produto</h1>
+					<p>Indicadores usados nos Subprogramas. Ex.: nº de patrulhas,
+						km patrulhados, fiscais formados.</p>
+				</div>
+				<h:form id="newForm">
+					<p:commandButton value="Novo" icon="pi pi-plus"
+						styleClass="institution-create-button" process="@this"
+						resetValues="true" update=":editDlg"
+						actionListener="#{productIndicatorBean.prepareNew}"
+						oncomplete="PF('editDlg').show()" />
+				</h:form>
 			</div>
-			<div style="flex: 1">
-				<h1>Indicadores de Produto</h1>
-				<p>Indicadores usados nos Subprogramas. Ex: nº de patrulhas, km
-					patrulhados, fiscais formados.</p>
+
+			<div class="statistics-grid">
+				<div class="stat-card is-blue">
+					<div class="stat-icon blue">
+						<i class="pi pi-th-large"></i>
+					</div>
+					<div>
+						<span>Total</span>
+						<h2>#{productIndicatorBean.total}</h2>
+					</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon green">
+						<i class="pi pi-check-circle"></i>
+					</div>
+					<div>
+						<span>Activos</span>
+						<h2>#{productIndicatorBean.totalActive}</h2>
+					</div>
+				</div>
+				<div class="stat-card is-gray">
+					<div class="stat-icon gray">
+						<i class="pi pi-pause-circle"></i>
+					</div>
+					<div>
+						<span>Inactivos</span>
+						<h2>#{productIndicatorBean.totalInactive}</h2>
+					</div>
+				</div>
 			</div>
-			<h:form>
-				<p:commandButton value="Novo Indicador" icon="pi pi-plus"
-					styleClass="pi-green-btn"
-					style="background:#fff !important;color:#0f5c40 !important"
-					action="#{productIndicatorBean.prepareNew}"
-					oncomplete="PF('productDlg').show()" update=":productForm" />
+
+			<h:form id="listForm">
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="productIndicatorTable"
+						var="item" value="#{productIndicatorBean.items}"
+						rowKey="#{item.id}" globalFilterOnly="true" paginator="true"
+						rows="5" rowsPerPageTemplate="5,15,25" paginatorPosition="bottom"
+						emptyMessage="Nenhum indicador de produto encontrado."
+						reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de indicadores de
+										produto</span> <span class="table-count">#{productIndicatorBean.total}
+										registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i> <p:inputText
+										id="globalFilter" placeholder="Pesquisar indicador..."
+										onkeyup="PF('productIndicatorTable').filter()" /> </span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Nome" sortBy="#{item.name}"
+							filterBy="#{item.name}" filterMatchMode="contains">
+							<div class="cell-main">#{item.name}</div>
+						</p:column>
+
+						<p:column headerText="Descrição" sortBy="#{item.description}"
+							filterBy="#{item.description}" filterMatchMode="contains">
+							<div class="cell-main">#{item.description}</div>
+						</p:column>
+
+						<p:column headerText="Unidade" sortBy="#{item.measureUnit.name}"
+							style="width:140px">
+							<h:outputText
+								value="#{item.measureUnit.name} (#{item.measureUnit.symbol})"
+								rendered="#{item.measureUnit != null}" />
+							<h:outputText value="—" rendered="#{item.measureUnit == null}"
+								style="color:#999" />
+						</p:column>
+
+						<p:column headerText="Ano" sortBy="#{item.year}"
+							style="width:90px">
+							<h:outputText value="#{item.year}" />
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{item.active}"
+							style="width:120px">
+							<span class="status #{item.active ? '' : 'status-muted'}">#{item.active
+								? 'Activo' : 'Inactivo'}</span>
+						</p:column>
+
+						<p:column headerText="Acções" exportable="false"
+							style="width:110px; text-align:center">
+							<div class="row-actions">
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									resetValues="true" update=":editDlg"
+									actionListener="#{productIndicatorBean.prepareEdit(item)}"
+									oncomplete="PF('editDlg').show()" />
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									update="table :growl"
+									action="#{productIndicatorBean.delete(item)}">
+									<p:confirm header="Confirmação"
+										message="Eliminar este indicador?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
+				</div>
 			</h:form>
 		</div>
 
-		<div class="pi-cards">
-			<div class="pi-card">
-				<span>Total</span><br />
-				<b>#{productIndicatorBean.total}</b>
-			</div>
-			<div class="pi-card">
-				<span>Activos</span><br />
-				<b>#{productIndicatorBean.totalActive}</b>
-			</div>
-			<div class="pi-card">
-				<span>Inactivos</span><br />
-				<b>#{productIndicatorBean.totalInactive}</b>
-			</div>
-		</div>
+		<!-- DIÁLOGO — igual aos outros indicadores -->
+		<p:dialog id="editDlg" widgetVar="editDlg"
+			header="#{productIndicatorBean.selected.id == null ? 'Novo indicador de produto' : 'Editar indicador de produto'}"
+			styleClass="form-dialog" modal="true" resizable="false"
+			closeOnEscape="true" responsive="true" width="640">
 
-		<h:form id="listForm">
-			<p:messages showDetail="true" closable="true" />
-			<div class="pi-table">
-				<p:dataTable value="#{productIndicatorBean.items}" var="p"
-					paginator="true" rows="10"
-					filteredValue="#{productIndicatorBean.filteredItems}"
-					widgetVar="piTable"
-					emptyMessage="Nenhum indicador de produto encontrado.">
-					<f:facet name="header">
-						<p:inputText placeholder="Pesquisar..."
-							onkeyup="PF('piTable').filter()" style="width:300px" />
-					</f:facet>
-					<p:column headerText="Nome" sortBy="#{p.name}" filterBy="#{p.name}">
-						<h:outputText value="#{p.name}" />
-					</p:column>
-					<p:column headerText="Descrição" sortBy="#{p.description}"
-						filterBy="#{p.description}">
-						<h:outputText value="#{p.description}" />
-					</p:column>
-					<p:column headerText="Unidade" sortBy="#{p.measureUnit.name}"
-						filterBy="#{p.measureUnit.name}">
-						<h:outputText
-							value="#{p.measureUnit.name} (#{p.measureUnit.symbol})"
-							rendered="#{p.measureUnit != null}" />
-						<h:outputText value="-" rendered="#{p.measureUnit == null}" />
-					</p:column>
-					<p:column headerText="Ano" sortBy="#{p.year}" filterBy="#{p.year}">
-						<h:outputText value="#{p.year}" />
-					</p:column>
-					<p:column headerText="Estado" sortBy="#{p.active}">
-						<p:tag value="#{p.active ? 'Activo' : 'Inactivo'}"
-							severity="#{p.active ? 'success' : 'danger'}" />
-					</p:column>
-					<p:column headerText="Acções" style="width:140px">
-						<p:commandButton icon="pi pi-pencil" styleClass="ui-button-flat"
-							action="#{productIndicatorBean.prepareEdit(p)}"
-							oncomplete="PF('productDlg').show()" update=":productForm" />
-						<p:commandButton icon="pi pi-trash"
-							styleClass="ui-button-flat ui-button-danger"
-							action="#{productIndicatorBean.delete(p)}" update=":listForm"
-							onclick="return confirm('Remover este indicador?')" />
-					</p:column>
-				</p:dataTable>
-			</div>
-		</h:form>
+			<h:form id="editForm">
+				<h:panelGroup id="fields" layout="block" styleClass="form-grid">
 
-		<p:dialog header="Indicador de Produto" widgetVar="productDlg"
-			modal="true" width="650" responsive="true">
-			<h:form id="productForm">
-				<div class="pi-grid">
-					<div class="pi-field full">
+					<div class="form-field full">
 						<p:outputLabel for="f_name" value="Nome *" />
-						<p:inputText id="f_name" required="true"
-							placeholder="Ex: Nº de patrulhas por mês"
-							value="#{productIndicatorBean.selected.name}" />
+						<p:inputText id="f_name"
+							value="#{productIndicatorBean.selected.name}" required="true"
+							requiredMessage="O nome é obrigatório." maxlength="150"
+							placeholder="Ex.: Nº de patrulhas por mês" />
+						<p:message for="f_name" />
 					</div>
-					<div class="pi-field full">
+
+					<div class="form-field full">
 						<p:outputLabel for="f_desc" value="Descrição *" />
-						<p:inputTextarea id="f_desc" rows="3" required="true"
-							placeholder="Ex: Patrulhas realizadas mensalmente na Gorongosa"
-							value="#{productIndicatorBean.selected.description}" />
+						<p:inputTextarea id="f_desc"
+							value="#{productIndicatorBean.selected.description}" rows="3"
+							autoResize="false" required="true"
+							requiredMessage="A descrição é obrigatória."
+							placeholder="Ex.: Patrulhas realizadas mensalmente na Gorongosa" />
+						<p:message for="f_desc" />
 					</div>
-					<div class="pi-field">
+
+					<div class="form-field">
 						<p:outputLabel for="f_unit" value="Unidade de Medida *" />
 						<p:selectOneMenu id="f_unit"
 							value="#{productIndicatorBean.selected.measureUnit}"
@@ -243,16 +357,23 @@
 							<f:selectItems value="#{productIndicatorBean.measureUnits}"
 								var="mu" itemLabel="#{mu.name} (#{mu.symbol})" itemValue="#{mu}" />
 						</p:selectOneMenu>
-						<small style="color: #7a8a82">Se a lista vier vazia, cria
-							primeiro em Unidades de Medida.</small>
+						<p:message for="f_unit" />
+						<span class="form-hint">Se a lista vier vazia, cria
+							primeiro em Unidades de Medida.</span>
 					</div>
-					<div class="pi-field">
-						<p:outputLabel for="f_year" value="Ano (fixo)" />
-						<p:inputText id="f_year"
-							value="#{productIndicatorBean.currentYear}" disabled="true"
-							styleClass="pi-year-locked" />
+
+					<div class="form-field">
+						<p:outputLabel for="f_year" value="Ano" />
+						<p:inputNumber id="f_year" decimalPlaces="0" thousandSeparator=""
+							readonly="true"
+							inputStyle="background:#f3f4f6; color:#6b7280; cursor:not-allowed;"
+							value="#{productIndicatorBean.selected.year}" />
+						<h:inputHidden value="#{productIndicatorBean.selected.year}" />
+						<span class="form-hint">Ano actual, preenchido
+							automaticamente.</span>
 					</div>
-					<div class="pi-field">
+
+					<div class="form-field">
 						<p:outputLabel for="f_active" value="Estado" />
 						<p:selectOneMenu id="f_active"
 							value="#{productIndicatorBean.selected.active}">
@@ -260,16 +381,20 @@
 							<f:selectItem itemLabel="Inactivo" itemValue="false" />
 						</p:selectOneMenu>
 					</div>
-				</div>
-				<div
-					style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px">
-					<p:commandButton value="Cancelar" styleClass="ui-button-flat"
-						onclick="PF('productDlg').hide();return false;" />
-					<p:commandButton value="Guardar" icon="pi pi-check"
-						styleClass="pi-green-btn" action="#{productIndicatorBean.save}"
-						update=":listForm :productForm" />
+
+				</h:panelGroup>
+
+				<div class="dialog-actions">
+					<p:commandButton value="Cancelar" icon="pi pi-times" type="button"
+						styleClass="ui-button-flat" onclick="PF('editDlg').hide()" />
+					<p:commandButton value="Guardar" icon="pi pi-check" process="@form"
+						styleClass="institution-create-button"
+						actionListener="#{productIndicatorBean.save}"
+						update="fields :listForm:table :growl"
+						oncomplete="if (!args.validationFailed &amp;&amp; !args.saveFailed) PF('editDlg').hide()" />
 				</div>
 			</h:form>
 		</p:dialog>
+
 	</ui:define>
 </ui:composition>

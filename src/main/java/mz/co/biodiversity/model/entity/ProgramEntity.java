@@ -5,14 +5,14 @@ import java.io.Serializable;
 import java.time.*;
 
 @NamedQueries(
-{ @NamedQuery(name = "ProgramEntity.findAll", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution ORDER BY e.id DESC"),
+{ @NamedQuery(name = "ProgramEntity.findAll", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.status = 'ACTIVE' ORDER BY e.id DESC"),
 		@NamedQuery(name = "ProgramEntity.findById", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.id = :id"),
-		@NamedQuery(name = "ProgramEntity.countAll", query = "SELECT COUNT(e) FROM ProgramEntity e"),
+		@NamedQuery(name = "ProgramEntity.countAll", query = "SELECT COUNT(e) FROM ProgramEntity e WHERE e.status = 'ACTIVE'"),
 		@NamedQuery(name = "ProgramEntity.findByCode", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.code = :code ORDER BY e.id DESC"),
 		@NamedQuery(name = "ProgramEntity.findByStatus", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.status = :status ORDER BY e.id DESC"),
-		@NamedQuery(name = "ProgramEntity.findByPillarId", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.pillar.id = :pillarId ORDER BY e.id DESC"),
-		@NamedQuery(name = "ProgramEntity.findByInstitutionId", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.institution.id = :institutionId ORDER BY e.id DESC"),
-		@NamedQuery(name = "ProgramEntity.findByCreatedById", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.created_by_id = :createdById ORDER BY e.id DESC") })
+		@NamedQuery(name = "ProgramEntity.findByPillarId", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.pillar.id = :pillarId AND e.status = 'ACTIVE' ORDER BY e.id DESC"),
+		@NamedQuery(name = "ProgramEntity.findByInstitutionId", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.institution.id = :institutionId AND e.status = 'ACTIVE'ORDER BY e.id DESC"),
+		@NamedQuery(name = "ProgramEntity.findByCreatedById", query = "SELECT e FROM ProgramEntity e LEFT JOIN FETCH e.pillar LEFT JOIN FETCH e.institution WHERE e.created_by_id = :createdById AND e.status = 'ACTIVE' ORDER BY e.id DESC") })
 @Entity
 @Table(name = "PROGRAM")
 public class ProgramEntity implements Serializable

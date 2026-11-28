@@ -4,103 +4,305 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
+
 	<ui:define name="title">Pontos Focais</ui:define>
 
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.inst-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.inst-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.inst-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.inst-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.inst-page .ui-paginator .ui-paginator-page, .inst-page .ui-paginator .ui-paginator-next,
+	.inst-page .ui-paginator .ui-paginator-prev, .inst-page .ui-paginator .ui-paginator-first,
+	.inst-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.inst-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+.inst-page .institution-create-button {
+	background: var(--green-600) !important;
+	border-color: var(--green-600) !important;
+	color: #fff !important;
+	font-weight: 600;
+}
+
+@media ( max-width : 640px) {
+	.inst-page .table-search {
+		width: 100%;
+	}
+}
+</style>
+	</ui:define>
+
 	<ui:define name="content">
-		<h2>Pontos Focais</h2>
+		<div class="inst-page">
 
-		<h:form id="listForm">
-			<p:toolbar styleClass="mb-2">
-				<p:toolbarGroup>
-					<p:commandButton value="Novo" icon="pi pi-plus" process="@this"
-						actionListener="#{focalPointBean.prepareNew}"
-						update=":editForm:fields" oncomplete="PF('editDlg').show()" />
-				</p:toolbarGroup>
-			</p:toolbar>
+			<div class="page-heading">
+				<div>
+					<h1>Pontos Focais</h1>
+					<p>Gestão dos pontos focais das instituições.</p>
+				</div>
+				<h:form id="newForm">
+					<p:commandButton value="Novo" icon="pi pi-plus"
+						styleClass="institution-create-button" process="@this"
+						action="#{focalPointBean.prepareNew}" />
+				</h:form>
+			</div>
 
-			<p:dataTable id="table" var="item" value="#{focalPointBean.items}"
-				rowKey="#{item.id}" paginator="true" rows="10"
-				rowsPerPageTemplate="10,25,50" emptyMessage="Sem registos."
-				reflow="true">
-				<p:column headerText="ID" sortBy="#{item.id}" width="70">
-					<h:outputText value="#{item.id}" />
-				</p:column>
-				<p:column headerText="Instituição (ID)"
-					sortBy="#{item.institution_id}">
-					<h:outputText value="#{item.institution_id}" />
-				</p:column>
-				<p:column headerText="Nome" sortBy="#{item.name}">
-					<h:outputText value="#{item.name}" />
-				</p:column>
-				<p:column headerText="Posição" sortBy="#{item.position}">
-					<h:outputText value="#{item.position}" />
-				</p:column>
-				<p:column headerText="Email" sortBy="#{item.email}">
-					<h:outputText value="#{item.email}" />
-				</p:column>
-				<p:column headerText="Telefone" sortBy="#{item.phone}">
-					<h:outputText value="#{item.phone}" />
-				</p:column>
-				<p:column headerText="Início Data" sortBy="#{item.start_date}">
-					<h:outputText value="#{item.start_date}" />
-				</p:column>
-				<p:column headerText="Acções" width="110" exportable="false">
-					<p:commandButton icon="pi pi-pencil" title="Editar" process="@this"
-						update=":editForm:fields" oncomplete="PF('editDlg').show()">
-						<f:setPropertyActionListener value="#{item}"
-							target="#{focalPointBean.selected}" />
-					</p:commandButton>
-					<p:commandButton icon="pi pi-trash" title="Eliminar"
-						process="@this" update="table" styleClass="ui-button-danger"
-						action="#{focalPointBean.delete(item.id)}">
-						<p:confirm header="Confirmação" message="Eliminar este registo?"
-							icon="pi pi-exclamation-triangle" />
-					</p:commandButton>
-				</p:column>
-			</p:dataTable>
-		</h:form>
+			<div class="statistics-grid">
+				<div class="stat-card is-blue">
+					<div class="stat-icon blue">
+						<i class="pi pi-th-large"></i>
+					</div>
+					<div>
+						<span>Total</span>
+						<h2>#{focalPointBean.totalCount}</h2>
+					</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon green">
+						<i class="pi pi-check-circle"></i>
+					</div>
+					<div>
+						<span>Activos</span>
+						<h2>#{focalPointBean.activeCount}</h2>
+					</div>
+				</div>
+				<div class="stat-card is-gray">
+					<div class="stat-icon gray">
+						<i class="pi pi-pause-circle"></i>
+					</div>
+					<div>
+						<span>Inactivos</span>
+						<h2>#{focalPointBean.inactiveCount}</h2>
+					</div>
+				</div>
+			</div>
 
-		<p:dialog id="editDlg" widgetVar="editDlg" header="Pontos Focais"
-			modal="true" resizable="false" closeOnEscape="true" responsive="true"
-			width="640">
-			<h:form id="editForm">
-				<p:panelGrid id="fields" columns="2" layout="grid"
-					styleClass="ui-fluid"
-					columnClasses="col-12 md:col-4,col-12 md:col-8">
-					<p:outputLabel for="f_institution_id" value="Instituição (ID)" />
-					<p:inputNumber id="f_institution_id"
-						value="#{focalPointBean.selected.institution_id}"
-						decimalPlaces="0" thousandSeparator="" />
-					<p:outputLabel for="f_name" value="Nome" />
-					<p:inputText id="f_name" value="#{focalPointBean.selected.name}" />
-					<p:outputLabel for="f_position" value="Posição" />
-					<p:inputText id="f_position"
-						value="#{focalPointBean.selected.position}" />
-					<p:outputLabel for="f_email" value="Email" />
-					<p:inputText id="f_email" value="#{focalPointBean.selected.email}" />
-					<p:outputLabel for="f_phone" value="Telefone" />
-					<p:inputText id="f_phone" value="#{focalPointBean.selected.phone}" />
-					<p:outputLabel for="f_start_date" value="Início Data" />
-					<p:datePicker id="f_start_date"
-						value="#{focalPointBean.selected.start_date}" pattern="dd/MM/yyyy"
-						showIcon="true" />
-					<p:outputLabel for="f_end_date" value="Fim Data" />
-					<p:datePicker id="f_end_date"
-						value="#{focalPointBean.selected.end_date}" pattern="dd/MM/yyyy"
-						showIcon="true" />
-					<p:outputLabel for="f_active" value="Activo" />
-					<p:selectBooleanCheckbox id="f_active"
-						value="#{focalPointBean.selected.active}" />
-				</p:panelGrid>
-				<div class="dialog-actions">
-					<p:commandButton value="Guardar" icon="pi pi-check" process="@form"
-						actionListener="#{focalPointBean.save}"
-						update="fields :listForm:table :growl"
-						oncomplete="if (!args.validationFailed) PF('editDlg').hide()" />
-					<p:commandButton value="Cancelar" icon="pi pi-times" type="button"
-						styleClass="ui-button-flat" onclick="PF('editDlg').hide()" />
+			<h:form id="listForm">
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="focalPointTable" var="item"
+						value="#{focalPointBean.items}" rowKey="#{item.id}"
+						globalFilterOnly="true" paginator="true" rows="5"
+						rowsPerPageTemplate="5,15,25" paginatorPosition="bottom"
+						emptyMessage="Sem registos." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de pontos focais</span> <span
+										class="table-count">#{focalPointBean.totalCount}
+										registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i> <p:inputText
+										id="globalFilter" placeholder="Pesquisar ponto focal..."
+										onkeyup="PF('focalPointTable').filter()" /> </span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Instituição"
+							sortBy="#{focalPointBean.getInstitutionName(item.institution_id)}"
+							filterBy="#{focalPointBean.getInstitutionName(item.institution_id)}"
+							filterMatchMode="contains">
+							<div class="cell-main">#{focalPointBean.getInstitutionName(item.institution_id)}</div>
+						</p:column>
+
+						<p:column headerText="Nome" sortBy="#{item.name}"
+							filterBy="#{item.name}" filterMatchMode="contains">
+							<div class="cell-main">#{item.name}</div>
+							<h:panelGroup rendered="#{not empty item.position}">
+								<div class="cell-sub">#{item.position}</div>
+							</h:panelGroup>
+						</p:column>
+
+						<p:column headerText="Email" sortBy="#{item.email}"
+							filterBy="#{item.email}" filterMatchMode="contains">
+							<h:outputText value="#{item.email}" />
+						</p:column>
+
+						<p:column headerText="Telefone" sortBy="#{item.phone}"
+							style="width:150px">
+							<h:outputText value="#{item.phone}" />
+						</p:column>
+
+						<p:column headerText="Início" sortBy="#{item.start_date}"
+							style="width:130px">
+							<h:outputText value="#{item.start_date}" />
+						</p:column>
+
+						<p:column headerText="Fim" sortBy="#{item.end_date}"
+							style="width:130px">
+							<h:outputText value="#{item.end_date}" />
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{item.active}"
+							style="width:120px">
+							<span class="status #{item.active ? '' : 'status-muted'}">#{item.active
+								? 'Activo' : 'Inactivo'}</span>
+						</p:column>
+
+						<p:column headerText="Acções" exportable="false"
+							style="width:110px; text-align:center">
+							<div class="row-actions">
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									action="#{focalPointBean.prepareEdit(item)}" />
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									update="table :growl"
+									action="#{focalPointBean.delete(item.id)}">
+									<p:confirm header="Confirmação"
+										message="Eliminar este ponto focal?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
 				</div>
 			</h:form>
-		</p:dialog>
+
+		</div>
 	</ui:define>
 </ui:composition>

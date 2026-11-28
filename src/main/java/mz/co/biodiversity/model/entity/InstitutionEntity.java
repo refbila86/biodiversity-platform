@@ -19,12 +19,12 @@ import jakarta.persistence.Table;
 @Table(name = "INSTITUTION")
 @NamedQueries(
 { @NamedQuery(name = "InstitutionEntity.findAll", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit ORDER BY e.id DESC"),
-		@NamedQuery(name = "InstitutionEntity.findAllOrdered", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit ORDER BY e.name ASC"),
+		@NamedQuery(name = "InstitutionEntity.findAllOrdered", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit WHERE e.status = 'ACTIVE' ORDER BY e.name ASC"),
 		@NamedQuery(name = "InstitutionEntity.findById", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit WHERE e.id = :id"),
 		@NamedQuery(name = "InstitutionEntity.countAll", query = "SELECT COUNT(e) FROM InstitutionEntity e"),
 		@NamedQuery(name = "InstitutionEntity.findByCode", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit WHERE e.code = :code ORDER BY e.id DESC"),
 		@NamedQuery(name = "InstitutionEntity.findByStatus", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit WHERE e.status = :status ORDER BY e.id DESC"),
-		@NamedQuery(name = "InstitutionEntity.findByMainUnitId", query = "SELECT e FROM InstitutionEntity e WHERE e.mainUnit.id = :mainUnitId ORDER BY e.code ASC"),
+		@NamedQuery(name = "InstitutionEntity.findByMainUnitId", query = "SELECT e FROM InstitutionEntity e WHERE e.mainUnit.id = :mainUnitId AND e.status = 'INACTIVE' ORDER BY e.code ASC"),
 		@NamedQuery(name = "InstitutionEntity.findBySectorId", query = "SELECT e FROM InstitutionEntity e LEFT JOIN FETCH e.mainUnit WHERE e.sector_id = :sectorId ORDER BY e.id DESC") })
 public class InstitutionEntity implements Serializable
 {

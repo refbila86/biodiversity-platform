@@ -11,14 +11,14 @@
 		<!-- ASSOCIACOES OBJECTIVOS -> programSpecificObjectiveBean -->
 		<f:viewParam name="programId"
 			value="#{programSpecificObjectiveBean.programId}" />
-		<!-- ASSOCIACOES INDICADORES -> programProductIndicatorBean -->
+		<!-- ASSOCIACOES INDICADORES -> programResultIndicatorBean -->
 		<f:viewParam name="programId"
-			value="#{programProductIndicatorBean.programId}" />
+			value="#{programResultIndicatorBean.programId}" />
 		<f:event type="preRenderView" listener="#{programBean.initView}" />
 		<f:event type="preRenderView"
 			listener="#{programSpecificObjectiveBean.initByProgram}" />
 		<f:event type="preRenderView"
-			listener="#{programProductIndicatorBean.initByProgram}" />
+			listener="#{programResultIndicatorBean.initByProgram}" />
 	</f:metadata>
 
 	<ui:define name="content">
@@ -227,25 +227,6 @@
 					ajax="false" />
 			</div>
 
-			<!-- ================= DADOS DO PROGRAMA -> programBean ================= -->
-			<div class="pillar-banner">
-				<div>
-					<h2>#{programBean.selected.code} -
-						#{programBean.selected.name}</h2>
-					<p>
-						<h:outputText value="#{programBean.selected.generalObjective}"
-							rendered="#{not empty programBean.selected.generalObjective}" />
-						<h:outputText value="Sem objectivo geral definido."
-							rendered="#{empty programBean.selected.generalObjective}"
-							style="font-style: italic;" />
-					</p>
-				</div>
-				<span
-					class="status #{programBean.selected.status == 'ACTIVE' ? '' : 'status-muted'}">
-					#{programBean.selected.status == 'ACTIVE' ? 'Activo' : 'Inactivo'}
-				</span>
-			</div>
-
 			<div class="view-card">
 				<div class="view-card-title">
 					<span>Dados do Programa</span>
@@ -272,19 +253,19 @@
 				</div>
 			</div>
 
-			<!-- ================= PROGRAMA + INDICADORES -> programProductIndicatorBean ================= -->
+			<!-- ================= PROGRAMA + INDICADORES -> programResultIndicatorBean ================= -->
 			<div class="view-card">
 				<div class="view-card-title">
-					<span>Indicadores de Produto</span> <small>#{programProductIndicatorBean.displayItems.size()}</small>
+					<span>Indicadores de Resultado</span> <small>#{programResultIndicatorBean.displayItems.size()}</small>
 				</div>
 				<h:panelGroup
-					rendered="#{empty programProductIndicatorBean.displayItems}">
-					<div class="empty">Nenhum indicador de produto associado a
+					rendered="#{empty programResultIndicatorBean.displayItems}">
+					<div class="empty">Nenhum indicador de resultado associado a
 						este programa.</div>
 				</h:panelGroup>
-				<ui:repeat value="#{programProductIndicatorBean.displayItems}"
+				<ui:repeat value="#{programResultIndicatorBean.displayItems}"
 					var="assoc"
-					rendered="#{not empty programProductIndicatorBean.displayItems}">
+					rendered="#{not empty programResultIndicatorBean.displayItems}">
 					<div class="indicator-item">
 						<span class="ind-desc"> <span class="ind-name">#{assoc.productIndicator.name}</span>
 							<span class="ind-detail"> <h:outputText

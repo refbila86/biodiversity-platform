@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="id" value="#{focalPointBean.id}" />
+		<f:viewAction action="#{focalPointBean.load}" />
+	</f:metadata>
+
+	<ui:define name="title">#{empty focalPointBean.selected.id ? 'Novo ponto focal' : 'Editar ponto focal'}</ui:define>
+
+	<ui:define name="head">
+		<style>
+.inst-hero {
+	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%)
+		!important;
+	border-radius: 18px;
+	padding: 22px 26px;
+	color: #fff;
+	display: flex;
+	gap: 20px;
+	align-items: center;
+	box-shadow: 0 12px 30px rgba(11, 61, 46, .25);
+	margin-bottom: 20px
+}
+
+.inst-hero-icon {
+	background: #fff;
+	border-radius: 16px;
+	width: 88px;
+	height: 88px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .18)
+}
+
+.inst-hero h1 {
+	margin: 0;
+	font-size: 26px;
+	line-height: 1.2;
+	color: #fff;
+}
+
+.inst-hero p {
+	margin: 6px 0 0;
+	opacity: .88;
+	color: #fff;
+}
+
+.inst-hero .inst-badge {
+	display: inline-block;
+	margin-top: 10px;
+	background: rgba(255, 255, 255, .16);
+	border: 1px solid rgba(255, 255, 255, .35);
+	padding: 4px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .4px;
+	color: #fff;
+}
+
+.inst-card {
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
+	padding: 22px 24px;
+	margin-bottom: 18px
+}
+
+.inst-card-first {
+	border: 2px solid #0f5c40
+}
+
+.inst-section-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0b3d2e;
+	margin: 0 0 4px
+}
+
+.inst-section-title i {
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	background: #e8f5ee;
+	color: #0f7a4d;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px
+}
+
+.inst-section-sub {
+	color: #7a8a82;
+	font-size: 13px;
+	margin: 0 0 18px 44px
+}
+
+.inst-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px 20px
+}
+
+.inst-grid .full {
+	grid-column: 1/-1
+}
+
+.inst-field label {
+	font-weight: 600;
+	font-size: 13px;
+	color: #2f3e37;
+	display: block;
+	margin-bottom: 6px
+}
+
+.inst-field input, .inst-field textarea, .inst-field .ui-inputfield,
+	.inst-field .ui-selectonemenu {
+	border-radius: 10px !important;
+	width: 100%
+}
+
+.inst-field .ui-selectonemenu {
+	box-sizing: border-box
+}
+
+.inst-hint {
+	font-size: 12px;
+	color: #8a9a92;
+	margin-top: 5px
+}
+
+.inst-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 4px
+}
+
+.inst-step {
+	display: inline-block;
+	background: #0f5c40;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: 999px;
+	margin-left: 8px
+}
+
+.inst-divider {
+	border: none;
+	border-top: 1px solid #eef2f0;
+	margin: 18px 0
+}
+
+@media ( max-width :700px) {
+	.inst-hero {
+		flex-direction: column;
+		align-items: flex-start
+	}
+	.inst-grid {
+		grid-template-columns: 1fr
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-hero">
+			<div class="inst-hero-icon">
+				<i class="pi pi-user" style="font-size: 42px; color: #0f5c40" />
+			</div>
+			<div style="flex: 1">
+				<h1>#{empty focalPointBean.selected.id ? 'Novo ponto focal' :
+					'Editar ponto focal'}</h1>
+				<p>#{empty focalPointBean.selected.id ? 'Registe o ponto focal
+					de uma instituição.' : 'Atualiza os dados deste ponto focal.'}</p>
+				<span class="inst-badge">🌿 BIODIVERSIDADE • ADMINISTRAÇÃO</span>
+			</div>
+			<h:form id="headerForm">
+				<p:button value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat" style="color:#fff"
+					outcome="/pages/administration/focal-points" />
+			</h:form>
+		</div>
+
+		<h:form id="editForm">
+			<p:messages id="msgs" showDetail="true" closable="true" />
+
+			<div class="inst-card inst-card-first">
+				<h3 class="inst-section-title">
+					<i class="pi pi-building" /> Instituição e Identificação <span
+						class="inst-step">1ª SESSÃO</span>
+				</h3>
+				<p class="inst-section-sub">A que instituição pertence este
+					ponto focal.</p>
+				<h:panelGroup id="fields" layout="block" styleClass="inst-grid">
+					<div class="inst-field full">
+						<p:outputLabel for="f_institution" value="Instituição *" />
+						<p:selectOneMenu id="f_institution" required="true"
+							requiredMessage="Selecione a instituição."
+							value="#{focalPointBean.selected.institution_id}" filter="true"
+							filterMatchMode="contains"
+							filterPlaceholder="Pesquisar instituição...">
+							<f:selectItem itemLabel="Selecione a instituição..."
+								itemValue="#{null}" noSelectionOption="true" />
+							<f:selectItems value="#{focalPointBean.institutions}" var="inst"
+								itemLabel="#{inst.code} - #{inst.name}" itemValue="#{inst.id}" />
+						</p:selectOneMenu>
+					</div>
+					<div class="inst-field">
+						<p:outputLabel for="f_name" value="Nome *" />
+						<p:inputText id="f_name" value="#{focalPointBean.selected.name}"
+							required="true" requiredMessage="O nome é obrigatório."
+							maxlength="150" placeholder="Ex.: Maria João" />
+					</div>
+					<div class="inst-field">
+						<p:outputLabel for="f_position" value="Posição / Cargo *" />
+						<p:inputText id="f_position"
+							value="#{focalPointBean.selected.position}" required="true"
+							requiredMessage="A posição é obrigatória." maxlength="150"
+							placeholder="Ex.: Chefe de Departamento" />
+					</div>
+				</h:panelGroup>
+			</div>
+
+			<div class="inst-card">
+				<h3 class="inst-section-title">
+					<i class="pi pi-phone" /> Contacto e Período <span
+						class="inst-step">2ª SESSÃO</span>
+				</h3>
+				<p class="inst-section-sub">Como contactar e por quanto tempo é
+					ponto focal.</p>
+				<h:panelGroup layout="block" styleClass="inst-grid">
+					<div class="inst-field">
+						<p:outputLabel for="f_email" value="Email *" />
+						<p:inputText id="f_email" value="#{focalPointBean.selected.email}"
+							required="true" requiredMessage="O email é obrigatório."
+							placeholder="exemplo@instituicao.gov.mz" />
+					</div>
+					<div class="inst-field">
+						<p:outputLabel for="f_phone" value="Telefone *" />
+						<p:inputText id="f_phone" value="#{focalPointBean.selected.phone}"
+							required="true" requiredMessage="O telefone é obrigatório."
+							placeholder="+258 84 000 0000" />
+					</div>
+					<hr class="inst-divider full" />
+					<div class="inst-field">
+						<p:outputLabel for="f_start_date" value="Data Início" />
+						<p:datePicker id="f_start_date"
+							value="#{focalPointBean.selected.start_date}"
+							pattern="dd/MM/yyyy" showIcon="true" placeholder="dd/MM/yyyy" />
+					</div>
+					<div class="inst-field">
+						<p:outputLabel for="f_end_date" value="Data Fim" />
+						<p:datePicker id="f_end_date"
+							value="#{focalPointBean.selected.end_date}" pattern="dd/MM/yyyy"
+							showIcon="true" placeholder="dd/MM/yyyy" />
+					</div>
+					<div class="inst-field full">
+						<p:outputLabel for="f_active" value="Estado" />
+						<p:selectOneMenu id="f_active"
+							value="#{focalPointBean.selected.active}">
+							<f:selectItem itemLabel="Activo" itemValue="true" />
+							<f:selectItem itemLabel="Inactivo" itemValue="false" />
+						</p:selectOneMenu>
+						<div class="inst-hint">Se inactivo, deixa de ser o ponto
+							focal activo da instituição.</div>
+					</div>
+				</h:panelGroup>
+			</div>
+
+			<div class="inst-actions">
+				<p:button value="Cancelar" icon="pi pi-times"
+					styleClass="ui-button-flat" outcome="/pages/administration/focal-points" />
+				<p:commandButton value="Guardar ponto focal" icon="pi pi-check"
+					process="@form" action="#{focalPointBean.save}"
+					update="@form msgs :growl" />
+			</div>
+		</h:form>
+	</ui:define>
+</ui:composition>

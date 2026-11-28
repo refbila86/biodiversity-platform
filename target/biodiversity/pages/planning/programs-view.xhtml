@@ -227,25 +227,6 @@
 					ajax="false" />
 			</div>
 
-			<!-- ================= DADOS DO PROGRAMA -> programBean ================= -->
-			<div class="pillar-banner">
-				<div>
-					<h2>#{programBean.selected.code} -
-						#{programBean.selected.name}</h2>
-					<p>
-						<h:outputText value="#{programBean.selected.generalObjective}"
-							rendered="#{not empty programBean.selected.generalObjective}" />
-						<h:outputText value="Sem objectivo geral definido."
-							rendered="#{empty programBean.selected.generalObjective}"
-							style="font-style: italic;" />
-					</p>
-				</div>
-				<span
-					class="status #{programBean.selected.status == 'ACTIVE' ? '' : 'status-muted'}">
-					#{programBean.selected.status == 'ACTIVE' ? 'Activo' : 'Inactivo'}
-				</span>
-			</div>
-
 			<div class="view-card">
 				<div class="view-card-title">
 					<span>Dados do Programa</span>

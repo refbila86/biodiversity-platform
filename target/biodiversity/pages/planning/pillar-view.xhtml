@@ -181,24 +181,7 @@
 			</div>
 
 			<!-- ================= DADOS DO PILAR ================= -->
-			<div class="pillar-banner">
-				<div>
-					<h2>#{pillarBean.selectedPillar.code} -
-						#{pillarBean.selectedPillar.description}</h2>
-					<p>
-						<h:outputText
-							value="#{pillarBean.selectedPillar.generalObjective}"
-							rendered="#{not empty pillarBean.selectedPillar.generalObjective}" />
-						<h:outputText value="Sem objectivo geral definido."
-							rendered="#{empty pillarBean.selectedPillar.generalObjective}"
-							style="font-style: italic;" />
-					</p>
-				</div>
-				<span
-					class="status #{pillarBean.selectedPillar.status == 'ACTIVE' ? '' : 'status-muted'}">
-					#{pillarBean.selectedPillar.status == 'ACTIVE' ? 'Activo' :
-					'Inactivo'} </span>
-			</div>
+ 
 
 			<div class="view-card">
 				<div class="view-card-title">
