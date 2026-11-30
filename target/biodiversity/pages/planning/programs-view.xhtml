@@ -267,13 +267,12 @@
 					var="assoc"
 					rendered="#{not empty programResultIndicatorBean.displayItems}">
 					<div class="indicator-item">
-						<span class="ind-desc"> <span class="ind-name">#{assoc.productIndicator.name}</span>
+						<span class="ind-desc"> <span class="ind-name">#{assoc.resultIndicator.name}</span>
 							<span class="ind-detail"> <h:outputText
-									value="#{assoc.productIndicator.description}"
-									rendered="#{not empty assoc.productIndicator.description}" />
-								<h:outputText
-									value=" — Unidade: #{assoc.productIndicator.measureUnit != null ? assoc.productIndicator.measureUnit.name : '-'}"
-									rendered="#{not empty assoc.productIndicator.measureUnit}" />
+									value="#{assoc.resultIndicator.description}"
+									rendered="#{not empty assoc.resultIndicator.description}" /> <h:outputText
+									value=" — Unidade: #{assoc.resultIndicator.measureUnit != null ? assoc.resultIndicator.measureUnit.name : '-'}"
+									rendered="#{not empty assoc.resultIndicator.measureUnit}" />
 						</span>
 						</span> <span class="ind-meta"> <span class="obj-year">#{assoc.year}</span>
 							<span
@@ -312,7 +311,7 @@
 				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
 					styleClass="ui-button-flat" action="#{programBean.goBackFromView}"
 					ajax="false" />
-				
+
 			</div>
 		</h:form>
 	</ui:define>

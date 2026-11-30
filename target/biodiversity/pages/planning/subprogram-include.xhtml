@@ -18,14 +18,14 @@
 		<style>
 .inst-hero {
 	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%);
-	border-radius: 18px;
-	padding: 22px 26px;
+	border-radius: 20px;
+	padding: 24px 28px;
 	color: #fff;
 	display: flex;
 	gap: 20px;
 	align-items: center;
 	box-shadow: 0 12px 30px rgba(11, 61, 46, .25);
-	margin-bottom: 20px
+	margin-bottom: 22px
 }
 
 .inst-hero-icon {
@@ -42,21 +42,22 @@
 
 .inst-hero h1 {
 	margin: 0;
-	font-size: 26px;
+	font-size: 27px;
 	line-height: 1.2
 }
 
 .inst-hero p {
 	margin: 6px 0 0;
-	opacity: .88
+	opacity: .88;
+	font-size: 14px
 }
 
 .inst-hero .inst-badge {
 	display: inline-block;
-	margin-top: 10px;
+	margin-top: 12px;
 	background: rgba(255, 255, 255, .16);
 	border: 1px solid rgba(255, 255, 255, .35);
-	padding: 4px 12px;
+	padding: 5px 13px;
 	border-radius: 999px;
 	font-size: 12px;
 	font-weight: 600;
@@ -65,10 +66,14 @@
 
 .inst-card {
 	background: #fff;
-	border-radius: 16px;
+	border-radius: 18px;
 	box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
-	padding: 22px 24px;
+	padding: 24px 26px;
 	margin-bottom: 18px
+}
+
+.inst-card-first {
+	border: 2px solid #0f5c40
 }
 
 .inst-section-title {
@@ -93,10 +98,16 @@
 	font-size: 16px
 }
 
+.inst-section-sub {
+	color: #7a8a82;
+	font-size: 13px;
+	margin: 0 0 18px 44px
+}
+
 .inst-grid {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 16px 20px
+	gap: 18px 22px
 }
 
 .inst-grid .full {
@@ -131,13 +142,49 @@
 	display: flex;
 	justify-content: flex-end;
 	gap: 10px;
-	margin-top: 4px
+	margin-top: 6px
 }
 
 .inst-divider {
 	border: none;
 	border-top: 1px solid #eef2f0;
 	margin: 18px 0
+}
+
+.inst-mother-preview {
+	margin-top: 10px;
+	background: #e8f5ee;
+	border: 1px solid #c8e6d5;
+	border-radius: 10px;
+	padding: 11px 13px;
+	font-size: 13px;
+	color: #0b3d2e
+}
+
+.inst-mother-preview b {
+	color: #0f5c40
+}
+
+.inst-code-preview {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 10px;
+	background: #f0fdf4;
+	border: 1px dashed #86cfa8;
+	border-radius: 10px;
+	padding: 10px 13px
+}
+
+.inst-code-preview .code-big {
+	font-size: 22px;
+	font-weight: 800;
+	letter-spacing: 3px;
+	color: #0b3d2e;
+	background: #fff;
+	border: 1px solid #c8e6d5;
+	border-radius: 8px;
+	padding: 4px 12px
 }
 
 @media ( max-width :700px) {
@@ -158,9 +205,9 @@
 			<div style="flex: 1">
 				<h1>#{empty subprogramBean.selected.id ? 'Novo subprograma' :
 					'Editar subprograma'}</h1>
-				<p>#{empty subprogramBean.selected.id ? 'Primeiro escolhe o
-					programa, depois preenche os dados.' : 'Atualiza os dados deste
-					subprograma.'}</p>
+				<p>#{empty subprogramBean.selected.id ? 'Escolhe o programa, vê
+					a validade dele e preenche os dados.' : 'Atualiza os dados deste
+					subprograma, dentro da validade do programa.'}</p>
 				<span class="inst-badge">🌿 BIODIVERSIDADE • PLANEAMENTO</span>
 			</div>
 			<h:form id="headerForm">
@@ -173,19 +220,22 @@
 		<h:form id="editForm">
 			<p:messages id="msgs" showDetail="true" closable="true" />
 
-			<!-- SESSÃO 1 - PROGRAMA -->
-			<div class="inst-card">
+			<!-- SESSÃO 1 - PROGRAMA + VALIDADE -->
+			<div class="inst-card inst-card-first">
 				<h3 class="inst-section-title">
-					<i class="pi pi-briefcase" /> Programa
+					<i class="pi pi-briefcase" /> Programa <span
+						style="background: #0f5c40; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-left: 8px">1ª
+						SESSÃO</span>
 				</h3>
-				<hr class="inst-divider full" />
+				<p class="inst-section-sub">Ao escolheres o programa, a validade
+					dele aparece logo em baixo.</p>
 				<h:panelGroup layout="block" styleClass="inst-grid">
 					<div class="inst-field full">
 						<p:outputLabel for="f_program" value="Programa *" />
 						<p:selectOneMenu id="f_program" required="true"
 							requiredMessage="Selecione o programa."
 							value="#{subprogramBean.selected.program}"
-							converter="programConverter" filter="true"
+							converter="#{programConverter}" filter="true"
 							filterMatchMode="contains"
 							filterPlaceholder="Pesquisar programa...">
 							<f:selectItem itemLabel="Selecione o programa..."
@@ -193,28 +243,69 @@
 							<f:selectItems value="#{subprogramBean.programs}" var="prog"
 								itemLabel="#{prog.code} - #{prog.description}"
 								itemValue="#{prog}" />
+							<p:ajax listener="#{subprogramBean.onProgramChange}"
+								process="@this"
+								update="programPeriod f_start_date f_end_date periodPreview codePrefix codePreview" />
 						</p:selectOneMenu>
+						<h:panelGroup id="programPeriod" layout="block">
+							<h:panelGroup
+								rendered="#{subprogramBean.programStartDate != null}"
+								styleClass="inst-mother-preview" layout="block">
+								📅 Validade do Programa: <b>#{subprogramBean.programPeriodLabel}</b>
+								<br />
+								<span style="font-size: 12px; color: #5b6b62">As datas do
+									subprograma têm de ficar dentro deste período.</span>
+							</h:panelGroup>
+							<h:panelGroup
+								rendered="#{subprogramBean.programStartDate == null}"
+								styleClass="inst-mother-preview" layout="block"
+								style="background:#fff7ed;border-color:#fed7aa;color:#7c2d12">
+								👆 Escolhe primeiro um programa para veres a validade dele.
+							</h:panelGroup>
+						</h:panelGroup>
 					</div>
 				</h:panelGroup>
 			</div>
 
-			<!-- SESSÃO 2 - DADOS DO SUBPROGRAMA -->
+			<!-- SESSÃO 2 - DADOS -->
 			<div class="inst-card">
 				<h3 class="inst-section-title">
-					<i class="pi pi-sitemap" /> Dados do Subprograma
+					<i class="pi pi-sitemap" /> Dados do Subprograma <span
+						style="background: #0f5c40; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-left: 8px">2ª
+						SESSÃO</span>
 				</h3>
-				<hr class="inst-divider full" />
+				<p class="inst-section-sub">Código = código do programa + 2
+					números. Datas sempre dentro da validade do programa.</p>
 				<h:panelGroup id="fields" layout="block" styleClass="inst-grid">
+
+					<!-- CÓDIGO - ÚNICO, com prefixo -->
 					<div class="inst-field">
 						<p:outputLabel for="f_code" value="Código *" />
-						<p:inputText id="f_code" required="true" placeholder="Ex: ABC12"
-							maxlength="5" requiredMessage="O código é obrigatório."
-							value="#{subprogramBean.selected.code}"
-							oninput="var p=this.selectionStart; this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,''); this.setSelectionRange(p,p);"
-							style="text-transform:uppercase; letter-spacing:2px; font-weight:700" />
-						<div class="inst-hint">Formato: ###NN — 3 letras maiúsculas
-							+ 2 números de 01 a 99. Ex: ABC12</div>
+						<div style="display: flex; align-items: center; gap: 0">
+							<h:outputText id="codePrefix"
+								value="#{empty subprogramBean.programCodePrefix ? '___' : subprogramBean.programCodePrefix}"
+								style="background: #e8f5ee; border: 1px solid #c8e6d5; border-right: none; border-radius: 10px 0 0 10px; padding: 11px 13px; font-weight: 800; letter-spacing: 2px; color: #0b3d2e; font-size: 15px; white-space: nowrap" />
+							<p:inputText id="f_code" required="true" placeholder="01"
+								maxlength="2" requiredMessage="O código é obrigatório."
+								validatorMessage="Código inválido. Use só 2 números de 01 a 99. Ex: 01"
+								value="#{subprogramBean.subprogramCodeSuffix}"
+								oninput="var p=this.selectionStart; this.value=this.value.replace(/[^0-9]/g,'').slice(0,2); this.setSelectionRange(p,p);"
+								style="border-radius:0 10px 10px 0 !important; letter-spacing:3px; font-weight:800; font-size:16px; text-align:center">
+								<p:ajax event="keyup" process="@this" update="codePreview" />
+								<p:ajax event="change" process="@this" update="codePreview" />
+							</p:inputText>
+						</div>
+						<div class="inst-hint">Digita só os 2 números. Ex: Programa
+							AGR01 + 01 = AGR0101</div>
+						<h:panelGroup id="codePreview" layout="block">
+							<div class="inst-code-preview"
+								style="display:#{empty subprogramBean.programCodePrefix ? 'none' : 'flex'}">
+								<span style="font-size: 13px; color: #5b6b62">Código
+									completo:</span> <span class="code-big">#{subprogramBean.fullCodePreview}</span>
+							</div>
+						</h:panelGroup>
 					</div>
+
 					<div class="inst-field">
 						<p:outputLabel for="f_status" value="Estado" />
 						<p:selectOneMenu id="f_status"
@@ -222,7 +313,23 @@
 							<f:selectItem itemLabel="Activo" itemValue="ACTIVE" />
 							<f:selectItem itemLabel="Inactivo" itemValue="INACTIVE" />
 						</p:selectOneMenu>
+						<div class="inst-hint">Activo aparece nas listas. Inactivo
+							esconde.</div>
 					</div>
+
+					<div class="inst-field">
+						<p:outputLabel for="f_type" value="Tipo de Subprograma *" />
+						<p:selectOneMenu id="f_type" required="true"
+							requiredMessage="Selecione o tipo de subprograma."
+							value="#{subprogramBean.selected.subprogramType}">
+							<f:selectItem itemLabel="Selecione o tipo..." itemValue="#{null}"
+								noSelectionOption="true" />
+							<f:selectItems value="#{subprogramBean.subprogramTypes}" var="t"
+								itemLabel="#{t.label}" itemValue="#{t}" />
+						</p:selectOneMenu>
+						<div class="inst-hint">Sectorial ou Transversal.</div>
+					</div>
+
 					<div class="inst-field full">
 						<p:outputLabel for="f_description" value="Descrição *" />
 						<p:inputTextarea id="f_description" rows="3" autoResize="false"
@@ -230,33 +337,58 @@
 							placeholder="Descreve o subprograma..."
 							value="#{subprogramBean.selected.description}" />
 					</div>
+
+					<hr class="inst-divider full" />
+
 					<div class="inst-field">
-						<p:outputLabel for="f_type" value="Tipo *" />
-						<p:selectOneMenu id="f_type" required="true"
-							requiredMessage="Selecione o tipo."
-							value="#{subprogramBean.selected.subprogramType}">
-							<f:selectItem itemLabel="Selecione o tipo" itemValue="#{null}"
-								noSelectionOption="true" />
-							<f:selectItems value="#{subprogramBean.subprogramTypes}" var="t"
-								itemLabel="#{t.label}" itemValue="#{t}" />
-						</p:selectOneMenu>
+						<p:outputLabel for="f_start_date" value="Data de Início *" />
+						<p:datePicker id="f_start_date" required="true"
+							pattern="dd/MM/yyyy" placeholder="dd/MM/yyyy" locale="pt"
+							showIcon="true" monthNavigator="true" yearNavigator="true"
+							yearRange="2020:2040" showOnFocus="false" mask="true"
+							mindate="#{subprogramBean.programStartDate}"
+							maxdate="#{subprogramBean.programEndDate}"
+							requiredMessage="A data de início é obrigatória."
+							value="#{subprogramBean.selected.startDate}">
+							<p:ajax event="dateSelect" process="@this"
+								update="f_end_date periodPreview" />
+							<p:ajax event="change" process="@this"
+								update="f_end_date periodPreview" />
+						</p:datePicker>
+						<p:message for="f_start_date" />
+						<div class="inst-hint">Tem de estar dentro da validade do
+							programa.</div>
 					</div>
+
 					<div class="inst-field">
-						<p:outputLabel for="f_startDate" value="Data de Início" />
-						<p:datePicker id="f_startDate" pattern="dd/MM/yyyy"
+						<p:outputLabel for="f_end_date" value="Data de Fim *" />
+						<p:datePicker id="f_end_date" required="true" pattern="dd/MM/yyyy"
 							placeholder="dd/MM/yyyy" locale="pt" showIcon="true"
 							monthNavigator="true" yearNavigator="true" yearRange="2020:2040"
 							showOnFocus="false" mask="true"
-							value="#{subprogramBean.selected.startDate}" />
+							mindate="#{subprogramBean.programStartDate}"
+							maxdate="#{subprogramBean.programEndDate}"
+							requiredMessage="A data de fim é obrigatória."
+							value="#{subprogramBean.selected.endDate}">
+							<p:ajax event="dateSelect" process="@this" update="periodPreview" />
+							<p:ajax event="change" process="@this" update="periodPreview" />
+						</p:datePicker>
+						<p:message for="f_end_date" />
+						<div class="inst-hint">Tem de estar dentro da validade do
+							programa.</div>
 					</div>
-					<div class="inst-field">
-						<p:outputLabel for="f_endDate" value="Data de Fim" />
-						<p:datePicker id="f_endDate" pattern="dd/MM/yyyy"
-							placeholder="dd/MM/yyyy" locale="pt" showIcon="true"
-							monthNavigator="true" yearNavigator="true" yearRange="2020:2040"
-							showOnFocus="false" mask="true"
-							value="#{subprogramBean.selected.endDate}" />
-					</div>
+
+					<h:panelGroup id="periodPreview" layout="block"
+						styleClass="inst-field full">
+						<h:panelGroup
+							rendered="#{subprogramBean.selected.startDate != null and subprogramBean.selected.endDate != null}"
+							styleClass="inst-mother-preview" layout="block">
+							📅 Período do Subprograma: <b>#{subprogramBean.formatDate(subprogramBean.selected.startDate)}
+								até
+								#{subprogramBean.formatDate(subprogramBean.selected.endDate)}</b>
+						</h:panelGroup>
+					</h:panelGroup>
+
 				</h:panelGroup>
 			</div>
 

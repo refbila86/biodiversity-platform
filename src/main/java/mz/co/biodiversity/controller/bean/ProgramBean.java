@@ -1,12 +1,16 @@
 package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
@@ -17,11 +21,13 @@ import mz.co.biodiversity.model.entity.PillarEntity;
 import mz.co.biodiversity.model.entity.ProgramEntity;
 import mz.co.biodiversity.model.entity.ProgramResultIndicatorEntity;
 import mz.co.biodiversity.model.entity.ProgramSpecificObjectiveEntity;
+import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.service.IInstitutionService;
 import mz.co.biodiversity.service.IPillarService;
 import mz.co.biodiversity.service.IProgramResultIndicatorService;
 import mz.co.biodiversity.service.IProgramService;
 import mz.co.biodiversity.service.IProgramSpecificObjectiveService;
+import mz.co.biodiversity.service.IUserAccountService;
 
 @Component("programBean")
 @Scope("session")
@@ -29,7 +35,7 @@ public class ProgramBean implements Serializable
 {
 	private static final long serialVersionUID = 1L;
 
-	private final IProgramService service;
+	private final IProgramService programService;
 	private final IPillarService pillarService;
 	private final IInstitutionService institutionService;
 	private final IProgramSpecificObjectiveService programSpecificObjectiveService;
@@ -51,10 +57,13 @@ public class ProgramBean implements Serializable
 	private List<ProgramResultIndicatorEntity> viewProductIndicators = new ArrayList<>();
 	private List<ProgramSpecificObjectiveEntity> viewSpecificObjectives = new ArrayList<>();
 
+	@Autowired
+	private IUserAccountService userAccountService;
+
 	public ProgramBean(IProgramService service, IPillarService pillarService, IInstitutionService institutionService,
 			IProgramSpecificObjectiveService programSpecificObjectiveService, IProgramResultIndicatorService programProductIndicatorService)
 	{
-		this.service = service;
+		this.programService = service;
 		this.pillarService = pillarService;
 		this.institutionService = institutionService;
 		this.programSpecificObjectiveService = programSpecificObjectiveService;
@@ -100,6 +109,19 @@ public class ProgramBean implements Serializable
 		{
 			return description;
 		}
+	}
+
+	private Long getCurrentUserId()
+	{
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
+			return null;
+
+		String login = auth.getName();
+		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
+		if (user == null)
+			user = userAccountService.findByUsername(login).orElse(null);
+		return user != null ? user.getId() : null;
 	}
 
 	/** Unidades Centrais distintas que existem nas instituições activas. */
@@ -259,7 +281,7 @@ public class ProgramBean implements Serializable
 		if (viewProgramId == null)
 			return null;
 
-		selected = service.findById(viewProgramId).orElse(new ProgramEntity());
+		selected = programService.findById(viewProgramId).orElse(new ProgramEntity());
 		if (selected == null || selected.getId() == null)
 		{
 			viewProductIndicators = new ArrayList<>();
@@ -358,7 +380,7 @@ public class ProgramBean implements Serializable
 	{
 		if (items == null)
 		{
-			items = service.findAll();
+			items = programService.findAll();
 		}
 		return items;
 	}
@@ -380,7 +402,7 @@ public class ProgramBean implements Serializable
 	{
 		if (id != null)
 		{
-			selected = service.findById(id).orElse(new ProgramEntity());
+			selected = programService.findById(id).orElse(new ProgramEntity());
 		} else
 		{
 			selected = new ProgramEntity();
@@ -459,11 +481,21 @@ public class ProgramBean implements Serializable
 			return null;
 		}
 
+		// Código tem de ser único (ignora o próprio registo ao editar)
+		boolean codigoDuplicado = programService.findAll().stream().anyMatch(p -> p.getCode() != null && p.getCode().trim().equalsIgnoreCase(selected.getCode())
+				&& (p.getId() == null || !p.getId().equals(selected.getId())));
+		if (codigoDuplicado)
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro",
+					"Já existe um programa com o código " + selected.getCode() + ". Escolhe outro código."));
+			return null;
+		}
+
 		if (selected.getId() == null)
 		{
 			if (selected.getCreated_by_id() == null)
 			{
-				selected.setCreated_by_id(1L);
+				selected.setCreated_by_id(getCurrentUserId());
 			}
 			if (selected.getCreated_at() == null)
 			{
@@ -477,11 +509,25 @@ public class ProgramBean implements Serializable
 		{
 			selected.setUpdatedAt(java.time.LocalDateTime.now());
 		}
+		selected.setYear(getCurrentYear());
 
-		service.save(selected);
-		saveSpecificObjectives();
-		items = null;
-		return "/pages/planning/programs?faces-redirect=true";
+		try
+		{
+			programService.save(selected);
+			saveSpecificObjectives();
+			items = null;
+			return "/pages/planning/programs?faces-redirect=true";
+		} catch (Exception e)
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Erro ao guardar programa: " + e.getMessage()));
+			return null;
+		}
+	}
+
+	public int getCurrentYear()
+	{
+		return Year.now().getValue();
 	}
 
 	private void saveSpecificObjectives()
@@ -558,7 +604,7 @@ public class ProgramBean implements Serializable
 			p.setStatus("ACTIVE");
 		}
 		p.setUpdatedAt(java.time.LocalDateTime.now());
-		service.save(p);
+		programService.save(p);
 		items = null;
 		FacesContext.getCurrentInstance().addMessage(null,
 				new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "ACTIVE".equals(p.getStatus()) ? "Programa ativado." : "Programa inativado."));
@@ -578,7 +624,7 @@ public class ProgramBean implements Serializable
 				programSpecificObjectiveService.delete(e.getId());
 			}
 		}
-		service.deleteById(id);
+		programService.deleteById(id);
 		items = null;
 	}
 

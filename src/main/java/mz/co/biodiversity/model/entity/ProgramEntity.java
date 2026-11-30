@@ -62,6 +62,9 @@ public class ProgramEntity implements Serializable
 
 	@Column(name = "UPDATED_AT", nullable = true)
 	private LocalDateTime updated_at;
+	
+	@Column(name = "year", nullable = false)
+	private Integer year;
 
 	public Long getId()
 	{
@@ -289,5 +292,15 @@ public class ProgramEntity implements Serializable
 	{
 		// TODO Auto-generated method stub
 
+	}
+
+	public Integer getYear()
+	{
+		return year;
+	}
+
+	public void setYear(Integer year)
+	{
+		this.year = year;
 	}
 }

@@ -44,6 +44,10 @@ public class PillarEntity implements Serializable
 
 	@Column(name = "UPDATED_AT", nullable = true)
 	private OffsetDateTime updatedAt;
+	
+	@Column(name = "year", nullable = false)
+	private Integer year;
+
 
 	public Long getId()
 	{
@@ -133,5 +137,15 @@ public class PillarEntity implements Serializable
 	public void setGeneralObjective(String generalObjective)
 	{
 		this.generalObjective = generalObjective;
+	}
+
+	public Integer getYear()
+	{
+		return year;
+	}
+
+	public void setYear(Integer year)
+	{
+		this.year = year;
 	}
 }

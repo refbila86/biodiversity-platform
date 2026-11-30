@@ -2,22 +2,33 @@ package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.Year;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.primefaces.event.SelectEvent;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 import mz.co.biodiversity.model.entity.ProgramEntity;
-import mz.co.biodiversity.model.enums.SubprogramTypeEnum;
 import mz.co.biodiversity.model.entity.SubprogramEntity;
+import mz.co.biodiversity.model.entity.SubprogramProductIndicatorEntity;
+import mz.co.biodiversity.model.entity.SubprogramSpecificObjectiveEntity;
+import mz.co.biodiversity.model.entity.UserAccountEntity;
+import mz.co.biodiversity.model.enums.SubprogramTypeEnum;
 import mz.co.biodiversity.service.IProgramService;
+import mz.co.biodiversity.service.ISubprogramProductIndicatorService;
 import mz.co.biodiversity.service.ISubprogramService;
+import mz.co.biodiversity.service.ISubprogramSpecificObjectiveService;
+import mz.co.biodiversity.service.IUserAccountService;
 
 @Component
 @Scope("session")
@@ -32,10 +43,34 @@ public class SubprogramBean implements Serializable
 	@Autowired
 	private IProgramService programService;
 
+	@Autowired
+	private IUserAccountService userAccountService;
+
+	@Autowired
+	private ISubprogramSpecificObjectiveService subprogramSpecificObjectiveService;
+
+	@Autowired
+	private ISubprogramProductIndicatorService subprogramProductIndicatorService;
+
 	private List<SubprogramEntity> items;
 	private List<ProgramEntity> programs;
 	private SubprogramEntity selected;
 	private Long id;
+
+	// Id recebido pela tela de visualizacao (f:viewParam subprogramId)
+	private Long viewSubprogramId;
+
+	// VIEW
+	private List<SubprogramSpecificObjectiveEntity> viewSpecificObjectives = new ArrayList<>();
+	private List<SubprogramProductIndicatorEntity> viewProductIndicators = new ArrayList<>();
+
+	// Validade do Programa seleccionado
+	private LocalDate programStartDate;
+	private LocalDate programEndDate;
+
+	// Só os 2 dígitos do Subprograma — o código completo é Programa + estes 2
+	// dígitos
+	private String subprogramCodeSuffix;
 
 	@PostConstruct
 	public void init()
@@ -49,9 +84,79 @@ public class SubprogramBean implements Serializable
 		programs = programService.findOnlyActive();
 	}
 
-	// ------------------------------------------------------------------
-	// Chamado pelo subprogram-include.xhtml
-	// ------------------------------------------------------------------
+	// ================= VISUALIZAR =================
+
+	public void initView(ComponentSystemEvent event)
+	{
+		if (viewSubprogramId == null)
+		{
+			String param = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("subprogramId");
+			if (param != null && !param.isBlank())
+			{
+				try
+				{
+					viewSubprogramId = Long.valueOf(param);
+				} catch (NumberFormatException e)
+				{
+					viewSubprogramId = null;
+				}
+			}
+		}
+		if (viewSubprogramId == null)
+			return;
+
+		selected = subprogramService.findById(viewSubprogramId);
+		if (selected == null || selected.getId() == null)
+		{
+			viewProductIndicators = new ArrayList<>();
+			viewSpecificObjectives = new ArrayList<>();
+			return;
+		}
+
+		if (selected.getProgram() != null)
+			loadProgramValidity();
+
+		viewProductIndicators = subprogramProductIndicatorService.findBySubprogram(viewSubprogramId);
+		if (viewProductIndicators == null)
+			viewProductIndicators = new ArrayList<>();
+
+		viewSpecificObjectives = subprogramSpecificObjectiveService.findBySubprogram(viewSubprogramId);
+		if (viewSpecificObjectives == null)
+			viewSpecificObjectives = new ArrayList<>();
+	}
+
+	public String goToUnits()
+	{
+		if (selected == null || selected.getId() == null)
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um subprograma."));
+			return null;
+		}
+		return "/pages/planning/subprogram-units?subprogramId=" + selected.getId() + "&faces-redirect=true";
+	}
+
+	public String goToView(SubprogramEntity item)
+	{
+		if (item == null || item.getId() == null)
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um subprograma."));
+			return null;
+		}
+		return "/pages/planning/subprograms-view?subprogramId=" + item.getId() + "&faces-redirect=true";
+	}
+
+	public String goBackFromView()
+	{
+		viewSubprogramId = null;
+		viewProductIndicators = new ArrayList<>();
+		viewSpecificObjectives = new ArrayList<>();
+		selected = null;
+		load();
+		return "/pages/planning/subprograms?faces-redirect=true";
+	}
+
 	public String loadSelected()
 	{
 		if (id != null)
@@ -63,12 +168,12 @@ public class SubprogramBean implements Serializable
 		{
 			selected = new SubprogramEntity();
 			selected.setActive(true);
+			programStartDate = null;
+			programEndDate = null;
+			subprogramCodeSuffix = null;
 		}
 
-		// ✅ SEMPRE vai buscar os activos — sem cache, senão o inactivado continua a
-		programs = programService.findOnlyActive();
-
-		// ✅ Mas se estás a EDITAR um subprograma cujo programa entretanto foi
+		programs = new ArrayList<>(programService.findOnlyActive());
 
 		if (selected != null && selected.getProgram() != null && selected.getProgram().getId() != null)
 		{
@@ -77,26 +182,106 @@ public class SubprogramBean implements Serializable
 				programs.add(selected.getProgram());
 		}
 
+		if (selected != null && selected.getProgram() != null)
+		{
+			loadProgramValidity();
+			extractSuffixFromFullCode();
+		}
+
 		return null;
+	}
+
+	// AGR0101 + programa AGR01 -> sufixo = 01
+	private void extractSuffixFromFullCode()
+	{
+		subprogramCodeSuffix = null;
+		if (selected == null || selected.getCode() == null || selected.getCode().isBlank())
+			return;
+		String full = selected.getCode().trim().toUpperCase();
+		String programCode = selected.getProgram() != null && selected.getProgram().getCode() != null ? selected.getProgram().getCode().trim().toUpperCase()
+				: "";
+		if (!programCode.isBlank() && full.startsWith(programCode) && full.length() > programCode.length())
+		{
+			subprogramCodeSuffix = full.substring(programCode.length());
+		} else if (full.length() == 2)
+		{
+			subprogramCodeSuffix = full;
+		} else if (full.length() > 2)
+		{
+			subprogramCodeSuffix = full.substring(full.length() - 2);
+		}
+	}
+
+	public void loadProgramValidity()
+	{
+		programStartDate = null;
+		programEndDate = null;
+		if (selected == null || selected.getProgram() == null || selected.getProgram().getId() == null)
+			return;
+		ProgramEntity prog = programService.findById(selected.getProgram().getId()).orElse(null);
+		if (prog == null)
+			return;
+		selected.setProgram(prog);
+		programStartDate = prog.getStart_date();
+		programEndDate = prog.getEnd_date();
+	}
+
+	public void onProgramChange()
+	{
+		loadProgramValidity();
+		if (selected != null)
+		{
+			selected.setStartDate(programStartDate);
+			selected.setEndDate(programEndDate);
+		}
+		subprogramCodeSuffix = null;
+	}
+
+	public String getProgramPeriodLabel()
+	{
+		if (programStartDate == null || programEndDate == null)
+			return "";
+		return formatDate(programStartDate) + " até " + formatDate(programEndDate);
+	}
+
+	public String getProgramCodePrefix()
+	{
+		if (selected == null || selected.getProgram() == null || selected.getProgram().getCode() == null)
+			return "";
+		return selected.getProgram().getCode().trim().toUpperCase();
+	}
+
+	public String getFullCodePreview()
+	{
+		String prefix = getProgramCodePrefix();
+		if (prefix.isBlank())
+			return subprogramCodeSuffix != null ? subprogramCodeSuffix : "";
+		if (subprogramCodeSuffix == null || subprogramCodeSuffix.isBlank())
+			return prefix;
+		return prefix + subprogramCodeSuffix.trim();
 	}
 
 	public void prepareNew()
 	{
 		selected = new SubprogramEntity();
 		selected.setActive(true);
+		programStartDate = null;
+		programEndDate = null;
+		subprogramCodeSuffix = null;
 	}
 
 	public void prepareEdit(SubprogramEntity item)
 	{
 		selected = subprogramService.findById(item.getId());
+		if (selected != null && selected.getProgram() != null)
+		{
+			loadProgramValidity();
+			extractSuffixFromFullCode();
+		}
 	}
 
-	// ------------------------------------------------------------------
-	// SÓ SUBPROGRAMA - sem objectivos, sem indicadores aqui
-	// ------------------------------------------------------------------
 	public String save()
 	{
-		// Validação igual ao ProgramBean
 		if (selected == null || selected.getProgram() == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
@@ -104,13 +289,50 @@ public class SubprogramBean implements Serializable
 			return null;
 		}
 
-		if (selected.getCode() != null)
-			selected.setCode(selected.getCode().trim().toUpperCase());
+		if (selected.getSubprogramType() == null)
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione o tipo de subprograma."));
+			return null;
+		}
 
-		if (selected.getCode() == null || !selected.getCode().matches("^[A-Z]{3}(0[1-9]|[1-9][0-9])$"))
+		if (subprogramCodeSuffix != null)
+			subprogramCodeSuffix = subprogramCodeSuffix.trim();
+
+		if (subprogramCodeSuffix == null || !subprogramCodeSuffix.matches("^(0[1-9]|[1-9][0-9])$"))
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro",
-					"Código inválido. Use o formato ###NN: 3 letras maiúsculas + números de 01 a 99. Ex: ABC12"));
+					"Código inválido. Digita só 2 números de 01 a 99. Ex: 01 — o código completo fica AGR0101."));
+			return null;
+		}
+
+		String prefix = getProgramCodePrefix();
+		selected.setCode(prefix + subprogramCodeSuffix);
+
+		boolean codigoDuplicado = subprogramService.findAll().stream().anyMatch(s -> s.getCode() != null
+				&& s.getCode().trim().equalsIgnoreCase(selected.getCode()) && (s.getId() == null || !s.getId().equals(selected.getId())));
+		if (codigoDuplicado)
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro",
+					"Já existe um subprograma com o código " + selected.getCode() + ". Escolhe outro número."));
+			return null;
+		}
+
+		if (programStartDate != null && selected.getStartDate() != null && selected.getStartDate().isBefore(programStartDate))
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro",
+					"A data de início do subprograma não pode ser antes de " + formatDate(programStartDate) + " (início do programa)."));
+			return null;
+		}
+		if (programEndDate != null && selected.getEndDate() != null && selected.getEndDate().isAfter(programEndDate))
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro",
+					"A data de fim do subprograma não pode ser depois de " + formatDate(programEndDate) + " (fim do programa)."));
+			return null;
+		}
+		if (selected.getStartDate() != null && selected.getEndDate() != null && selected.getEndDate().isBefore(selected.getStartDate()))
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "A data de fim não pode ser antes da data de início."));
 			return null;
 		}
 
@@ -118,9 +340,11 @@ public class SubprogramBean implements Serializable
 		{
 			if (selected.getStatus() == null)
 				selected.setStatus("ACTIVE");
-
+			if (selected.getCreatedById() == null)
+				selected.setCreatedById(getCurrentUserId());
+			selected.setYear(getCurrentYear());
 			subprogramService.save(selected);
-			items = null;
+			load();
 			return "/pages/planning/subprograms?faces-redirect=true";
 		} catch (Exception e)
 		{
@@ -128,6 +352,19 @@ public class SubprogramBean implements Serializable
 					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Erro ao guardar subprograma: " + e.getMessage()));
 			return null;
 		}
+	}
+
+	private Long getCurrentUserId()
+	{
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
+			return null;
+
+		String login = auth.getName();
+		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
+		if (user == null)
+			user = userAccountService.findByUsername(login).orElse(null);
+		return user != null ? user.getId() : null;
 	}
 
 	public void delete(Long id)
@@ -146,21 +383,24 @@ public class SubprogramBean implements Serializable
 
 	public long getTotalCount()
 	{
-		return items == null ? 0 : items.size();
+		List<SubprogramEntity> list = getItems();
+		return list == null ? 0 : list.size();
 	}
 
 	public long getActiveCount()
 	{
-		if (items == null)
+		List<SubprogramEntity> list = getItems();
+		if (list == null)
 			return 0;
-		return items.stream().filter(i -> Boolean.TRUE.equals(i.getActive())).count();
+		return list.stream().filter(i -> Boolean.TRUE.equals(i.getActive())).count();
 	}
 
 	public long getInactiveCount()
 	{
-		if (items == null)
+		List<SubprogramEntity> list = getItems();
+		if (list == null)
 			return 0;
-		return items.stream().filter(i -> !Boolean.TRUE.equals(i.getActive())).count();
+		return list.stream().filter(i -> !Boolean.TRUE.equals(i.getActive())).count();
 	}
 
 	public String formatDate(LocalDate date)
@@ -172,9 +412,7 @@ public class SubprogramBean implements Serializable
 	{
 		SubprogramEntity s = event.getObject();
 		if (s != null && s.getId() != null)
-		{
 			FacesContext.getCurrentInstance().getExternalContext().redirect("subprogram-include.xhtml?id=" + s.getId());
-		}
 	}
 
 	public void toggleStatus(SubprogramEntity item)
@@ -211,8 +449,15 @@ public class SubprogramBean implements Serializable
 		return SubprogramTypeEnum.values();
 	}
 
+	public int getCurrentYear()
+	{
+		return Year.now().getValue();
+	}
+
 	public List<SubprogramEntity> getItems()
 	{
+		if (items == null)
+			items = subprogramService.findAll();
 		return items;
 	}
 
@@ -249,5 +494,65 @@ public class SubprogramBean implements Serializable
 	public void setId(Long id)
 	{
 		this.id = id;
+	}
+
+	public Long getViewSubprogramId()
+	{
+		return viewSubprogramId;
+	}
+
+	public void setViewSubprogramId(Long viewSubprogramId)
+	{
+		this.viewSubprogramId = viewSubprogramId;
+	}
+
+	public List<SubprogramSpecificObjectiveEntity> getViewSpecificObjectives()
+	{
+		return viewSpecificObjectives;
+	}
+
+	public void setViewSpecificObjectives(List<SubprogramSpecificObjectiveEntity> viewSpecificObjectives)
+	{
+		this.viewSpecificObjectives = viewSpecificObjectives;
+	}
+
+	public List<SubprogramProductIndicatorEntity> getViewProductIndicators()
+	{
+		return viewProductIndicators;
+	}
+
+	public void setViewProductIndicators(List<SubprogramProductIndicatorEntity> viewProductIndicators)
+	{
+		this.viewProductIndicators = viewProductIndicators;
+	}
+
+	public LocalDate getProgramStartDate()
+	{
+		return programStartDate;
+	}
+
+	public void setProgramStartDate(LocalDate programStartDate)
+	{
+		this.programStartDate = programStartDate;
+	}
+
+	public LocalDate getProgramEndDate()
+	{
+		return programEndDate;
+	}
+
+	public void setProgramEndDate(LocalDate programEndDate)
+	{
+		this.programEndDate = programEndDate;
+	}
+
+	public String getSubprogramCodeSuffix()
+	{
+		return subprogramCodeSuffix;
+	}
+
+	public void setSubprogramCodeSuffix(String subprogramCodeSuffix)
+	{
+		this.subprogramCodeSuffix = subprogramCodeSuffix;
 	}
 }

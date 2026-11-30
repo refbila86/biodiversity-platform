@@ -5,12 +5,6 @@
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
 
-	<f:metadata>
-		<f:viewParam name="programId"
-			value="#{programResultIndicatorBean.programId}" />
-		<f:viewAction action="#{programResultIndicatorBean.init}" />
-	</f:metadata>
-
 	<ui:define name="title">Confirmar Indicadores de Produto</ui:define>
 
 	<ui:define name="head">
@@ -90,14 +84,17 @@
 	display: flex;
 	gap: 12px;
 	margin-bottom: 16px;
+	width: 100%;
 }
 
 .stat-card {
+	flex: 1 1 0;
 	background: #fff;
 	border: 1px solid #e5e7eb;
 	border-radius: 10px;
-	padding: 14px 18px;
-	min-width: 160px;
+	padding: 16px 20px;
+	min-width: 0;
+	box-sizing: border-box;
 }
 
 .stat-card span {
@@ -163,7 +160,11 @@
 		flex-direction: column;
 	}
 	.stats-row {
-		flex-wrap: wrap;
+		flex-direction: column;
+	}
+	.stat-card {
+		flex: none;
+		width: 100%;
 	}
 }
 </style>
@@ -175,46 +176,48 @@
 			<div class="page-header">
 				<div>
 					<h1>Confirmar Indicadores de Produto</h1>
-					<p>Revê os indicadores associados a este programa. Podes
+					<p>Revê os indicadores associados a este subprograma. Podes
 						activar/inactivar ou eliminar antes de confirmar. Nada é gravado
 						até clicares em Confirmar.</p>
 				</div>
-				<p:commandButton value="Voltar aos Programas"
+				<p:commandButton value="Voltar aos Subprogramas"
 					icon="pi pi-arrow-left" styleClass="ui-button-flat"
-					action="#{programResultIndicatorBean.closeForm}" ajax="false" />
+					action="#{subprogramProductIndicatorBean.closeForm}" ajax="false" />
 			</div>
 
 			<p:growl id="msgs" showDetail="true" life="4000" />
 
 			<h:panelGroup id="pillarBanner" layout="block">
 				<div
-					class="pillar-banner #{programResultIndicatorBean.program == null ? 'pillar-banner-warning' : ''}">
+					class="pillar-banner #{subprogramProductIndicatorBean.subprogram == null ? 'pillar-banner-warning' : ''}">
 					<div>
 						<h:panelGroup
-							rendered="#{programResultIndicatorBean.program != null}">
-							<h2>#{programResultIndicatorBean.program.code} -
-								#{programResultIndicatorBean.program.name}</h2>
+							rendered="#{subprogramProductIndicatorBean.subprogram != null}">
+							<h2>#{subprogramProductIndicatorBean.subprogram.code} -
+								#{subprogramProductIndicatorBean.subprogram.description}</h2>
 							<p>
+								📅
+								#{subprogramProductIndicatorBean.formatDate(subprogramProductIndicatorBean.subprogram.startDate)}
+								até
+								#{subprogramProductIndicatorBean.formatDate(subprogramProductIndicatorBean.subprogram.endDate)}
+								<br />
 								<h:outputText
-									value="#{programResultIndicatorBean.program.generalObjective}"
-									rendered="#{not empty programResultIndicatorBean.program.generalObjective}" />
-								<h:outputText value="Sem objectivo geral definido."
-									rendered="#{empty programResultIndicatorBean.program.generalObjective}"
-									style="font-style: italic;" />
+									value="Programa: #{subprogramProductIndicatorBean.subprogram.program.code} - #{subprogramProductIndicatorBean.subprogram.program.description}"
+									rendered="#{subprogramProductIndicatorBean.subprogram.program != null}" />
 							</p>
 						</h:panelGroup>
 						<h:panelGroup
-							rendered="#{programResultIndicatorBean.program == null}">
-							<h2>Nenhum programa selecionado</h2>
-							<p>Volta aos Programas, clica numa linha e depois em
+							rendered="#{subprogramProductIndicatorBean.subprogram == null}">
+							<h2>Nenhum subprograma selecionado</h2>
+							<p>Volta aos Subprogramas, clica numa linha e depois em
 								"Associar Indicador de Produto".</p>
 						</h:panelGroup>
 					</div>
 					<h:panelGroup
-						rendered="#{programResultIndicatorBean.program != null}">
+						rendered="#{subprogramProductIndicatorBean.subprogram != null}">
 						<span
-							class="status #{programResultIndicatorBean.program.status == 'ACTIVE' ? '' : 'status-muted'}">
-							#{programResultIndicatorBean.program.status == 'ACTIVE' ?
+							class="status #{subprogramProductIndicatorBean.subprogram.status == 'ACTIVE' ? '' : 'status-muted'}">
+							#{subprogramProductIndicatorBean.subprogram.status == 'ACTIVE' ?
 							'Activo' : 'Inactivo'} </span>
 					</h:panelGroup>
 				</div>
@@ -223,28 +226,25 @@
 			<h:panelGroup id="stats" layout="block">
 				<div class="stats-row">
 					<div class="stat-card">
-						<span>Total associados</span> <strong>#{programResultIndicatorBean.associatedCount}</strong>
+						<span>Total associados</span> <strong>#{subprogramProductIndicatorBean.associatedCount}</strong>
 					</div>
 					<div class="stat-card">
-						<span>Activos</span> <strong>#{programResultIndicatorBean.activeCount}</strong>
+						<span>Activos</span> <strong>#{subprogramProductIndicatorBean.activeCount}</strong>
 					</div>
 					<div class="stat-card">
-						<span>Inactivos</span> <strong>#{programResultIndicatorBean.inactiveCount}</strong>
+						<span>Inactivos</span> <strong>#{subprogramProductIndicatorBean.inactiveCount}</strong>
 					</div>
 				</div>
 			</h:panelGroup>
 
 			<div class="panel">
 				<div class="panel-title">
-					<span>Indicadores Associados a este Programa</span> <small>#{programResultIndicatorBean.associatedCount}</small>
+					<span>Indicadores Associados a este Subprograma</span> <small>#{subprogramProductIndicatorBean.associatedCount}</small>
 				</div>
 				<p:dataTable id="confirmTable"
-					value="#{programResultIndicatorBean.displayItems}" var="row"
+					value="#{subprogramProductIndicatorBean.displayItems}" var="row"
 					rowKey="#{row.productIndicator.id}" paginator="true" rows="10"
-					emptyMessage="Nenhum indicador associado a este programa ainda. Volta e associa pelo menos um.">
-					<p:column headerText="Nome" style="width:28%">
-						<h:outputText value="#{row.productIndicator.name}" />
-					</p:column>
+					emptyMessage="Nenhum indicador associado a este subprograma ainda. Volta e associa pelo menos um.">
 					<p:column headerText="Descrição">
 						<h:outputText value="#{row.productIndicator.description}" />
 					</p:column>
@@ -272,11 +272,11 @@
 							value="#{row.status == 'ACTIVE' ? 'Inactivar' : 'Activar'}"
 							icon="#{row.status == 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check'}"
 							styleClass="ui-button-flat"
-							action="#{programResultIndicatorBean.toggleStatus(row)}"
+							action="#{subprogramProductIndicatorBean.toggleStatus(row)}"
 							update=":form:confirmTable :form:stats :form:footerActions :form:msgs" />
 						<p:commandButton value="Eliminar" icon="pi pi-trash"
 							styleClass="ui-button-flat ui-button-danger"
-							action="#{programResultIndicatorBean.delete(row)}"
+							action="#{subprogramProductIndicatorBean.delete(row)}"
 							update=":form:confirmTable :form:stats :form:footerActions :form:msgs" />
 					</p:column>
 				</p:dataTable>
@@ -286,18 +286,18 @@
 				<div class="footer-actions">
 					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
 						styleClass="ui-button-flat"
-						action="#{programResultIndicatorBean.goBackToIndicators}"
+						action="#{subprogramProductIndicatorBean.goBackToIndicators}"
 						ajax="false" />
 					<p:commandButton value="Cancelar" icon="pi pi-times"
 						styleClass="ui-button-flat"
-						action="#{programResultIndicatorBean.closeForm}" ajax="false" />
+						action="#{subprogramProductIndicatorBean.closeForm}" ajax="false" />
 					<p class="hint">Só ao clicares em Confirmar é que as
 						associações, activações e eliminações são gravadas.</p>
 					<div style="margin-left: auto;">
 						<p:commandButton value="Confirmar" icon="pi pi-check"
 							styleClass="ui-button-success"
-							disabled="#{programResultIndicatorBean.associatedCount == 0}"
-							action="#{programResultIndicatorBean.confirm}" ajax="false" />
+							disabled="#{subprogramProductIndicatorBean.associatedCount == 0}"
+							action="#{subprogramProductIndicatorBean.confirm}" ajax="false" />
 					</div>
 				</div>
 			</h:panelGroup>

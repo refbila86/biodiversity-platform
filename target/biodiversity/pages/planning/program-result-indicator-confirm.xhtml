@@ -11,7 +11,7 @@
 		<f:viewAction action="#{programResultIndicatorBean.init}" />
 	</f:metadata>
 
-	<ui:define name="title">Confirmar Indicadores de Produto</ui:define>
+	<ui:define name="title">Confirmar Indicadores de Resultado</ui:define>
 
 	<ui:define name="head">
 		<style type="text/css">
@@ -90,14 +90,17 @@
 	display: flex;
 	gap: 12px;
 	margin-bottom: 16px;
+	width: 100%;
 }
 
 .stat-card {
+	flex: 1 1 0;
 	background: #fff;
 	border: 1px solid #e5e7eb;
 	border-radius: 10px;
-	padding: 14px 18px;
-	min-width: 160px;
+	padding: 16px 20px;
+	min-width: 0;
+	box-sizing: border-box;
 }
 
 .stat-card span {
@@ -163,7 +166,11 @@
 		flex-direction: column;
 	}
 	.stats-row {
-		flex-wrap: wrap;
+		flex-direction: column;
+	}
+	.stat-card {
+		flex: none;
+		width: 100%;
 	}
 }
 </style>
@@ -174,7 +181,7 @@
 
 			<div class="page-header">
 				<div>
-					<h1>Confirmar Indicadores de Produto</h1>
+					<h1>Confirmar Indicadores de Resultado</h1>
 					<p>Revê os indicadores associados a este programa. Podes
 						activar/inactivar ou eliminar antes de confirmar. Nada é gravado
 						até clicares em Confirmar.</p>
@@ -207,7 +214,7 @@
 							rendered="#{programResultIndicatorBean.program == null}">
 							<h2>Nenhum programa selecionado</h2>
 							<p>Volta aos Programas, clica numa linha e depois em
-								"Associar Indicador de Produto".</p>
+								"Associar Indicador de Resultado".</p>
 						</h:panelGroup>
 					</div>
 					<h:panelGroup
@@ -240,17 +247,17 @@
 				</div>
 				<p:dataTable id="confirmTable"
 					value="#{programResultIndicatorBean.displayItems}" var="row"
-					rowKey="#{row.productIndicator.id}" paginator="true" rows="10"
+					rowKey="#{row.resultIndicator.id}" paginator="true" rows="10"
 					emptyMessage="Nenhum indicador associado a este programa ainda. Volta e associa pelo menos um.">
 					<p:column headerText="Nome" style="width:28%">
-						<h:outputText value="#{row.productIndicator.name}" />
+						<h:outputText value="#{row.resultIndicator.name}" />
 					</p:column>
 					<p:column headerText="Descrição">
-						<h:outputText value="#{row.productIndicator.description}" />
+						<h:outputText value="#{row.resultIndicator.description}" />
 					</p:column>
 					<p:column headerText="Unidade" style="width:13%">
 						<h:outputText
-							value="#{row.productIndicator.measureUnit != null ? row.productIndicator.measureUnit.name : '-'}" />
+							value="#{row.resultIndicator.measureUnit != null ? row.resultIndicator.measureUnit.name : '-'}" />
 					</p:column>
 					<p:column headerText="Ano" style="width:8%">
 						<h:outputText value="#{row.year}" />

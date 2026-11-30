@@ -40,11 +40,6 @@
 	line-height: 1.1;
 }
 
-.inst-page .stat-icon.gray {
-	background: #f3f4f6;
-	color: #6b7280;
-}
-
 .inst-page .table-header {
 	flex-wrap: wrap;
 	gap: 12px;
@@ -77,15 +72,6 @@
 	font-size: 14px;
 	pointer-events: none;
 	z-index: 1;
-}
-
-.action-eye {
-	color: #0f7a4d !important;
-}
-
-.action-eye:hover {
-	background: #e8f5ee !important;
-	color: #0b3d2e !important;
 }
 
 .inst-page .table-search input.ui-inputtext {
@@ -177,14 +163,6 @@
 .inst-page .selected-hint b {
 	color: #0b3d2e;
 }
-
-.inst-page .objective-cell {
-	display: block;
-	max-width: 260px;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
 </style>
 	</ui:define>
 
@@ -193,8 +171,8 @@
 			<div class="page-heading">
 				<div>
 					<h1>Subprogramas</h1>
-					<p>Gestão dos subprogramas, com o respectivo programa. Clica
-						numa linha para selecionar.</p>
+					<p>Gestão dos subprogramas, dentro da validade do respectivo
+						programa. Clica numa linha para selecionar.</p>
 				</div>
 				<h:form id="headerForm">
 					<p:button value="Novo subprograma" icon="pi pi-plus"
@@ -207,7 +185,7 @@
 				<div class="statistics-grid">
 					<div class="stat-card is-blue">
 						<div class="stat-icon blue">
-							<i class="pi pi-briefcase"></i>
+							<i class="pi pi-sitemap"></i>
 						</div>
 						<div>
 							<span>Total</span>
@@ -268,69 +246,56 @@
 
 						<p:column headerText="Código" sortBy="#{item.code}"
 							filterBy="#{item.code}" filterMatchMode="contains"
-							style="width:120px">
+							style="width:100px">
 							<span class="code-badge">#{item.code}</span>
 						</p:column>
-
-						<p:column headerText="Nome" sortBy="#{item.name}"
-							filterBy="#{item.name}" filterMatchMode="contains">
-							<div class="cell-main">#{item.name}</div>
-							<h:panelGroup rendered="#{not empty item.description}">
-								<div class="cell-sub">#{item.description}</div>
-							</h:panelGroup>
+						<p:column headerText="Descrição" sortBy="#{item.description}"
+							filterBy="#{item.description}" filterMatchMode="contains">
+							<div class="cell-main">#{item.description}</div>
 						</p:column>
-
-						<p:column headerText="Programa" sortBy="#{item.program.name}"
-							filterBy="#{item.program.name}" filterMatchMode="contains"
-							style="width:220px">
-							<h:outputText value="#{item.program.code} - #{item.program.name}"
+						<p:column headerText="Programa" sortBy="#{item.program.code}"
+							filterBy="#{item.program.code}" filterMatchMode="contains"
+							style="width:180px">
+							<h:outputText
+								value="#{item.program.code} - #{item.program.description}"
 								rendered="#{item.program != null}" />
 							<h:outputText value="—" rendered="#{item.program == null}"
 								style="color:#999" />
 						</p:column>
-
 						<p:column headerText="Tipo" sortBy="#{item.subprogramType}"
-							filterBy="#{item.subprogramType.label}"
-							filterMatchMode="contains" style="width:130px">
-							<b>#{item.subprogramType.label}</b>
+							style="width:130px">
+							<h:outputText value="#{item.subprogramType}" />
 						</p:column>
-
 						<p:column headerText="Início" sortBy="#{item.startDate}"
-							style="width:150px">
+							style="width:130px">
 							<span class="date-cell"><i class="pi pi-calendar" /> <h:outputText
 									value="#{subprogramBean.formatDate(item.startDate)}" /> </span>
 						</p:column>
-
 						<p:column headerText="Fim" sortBy="#{item.endDate}"
-							style="width:150px">
+							style="width:130px">
 							<span class="date-cell"><i class="pi pi-calendar-times" />
 								<h:outputText value="#{subprogramBean.formatDate(item.endDate)}" />
 							</span>
 						</p:column>
-
 						<p:column headerText="Estado" sortBy="#{item.status}"
 							style="width:110px">
 							<span
 								class="status #{item.status eq 'ACTIVE' ? '' : 'status-muted'}">#{item.status
 								== 'ACTIVE' ? 'Activo' : 'Inactivo'}</span>
 						</p:column>
-
 						<p:column headerText="Acções" exportable="false"
-							style="width:160px; text-align:center">
+							style="width:130px; text-align:center">
 							<div class="row-actions">
-								<!-- 👁 VISUALIZAR - abre a tela só de leitura -->
 								<p:button icon="pi pi-eye" title="Visualizar"
 									styleClass="ui-button-flat action-eye"
 									outcome="/pages/planning/subprograms-view">
 									<f:param name="subprogramId" value="#{item.id}" />
 								</p:button>
-
 								<p:button icon="pi pi-pencil" title="Editar"
 									styleClass="ui-button-flat action-edit"
-									outcome="/pages/planning/subprograms-include">
+									outcome="/pages/planning/subprogram-include">
 									<f:param name="id" value="#{item.id}" />
 								</p:button>
-
 								<p:commandButton
 									icon="#{item.status == 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check-circle'}"
 									title="#{item.status == 'ACTIVE' ? 'Inativar subprograma' : 'Ativar subprograma'}"
@@ -341,7 +306,6 @@
 										message="#{item.status == 'ACTIVE' ? 'Inativar este subprograma?' : 'Ativar este subprograma?'}"
 										icon="pi pi-exclamation-triangle" />
 								</p:commandButton>
-
 								<p:commandButton icon="pi pi-trash" title="Eliminar"
 									styleClass="ui-button-danger ui-button-flat" process="@this"
 									update=":stats table :growl"
@@ -357,7 +321,7 @@
 					<h:panelGroup id="selectedHint" layout="block">
 						<div class="selected-hint">
 							<h:outputText
-								value="Selecionado: #{subprogramBean.selected.code} - #{subprogramBean.selected.name}"
+								value="Selecionado: #{subprogramBean.selected.code} - #{subprogramBean.selected.description}"
 								rendered="#{subprogramBean.selected != null and subprogramBean.selected.id != null}" />
 							<h:outputText
 								value="👆 Clica numa linha para selecionar um subprograma e associar indicador ou incluir objectivos."
@@ -365,7 +329,6 @@
 						</div>
 					</h:panelGroup>
 
-					<!-- BOTÕES EMBAIXO DA GRELHA, igual ao Programa -->
 					<h:panelGroup id="footerActions" layout="block">
 						<div class="table-footer-actions">
 							<p:commandButton value="1 - Associar Indicador de Produto"
@@ -373,11 +336,18 @@
 								ajax="false"
 								disabled="#{subprogramBean.selected == null or subprogramBean.selected.id == null}"
 								action="#{subprogramBean.goToIndicators}" update=":growl" />
+
 							<p:commandButton value="2 - Incluir Objectivos"
 								icon="pi pi-bullseye" styleClass="ui-button-warning"
 								ajax="false"
 								disabled="#{subprogramBean.selected == null or subprogramBean.selected.id == null}"
 								action="#{subprogramBean.goToObjectives}" update=":growl" />
+
+							<p:commandButton value="3 - Associar Instituições(UGBs)"
+								icon="pi pi-users" styleClass="ui-button-info" ajax="false"
+								disabled="#{subprogramBean.selected == null or subprogramBean.selected.id == null}"
+								action="#{subprogramBean.goToUnits}" update=":growl" />
+
 						</div>
 					</h:panelGroup>
 

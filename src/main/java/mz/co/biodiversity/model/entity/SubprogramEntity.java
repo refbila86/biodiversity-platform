@@ -76,6 +76,9 @@ public class SubprogramEntity implements Serializable
 
 	@Column(name = "ACTIVE", nullable = false)
 	private Boolean active = true;
+	
+	@Column(name = "year", nullable = false)
+	private Integer year;
 
 	public Long getId()
 	{
@@ -215,5 +218,15 @@ public class SubprogramEntity implements Serializable
 	public void setActive(Boolean active)
 	{
 		this.active = active;
+	}
+
+	public Integer getYear()
+	{
+		return year;
+	}
+
+	public void setYear(Integer year)
+	{
+		this.year = year;
 	}
 }

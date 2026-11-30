@@ -21,6 +21,7 @@ mz/co/biodiversity/service/impl/ImpactIndicatorServiceImpl.class
 mz/co/biodiversity/model/entity/ProgramResultIndicatorEntity.class
 mz/co/biodiversity/model/entity/PillarEntity.class
 mz/co/biodiversity/repository/impl/PillarSpecificObjectiveRepositoryImpl.class
+mz/co/biodiversity/controller/bean/SubprogramUnitBean.class
 mz/co/biodiversity/repository/impl/MeasurementUnitRepositoryImpl.class
 mz/co/biodiversity/repository/AuditHistoryRepositoryCustom.class
 mz/co/biodiversity/controller/bean/ActionIndicatorBean.class
@@ -35,9 +36,11 @@ mz/co/biodiversity/service/IImportBatchService.class
 mz/co/biodiversity/service/impl/SubprogramServiceImpl.class
 mz/co/biodiversity/controller/converter/InstitutionConverter.class
 mz/co/biodiversity/service/impl/MeasurementUnitServiceImpl.class
+mz/co/biodiversity/model/entity/SubprogramProductIndicatorEntity.class
 mz/co/biodiversity/service/impl/BiodiversityIndicatorServiceImpl.class
 mz/co/biodiversity/controller/bean/IndicatorBean.class
 mz/co/biodiversity/repository/AuditHistoryRepository.class
+mz/co/biodiversity/controller/bean/SubprogramProductIndicatorBean$DisplayItem.class
 mz/co/biodiversity/repository/EvidenceRepository.class
 mz/co/biodiversity/repository/impl/MainUnitRepositoryImpl.class
 mz/co/biodiversity/service/impl/BiodiversityClassificationServiceImpl.class
@@ -66,6 +69,7 @@ mz/co/biodiversity/service/impl/MainUnitServiceImpl.class
 mz/co/biodiversity/service/impl/ValidationStatusServiceImpl.class
 mz/co/biodiversity/controller/bean/PillarSpecificObjectiveBean$DisplayRow.class
 mz/co/biodiversity/service/impl/SectorServiceImpl.class
+mz/co/biodiversity/repository/ISubprogramSpecificObjectiveRepository.class
 mz/co/biodiversity/service/impl/ActionIndicatorServiceImpl.class
 mz/co/biodiversity/repository/InterventionTypeRepository.class
 mz/co/biodiversity/service/impl/AuditHistoryServiceImpl.class
@@ -81,6 +85,7 @@ mz/co/biodiversity/repository/UserAccountRepositoryCustom.class
 mz/co/biodiversity/model/entity/ProgramEntity.class
 mz/co/biodiversity/controller/bean/SectorBean.class
 mz/co/biodiversity/service/IPillarImpactIndicatorService.class
+mz/co/biodiversity/service/impl/SubprogramSpecificObjectiveServiceImpl.class
 mz/co/biodiversity/repository/impl/ResultIndicatorRepositoryImpl.class
 mz/co/biodiversity/model/entity/ProjectEntity.class
 mz/co/biodiversity/repository/impl/ProjectRepositoryImpl.class
@@ -89,10 +94,13 @@ mz/co/biodiversity/service/impl/ActionBudgetServiceImpl.class
 mz/co/biodiversity/repository/ActionBudgetRepositoryCustom.class
 mz/co/biodiversity/controller/bean/ProgramResultIndicatorBean$DisplayRow.class
 mz/co/biodiversity/repository/impl/SubprogramRepositoryImpl.class
+mz/co/biodiversity/model/entity/SubprogramUnitEntity.class
 mz/co/biodiversity/repository/impl/EvidenceRepositoryImpl.class
 mz/co/biodiversity/service/impl/ActionLocationServiceImpl.class
 mz/co/biodiversity/controller/bean/ProgramResultIndicatorBean$PendingAssociation.class
+mz/co/biodiversity/controller/bean/SubprogramProductIndicatorBean.class
 mz/co/biodiversity/controller/bean/InterventionTypeBean.class
+mz/co/biodiversity/service/ISubprogramSpecificObjectiveService.class
 mz/co/biodiversity/repository/ProjectRepositoryCustom.class
 mz/co/biodiversity/service/impl/PillarImpactIndicatorServiceImpl.class
 mz/co/biodiversity/service/impl/PriorityIndicatorServiceImpl.class
@@ -130,9 +138,12 @@ mz/co/biodiversity/controller/bean/AuditHistoryBean.class
 mz/co/biodiversity/service/IProjectService.class
 mz/co/biodiversity/controller/bean/ImportBatchBean.class
 mz/co/biodiversity/model/dto/UserAccountDTO.class
+mz/co/biodiversity/service/ISubprogramUnitService.class
+mz/co/biodiversity/service/ISubprogramProductIndicatorService.class
 mz/co/biodiversity/repository/MeasurementUnitRepository.class
 mz/co/biodiversity/repository/ProjectRepository.class
 mz/co/biodiversity/controller/bean/ActionLocationBean.class
+mz/co/biodiversity/service/impl/SubprogramUnitServiceImpl.class
 mz/co/biodiversity/repository/ActionIndicatorRepository.class
 mz/co/biodiversity/repository/ActionRepositoryCustom.class
 mz/co/biodiversity/model/enums/DimensionEnum.class
@@ -140,6 +151,7 @@ mz/co/biodiversity/validator/ProgramDateValidator.class
 mz/co/biodiversity/repository/EvidenceRepositoryCustom.class
 mz/co/biodiversity/service/IProgramSpecificObjectiveService.class
 mz/co/biodiversity/service/impl/RoleServiceImpl.class
+mz/co/biodiversity/controller/bean/SubprogramSpecificObjectiveBean.class
 mz/co/biodiversity/repository/TargetRepository.class
 mz/co/biodiversity/repository/BiodiversityClassificationRepositoryCustom.class
 mz/co/biodiversity/repository/FundingSourceRepository.class
@@ -179,11 +191,13 @@ mz/co/biodiversity/repository/IMeasureUnitRepository.class
 mz/co/biodiversity/service/IProductIndicatorService.class
 mz/co/biodiversity/model/entity/IndicatorValueEntity.class
 mz/co/biodiversity/service/impl/IndicatorServiceImpl.class
+mz/co/biodiversity/repository/ISubprogramProductIndicatorRepository.class
 mz/co/biodiversity/repository/impl/FundingSourceRepositoryImpl.class
 mz/co/biodiversity/service/IResultIndicatorService.class
 mz/co/biodiversity/service/IFundingSourceService.class
 mz/co/biodiversity/service/impl/InterventionTypeServiceImpl.class
 mz/co/biodiversity/service/impl/IndicatorValueServiceImpl.class
+mz/co/biodiversity/repository/impl/SubprogramSpecificObjectiveRepositoryImpl.class
 mz/co/biodiversity/repository/RoleRepositoryCustom.class
 mz/co/biodiversity/model/entity/IndicatorEntity.class
 mz/co/biodiversity/service/impl/EvidenceServiceImpl.class
@@ -242,10 +256,12 @@ mz/co/biodiversity/service/impl/IndicatorTargetPeriodServiceImpl.class
 mz/co/biodiversity/repository/MeasurementUnitRepositoryCustom.class
 mz/co/biodiversity/service/impl/ActionTargetServiceImpl.class
 mz/co/biodiversity/model/entity/ActionBudgetEntity.class
+mz/co/biodiversity/model/entity/SubprogramSpecificObjectiveEntity.class
 mz/co/biodiversity/controller/bean/SubprogramBean.class
 mz/co/biodiversity/repository/impl/BiodiversityIndicatorRepositoryImpl.class
 mz/co/biodiversity/repository/ProgramRepository.class
 mz/co/biodiversity/model/entity/MainUnitEntity.class
+mz/co/biodiversity/repository/impl/SubprogramProductIndicatorRepositoryImpl.class
 mz/co/biodiversity/model/entity/LocationEntity.class
 mz/co/biodiversity/controller/bean/ProjectBean.class
 mz/co/biodiversity/service/IImpactIndicatorService.class
@@ -261,6 +277,7 @@ mz/co/biodiversity/service/IRoleService.class
 mz/co/biodiversity/controller/bean/MeasureUnitBean.class
 mz/co/biodiversity/controller/bean/ImpactIndicatorBean.class
 mz/co/biodiversity/repository/IBiodiversityIndicatorRepository.class
+mz/co/biodiversity/repository/ISubprogramUnitRepository.class
 mz/co/biodiversity/repository/IProductIndicatorRepository.class
 mz/co/biodiversity/model/entity/PillarSpecificObjectiveEntity.class
 mz/co/biodiversity/BiodiversityApplication.class
@@ -274,6 +291,7 @@ mz/co/biodiversity/repository/SectorRepository.class
 mz/co/biodiversity/repository/IPillarSpecificObjectiveRepository.class
 mz/co/biodiversity/controller/converter/MainUnitConverter.class
 mz/co/biodiversity/service/IFocalPointService.class
+mz/co/biodiversity/service/impl/SubprogramProductIndicatorServiceImpl.class
 mz/co/biodiversity/model/entity/AuditHistoryEntity.class
 mz/co/biodiversity/repository/impl/AuditHistoryRepositoryImpl.class
 mz/co/biodiversity/config/SecurityConfig.class
@@ -281,6 +299,7 @@ mz/co/biodiversity/repository/impl/SectorRepositoryImpl.class
 mz/co/biodiversity/repository/impl/PriorityIndicatorRepositoryImpl.class
 mz/co/biodiversity/controller/bean/StrategicInstrumentBean.class
 mz/co/biodiversity/service/impl/InstitutionServiceImpl.class
+mz/co/biodiversity/controller/converter/ProductIndicatorConverter.class
 mz/co/biodiversity/controller/bean/LoggedUserBean.class
 mz/co/biodiversity/service/ITargetService.class
 mz/co/biodiversity/controller/bean/ProgramObjectiveBean$SpecificObjective.class
@@ -301,11 +320,13 @@ mz/co/biodiversity/service/impl/ProgramSpecificObjectiveServiceImpl.class
 mz/co/biodiversity/repository/TargetRepositoryCustom.class
 mz/co/biodiversity/service/IActionExecutionService.class
 mz/co/biodiversity/model/entity/MainUnitEntity$Status.class
+mz/co/biodiversity/repository/impl/SubprogramUnitRepositoryImpl.class
 mz/co/biodiversity/service/impl/DataSourceServiceImpl.class
 mz/co/biodiversity/service/IPriorityIndicatorService.class
 mz/co/biodiversity/controller/bean/TargetBean.class
 mz/co/biodiversity/model/entity/StrategicInstrumentEntity.class
 mz/co/biodiversity/controller/bean/PriorityIndicatorBean.class
+mz/co/biodiversity/controller/bean/SubprogramSpecificObjectiveBean$DisplayItem.class
 mz/co/biodiversity/service/impl/ActionStatusServiceImpl.class
 mz/co/biodiversity/controller/bean/PriorityIndicatorBean$DimensionGroup.class
 mz/co/biodiversity/model/entity/IndicatorTargetPeriodEntity.class

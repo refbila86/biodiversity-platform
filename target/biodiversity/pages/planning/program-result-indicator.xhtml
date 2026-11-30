@@ -11,7 +11,7 @@
 		<f:viewAction action="#{programResultIndicatorBean.init}" />
 	</f:metadata>
 
-	<ui:define name="title">Associar Indicador de Produto</ui:define>
+	<ui:define name="title">Associar Indicador de Resultado</ui:define>
 
 	<ui:define name="head">
 		<style type="text/css">
@@ -107,14 +107,17 @@
 	display: flex;
 	gap: 12px;
 	margin-bottom: 16px;
+	width: 100%;
 }
 
 .stat-card {
+	flex: 1 1 0;
 	background: #fff;
 	border: 1px solid #e5e7eb;
 	border-radius: 10px;
-	padding: 14px 18px;
-	min-width: 160px;
+	padding: 16px 20px;
+	min-width: 0;
+	box-sizing: border-box;
 }
 
 .stat-card span {
@@ -200,7 +203,11 @@
 		flex-direction: column;
 	}
 	.stats-row {
-		flex-wrap: wrap;
+		flex-direction: column;
+	}
+	.stat-card {
+		flex: none;
+		width: 100%;
 	}
 }
 </style>
@@ -211,8 +218,8 @@
 
 			<div class="page-header">
 				<div>
-					<h1>Associar Indicador de Produto</h1>
-					<p>Seleciona os indicadores de produto que pertencem a este
+					<h1>Associar Indicador de Resultado</h1>
+					<p>Seleciona os indicadores de resultado que pertencem a este
 						programa.</p>
 				</div>
 				<p:commandButton value="Voltar aos Programas"
@@ -243,7 +250,7 @@
 							rendered="#{programResultIndicatorBean.program == null}">
 							<h2>Nenhum programa selecionado</h2>
 							<p>Volta aos Programas, clica numa linha e depois em
-								"Associar Indicador de Produto".</p>
+								"Associar Indicador de Resultado".</p>
 						</h:panelGroup>
 					</div>
 					<h:panelGroup
@@ -276,14 +283,14 @@
 
 					<div class="panel">
 						<div class="panel-title">
-							<span>Indicadores de Produto Cadastrados</span> <small>#{programResultIndicatorBean.availableCount}</small>
+							<span>Indicadores de Resultado Cadastrados</span> <small>#{programResultIndicatorBean.availableCount}</small>
 						</div>
 						<p:dataTable id="availableTable"
 							value="#{programResultIndicatorBean.availableIndicators}"
 							var="ind" selectionMode="single"
 							selection="#{programResultIndicatorBean.selectedAvailable}"
 							rowKey="#{ind.id}" paginator="true" rows="10"
-							emptyMessage="Nenhum indicador de produto cadastrado.">
+							emptyMessage="Nenhum indicador de resultado cadastrado.">
 							<p:ajax event="rowSelect" update=":form:transferActions" />
 							<p:ajax event="rowUnselect" update=":form:transferActions" />
 							<p:column headerText="Nome" style="width:35%">

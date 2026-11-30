@@ -107,7 +107,6 @@ public class ProgramResultIndicatorBean implements Serializable
 			return pending;
 		}
 
-		// ✅ CORRIGIDO: era getProductIndicator(), agora getResultIndicator()
 		public ResultIndicatorEntity getResultIndicator()
 		{
 			return pending != null ? pending.getResultIndicator() : entity.getResultIndicator();
@@ -181,14 +180,11 @@ public class ProgramResultIndicatorBean implements Serializable
 		if (items == null)
 			items = new ArrayList<>();
 
-		// ESQUERDA: TODOS os cadastrados
-		// ✅ CORRIGIDO: era productIndicatorService.findAll()
 		List<ResultIndicatorEntity> all = resultIndicatorService.findAll();
 		if (all == null)
 			all = new ArrayList<>();
 		availableIndicators = new ArrayList<>(all);
 
-		// DIREITA: só os já associados
 		associatedIndicators = new ArrayList<>();
 		for (ProgramResultIndicatorEntity e : items)
 		{
@@ -196,7 +192,6 @@ public class ProgramResultIndicatorBean implements Serializable
 				associatedIndicators.add(e.getResultIndicator());
 		}
 
-		// Tira os já associados da esquerda
 		associatedIndicators.forEach(ind -> availableIndicators.removeIf(a -> a.getId() != null && a.getId().equals(ind.getId())));
 
 		updateCounts();
@@ -353,22 +348,20 @@ public class ProgramResultIndicatorBean implements Serializable
 
 	public String goToConfirm()
 	{
-		if (programId == null)
-			return null;
-		boolean hasChanges = !newlyAssociatedIds.isEmpty() || !pendingStatusChanges.isEmpty() || !pendingDeletions.isEmpty();
-		if (!hasChanges && associatedIndicators.isEmpty())
+		if (associatedCount == 0)
 		{
-			addMessage(FacesMessage.SEVERITY_WARN, "Nada para confirmar", "Associa pelo menos um indicador.");
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Associa pelo menos um indicador antes de continuar."));
 			return null;
 		}
-		return "/pages/planning/program-product-indicator-confirm?faces-redirect=true&programId=" + programId;
+		return "/pages/planning/program-result-indicator-confirm?faces-redirect=true&programId=" + programId;
 	}
 
 	public String goBackToIndicators()
 	{
 		if (programId == null)
 			return "/pages/planning/programs?faces-redirect=true";
-		return "/pages/planning/program-product-indicator?faces-redirect=true&programId=" + programId;
+		return "/pages/planning/program-result-indicator?faces-redirect=true&programId=" + programId;
 	}
 
 	public String confirm()

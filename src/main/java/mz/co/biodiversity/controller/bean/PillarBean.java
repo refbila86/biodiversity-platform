@@ -1,12 +1,16 @@
 package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 import org.primefaces.PrimeFaces;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import jakarta.faces.application.FacesMessage;
@@ -16,10 +20,11 @@ import mz.co.biodiversity.model.entity.ImpactIndicatorEntity;
 import mz.co.biodiversity.model.entity.PillarEntity;
 import mz.co.biodiversity.model.entity.PillarImpactIndicatorEntity;
 import mz.co.biodiversity.model.entity.PillarSpecificObjectiveEntity;
-
+import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.service.IPillarImpactIndicatorService;
 import mz.co.biodiversity.service.IPillarService;
 import mz.co.biodiversity.service.IPillarSpecificObjectiveService;
+import mz.co.biodiversity.service.IUserAccountService;
 
 @Component("pillarBean")
 @Scope("view")
@@ -47,6 +52,9 @@ public class PillarBean implements Serializable
 	private List<String> viewSpecificObjectives = new ArrayList<>();
 
 	private List<PillarSpecificObjectiveEntity> viewSpecificObjectiveItems = new ArrayList<>();
+
+	@Autowired
+	private IUserAccountService userAccountService;
 
 	// =========================================================
 	// CONSTRUCTOR INJECTION
@@ -321,7 +329,8 @@ public class PillarBean implements Serializable
 
 				return;
 			}
-
+			selected.setCreatedBy(getCurrentUserId());
+			selected.setYear(getCurrentYear());
 			service.save(selected);
 
 			items = null;
@@ -339,6 +348,24 @@ public class PillarBean implements Serializable
 
 			e.printStackTrace();
 		}
+	}
+
+	private Long getCurrentUserId()
+	{
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
+			return null;
+
+		String login = auth.getName();
+		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
+		if (user == null)
+			user = userAccountService.findByUsername(login).orElse(null);
+		return user != null ? user.getId() : null;
+	}
+
+	public int getCurrentYear()
+	{
+		return Year.now().getValue();
 	}
 
 	// =========================================================

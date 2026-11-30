@@ -4,40 +4,285 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
-	<ui:define name="title">Adicionar Objectivos Específicos</ui:define>
+
+	<f:metadata>
+		<f:viewParam name="subprogramId"
+			value="#{subprogramSpecificObjectiveBean.subprogramId}" />
+		<f:viewAction action="#{subprogramSpecificObjectiveBean.init}" />
+	</f:metadata>
+
+	<ui:define name="title">Objectivos do Subprograma</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.obj-page .info-card {
+	padding: 18px;
+	background: #f0fdf4;
+	border: 1px solid #dcfce7;
+	border-radius: 12px;
+	margin-bottom: 20px;
+}
+
+.obj-page .info-item span {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: #6b7280;
+}
+
+.obj-page .info-item b {
+	display: block;
+	margin-top: 4px;
+	font-size: 15px;
+	color: #0b3d2e;
+}
+
+.obj-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: 2px;
+	font-weight: 700;
+	color: #0b3d2e;
+	background: #e8f5ee;
+	padding: 3px 8px;
+	border-radius: 6px;
+}
+
+.obj-page .stats-row {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+	margin-bottom: 20px;
+}
+
+.obj-page .stat-card {
+	padding: 16px 18px;
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.obj-page .stat-card .stat-icon {
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	flex-shrink: 0;
+}
+
+.obj-page .stat-card.total .stat-icon {
+	background: #e0f2fe;
+	color: #0369a1;
+}
+
+.obj-page .stat-card.active .stat-icon {
+	background: #dcfce7;
+	color: #15803d;
+}
+
+.obj-page .stat-card.inactive .stat-icon {
+	background: #fee2e2;
+	color: #b91c1c;
+}
+
+.obj-page .stat-card .stat-label {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: #6b7280;
+}
+
+.obj-page .stat-card .stat-value {
+	display: block;
+	margin-top: 2px;
+	font-size: 22px;
+	font-weight: 800;
+	color: #0b3d2e;
+	line-height: 1;
+}
+
+.obj-page .section-card {
+	padding: 18px;
+	margin-bottom: 20px;
+}
+
+.obj-page .section-title h2 {
+	margin: 0 0 4px;
+	font-size: 17px;
+	color: #0b3d2e;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.obj-page .section-title h2 i {
+	color: #0f7a4d;
+}
+
+.obj-page .section-sub {
+	margin: 0 0 14px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.obj-page .add-row {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+}
+
+.obj-page .add-row .ui-inputtextarea {
+	flex: 1;
+}
+
+.obj-page .bottom-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 8px;
+}
+</style>
+	</ui:define>
+
 	<ui:define name="content">
-		<div class="inst-page">
+		<div class="inst-page obj-page">
 			<div class="page-heading">
 				<div>
-					<h1>Adicionar Objectivos Específicos</h1>
-					<p>
-						Subprograma: <b>#{subprogramBean.selected.name}</b> — selecciona
-						os objectivos a associar.
-					</p>
+					<h1>Objectivos do Subprograma</h1>
 				</div>
 			</div>
+
 			<h:form id="objForm">
-				<div class="content-card table-card">
-					<p:dataTable id="table" var="o"
-						value="#{subprogramBean.availableObjectives}" rowKey="#{o.id}"
-						selection="#{subprogramBean.selectedObjectivesToAdd}"
-						paginator="true" rows="10"
-						emptyMessage="Nenhum objectivo específico disponível."
-						reflow="true">
-						<p:column selectionMode="multiple"
-							style="width:40px; text-align:center" />
-						<p:column headerText="Objectivo" sortBy="#{o.description}"
-							filterBy="#{o.description}" filterMatchMode="contains">#{o.description}</p:column>
-					</p:dataTable>
-					<div class="dialog-actions" style="padding: 16px 20px;">
-						<p:commandButton value="Cancelar" icon="pi pi-times"
-							styleClass="ui-button-flat" process="@this"
-							action="#{subprogramBean.goToEdit(subprogramBean.selected)}" />
-						<p:commandButton value="Continuar" icon="pi pi-arrow-right"
-							process="@form" styleClass="institution-create-button"
-							action="#{subprogramBean.confirmSpecificObjectives}"
-							update="@form :growl" />
+
+				<!-- CARDS — igual ao Programa -->
+				<div class="stats-row">
+					<div class="stat-card total">
+						<div class="stat-icon">
+							<i class="pi pi-list"></i>
+						</div>
+						<div>
+							<span class="stat-label">Total</span> <span class="stat-value">#{subprogramSpecificObjectiveBean.totalCount}</span>
+						</div>
 					</div>
+					<div class="stat-card active">
+						<div class="stat-icon">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span class="stat-label">Activos</span> <span class="stat-value">#{subprogramSpecificObjectiveBean.activeCount}</span>
+						</div>
+					</div>
+					<div class="stat-card inactive">
+						<div class="stat-icon">
+							<i class="pi pi-times-circle"></i>
+						</div>
+						<div>
+							<span class="stat-label">Inactivos</span> <span
+								class="stat-value">#{subprogramSpecificObjectiveBean.inactiveCount}</span>
+						</div>
+					</div>
+				</div>
+
+				<!-- SUBPROGRAMA SELECCIONADO -->
+				<div class="info-card">
+					<div class="info-item">
+						<span>Subprograma Seleccionado</span> <b>#{subprogramSpecificObjectiveBean.subprogram.description}</b>
+					</div>
+					<div class="info-item" style="margin-top: 12px">
+						<span>Código</span> <b><span class="code-badge">#{subprogramSpecificObjectiveBean.subprogram.code}</span></b>
+					</div>
+					<div class="info-item" style="margin-top: 12px">
+						<span>Programa</span> <b> <h:outputText
+								value="#{subprogramSpecificObjectiveBean.subprogram.program.code} - #{subprogramSpecificObjectiveBean.subprogram.program.description}"
+								rendered="#{subprogramSpecificObjectiveBean.subprogram.program != null}" />
+							<h:outputText value="—"
+								rendered="#{subprogramSpecificObjectiveBean.subprogram.program == null}" />
+						</b>
+					</div>
+					<div class="info-item" style="margin-top: 12px">
+						<span>Validade do Subprograma</span> <b>#{subprogramSpecificObjectiveBean.formatDate(subprogramSpecificObjectiveBean.subprogram.startDate)}
+							até
+							#{subprogramSpecificObjectiveBean.formatDate(subprogramSpecificObjectiveBean.subprogram.endDate)}</b>
+					</div>
+				</div>
+
+				<!-- OBJECTIVOS -->
+				<div class="content-card section-card">
+					<div class="section-title">
+						<h2>
+							<i class="pi pi-list"></i> Objectivos Específicos
+						</h2>
+					</div>
+					<p class="section-sub">Escreve e clica em Adicionar. Podes
+						adicionar vários. Só grava ao confirmar.</p>
+
+					<div class="add-row">
+						<p:inputTextarea id="newSpecific"
+							value="#{subprogramSpecificObjectiveBean.newDescription}"
+							placeholder="Ex: Capacitar 50 técnicos até Dezembro..." rows="3"
+							autoResize="true" />
+						<p:commandButton value="Adicionar" icon="pi pi-plus"
+							styleClass="ui-button-warning"
+							action="#{subprogramSpecificObjectiveBean.add}"
+							update=":growl objForm"
+							style="white-space:nowrap; margin-top:2px" />
+					</div>
+
+					<p:dataTable id="specificTable" var="row"
+						value="#{subprogramSpecificObjectiveBean.displayItems}"
+						emptyMessage="Ainda não há objectivos específicos." reflow="true"
+						rowIndexVar="idx" style="margin-top:14px">
+						<p:column headerText="#" style="width:50px; text-align:center">
+							<b>#{idx + 1}</b>
+						</p:column>
+						<p:column headerText="Objectivo Específico">
+							<h:outputText value="#{row.description}"
+								style="white-space:pre-line" />
+						</p:column>
+						<p:column headerText="Ano" style="width:90px; text-align:center">
+							<h:outputText value="#{row.year}" />
+						</p:column>
+						<p:column headerText="Estado"
+							style="width:120px; text-align:center">
+							<p:tag value="#{row.status eq 'ACTIVE' ? 'Activo' : 'Inactivo'}"
+								severity="#{row.status eq 'ACTIVE' ? 'success' : 'danger'}" />
+						</p:column>
+						<p:column headerText="" style="width:110px; text-align:center">
+							<p:commandButton
+								icon="#{row.status eq 'ACTIVE' ? 'pi pi-eye-slash' : 'pi pi-eye'}"
+								title="#{row.status eq 'ACTIVE' ? 'Inactivar' : 'Activar'}"
+								styleClass="ui-button-secondary ui-button-flat" process="@this"
+								update=":growl objForm"
+								action="#{subprogramSpecificObjectiveBean.toggleStatus(row)}" />
+							<p:commandButton icon="pi pi-trash" title="Remover"
+								styleClass="ui-button-danger ui-button-flat" process="@this"
+								update=":growl objForm"
+								action="#{subprogramSpecificObjectiveBean.delete(row)}">
+								<p:confirm header="Confirmação"
+									message="Remover este objectivo específico?"
+									icon="pi pi-exclamation-triangle" />
+							</p:commandButton>
+						</p:column>
+					</p:dataTable>
+				</div>
+
+				<!-- EM BAIXO: VOLTAR + PRÓXIMO -->
+				<div class="bottom-actions">
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						styleClass="ui-button-secondary"
+						action="#{subprogramSpecificObjectiveBean.goBack}" />
+					<p:commandButton value="Próximo" icon="pi pi-arrow-right"
+						iconPos="right" styleClass="ui-button-success"
+						action="#{subprogramSpecificObjectiveBean.goToConfirm}"
+						update=":growl" />
 				</div>
 			</h:form>
 		</div>
