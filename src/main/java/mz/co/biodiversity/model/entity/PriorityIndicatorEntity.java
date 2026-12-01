@@ -42,5 +42,11 @@ public class PriorityIndicatorEntity extends AbstractIndicatorEntity
 	{
 		this.dimension = dimension;
 	}
+	
+	@Override
+	protected String getCodePrefix()
+	{
+		return "PRIO";
+	}
 
 }

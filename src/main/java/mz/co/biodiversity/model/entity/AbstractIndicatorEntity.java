@@ -2,6 +2,7 @@ package mz.co.biodiversity.model.entity;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.FetchType;
@@ -11,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.PrePersist;
 
 @MappedSuperclass
 public abstract class AbstractIndicatorEntity implements Serializable
@@ -25,11 +27,11 @@ public abstract class AbstractIndicatorEntity implements Serializable
 	@Column(name = "code", nullable = false, unique = true, length = 50)
 	private String code;
 
-	@Column(name = "description", nullable = false, length = 500)
+	@Column(name = "name", nullable = false, length = 255)
+	private String name;
+
+	@Column(name = "description", length = 500)
 	private String description;
-	
-	@Column(name = "name")
-	private String name;  
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "measure_unit_id")
@@ -46,6 +48,43 @@ public abstract class AbstractIndicatorEntity implements Serializable
 
 	@Column(name = "created_at")
 	private OffsetDateTime createdAt;
+
+	@PrePersist
+	protected void onCreate()
+	{
+		if (createdAt == null)
+		{
+			createdAt = OffsetDateTime.now();
+		}
+		if (active == null)
+		{
+			active = true;
+		}
+		if (status == null || status.trim().isEmpty())
+		{
+			status = "ACTIVE";
+		}
+		// ÚLTIMA DEFESA: nunca deixa o code ir a null para a base
+		if (code == null || code.trim().isEmpty())
+		{
+			code = getCodePrefix() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+		}
+		// ÚLTIMA DEFESA: nunca deixa o name ir a null para a base
+		// Se o formulário não enviou o name, usa a description, senão usa o code
+		if (name == null || name.trim().isEmpty())
+		{
+			if (description != null && !description.trim().isEmpty())
+			{
+				name = description.trim();
+			} else
+			{
+				name = code;
+			}
+		}
+	}
+
+	// Cada subclasse diz o seu prefixo
+	protected abstract String getCodePrefix();
 
 	public Long getId()
 	{
@@ -65,6 +104,16 @@ public abstract class AbstractIndicatorEntity implements Serializable
 	public void setCode(String code)
 	{
 		this.code = code;
+	}
+
+	public String getName()
+	{
+		return name;
+	}
+
+	public void setName(String name)
+	{
+		this.name = name;
 	}
 
 	public String getDescription()
@@ -125,15 +174,5 @@ public abstract class AbstractIndicatorEntity implements Serializable
 	public void setCreatedAt(OffsetDateTime createdAt)
 	{
 		this.createdAt = createdAt;
-	}
-
-	public String getName()
-	{
-		return name;
-	}
-
-	public void setName(String name)
-	{
-		this.name = name;
 	}
 }
