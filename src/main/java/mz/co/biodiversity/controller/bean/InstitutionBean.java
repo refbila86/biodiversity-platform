@@ -31,7 +31,10 @@ public class InstitutionBean implements Serializable
 	private List<InstitutionEntity> items;
 	private List<InstitutionEntity> filteredItems;
 	private List<MainUnitEntity> mainUnits;
-	private InstitutionEntity selectedAssociatedInstitution;
+
+	// CORRIGIDO: Long em vez de objectos — sem converter
+	private Long selectedMainUnitId;
+	private Long selectedAssociatedInstitutionId;
 	private List<InstitutionEntity> associatedInstitutions = new ArrayList<>();
 
 	public InstitutionBean(IInstitutionService institutionService, IMainUnitService mainUnitService)
@@ -80,19 +83,20 @@ public class InstitutionBean implements Serializable
 
 	public void onAssociatedInstitutionsChange()
 	{
-		if (selectedAssociatedInstitution == null || selectedAssociatedInstitution.getId() == null)
+		if (selectedAssociatedInstitutionId == null)
 		{
 			selected.setAcronym(null);
 			return;
 		}
 
-		// Recarrega a associada completa, senão mainUnit / sector vêm em lazy e dão
-		// null
-		InstitutionEntity fresh = institutionService.findById(selectedAssociatedInstitution.getId()).orElse(null);
-		if (fresh != null)
-			selectedAssociatedInstitution = fresh;
+		InstitutionEntity fresh = institutionService.findById(selectedAssociatedInstitutionId).orElse(null);
+		if (fresh == null)
+		{
+			selected.setAcronym(null);
+			return;
+		}
 
-		MainUnitEntity mainUnit = selectedAssociatedInstitution.getMainUnit();
+		MainUnitEntity mainUnit = fresh.getMainUnit();
 		if (mainUnit == null || mainUnit.getCode() == null)
 		{
 			selected.setAcronym(null);
@@ -106,7 +110,6 @@ public class InstitutionBean implements Serializable
 			return;
 		}
 
-		// A sigla está aqui: no acronym do sector da Unidade Central
 		String sectorAcronym = null;
 		if (mainUnit.getSector() != null)
 			sectorAcronym = mainUnit.getSector().getAcronym();
@@ -122,7 +125,8 @@ public class InstitutionBean implements Serializable
 
 	public void onPublicEntityChange()
 	{
-		selectedAssociatedInstitution = null;
+		selectedAssociatedInstitutionId = null;
+		selectedMainUnitId = null;
 		if (!Boolean.TRUE.equals(selected.getPublic_entity()))
 		{
 			selected.setMainUnit(null);
@@ -132,22 +136,30 @@ public class InstitutionBean implements Serializable
 
 	public void onMainUnitChange()
 	{
-		selectedAssociatedInstitution = null;
-		loadAssociated();
+		selectedAssociatedInstitutionId = null;
 
-		// NOVA ABORDAGEM: sigla vem do sector da Unidade Central escolhida
-		// main_unit.sector_id -> sector.acronym
-		if (selected == null || selected.getMainUnit() == null || selected.getMainUnit().getId() == null)
+		// Resolve o Long para o objecto MainUnitEntity
+		if (selectedMainUnitId == null)
 		{
+			selected.setMainUnit(null);
 			selected.setAcronym(null);
+			loadAssociated();
 			return;
 		}
 
-		// Recarrega a Unidade Central completa, senão sector vem em lazy e dá null
-		MainUnitEntity fresh = mainUnitService.findById(selected.getMainUnit().getId()).orElse(null);
-		if (fresh != null)
-			selected.setMainUnit(fresh);
+		MainUnitEntity fresh = mainUnitService.findById(selectedMainUnitId).orElse(null);
+		if (fresh == null)
+		{
+			selected.setMainUnit(null);
+			selected.setAcronym(null);
+			loadAssociated();
+			return;
+		}
 
+		selected.setMainUnit(fresh);
+		loadAssociated();
+
+		// Sigla vem do sector da Unidade Central: main_unit.sector_id -> sector.acronym
 		if (selected.getMainUnit().getSector() != null && selected.getMainUnit().getSector().getAcronym() != null
 				&& !selected.getMainUnit().getSector().getAcronym().trim().isEmpty())
 		{
@@ -157,14 +169,12 @@ public class InstitutionBean implements Serializable
 			selected.setAcronym(null);
 		}
 	}
-	
+
 	public void onAssociatedInstitutionChange()
 	{
 		// A sigla já veio da Unidade Central (onMainUnitChange).
-		// Se o user trocar de associada sem trocar de central, mantém a sigla da central.
 		// Só limpa se não houver associada nem central.
-		if (selectedAssociatedInstitution == null
-				&& (selected == null || selected.getMainUnit() == null))
+		if (selectedAssociatedInstitutionId == null && (selected == null || selected.getMainUnit() == null))
 		{
 			selected.setAcronym(null);
 		}
@@ -232,7 +242,9 @@ public class InstitutionBean implements Serializable
 		{
 			selected = new InstitutionEntity();
 		}
-		selectedAssociatedInstitution = null;
+		// Sincroniza o Long com o objecto carregado (para o editar funcionar)
+		selectedMainUnitId = selected.getMainUnit() != null ? selected.getMainUnit().getId() : null;
+		selectedAssociatedInstitutionId = null;
 		if (mainUnits == null)
 		{
 			mainUnits = mainUnitService.findAllActive();
@@ -252,12 +264,18 @@ public class InstitutionBean implements Serializable
 
 	public String save()
 	{
-		if (Boolean.TRUE.equals(selected.getPublic_entity()) && selected.getMainUnit() == null)
+		if (Boolean.TRUE.equals(selected.getPublic_entity()) && selectedMainUnitId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a unidade central."));
 			return null;
 		}
-		if (!Boolean.TRUE.equals(selected.getPublic_entity()))
+
+		// Resolve o Long para o objecto antes de gravar
+		if (Boolean.TRUE.equals(selected.getPublic_entity()) && selectedMainUnitId != null)
+		{
+			MainUnitEntity mu = mainUnitService.findById(selectedMainUnitId).orElse(null);
+			selected.setMainUnit(mu);
+		} else
 		{
 			selected.setMainUnit(null);
 		}
@@ -265,7 +283,8 @@ public class InstitutionBean implements Serializable
 		selected = institutionService.save(selected);
 		items = null;
 		filteredItems = null;
-		selectedAssociatedInstitution = null;
+		selectedAssociatedInstitutionId = null;
+		selectedMainUnitId = null;
 		return "/pages/administration/institutions?faces-redirect=true";
 	}
 
@@ -297,13 +316,23 @@ public class InstitutionBean implements Serializable
 		this.id = id;
 	}
 
-	public InstitutionEntity getSelectedAssociatedInstitution()
+	public Long getSelectedMainUnitId()
 	{
-		return selectedAssociatedInstitution;
+		return selectedMainUnitId;
 	}
 
-	public void setSelectedAssociatedInstitution(InstitutionEntity selectedAssociatedInstitution)
+	public void setSelectedMainUnitId(Long selectedMainUnitId)
 	{
-		this.selectedAssociatedInstitution = selectedAssociatedInstitution;
+		this.selectedMainUnitId = selectedMainUnitId;
+	}
+
+	public Long getSelectedAssociatedInstitutionId()
+	{
+		return selectedAssociatedInstitutionId;
+	}
+
+	public void setSelectedAssociatedInstitutionId(Long selectedAssociatedInstitutionId)
+	{
+		this.selectedAssociatedInstitutionId = selectedAssociatedInstitutionId;
 	}
 }

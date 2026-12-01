@@ -72,6 +72,7 @@ mz/co/biodiversity/service/impl/SectorServiceImpl.class
 mz/co/biodiversity/repository/ISubprogramSpecificObjectiveRepository.class
 mz/co/biodiversity/service/impl/ActionIndicatorServiceImpl.class
 mz/co/biodiversity/repository/InterventionTypeRepository.class
+mz/co/biodiversity/model/entity/AbstractIndicatorEntity.class
 mz/co/biodiversity/service/impl/AuditHistoryServiceImpl.class
 mz/co/biodiversity/model/entity/MeasureUnitEntity.class
 mz/co/biodiversity/repository/IMainUnitRepository.class

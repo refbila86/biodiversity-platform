@@ -14,7 +14,8 @@ import java.util.Objects;
 		@NamedQuery(name = "ProductIndicator.findByActive", query = "SELECT p FROM ProductIndicatorEntity p LEFT JOIN FETCH p.measureUnit WHERE p.active = :active ORDER BY p.id DESC"),
 		@NamedQuery(name = "ProductIndicator.findByYear", query = "SELECT p FROM ProductIndicatorEntity p LEFT JOIN FETCH p.measureUnit WHERE p.year = :year ORDER BY p.id DESC"),
 		@NamedQuery(name = "ProductIndicator.findByMeasureUnit", query = "SELECT p FROM ProductIndicatorEntity p LEFT JOIN FETCH p.measureUnit WHERE p.measureUnit.id = :measureUnitId ORDER BY p.id DESC") })
-public class ProductIndicatorEntity implements Serializable
+
+public class ProductIndicatorEntity extends AbstractIndicatorEntity
 {
 
 	private static final long serialVersionUID = 1L;

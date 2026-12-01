@@ -41,7 +41,7 @@ public class InstitutionEntity implements Serializable
 	@Column(name = "NAME", nullable = true)
 	private String name;
 
-	@Column(name = "ACRONYM", nullable = false)
+	@Column(name = "ACRONYM", nullable = true)
 	private String acronym;
 
 	@Column(name = "MANDATE", nullable = false)

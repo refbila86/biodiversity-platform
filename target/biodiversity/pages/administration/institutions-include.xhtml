@@ -233,20 +233,19 @@
 						styleClass="inst-field #{institutionBean.selected.public_entity != true ? 'disabled' : ''}">
 						<p:outputLabel for="f_main_unit"
 							value="Unidade Central #{institutionBean.selected.public_entity == true ? '*' : ''}" />
+						<!-- CORRIGIDO: Long id, SEM converter -->
 						<p:selectOneMenu id="f_main_unit"
-							value="#{institutionBean.selected.mainUnit}"
-							converter="mainUnitConverter"
+							value="#{institutionBean.selectedMainUnitId}"
 							disabled="#{institutionBean.selected.public_entity != true}"
 							required="false" filter="true" filterMatchMode="contains"
 							filterPlaceholder="Pesquisar unidade central...">
 							<f:selectItem itemLabel="Selecione a unidade central..."
 								itemValue="#{null}" noSelectionOption="true" />
 							<f:selectItems value="#{institutionBean.mainUnits}" var="mu"
-								itemLabel="#{mu.code} - #{mu.description}" itemValue="#{mu}" />
+								itemLabel="#{mu.code} - #{mu.description}" itemValue="#{mu.id}" />
 							<p:ajax process="@this"
 								listener="#{institutionBean.onMainUnitChange}"
 								update="motherPreview associatedWrapper :editForm:f_acronym" />
-
 						</p:selectOneMenu>
 						<div class="inst-hint">
 							<h:outputText value="Só para entidades públicas."
@@ -272,15 +271,15 @@
 							rendered="#{institutionBean.selected.public_entity == true and institutionBean.selected.mainUnit != null}">
 							<p:outputLabel for="f_associated"
 								value="Instituições associadas a esta Unidade Central" />
+							<!-- CORRIGIDO: Long id, SEM converter -->
 							<p:selectOneMenu id="f_associated"
-								value="#{institutionBean.selectedAssociatedInstitution}"
-								converter="institutionConverter" filter="true"
-								filterMatchMode="contains">
+								value="#{institutionBean.selectedAssociatedInstitutionId}"
+								filter="true" filterMatchMode="contains">
 								<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
 									noSelectionOption="true" />
 								<f:selectItems value="#{institutionBean.associatedInstitutions}"
 									var="assoc" itemLabel="#{assoc.code} - #{assoc.name}"
-									itemValue="#{assoc}" />
+									itemValue="#{assoc.id}" />
 								<p:ajax process="@this"
 									listener="#{institutionBean.onAssociatedInstitutionChange}"
 									update=":editForm:f_acronym" />

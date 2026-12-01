@@ -4,7 +4,7 @@ Todas as mudanças importantes deste projecto vão ficar registadas aqui.
 
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
-`MAJOR.MINOR.PATCH` — `1.0.0`
+`MAJOR.MINOR.PATCH` — `1.1.0`
 
 - `PATCH` — correcção de bug, sem funcionalidade nova
 - `MINOR` — funcionalidade nova, sem quebrar o que já existe
@@ -15,6 +15,40 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 ## [Unreleased]
 ### Adicionado
 - (aqui vai o que estás a fazer agora — quando fechares a versão, passa para uma secção nova com data)
+
+---
+
+## [1.1.0] - 2026-12-01
+### Adicionado
+
+#### Unificação dos Indicadores — Classe Base
+- Nova classe base `AbstractIndicatorEntity` com `@MappedSuperclass`
+- Campos comuns a todos os indicadores, escritos **1 só vez** na base:
+  `id`, `code`, `name`, `description`, `measureUnit`, `active`, `status`, `year`, `createdAt`
+- Getters / setters explícitos, sem Lombok, variáveis e métodos em inglês
+- Relação `measureUnit` com `LAZY`
+- **Bean, Repository, Service e XHTML não mudaram** —
+  `getCode()`, `getName()`, `getDescription()`, `getMeasureUnit()`, `getActive()` continuam iguais,
+  agora herdados da base
+
+#### Indicadores a Herdar da Base
+- `ImpactIndicatorEntity` → tabela `impact_indicators`
+- `ResultIndicatorEntity` → tabela `result_indicators`
+- `ProductIndicatorEntity` → tabela `product_indicators`
+- `PriorityIndicatorEntity` → tabela `priority_indicators`
+- Cada entidade ficou só com `@Entity`, `@Table`, `@NamedQueries` e, no caso do Prioritário, o campo próprio
+- `NamedQueries` em cada entidade: `findAll`, `findOnlyActive`, `findByCode`
+    + `findByDimension` no Prioritário
+
+#### Indicador Prioritário — Campo Enum
+- `PriorityIndicatorEntity` mantém o campo diferente: `dimension`
+- `dimension` com `@Enumerated(EnumType.STRING)` + `@Column(name = "dimension")`
+- Enum `Dimension` com 8 valores:
+  Ecossistemas críticos, Áreas de conservação, Espécies ameaçadas e endémicas,
+  Espécies invasoras, Poluição e ecossistemas, Conhecimento e dados,
+  Fornecimento e orçamento, Género e comunidades
+- Cada valor do enum com `label` — usado no accordion por Dimensão na tela
+- `getDimension()` / `setDimension()` na entidade
 
 ---
 
@@ -49,8 +83,7 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 - Rótulo com código em todo o lado: `CÓDIGO - Nome da Instituição`
 - **DataTable com checklist** por baixo da PickList:
   check, #, código, instituição, estado (Seleccionada / Disponível)
-- Checklist e PickList sincronizados nos 2 sentidos:
-  marcar check → vai para a direita / mandar para a direita → marca o check
+- Checklist e PickList sincronizados nos 2 sentidos
 - Filtros na PickList e na tabela
 - Botões **Voltar** e **Próximo** em baixo — **Próximo só monta o preview, não grava**
 
@@ -65,7 +98,6 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 #### Objectivos Específicos do Subprograma
 - Tela `subprogram-specific-objectives.xhtml` com PickList + Confirmar
 - Tela de confirmar `subprogram-specific-objectives-confirm.xhtml`
-- Navegação `SubprogramSpecificObjectiveBean.goToConfirm()` com redirect directo
 
 #### Indicadores de Produto do Subprograma
 - Tela `subprogram-product-indicator.xhtml` com PickList + Confirmar
@@ -75,12 +107,11 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 #### Versionamento do Sistema
 - `version.properties` — a versão vive num só sítio: `app.version=1.0.0`, `app.build=1`
 - `VersionBean` (`@Component("versionBean")`, `@Scope("singleton")`) lê o `version.properties`
-- `footer.xhtml` novo, com a versão em todas as páginas:
-  `Plataforma de Gestão de Biodiversidade — v1.0.0 (build 1)`
-- `main-template.xhtml` com o `footer.xhtml` activo (antes estava comentado)
+- `footer.xhtml` novo, com a versão em todas as páginas
+- `main-template.xhtml` com o `footer.xhtml` activo
 - `CHANGELOG.md` criado na raiz do projecto
 - Regra de commits: `fix:` → PATCH, `feat:` → MINOR, `feat!:` → MAJOR
-    + tag git por versão: `git tag -a v1.0.0 -m "Versão 1.0.0"`
+    + tag git por versão
 
 ---
 
@@ -94,14 +125,8 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 - CRUD completo: criar, listar, editar, ver, eliminar, activar / inactivar
 - Validação: datas do subprograma têm de ficar dentro da validade do programa pai
 - Validação: código duplicado não é permitido
-- Validação: cada subprograma tem **uma** instituição responsável
-- Tela `subprograms.xhtml` (lista) com contadores Total / Activos / Inactivos
-- Tela `subprogram-include.xhtml` (formulário) com prefixo do programa + sufixo de 2 dígitos
-- Tela `subprograms-view.xhtml` (ver) — primeira versão
+- Tela `subprograms.xhtml` (lista) + `subprogram-include.xhtml` (formulário) + `subprograms-view.xhtml` (ver)
 - Botões por baixo da grelha: **Adicionar Objectivos Específicos** e **Adicionar Indicadores de Produto**
-- Associação Subprograma ↔ Objectivos Específicos (`SubprogramSpecificObjective`)
-- Associação Subprograma ↔ Indicadores de Produto (`SubprogramProductIndicator`)
-  com o mesmo padrão do `ProgramResultIndicator`: Entity + NamedQueries + IRepository + Impl + IService + Impl + Bean + XHTML lista + confirmar
 
 ---
 
@@ -112,12 +137,10 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 - Código do programa com máscara `###NN`: 3 letras maiúsculas + 2 dígitos `01` a `99`
   Ex: `AGR01`
 - CRUD completo: criar, listar, editar, ver, eliminar, activar / inactivar
-- Contadores automáticos: Total / Activos / Inactivos — actualizam ao activar / inactivar
+- Contadores automáticos: Total / Activos / Inactivos
 - Cardinalidade: 1 programa = 1 instituição responsável / 1 instituição = 1 ou vários programas
-- Tela `programs.xhtml` (lista) + `program-include.xhtml` (formulário) + `program-view.xhtml` (ver)
-- Botões por baixo da grelha: **Adicionar Objectivos** e **Adicionar Indicadores de Resultado**
+- Tela `programs.xhtml` + `program-include.xhtml` + `program-view.xhtml`
 - Associação Programa ↔ Indicadores de Resultado (`ProgramResultIndicator`)
-- Associação Programa ↔ Objectivos
 
 ---
 
@@ -125,16 +148,11 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 ### Adicionado
 #### Indicadores Prioritários
 - Entidade `PriorityIndicatorEntity` mapeada para a tabela `priority_indicators`
-- Enum `Dimension` com 8 valores:
-  Ecossistemas críticos, Áreas de conservação, Espécies ameaçadas e endémicas,
-  Espécies invasoras, Poluição e ecossistemas, Conhecimento e dados,
-  Fornecimento e orçamento, Género e comunidades
+- Enum `Dimension` com 8 valores
 - Indicadores com tipos: **Impacto**, **Resultado** e **Produto**
-  com entidades separadas para cada tipo, no modelo clássico
 - Tela `priority-indicators.xhtml` com indicadores agrupados por Dimensão
 - Accordion por Dimensão — expande ao clicar
 - Coluna Dimensão em **bold + bullet**, descrição em peso normal
-- CRUD completo de indicadores prioritários
 
 #### Indicadores de Biodiversidade
 - Entidade `BiodiversityIndicatorEntity` + `biodiversity-indicator.xhtml`
@@ -147,10 +165,8 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 ### Adicionado
 #### Instrumentos Estratégicos
 - Entidade `StrategicInstrumentEntity` + telas `strategic-instruments.xhtml`
-- Padrão `institution-include`: página de lista separada da página de formulário
-- Página de lista + página de formulário, usando a página de Sectores como referência
-- CRUD completo: criar, listar, editar, ver, eliminar, activar / inactivar
-- Associação Instrumento ↔ Instituição / Sector
+- Padrão `institution-include`: lista separada do formulário
+- CRUD completo
 
 #### Pontos Focais
 - Entidade `FocalPointEntity` + telas `focal-points.xhtml`
@@ -164,15 +180,10 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 #### Instituições
 - Entidade `InstitutionEntity` com código, nome, sigla (acronym), tipo, entidade pública, unidade central, contactos e estado
 - Sigla (acronym) obtida via `main_unit -> sector_id -> sector.acronym`
-  e não por substring do código do sector
 - **Unidade Central:** habilitada se `public_entity = true`, desabilitada e limpa se for `false`
-- **Unidade Principal (Main Unit):**
-  Entidade `MainUnitEntity` com `id` a iniciar em `100`, código, descrição, `sector_id`
-  e campos de lifecycle, associada via `sector_id` a `Sector`
-- `IMainUnitRepository` + Impl + `IMainUnitService` + Impl + `MainUnitBean`
+- **Unidade Principal (Main Unit):** `MainUnitEntity` com `id` a iniciar em `100`, código, descrição, `sector_id`
 - Telas `institutions.xhtml` + `institution.xhtml` + `institution-include.xhtml`
-- CRUD completo de instituições com activar / inactivar e contadores automáticos
-- Associação Instituição ↔ Sector via Unidade Principal
+- CRUD completo com activar / inactivar e contadores automáticos
 
 ---
 
@@ -181,8 +192,7 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 #### Sectores
 - Entidade `SectorEntity` com código, sigla (acronym), descrição e estado
 - Tela `sector.xhtml` — página de referência para o padrão lista + formulário
-- CRUD completo: criar, listar, editar, eliminar, activar / inactivar
-- Associação Sector ↔ Instituições via Unidade Principal
+- CRUD completo
 
 ---
 
@@ -190,8 +200,7 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 ### Adicionado
 #### Unidades de Medida
 - Entidade `MeasureUnitEntity` + tela `measure-units.xhtml`
-- CRUD completo de unidades de medida
-- Associação Unidade de Medida ↔ Indicadores
+- CRUD completo
 
 ---
 
@@ -200,8 +209,7 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 #### Pilares
 - Entidade `PillarEntity` + tela `pillar.xhtml`
 - CRUD completo de pilares
-- Pilares como estrutura base para Programas, Subprogramas e Indicadores
-- Hero verde no topo das páginas + botões verdes com a classe `institution-create-button`
+- Hero verde no topo + botões verdes `institution-create-button`
 
 ---
 
@@ -210,13 +218,11 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 #### Base do Sistema
 - Projecto Java / Jakarta Faces + Spring Boot + JPA / Hibernate
 - Template principal `main-template.xhtml` com sidebar, header, conteúdo e rodapé
-- Template de login com perfil (ADMIN / TEACHER / outros perfis)
-- Exibição do utilizador logado (nome / avatar) no **header / topbar**, não no dashboard
-- Backing beans com Spring `@Component` + `@Scope("session")` — sem CDI `@Named`
-- Entidades sem Lombok, com getters / setters explícitos, variáveis e métodos em inglês
-- Relações JPA `LAZY` — listas podem crescer
-- `NamedQueries` nas entidades
-- Padrão Repository: SQL / JPQL só na camada Repository (`mz.co.sge.repository.impl`)
+- Template de login com perfil
+- Exibição do utilizador logado no **header / topbar**
+- Backing beans com Spring `@Component` + `@Scope("session")`
+- Entidades sem Lombok, getters / setters explícitos, variáveis e métodos em inglês
+- Relações JPA `LAZY`, `NamedQueries` nas entidades
+- Padrão Repository: SQL / JPQL só na camada Repository
 - Padrão `institution-include`: lista e formulário em páginas separadas
-- UI padronizada: hero verde no topo + botões verdes `institution-create-button`
-- Menu por perfil / role (ADMIN / TEACHER)
+- UI padronizada: hero verde + botões verdes `institution-create-button`
