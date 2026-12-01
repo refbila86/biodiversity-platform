@@ -22,12 +22,14 @@ import mz.co.biodiversity.model.entity.ProgramEntity;
 import mz.co.biodiversity.model.entity.SubprogramEntity;
 import mz.co.biodiversity.model.entity.SubprogramProductIndicatorEntity;
 import mz.co.biodiversity.model.entity.SubprogramSpecificObjectiveEntity;
+import mz.co.biodiversity.model.entity.SubprogramUnitEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.model.enums.SubprogramTypeEnum;
 import mz.co.biodiversity.service.IProgramService;
 import mz.co.biodiversity.service.ISubprogramProductIndicatorService;
 import mz.co.biodiversity.service.ISubprogramService;
 import mz.co.biodiversity.service.ISubprogramSpecificObjectiveService;
+import mz.co.biodiversity.service.ISubprogramUnitService;
 import mz.co.biodiversity.service.IUserAccountService;
 
 @Component
@@ -52,6 +54,9 @@ public class SubprogramBean implements Serializable
 	@Autowired
 	private ISubprogramProductIndicatorService subprogramProductIndicatorService;
 
+	@Autowired
+	private ISubprogramUnitService subprogramUnitService;
+
 	private List<SubprogramEntity> items;
 	private List<ProgramEntity> programs;
 	private SubprogramEntity selected;
@@ -63,6 +68,8 @@ public class SubprogramBean implements Serializable
 	// VIEW
 	private List<SubprogramSpecificObjectiveEntity> viewSpecificObjectives = new ArrayList<>();
 	private List<SubprogramProductIndicatorEntity> viewProductIndicators = new ArrayList<>();
+	// UGBs da tela de ver
+	private List<SubprogramUnitEntity> viewSubprogramUnits = new ArrayList<>();
 
 	// Validade do Programa seleccionado
 	private LocalDate programStartDate;
@@ -110,6 +117,7 @@ public class SubprogramBean implements Serializable
 		{
 			viewProductIndicators = new ArrayList<>();
 			viewSpecificObjectives = new ArrayList<>();
+			viewSubprogramUnits = new ArrayList<>();
 			return;
 		}
 
@@ -123,7 +131,30 @@ public class SubprogramBean implements Serializable
 		viewSpecificObjectives = subprogramSpecificObjectiveService.findBySubprogram(viewSubprogramId);
 		if (viewSpecificObjectives == null)
 			viewSpecificObjectives = new ArrayList<>();
+
+		// UGBs associadas
+		loadViewSubprogramUnits();
 	}
+
+	private void loadViewSubprogramUnits()
+	{
+		viewSubprogramUnits = new ArrayList<>();
+		if (viewSubprogramId == null)
+			return;
+
+		// Mesmo método que o SubprogramUnitBean usa para carregar as unidades gravadas
+		List<SubprogramUnitEntity> list = subprogramUnitService.findBySubprogramId(viewSubprogramId);
+		if (list != null)
+			viewSubprogramUnits = new ArrayList<>(list);
+	}
+	
+	
+	// O initView() já carrega a lista; o getter não deve ter efeitos secundários
+		public List<SubprogramUnitEntity> getViewSubprogramUnits()
+		{
+			return viewSubprogramUnits;
+		}
+
 
 	public String goToUnits()
 	{
@@ -152,6 +183,7 @@ public class SubprogramBean implements Serializable
 		viewSubprogramId = null;
 		viewProductIndicators = new ArrayList<>();
 		viewSpecificObjectives = new ArrayList<>();
+		viewSubprogramUnits = new ArrayList<>();
 		selected = null;
 		load();
 		return "/pages/planning/subprograms?faces-redirect=true";
@@ -524,6 +556,18 @@ public class SubprogramBean implements Serializable
 	public void setViewProductIndicators(List<SubprogramProductIndicatorEntity> viewProductIndicators)
 	{
 		this.viewProductIndicators = viewProductIndicators;
+	}
+
+	public List<SubprogramUnitEntity> getViewSubprogramUnitss()
+	{
+		if ((viewSubprogramUnits == null || viewSubprogramUnits.isEmpty()) && viewSubprogramId != null)
+			loadViewSubprogramUnits();
+		return viewSubprogramUnits;
+	}
+
+	public void setViewSubprogramUnits(List<SubprogramUnitEntity> viewSubprogramUnits)
+	{
+		this.viewSubprogramUnits = viewSubprogramUnits;
 	}
 
 	public LocalDate getProgramStartDate()

@@ -4,82 +4,281 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<!-- SubprogramBean.goToView() envia ?subprogramId=... e o initView() carrega tudo -->
 	<f:metadata>
-		<f:viewParam name="id" value="#{subprogramBean.selectedId}" />
-		<f:viewAction action="#{subprogramBean.loadSelected}" />
+		<f:viewParam name="subprogramId"
+			value="#{subprogramBean.viewSubprogramId}" />
+		<f:event type="preRenderView" listener="#{subprogramBean.initView}" />
 	</f:metadata>
-	<ui:define name="title">Ver Subprograma</ui:define>
+
+	<ui:define name="title">Visualizar Subprograma</ui:define>
+
 	<ui:define name="content">
-		<div class="inst-page">
-			<div class="page-heading">
+		<style type="text/css">
+/*<![CDATA[*/
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.page-header h1 {
+	margin: 0;
+	font-size: 1.5rem;
+}
+
+.page-header p {
+	margin: 4px 0 0;
+	color: #6b7280;
+}
+
+.view-card {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 16px;
+}
+
+.view-card-title {
+	padding: 12px 16px;
+	border-bottom: 1px solid #e5e7eb;
+	font-weight: 600;
+	display: flex;
+	justify-content: space-between;
+}
+
+.view-card-title small {
+	color: #6b7280;
+	font-weight: 400;
+}
+
+.view-grid {
+	display: grid;
+	grid-template-columns: 180px 1fr;
+}
+
+.view-grid>div {
+	padding: 12px 16px;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.view-grid>div:nth-child(odd) {
+	color: #6b7280;
+	font-weight: 600;
+	background: #f9fafb;
+}
+
+.view-grid>div:last-child, .view-grid>div:nth-last-child(2) {
+	border-bottom: none;
+}
+
+.status {
+	font-size: .8rem;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #dcfce7;
+	color: #166534;
+	white-space: nowrap;
+}
+
+.status-muted {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	align-items: center;
+	flex-wrap: wrap;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0;
+}
+
+.footer-actions .ui-button {
+	height: 38px;
+	padding: 0 16px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.empty {
+	padding: 16px;
+	color: #6b7280;
+	font-style: italic;
+}
+
+.objective-item, .indicator-item, .unit-item {
+	padding: 10px 16px;
+	border-bottom: 1px solid #f3f4f6;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.objective-item:last-child, .indicator-item:last-child, .unit-item:last-child
+	{
+	border-bottom: none;
+}
+
+.objective-item .obj-desc, .indicator-item .ind-desc, .unit-item .unit-desc
+	{
+	flex: 1;
+}
+
+.objective-item .obj-meta, .indicator-item .ind-meta, .unit-item .unit-meta
+	{
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.obj-year {
+	font-size: .8rem;
+	color: #6b7280;
+}
+
+.indicator-item .ind-name {
+	font-weight: 600;
+	display: block;
+}
+
+.indicator-item .ind-detail {
+	font-size: .85rem;
+	color: #6b7280;
+	display: block;
+	margin-top: 2px;
+}
+
+.unit-item .unit-code {
+	font-weight: 600;
+}
+/*]]>*/
+</style>
+
+		<h:form id="form">
+			<div class="page-header">
 				<div>
-					<h1>#{subprogramBean.selected.name}</h1>
-					<p>#{subprogramBean.selected.code} —
-						#{subprogramBean.selected.program.name}</p>
+					<h1>Visualizar Subprograma</h1>
 				</div>
-				<h:form>
-					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
-						styleClass="ui-button-flat" process="@this"
-						action="#{subprogramBean.goToList}" />
-					<p:commandButton value="Editar" icon="pi pi-pencil"
-						styleClass="institution-create-button" process="@this"
-						action="#{subprogramBean.goToEdit(subprogramBean.selected)}" />
-				</h:form>
+				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat"
+					action="#{subprogramBean.goBackFromView}" ajax="false" />
 			</div>
-			<div class="content-card" style="padding: 20px; margin-bottom: 16px;">
-				<p>
-					<b>Tipo:</b> #{subprogramBean.selected.subprogramType.label}
-				</p>
-				<p>
-					<b>Descrição:</b> #{subprogramBean.selected.description}
-				</p>
-				<p>
-					<b>Objectivo Geral:</b> #{subprogramBean.selected.generalObjective}
-				</p>
-				<p>
-					<b>Período:</b>
-					<h:outputText value="#{subprogramBean.selected.startDate}">
-						<f:convertDateTime pattern="dd/MM/yyyy" />
-					</h:outputText>
-					—
-					<h:outputText value="#{subprogramBean.selected.endDate}">
-						<f:convertDateTime pattern="dd/MM/yyyy" />
-					</h:outputText>
-				</p>
-				<p>
-					<b>Status:</b> #{subprogramBean.selected.status} | <b>Estado:</b>
-					#{subprogramBean.selected.active ? 'Activo' : 'Inactivo'}
-				</p>
-			</div>
-			<div class="content-card table-card" style="margin-bottom: 16px;">
-				<div class="table-header" style="padding: 16px 20px 0;">
-					<div class="table-heading-left">
-						<span class="table-title">Objectivos Específicos</span><span
-							class="table-count">#{subprogramBean.specificObjectives.size()}
-							registos</span>
+
+			<!-- ================= DADOS DO SUBPROGRAMA ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Dados do Subprograma</span>
+				</div>
+				<div class="view-grid">
+					<div>Código do Subprograma</div>
+					<div>#{subprogramBean.selected.code}</div>
+					<div>Descrição do Subprograma</div>
+					<div>#{subprogramBean.selected.description}</div>
+					<div>Programa</div>
+					<div>
+						<h:outputText
+							value="#{subprogramBean.selected.program.code} - #{subprogramBean.selected.program.description}"
+							rendered="#{subprogramBean.selected.program != null}" />
+						<h:outputText value="—"
+							rendered="#{subprogramBean.selected.program == null}" />
 					</div>
+					<div>Tipo de subprograma</div>
+					<div>#{subprogramBean.selected.subprogramType.label}</div>
+					<div>Data de Início</div>
+					<div>#{subprogramBean.formatDate(subprogramBean.selected.startDate)}</div>
+					<div>Data de Fim</div>
+					<div>#{subprogramBean.formatDate(subprogramBean.selected.endDate)}</div>
+					<div>Estado</div>
+					<div>#{subprogramBean.selected.status == 'ACTIVE' ? 'Activo'
+						: 'Inactivo'}</div>
 				</div>
-				<p:dataTable var="o" value="#{subprogramBean.specificObjectives}"
-					emptyMessage="Nenhum objectivo específico associado." reflow="true"
-					style="padding:16px 20px 20px;">
-					<p:column headerText="Objectivo">#{o.specificObjective.description}</p:column>
-				</p:dataTable>
 			</div>
-			<div class="content-card table-card">
-				<div class="table-header" style="padding: 16px 20px 0;">
-					<div class="table-heading-left">
-						<span class="table-title">Indicadores de Produto</span><span
-							class="table-count">#{subprogramBean.productIndicators.size()}
-							registos</span>
+
+			<!-- ================= INDICADORES DE PRODUTO ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Indicadores de Produto</span> <small>#{subprogramBean.viewProductIndicators.size()}</small>
+				</div>
+				<h:panelGroup
+					rendered="#{empty subprogramBean.viewProductIndicators}">
+					<div class="empty">Nenhum indicador de produto associado a
+						este subprograma.</div>
+				</h:panelGroup>
+				<ui:repeat value="#{subprogramBean.viewProductIndicators}"
+					var="assoc"
+					rendered="#{not empty subprogramBean.viewProductIndicators}">
+					<div class="indicator-item">
+						<span class="ind-desc"> <span class="ind-name">#{assoc.productIndicator.name}</span>
+							<span class="ind-detail"> <h:outputText
+									value="#{assoc.productIndicator.description}"
+									rendered="#{not empty assoc.productIndicator.description}" />
+								<h:outputText
+									value=" — Unidade: #{assoc.productIndicator.measureUnit != null ? assoc.productIndicator.measureUnit.name : '-'}"
+									rendered="#{not empty assoc.productIndicator.measureUnit}" />
+						</span>
+						</span>
 					</div>
-				</div>
-				<p:dataTable var="pi" value="#{subprogramBean.productIndicators}"
-					emptyMessage="Nenhum indicador de produto associado." reflow="true"
-					style="padding:16px 20px 20px;">
-					<p:column headerText="Indicador">#{pi.productIndicator.name}</p:column>
-					<p:column headerText="Unidade" style="width:140px">#{pi.productIndicator.measureUnit.name}</p:column>
-				</p:dataTable>
+				</ui:repeat>
 			</div>
-		</div>
+
+			<!-- ================= OBJECTIVOS ESPECÍFICOS ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Objectivos Específicos</span> <small>#{subprogramBean.viewSpecificObjectives.size()}</small>
+				</div>
+				<h:panelGroup
+					rendered="#{empty subprogramBean.viewSpecificObjectives}">
+					<div class="empty">Nenhum objectivo específico registado para
+						este subprograma.</div>
+				</h:panelGroup>
+				<ui:repeat value="#{subprogramBean.viewSpecificObjectives}"
+					var="obj"
+					rendered="#{not empty subprogramBean.viewSpecificObjectives}">
+					<div class="objective-item">
+						<span class="obj-desc">#{obj.description}</span>
+					</div>
+				</ui:repeat>
+			</div>
+
+			<!-- ================= UNIDADES / INSTITUIÇÕES ASSOCIADAS ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Unidades Associadas</span> <small>#{subprogramBean.viewSubprogramUnits.size()}</small>
+				</div>
+				<h:panelGroup rendered="#{empty subprogramBean.viewSubprogramUnits}">
+					<div class="empty">Nenhuma unidade associada a este
+						subprograma.</div>
+				</h:panelGroup>
+				<ui:repeat value="#{subprogramBean.viewSubprogramUnits}" var="u"
+					rendered="#{not empty subprogramBean.viewSubprogramUnits}">
+					<div class="unit-item">
+						<span class="unit-desc"><span class="unit-code">#{u.institution.code}</span>
+							— #{u.institution.name}</span> <span class="unit-meta">
+						</span>
+					</div>
+				</ui:repeat>
+			</div>
+
+			<div class="footer-actions">
+				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat"
+					action="#{subprogramBean.goBackFromView}" ajax="false" />
+			</div>
+		</h:form>
 	</ui:define>
 </ui:composition>

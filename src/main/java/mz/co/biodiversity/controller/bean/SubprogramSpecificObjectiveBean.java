@@ -176,14 +176,14 @@ public class SubprogramSpecificObjectiveBean implements Serializable
 					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Adiciona pelo menos um objectivo antes de continuar."));
 			return null;
 		}
-		return "/pages/planning/product-specific-objectives-confirm?subprogramId=" + subprogramId + "&faces-redirect=true";
+		return "/pages/planning/subprogram-specific-objectives-confirm?subprogramId=" + subprogramId + "&faces-redirect=true";
 	}
 
 	public String goBackToObjectives()
 	{
 		if (subprogramId == null && subprogram != null)
 			subprogramId = subprogram.getId();
-		return "/pages/planning/product-specific-objectives?subprogramId=" + subprogramId + "&faces-redirect=true";
+		return "/pages/planning/subprogram-specific-objectives?subprogramId=" + subprogramId + "&faces-redirect=true";
 	}
 
 	public String closeForm()

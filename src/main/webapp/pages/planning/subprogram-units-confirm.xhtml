@@ -8,7 +8,7 @@
 	<f:metadata>
 		<f:viewParam name="subprogramId"
 			value="#{subprogramUnitBean.subprogramId}" />
-		<f:viewAction action="#{subprogramUnitBean.init}" />
+		<f:viewAction action="#{subprogramUnitBean.initConfirm}" />
 	</f:metadata>
 
 	<ui:define name="title">Confirmar Unidades do Subprograma</ui:define>
@@ -82,14 +82,19 @@
 	color: #0369a1;
 }
 
-.obj-page .stat-card.active .stat-icon {
+.obj-page .stat-card.added {
+	border-color: #bbf7d0;
+	background: #f0fdf4;
+}
+
+.obj-page .stat-card.added .stat-icon {
 	background: #dcfce7;
 	color: #15803d;
 }
 
-.obj-page .stat-card.inactive .stat-icon {
-	background: #fee2e2;
-	color: #b91c1c;
+.obj-page .stat-card.available .stat-icon {
+	background: #fef3c7;
+	color: #b45309;
 }
 
 .obj-page .stat-card .stat-label {
@@ -134,29 +139,16 @@
 	color: #6b7280;
 }
 
-.obj-page .confirm-alert {
-	padding: 14px 16px;
-	background: #fffbeb;
-	border: 1px solid #fde68a;
-	border-radius: 12px;
-	margin-bottom: 20px;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	font-size: 14px;
-	color: #92400e;
-}
-
-.obj-page .confirm-alert i {
-	color: #d97706;
-	font-size: 18px;
-	flex-shrink: 0;
-}
-
 .obj-page .bottom-actions {
 	display: flex;
 	gap: 10px;
 	margin-top: 8px;
+}
+
+@media ( max-width : 700px) {
+	.obj-page .stats-row {
+		grid-template-columns: 1fr;
+	}
 }
 </style>
 	</ui:define>
@@ -169,36 +161,40 @@
 				</div>
 			</div>
 
-			<h:form id="confirmForm">
+			<h:form id="unitConfirmForm">
 
-				<!-- CARDS -->
-				<div class="stats-row">
-					<div class="stat-card total">
-						<div class="stat-icon">
-							<i class="pi pi-list"></i>
+				<!-- CARDS A CONTAR — os mesmos -->
+				<h:panelGroup id="stats" layout="block">
+					<div class="stats-row">
+						<div class="stat-card total">
+							<div class="stat-icon">
+								<i class="pi pi-building"></i>
+							</div>
+							<div>
+								<span class="stat-label">Total de Unidades</span> <span
+									class="stat-value">#{subprogramUnitBean.totalInstitutions}</span>
+							</div>
 						</div>
-						<div>
-							<span class="stat-label">Total</span> <span class="stat-value">#{subprogramUnitBean.totalCount}</span>
+						<div class="stat-card added">
+							<div class="stat-icon">
+								<i class="pi pi-check-circle"></i>
+							</div>
+							<div>
+								<span class="stat-label">Adicionadas</span> <span
+									class="stat-value">#{subprogramUnitBean.addedCount}</span>
+							</div>
+						</div>
+						<div class="stat-card available">
+							<div class="stat-icon">
+								<i class="pi pi-clock"></i>
+							</div>
+							<div>
+								<span class="stat-label">Disponíveis</span> <span
+									class="stat-value">#{subprogramUnitBean.availableCount}</span>
+							</div>
 						</div>
 					</div>
-					<div class="stat-card active">
-						<div class="stat-icon">
-							<i class="pi pi-check-circle"></i>
-						</div>
-						<div>
-							<span class="stat-label">Activas</span> <span class="stat-value">#{subprogramUnitBean.activeCount}</span>
-						</div>
-					</div>
-					<div class="stat-card inactive">
-						<div class="stat-icon">
-							<i class="pi pi-times-circle"></i>
-						</div>
-						<div>
-							<span class="stat-label">Inactivas</span> <span
-								class="stat-value">#{subprogramUnitBean.inactiveCount}</span>
-						</div>
-					</div>
-				</div>
+				</h:panelGroup>
 
 				<!-- SUBPROGRAMA SELECCIONADO -->
 				<div class="info-card">
@@ -223,27 +219,25 @@
 					</div>
 				</div>
 
-				<!-- AVISO -->
-				<div class="confirm-alert">
-					<i class="pi pi-exclamation-triangle"></i>
-					<span>Revê com atenção. Esta página é apenas para confirmação, nenhuma informação pode ser alterada aqui.</span>
-				</div>
-
-				<!-- RESUMO NÃO EDITÁVEL -->
+				<!-- UNIDADES / INSTITUIÇÕES — NÃO EDITÁVEL -->
 				<div class="content-card section-card">
 					<div class="section-title">
 						<h2>
-							<i class="pi pi-building"></i> Instituições / Unidades a Associar
+							<i class="pi pi-building"></i> Instituições / Unidades
 						</h2>
 					</div>
-					<p class="section-sub">Lista final das instituições seleccionadas para este subprograma.</p>
 
-					<p:dataTable id="confirmTable" var="row"
+					<!-- Tabela só a mostrar o que vai ser gravado -->
+					<p:dataTable id="unitTable" var="row"
 						value="#{subprogramUnitBean.displayItems}"
 						emptyMessage="Nenhuma instituição seleccionada." reflow="true"
-						rowIndexVar="idx">
+						rowIndexVar="idx" style="margin-top:14px">
 						<p:column headerText="#" style="width:50px; text-align:center">
 							<b>#{idx + 1}</b>
+						</p:column>
+						<p:column headerText="Código"
+							style="width:130px; text-align:center">
+							<b><h:outputText value="#{row.institution.code}" /></b>
 						</p:column>
 						<p:column headerText="Instituição">
 							<h:outputText
@@ -268,11 +262,7 @@
 						action="#{subprogramUnitBean.goBackToUnits}" />
 					<p:commandButton value="Confirmar" icon="pi pi-check"
 						styleClass="ui-button-success"
-						action="#{subprogramUnitBean.confirm}" update=":growl">
-						<p:confirm header="Confirmação"
-							message="Confirmar a associação destas instituições ao subprograma?"
-							icon="pi pi-exclamation-triangle" />
-					</p:commandButton>
+						action="#{subprogramUnitBean.confirm}" update=":growl" />
 				</div>
 			</h:form>
 		</div>

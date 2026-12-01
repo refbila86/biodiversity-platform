@@ -46,6 +46,9 @@ public class SubprogramUnitEntity implements Serializable
 	@Column(name = "created_at")
 	private OffsetDateTime createdAt;
 
+	@Column(name = "CREATED_BY_ID", nullable = false)
+	private Long createdById;
+	
 	public Long getId()
 	{
 		return id;
@@ -104,5 +107,15 @@ public class SubprogramUnitEntity implements Serializable
 	public void setCreatedAt(OffsetDateTime createdAt)
 	{
 		this.createdAt = createdAt;
+	}
+
+	public Long getCreatedById()
+	{
+		return createdById;
+	}
+
+	public void setCreatedById(Long createdById)
+	{
+		this.createdById = createdById;
 	}
 }

@@ -82,14 +82,19 @@
 	color: #0369a1;
 }
 
-.obj-page .stat-card.active .stat-icon {
+.obj-page .stat-card.added {
+	border-color: #bbf7d0;
+	background: #f0fdf4;
+}
+
+.obj-page .stat-card.added .stat-icon {
 	background: #dcfce7;
 	color: #15803d;
 }
 
-.obj-page .stat-card.inactive .stat-icon {
-	background: #fee2e2;
-	color: #b91c1c;
+.obj-page .stat-card.available .stat-icon {
+	background: #fef3c7;
+	color: #b45309;
 }
 
 .obj-page .stat-card .stat-label {
@@ -139,6 +144,12 @@
 	gap: 10px;
 	margin-top: 8px;
 }
+
+@media ( max-width : 700px) {
+	.obj-page .stats-row {
+		grid-template-columns: 1fr;
+	}
+}
 </style>
 	</ui:define>
 
@@ -151,6 +162,39 @@
 			</div>
 
 			<h:form id="unitForm">
+
+				<!-- CARDS A CONTAR — Total / Adicionadas / Disponíveis -->
+				<h:panelGroup id="stats" layout="block">
+					<div class="stats-row">
+						<div class="stat-card total">
+							<div class="stat-icon">
+								<i class="pi pi-building"></i>
+							</div>
+							<div>
+								<span class="stat-label">Total de Unidades</span> <span
+									class="stat-value">#{subprogramUnitBean.totalInstitutions}</span>
+							</div>
+						</div>
+						<div class="stat-card added">
+							<div class="stat-icon">
+								<i class="pi pi-check-circle"></i>
+							</div>
+							<div>
+								<span class="stat-label">Adicionadas</span> <span
+									class="stat-value">#{subprogramUnitBean.addedCount}</span>
+							</div>
+						</div>
+						<div class="stat-card available">
+							<div class="stat-icon">
+								<i class="pi pi-clock"></i>
+							</div>
+							<div>
+								<span class="stat-label">Disponíveis</span> <span
+									class="stat-value">#{subprogramUnitBean.availableCount}</span>
+							</div>
+						</div>
+					</div>
+				</h:panelGroup>
 
 				<!-- SUBPROGRAMA SELECCIONADO -->
 				<div class="info-card">
@@ -182,13 +226,14 @@
 							<i class="pi pi-building"></i> Instituições / Unidades
 						</h2>
 					</div>
-					<p class="section-sub">Escolhe do lado esquerdo e manda para o
-						lado direito. Só grava ao confirmar em Próximo.</p>
+					<p class="section-sub">Marca os checks ou escolhe do lado
+						esquerdo e manda para o lado direito. Só grava ao confirmar em
+						Próximo.</p>
 
 					<p:pickList id="pickList" value="#{subprogramUnitBean.pickList}"
 						var="institutionId"
 						itemLabel="#{subprogramUnitBean.getInstitutionLabel(institutionId)}"
-						itemValue="#{institutionId}" converter="jakarta.faces.Long"
+						itemValue="#{institutionId}"
 						showSourceFilter="true" showTargetFilter="true"
 						filterMatchMode="contains"
 						sourceCaption="Instituições Disponíveis"
@@ -197,7 +242,12 @@
 						responsive="true">
 						<f:facet name="sourceCaption">Instituições Disponíveis</f:facet>
 						<f:facet name="targetCaption">Instituições Seleccionadas</f:facet>
+
+						<p:ajax event="transfer"
+							listener="#{subprogramUnitBean.onPickListTransfer}"
+							update=":unitForm:stats :unitForm:unitTable" />
 					</p:pickList>
+
 				</div>
 
 				<!-- EM BAIXO: VOLTAR + PRÓXIMO -->
@@ -207,7 +257,8 @@
 						action="#{subprogramUnitBean.goBack}" />
 					<p:commandButton value="Próximo" icon="pi pi-arrow-right"
 						iconPos="right" styleClass="ui-button-success"
-						action="#{subprogramUnitBean.goToConfirm}" update=":growl" />
+						action="#{subprogramUnitBean.goToConfirm}"
+						update=":growl" />
 				</div>
 			</h:form>
 		</div>
