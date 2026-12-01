@@ -70,7 +70,7 @@ public abstract class AbstractIndicatorEntity implements Serializable
 			code = getCodePrefix() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 		}
 		// ÚLTIMA DEFESA: nunca deixa o name ir a null para a base
-		// Se o formulário não enviou o name, usa a description, senão usa o code
+		// Se o formulário não enviou o name, usa a description, senão usa o code  
 		if (name == null || name.trim().isEmpty())
 		{
 			if (description != null && !description.trim().isEmpty())
