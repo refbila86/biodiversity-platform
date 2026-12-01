@@ -146,7 +146,8 @@ public class SubprogramUnitBean implements Serializable
 		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Instituição removida."));
 	}
 
-	// Grava o que está do lado direito e vai para confirmar / lista
+	// Vai para a página de confirmação SEM gravar
+	// Só monta o preview a partir do que está do lado direito do pickList
 	public String goToConfirm()
 	{
 		if (subprogramId == null || subprogram == null)
@@ -157,8 +158,68 @@ public class SubprogramUnitBean implements Serializable
 
 		List<Long> target = pickList.getTarget() != null ? pickList.getTarget() : new ArrayList<>();
 
+		List<SubprogramUnitEntity> preview = new ArrayList<>();
+		for (Long institutionId : target)
+		{
+			// Reaproveita a já gravada, se existir, para manter id / status / ano
+			SubprogramUnitEntity existing = null;
+			for (SubprogramUnitEntity u : displayItems)
+			{
+				if (u.getInstitution() != null && institutionId.equals(u.getInstitution().getId()))
+				{
+					existing = u;
+					break;
+				}
+			}
+
+			if (existing != null)
+			{
+				preview.add(existing);
+				continue;
+			}
+
+			InstitutionEntity inst = institutionService.findById(institutionId).orElse(null);
+			if (inst == null)
+				continue;
+
+			SubprogramUnitEntity entity = new SubprogramUnitEntity();
+			entity.setSubprogram(subprogram);
+			entity.setInstitution(inst);
+			entity.setYear(OffsetDateTime.now().getYear());
+			entity.setStatus("ACTIVE");
+			entity.setCreatedAt(OffsetDateTime.now());
+			preview.add(entity);
+		}
+
+		displayItems = preview;
+		return "/pages/planning/subprogram-unit-confirm?faces-redirect=true&subprogramId=" + subprogramId;
+	}
+
+	// Volta da confirm para a pickList SEM gravar
+	public String goBackToUnits()
+	{
+		reloadDisplayItems();
+		return "/pages/planning/subprogram-unit?faces-redirect=true&subprogramId=" + subprogramId;
+	}
+
+	// Grava de verdade o que foi confirmado
+	public String confirm()
+	{
+		if (subprogramId == null || subprogram == null)
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Subprograma não seleccionado."));
+			return null;
+		}
+
+		List<Long> target = pickList.getTarget() != null ? pickList.getTarget() : new ArrayList<>();
+
+		// Busca o estado real gravado para comparar, não o preview
+		List<SubprogramUnitEntity> saved = subprogramUnitService.findBySubprogramId(subprogramId);
+		if (saved == null)
+			saved = new ArrayList<>();
+
 		// Remove as que saíram do lado direito
-		for (SubprogramUnitEntity old : new ArrayList<>(displayItems))
+		for (SubprogramUnitEntity old : new ArrayList<>(saved))
 		{
 			Long oldId = old.getInstitution() != null ? old.getInstitution().getId() : null;
 			if (oldId == null || !target.contains(oldId))
@@ -168,9 +229,10 @@ public class SubprogramUnitBean implements Serializable
 		// Grava as novas que entraram do lado direito
 		for (Long institutionId : target)
 		{
-			boolean jaExiste = displayItems.stream().anyMatch(u -> u.getInstitution() != null && institutionId.equals(u.getInstitution().getId()));
+			boolean jaExiste = saved.stream().anyMatch(u -> u.getInstitution() != null && institutionId.equals(u.getInstitution().getId()));
 			if (jaExiste)
 				continue;
+
 			InstitutionEntity inst = institutionService.findById(institutionId).orElse(null);
 			if (inst == null)
 				continue;
