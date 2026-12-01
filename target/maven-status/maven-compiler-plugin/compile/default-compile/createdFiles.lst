@@ -288,6 +288,7 @@ mz/co/biodiversity/repository/IPillarImpactIndicatorRepository.class
 mz/co/biodiversity/controller/bean/PillarBean.class
 mz/co/biodiversity/service/impl/StrategicInstrumentServiceImpl.class
 mz/co/biodiversity/repository/SectorRepository.class
+mz/co/biodiversity/controller/bean/VersionBean.class
 mz/co/biodiversity/repository/IPillarSpecificObjectiveRepository.class
 mz/co/biodiversity/controller/converter/MainUnitConverter.class
 mz/co/biodiversity/service/IFocalPointService.class

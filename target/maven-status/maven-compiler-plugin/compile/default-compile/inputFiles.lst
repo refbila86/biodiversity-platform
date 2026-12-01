@@ -55,6 +55,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/TargetBean.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/UserAccountBean.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/ValidationStatusBean.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/VersionBean.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/converter/InstitutionConverter.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/converter/MainUnitConverter.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/converter/MeasureUnitConverter.java

@@ -250,7 +250,7 @@
 					var="obj"
 					rendered="#{not empty subprogramBean.viewSpecificObjectives}">
 					<div class="objective-item">
-						<span class="obj-desc">#{obj.specificObjective.description}</span>
+						<span class="obj-desc">#{obj.description}</span>
 					</div>
 				</ui:repeat>
 			</div>
@@ -268,7 +268,7 @@
 					rendered="#{not empty subprogramBean.viewSubprogramUnits}">
 					<div class="unit-item">
 						<span class="unit-desc"><span class="unit-code">#{u.institution.code}</span>
-							— #{u.institution.name}</span> <span class="unit-meta">  
+							— #{u.institution.name}</span> <span class="unit-meta">
 						</span>
 					</div>
 				</ui:repeat>

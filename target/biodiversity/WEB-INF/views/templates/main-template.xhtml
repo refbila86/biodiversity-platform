@@ -30,6 +30,7 @@
 		<p:growl id="growl" showDetail="true" life="4000" keepAlive="true" />
 
 		<!-- Diálogo global usado por todos os <p:confirm> -->
+		<!-- ATENÇÃO: este confirmForm é o ÚNICO do sistema — as páginas NÃO podem ter outro form com este id -->
 		<h:form id="confirmForm">
 			<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
 				responsive="true" width="380" header="Confirmação"
@@ -53,7 +54,7 @@
 					<ui:insert name="content" />
 				</main>
 
-				<!-- <ui:include src="/WEB-INF/views/templates/footer.xhtml" /> -->
+				<ui:include src="/WEB-INF/views/templates/footer.xhtml" />
 
 			</div>
 
