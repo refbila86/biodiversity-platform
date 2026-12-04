@@ -11,6 +11,8 @@
 		<link rel="stylesheet" href="#{request.contextPath}/css/dashboard.css" />
 		<link rel="stylesheet"
 			href="#{request.contextPath}/css/dashboard-theme.css" />
+		<script
+			src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 	</ui:define>
 
 	<ui:define name="content">
@@ -60,9 +62,23 @@
 		var chip = e.target.closest ? e.target.closest('.status-chips .chip') : null;
 		if (chip) { applyFilter(chip.getAttribute('data-filter') || ''); }
 	});
+	function renderCharts() {
+		try {
+			var budgetEl = document.getElementById('budgetChart');
+			var statusEl = document.getElementById('statusChart');
+			var sectorEl = document.getElementById('sectorChart');
+			var budgetCfg = JSON.parse(document.getElementById('budgetChartJson').textContent || '{}');
+			var statusCfg = JSON.parse(document.getElementById('statusChartJson').textContent || '{}');
+			var sectorCfg = JSON.parse(document.getElementById('sectorChartJson').textContent || '{}');
+			if (budgetEl && budgetCfg.data) { new Chart(budgetEl, budgetCfg); }
+			if (statusEl && statusCfg.data) { new Chart(statusEl, statusCfg); }
+			if (sectorEl && sectorCfg.data) { new Chart(sectorEl, sectorCfg); }
+		} catch (err) { console.warn('Dashboard charts', err); }
+	}
 	document.addEventListener('DOMContentLoaded', function () {
 		countUp();
 		classifyStatus();
+		renderCharts();
 		var table = document.querySelector('.dash-table');
 		if (table && window.MutationObserver) {
 			new MutationObserver(classifyStatus).observe(table, { childList: true, subtree: true });
@@ -72,24 +88,20 @@
 //]]>
 		</script>
 
+		<!-- JSON dos gráficos vindos do DashboardBean real -->
+		<h:outputText id="budgetChartJson"
+			value="#{dashboardBean.budgetChartModel}" escape="false"
+			style="display:none" />
+		<h:outputText id="statusChartJson"
+			value="#{dashboardBean.statusChartModel}" escape="false"
+			style="display:none" />
+		<h:outputText id="sectorChartJson"
+			value="#{dashboardBean.sectorChartModel}" escape="false"
+			style="display:none" />
+
 		<div class="dash">
 
 			<p:messages id="dashMessages" closable="true" />
-
-			<!-- 			<header class="page-heading"> -->
-			<!-- 				<div class="dash-brand"> -->
-			<!-- 					<img src="#{request.contextPath}/images/emblema.png" -->
-			<!-- 						alt="Emblema institucional" /> -->
-			<!-- 					<div class="dash-brand-copy"> -->
-			<!-- 						<span class="eyebrow">Plataforma institucional</span> -->
-			<!-- 						<h1>Dashboard</h1> -->
-			<!-- 						<p class="page-sub">Visão geral da execução e monitorização</p> -->
-			<!-- 					</div> -->
-			<!-- 				</div> -->
-			<!-- 				<div class="dash-top-actions"> -->
-			<!-- 					user-area e logout mantêm-se -->
-			<!-- 				</div> -->
-			<!-- 			</header> -->
 
 			<!-- ===== Hero: execução orçamental ===== -->
 			<h:panelGroup id="heroPanel" layout="block">
@@ -137,7 +149,7 @@
 				</section>
 			</h:panelGroup>
 
-			<!-- ===== KPIs ===== -->
+			<!-- ===== KPIs — DADOS REAIS ===== -->
 			<div class="statistics-grid">
 				<h:link outcome="/pages/administration/institutions"
 					styleClass="stat-card">
@@ -160,16 +172,16 @@
 					<small>#{dashboardBean.activeSectors} active</small>
 				</h:link>
 
-				<h:link outcome="/pages/planning/projects" styleClass="stat-card">
-					<div class="stat-icon orange">
-						<i class="pi pi-folder-open"></i>
-					</div>
-					<span>Projects</span>
-					<h2 class="kpi-value" data-count="#{dashboardBean.totalProjects}">#{dashboardBean.totalProjects}</h2>
-					<small>Registered projects</small>
-				</h:link>
+				<!-- 				<h:link outcome="/pages/planning/programs" styleClass="stat-card"> -->
+				<!-- 					<div class="stat-icon orange"> -->
+				<!-- 						<i class="pi pi-folder-open"></i> -->
+				<!-- 					</div> -->
+				<!-- 					<span>Projects</span> -->
+				<!-- 					<h2 class="kpi-value" data-count="#{dashboardBean.totalProjects}">#{dashboardBean.totalProjects}</h2> -->
+				<!-- 					<small>Registered projects</small> -->
+				<!-- 				</h:link> -->
 
-				<h:link outcome="/pages/planning/actions" styleClass="stat-card">
+				<h:link outcome="/pages/monitoring/action" styleClass="stat-card">
 					<div class="stat-icon purple">
 						<i class="pi pi-list-check"></i>
 					</div>
@@ -178,15 +190,35 @@
 					<small>Implemented and ongoing</small>
 				</h:link>
 
-				<h:link outcome="/pages/indicators/indicators"
-					styleClass="stat-card">
-					<div class="stat-icon blue">
-						<i class="pi pi-chart-line"></i>
+				<h:link outcome="/pages/strategy/targets" styleClass="stat-card">
+					<div class="stat-icon green">
+						<i class="pi pi-flag"></i>
 					</div>
-					<span>Indicators</span>
-					<h2 class="kpi-value" data-count="#{dashboardBean.totalIndicators}">#{dashboardBean.totalIndicators}</h2>
-					<small>Monitoring indicators</small>
+					<span>Metas</span>
+					<h2 class="kpi-value" data-count="#{dashboardBean.totalTargets}">#{dashboardBean.totalTargets}</h2>
+					<small>Metas registadas</small>
 				</h:link>
+
+				<h:link outcome="/pages/strategy/strategic-instruments"
+					styleClass="stat-card">
+					<div class="stat-icon orange">
+						<i class="pi pi-file"></i>
+					</div>
+					<span>Instrumentos</span>
+					<h2 class="kpi-value"
+						data-count="#{dashboardBean.totalInstruments}">#{dashboardBean.totalInstruments}</h2>
+					<small>Instrumentos estratégicos</small>
+				</h:link>
+
+				<!-- 				<h:link outcome="/pages/indicators/indicators" -->
+				<!-- 					styleClass="stat-card"> -->
+				<!-- 					<div class="stat-icon blue"> -->
+				<!-- 						<i class="pi pi-chart-line"></i> -->
+				<!-- 					</div> -->
+				<!-- 					<span>Indicators</span> -->
+				<!-- 					<h2 class="kpi-value" data-count="#{dashboardBean.totalIndicators}">#{dashboardBean.totalIndicators}</h2> -->
+				<!-- 					<small>Monitoring indicators</small> -->
+				<!-- 				</h:link> -->
 			</div>
 
 			<!-- ===== Gráficos (dependem do ano) ===== -->
@@ -196,26 +228,29 @@
 					<h3>Budget vs. execution by quarter</h3>
 					<p class="card-hint">Planned and executed amounts for
 						#{dashboardBean.year}.</p>
-					<p:chart value="#{dashboardBean.budgetChartModel}"
-						style="width:100%;height:280px" />
+					<div style="height: 280px">
+						<canvas id="budgetChart"></canvas>
+					</div>
 				</section>
 				<section class="content-card">
 					<h3>Actions by status</h3>
 					<p class="card-hint">Hover a segment for the count. Use the
 						status buttons below to filter the list.</p>
-					<p:chart value="#{dashboardBean.statusChartModel}"
-						style="width:100%;height:280px" />
+					<div style="height: 280px">
+						<canvas id="statusChart"></canvas>
+					</div>
 				</section>
 			</h:panelGroup>
 
-			<!-- ===== Instituições por sector (dados reais, não depende do ano) ===== -->
+			<!-- ===== Instituições por sector (dados reais) ===== -->
 			<div class="charts-grid">
 				<section class="content-card">
 					<h3>Institutions by sector</h3>
 					<p class="card-hint">Number of registered institutions in each
 						sector.</p>
-					<p:chart value="#{dashboardBean.sectorChartModel}"
-						style="width:100%;height:320px" />
+					<div style="height: 320px">
+						<canvas id="sectorChart"></canvas>
+					</div>
 				</section>
 			</div>
 
@@ -232,11 +267,10 @@
 						</div>
 					</div>
 					<h:form id="activitiesForm">
-						<span class="dash-search-wrap"> <i class="pi pi-search"></i>
+						<span class="dash-search-wrap"><i class="pi pi-search"></i>
 							<p:inputText id="globalFilter" styleClass="dash-search"
 								placeholder="Search activity, institution or status"
-								onkeyup="PF('activitiesTable').filter()" />
-						</span>
+								onkeyup="PF('activitiesTable').filter()" /> </span>
 						<p:dataTable widgetVar="activitiesTable"
 							value="#{dashboardBean.recentActivities}" var="activity"
 							lazy="false" globalFilterOnly="true"
@@ -278,13 +312,22 @@
 							<i class="pi pi-th-large"></i>
 							<span>Sectors</span>
 						</h:link>
-						<h:link outcome="/pages/planning/projects" styleClass="shortcut">
+						<h:link outcome="/pages/planning/programs" styleClass="shortcut">
 							<i class="pi pi-folder-open"></i>
 							<span>Projects</span>
 						</h:link>
-						<h:link outcome="/pages/planning/actions" styleClass="shortcut">
+						<h:link outcome="/pages/monitoring/action" styleClass="shortcut">
 							<i class="pi pi-list-check"></i>
 							<span>Actions</span>
+						</h:link>
+						<h:link outcome="/pages/strategy/targets" styleClass="shortcut">
+							<i class="pi pi-flag"></i>
+							<span>Metas</span>
+						</h:link>
+						<h:link outcome="/pages/strategy/strategic-instruments"
+							styleClass="shortcut">
+							<i class="pi pi-file"></i>
+							<span>Instrumentos</span>
 						</h:link>
 						<h:link outcome="/pages/indicators/indicator-values"
 							styleClass="shortcut">

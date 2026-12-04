@@ -22,12 +22,19 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.annotation.PostConstruct;
+import mz.co.biodiversity.model.entity.ActionEntity;
+import mz.co.biodiversity.model.entity.ActionTargetEntity;
 import mz.co.biodiversity.model.entity.InstitutionEntity;
 import mz.co.biodiversity.model.entity.RoleEntity;
 import mz.co.biodiversity.model.entity.SectorEntity;
 import mz.co.biodiversity.repository.RoleRepository;
+import mz.co.biodiversity.service.IActionService;
+import mz.co.biodiversity.service.IActionTargetService;
 import mz.co.biodiversity.service.IInstitutionService;
+import mz.co.biodiversity.service.IProgramService;
 import mz.co.biodiversity.service.ISectorService;
+import mz.co.biodiversity.service.IStrategicInstrumentService;
+import mz.co.biodiversity.service.ITargetService;
 
 @Component("dashboardBean")
 @RequestScope
@@ -35,7 +42,6 @@ public class DashboardBean implements Serializable
 {
 	private static final long serialVersionUID = 1L;
 
-	private static final boolean DEMO_DATA = true;
 	private static final ObjectMapper MAPPER = new ObjectMapper();
 	private static final int MAX_SECTORS_IN_CHART = 8;
 
@@ -48,6 +54,8 @@ public class DashboardBean implements Serializable
 	private long totalProjects;
 	private long totalActions;
 	private long totalIndicators;
+	private long totalTargets;
+	private long totalInstruments;
 
 	private BigDecimal budgetTotal = BigDecimal.ZERO;
 	private BigDecimal executedTotal = BigDecimal.ZERO;
@@ -65,6 +73,16 @@ public class DashboardBean implements Serializable
 	private transient IInstitutionService institutionService;
 	@Autowired
 	private transient ISectorService sectorService;
+	@Autowired
+	private transient IProgramService programService;
+	@Autowired
+	private transient IActionService actionService;
+	@Autowired
+	private transient ITargetService targetService;
+	@Autowired
+	private transient IStrategicInstrumentService instrumentService;
+	@Autowired
+	private transient IActionTargetService actionTargetService;
 
 	private String userName = "";
 	private String userInitials = "?";
@@ -80,8 +98,6 @@ public class DashboardBean implements Serializable
 		loadRecentActivities();
 		loadYear();
 	}
-	
-	
 
 	private void loadUser()
 	{
@@ -100,11 +116,6 @@ public class DashboardBean implements Serializable
 				perfilLabel = roles.stream().map(RoleEntity::getName).collect(Collectors.joining(", "));
 				perfilFuncao = roles.stream().map(RoleEntity::getDescription).collect(Collectors.joining(" · "));
 			}
-		} else if (DEMO_DATA)
-		{
-			userName = "demo@biodiversity.org";
-			perfilLabel = "Administrador";
-			perfilFuncao = "Gere configuração, contas, listas e parâmetros";
 		}
 		userInitials = userName.isBlank() ? "?" : userName.substring(0, Math.min(2, userName.length())).toUpperCase();
 	}
@@ -114,19 +125,30 @@ public class DashboardBean implements Serializable
 		loadYear();
 	}
 
+	// ---------- DADOS REAIS: projectos, acções, metas, instrumentos, indicadores
+	// ----------
 	private void loadCounters()
 	{
-		if (DEMO_DATA)
-		{
-			totalProjects = 42;
-			totalActions = 127;
-			totalIndicators = 64;
-			return;
-		}
-		// TODO: projects, actions, indicators
+//		// PROJECTOS = PROGRAMAS
+//		var programs = programService.findAll(year);
+//		totalProjects = programs == null ? 0 : programs.size();
+
+		// ACÇÕES
+		var actions = actionService.findAll();
+		totalActions = actions == null ? 0 : actions.size();
+
+		// METAS
+		var targets = targetService.findAll();
+		totalTargets = targets == null ? 0 : targets.size();
+
+		// INSTRUMENTOS ESTRATÉGICOS
+		var instruments = instrumentService.findAll();
+		totalInstruments = instruments == null ? 0 : instruments.size();
+
+		// INDICADORES = Metas + Instrumentos
+		totalIndicators = totalTargets + totalInstruments;
 	}
 
-	// ---------- Dados reais: instituições e sectores ----------
 	private void loadInstitutionsAndSectors()
 	{
 		List<SectorEntity> sectors = sectorService.findAll();
@@ -206,23 +228,23 @@ public class DashboardBean implements Serializable
 		}
 	}
 
+	// ---------- ACTIVIDADES RECENTES REAIS: últimas Acções ----------
 	private void loadRecentActivities()
 	{
 		recentActivities = new ArrayList<>();
-		if (DEMO_DATA)
+		List<ActionEntity> actions = actionService.findAll();
+		if (actions == null)
 		{
-			recentActivities.add(new RecentActivity("Mapeamento de áreas de mangal", "MITADER", "10/11/2026", "Ongoing"));
-			recentActivities.add(new RecentActivity("Revisão do plano de financiamento NBSAP", "BIOFUND", "08/11/2026", "Completed"));
-			recentActivities.add(new RecentActivity("Formação de fiscais comunitários", "ANAC", "05/11/2026", "Ongoing"));
-			recentActivities.add(new RecentActivity("Inventário de espécies marinhas", "IIP", "29/10/2026", "Planned"));
-			recentActivities.add(new RecentActivity("Relatório semestral de execução", "MEF", "21/10/2026", "Completed"));
-			recentActivities.add(new RecentActivity("Actualização de indicadores de biodiversidade", "UEM", "15/10/2026", "Delayed"));
-			recentActivities.add(new RecentActivity("Monitoria do Parque Nacional do Limpopo", "ANAC", "02/10/2026", "Ongoing"));
 			return;
 		}
-		// TODO: recentActivities = activityService.findRecent(20)
+		actions.stream().sorted((a, b) -> Long.compare(b.getId() == null ? 0 : b.getId(), a.getId() == null ? 0 : a.getId())).limit(7)
+				.forEach(a -> recentActivities
+						.add(new RecentActivity((a.getCode() != null ? a.getCode() + " - " : "") + (a.getDescription() != null ? a.getDescription() : ""),
+								a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-",
+								a.getStartDate() != null ? a.getStartDate().toString() : "-", a.getStatus() != null ? a.getStatus() : "-")));
 	}
 
+	// ---------- ORÇAMENTO + STATUS REAIS ----------
 	private void loadYear()
 	{
 		double[] planned =
@@ -231,17 +253,47 @@ public class DashboardBean implements Serializable
 		{ 0, 0, 0, 0 };
 		long completed = 0, ongoing = 0, planning = 0, delayed = 0;
 
-		if (DEMO_DATA)
+		// ORÇAMENTO: soma das Metas Financeiras (ActionTarget) — planificado
+		List<ActionTargetEntity> links = actionTargetService.findAll();
+		BigDecimal total = BigDecimal.ZERO;
+		if (links != null)
 		{
-			int shift = LocalDate.now().getYear() - year;
-			planned = new double[]
-			{ 4_200_000, 5_100_000, 4_800_000, 6_000_000 };
-			executed = new double[]
-			{ 3_900_000 - shift * 300_000, 4_300_000 - shift * 250_000, 3_100_000 - shift * 200_000, 1_800_000 };
-			completed = 58 - shift * 6L;
-			ongoing = 41;
-			planning = 20;
-			delayed = 8;
+			for (ActionTargetEntity l : links)
+			{
+				if (l.getFinancialTarget() != null)
+				{
+					total = total.add(l.getFinancialTarget());
+				}
+			}
+		}
+		double totalDouble = total.doubleValue();
+		for (int i = 0; i < 4; i++)
+		{
+			planned[i] = totalDouble / 4.0;
+			executed[i] = 0;
+		}
+
+		// STATUS: conta as Acções reais
+		List<ActionEntity> actions = actionService.findAll();
+		if (actions != null)
+		{
+			for (ActionEntity a : actions)
+			{
+				String s = a.getStatus() == null ? "" : a.getStatus().toUpperCase();
+				if ("ACTIVE".equals(s) || "ACTIVO".equals(s))
+				{
+					ongoing++;
+				} else if ("COMPLETED".equals(s) || "CONCLUIDO".equals(s) || "CONCLUÍDO".equals(s))
+				{
+					completed++;
+				} else if ("PLANNED".equals(s) || "PLANIFICADO".equals(s))
+				{
+					planning++;
+				} else
+				{
+					delayed++;
+				}
+			}
 		}
 
 		double plannedSum = Arrays.stream(planned).sum();
@@ -278,7 +330,6 @@ public class DashboardBean implements Serializable
 		return List.of(current - 2, current - 1, current);
 	}
 
-	// ---------- Getters / setters ----------
 	public int getYear()
 	{
 		return year;
@@ -322,6 +373,16 @@ public class DashboardBean implements Serializable
 	public long getTotalIndicators()
 	{
 		return totalIndicators;
+	}
+
+	public long getTotalTargets()
+	{
+		return totalTargets;
+	}
+
+	public long getTotalInstruments()
+	{
+		return totalInstruments;
 	}
 
 	public BigDecimal getBudgetTotal()
