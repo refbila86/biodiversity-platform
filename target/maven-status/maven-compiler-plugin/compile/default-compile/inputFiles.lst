@@ -8,6 +8,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/ActionExecutionBean.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/ActionIndicatorBean.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/ActionLocationBean.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/ActionPlannedBean.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/ActionStatusBean.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/ActionTargetBean.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/controller/bean/AuditHistoryBean.java
@@ -73,6 +74,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/model/entity/ActionExecutionEntity.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/model/entity/ActionIndicatorEntity.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/model/entity/ActionLocationEntity.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/model/entity/ActionPlannedEntity.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/model/entity/ActionStatusEntity.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/model/entity/ActionTargetEntity.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/model/entity/AuditHistoryEntity.java
@@ -142,6 +144,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/FocalPointRepositoryCustom.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/FundingSourceRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/FundingSourceRepositoryCustom.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IActionPlannedRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IActionRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IActionTargetRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IBiodiversityIndicatorRepository.java
@@ -197,6 +200,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/ActionExecutionRepositoryImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/ActionIndicatorRepositoryImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/ActionLocationRepositoryImpl.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/ActionPlannedRepositoryImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/ActionRepositoryImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/ActionStatusRepositoryImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/ActionTargetRepositoryImpl.java
@@ -245,6 +249,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionExecutionService.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionIndicatorService.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionLocationService.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionPlannedService.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionService.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionStatusService.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionTargetService.java
@@ -291,6 +296,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/impl/ActionExecutionServiceImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/impl/ActionIndicatorServiceImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/impl/ActionLocationServiceImpl.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/impl/ActionPlannedServiceImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/impl/ActionServiceImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/impl/ActionStatusServiceImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/impl/ActionTargetServiceImpl.java

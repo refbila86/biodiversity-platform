@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Confirmar Acção Planificada</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+			<div class="page-heading">
+				<h1>Confirmar Acção Planificada</h1>
+				<p>
+					Acção: <b>#{actionPlannedBean.selectedAction.code} -
+						#{actionPlannedBean.selectedAction.description}</b>
+				</p>
+			</div>
+
+			<h:form id="form">
+				<div class="content-card table-card">
+					<p:dataTable var="row" value="#{actionPlannedBean.rows}"
+						emptyMessage="Sem valores.">
+						<p:column headerText="Meta">#{row.actionTarget.target.name}</p:column>
+						<p:column headerText="Código" style="width:140px">#{row.actionTarget.target.code}</p:column>
+						<p:column headerText="Valor Planificado" style="width:200px">
+							<h:outputText value="#{row.plannedValue}">
+								<f:convertNumber groupingUsed="true" maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:dataTable>
+
+					<div style="display: flex; gap: 10px; margin-top: 16px;">
+						<p:commandButton value="Confirmar e Gravar" icon="pi pi-check"
+							styleClass="ui-button-success"
+							action="#{actionPlannedBean.confirm}" ajax="false" />
+						<p:button value="Voltar"
+							outcome="/pages/monitoring/action-planned"
+							styleClass="ui-button-secondary ui-button-outlined" />
+					</div>
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

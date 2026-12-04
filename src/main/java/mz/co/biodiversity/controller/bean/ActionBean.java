@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -51,6 +52,9 @@ public class ActionBean implements Serializable
 
 	private List<ProductIndicatorEntity> productIndicators;
 	private Long selectedProductIndicatorId;
+	
+	@Autowired
+	private transient ActionPlannedBean actionPlannedBean;
 
 	public ActionBean(IActionService actionService, ISubprogramService subprogramService, IInstitutionService institutionService,
 			ISubprogramProductIndicatorService subprogramProductIndicatorService, ISubprogramUnitService subprogramUnitService)
@@ -62,6 +66,16 @@ public class ActionBean implements Serializable
 		this.subprogramUnitService = subprogramUnitService;
 	}
 
+	public String prepareNewActionPlanned()
+	{
+		if (selected == null || selected.getId() == null)
+		{
+			return null;
+		}
+		// Passa a acção seleccionada na tabela
+		return actionPlannedBean.prepareNew(selected);
+	}
+	
 	public List<ProductIndicatorEntity> getProductIndicators()
 	{
 		if (productIndicators == null)
@@ -714,7 +728,7 @@ public class ActionBean implements Serializable
 		return "/pages/monitoring/action-target?faces-redirect=true&actionId=" + selected.getId();
 	}
 
-	public String prepareNewActionPlanned()
+	public String prepareNewActionPlanneds()
 	{
 		if (selected == null || selected.getId() == null)
 		{

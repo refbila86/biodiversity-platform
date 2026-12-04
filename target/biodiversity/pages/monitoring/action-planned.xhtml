@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Acção Planificada</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+			<div class="page-heading">
+				<div>
+					<h1>Adicionar Acção Planificada</h1>
+					<p>Indica o valor planificado para cada meta já associada a
+						esta acção.</p>
+				</div>
+			</div>
+
+			<!-- ACÇÃO SELECCIONADA — dados reais da ActionEntity -->
+			<div class="content-card" style="margin-bottom: 16px;">
+				<h3>Acção seleccionada</h3>
+				<p>
+					<b>Código:</b> #{actionPlannedBean.selectedAction.code}
+				</p>
+				<p>
+					<b>Descrição:</b> #{actionPlannedBean.selectedAction.description}
+				</p>
+				<p>
+					<b>Tipo:</b> #{actionPlannedBean.selectedAction.type}
+				</p>
+				<p>
+					<b>UGB:</b> #{actionPlannedBean.selectedAction.ugb.code}
+				</p>
+			</div>
+
+			<h:form id="form">
+				<div class="content-card table-card">
+					<p:dataTable id="table" var="row" value="#{actionPlannedBean.rows}"
+						paginator="true" rows="10"
+						emptyMessage="Esta acção ainda não tem metas associadas. Vai primeiro a Adicionar Acção Meta.">
+
+						<!-- INSTRUMENTO — vem de ActionTarget -> Target -> Instrument -->
+						<p:column headerText="Instrumento"
+							sortBy="#{row.actionTarget.target.instrument.name}"
+							filterBy="#{row.actionTarget.target.instrument.name}"
+							filterMatchMode="contains">
+							<h:outputText value="#{row.actionTarget.target.instrument.name}" />
+						</p:column>
+
+						<!-- META — vem de ActionTarget -> Target -->
+						<p:column headerText="Meta"
+							sortBy="#{row.actionTarget.target.name}"
+							filterBy="#{row.actionTarget.target.name}"
+							filterMatchMode="contains">
+							<h:outputText value="#{row.actionTarget.target.name}" />
+							<br />
+							<small style="color: #6b7280;">#{row.actionTarget.target.code}</small>
+						</p:column>
+
+						<!-- META FINANCEIRA — está no ActionTarget, não na Meta -->
+						<p:column headerText="Meta Financeira"
+							style="width:180px; text-align:right;">
+							<h:outputText value="#{row.actionTarget.financialTarget}">
+								<f:convertNumber groupingUsed="true" maxFractionDigits="2" />
+							</h:outputText>
+							<h:outputText value=" MZN"
+								rendered="#{row.actionTarget.financialTarget != null}" />
+							<h:outputText value="-"
+								rendered="#{row.actionTarget.financialTarget == null}" />
+						</p:column>
+
+						<!-- VALOR PLANIFICADO — campo para digitar, ligado ao PlannedRow -->
+						<p:column headerText="Valor Planificado" style="width:220px">
+							<p:inputNumber value="#{row.plannedValue}" placeholder="0.00"
+								decimalPlaces="2" thousandSeparator="." decimalSeparator=","
+								style="width:100%" />
+						</p:column>
+					</p:dataTable>
+
+					<div class="table-footer-actions"
+						style="display: flex; gap: 10px; margin-top: 16px;">
+						<p:commandButton value="Seguinte" icon="pi pi-arrow-right"
+							styleClass="ui-button-success"
+							action="#{actionPlannedBean.goToConfirm}" ajax="false" />
+						<p:commandButton value="Cancelar" icon="pi pi-times"
+							styleClass="ui-button-secondary ui-button-outlined"
+							action="#{actionPlannedBean.cancel}" ajax="false"
+							immediate="true" />
+					</div>
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>
