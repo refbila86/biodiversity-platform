@@ -24,14 +24,14 @@ public class SubprogramServiceImpl implements ISubprogramService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SubprogramEntity> findAll() {
-        return subprogramRepository.findAll();
+    public List<SubprogramEntity> findAll(Integer year) {
+        return subprogramRepository.findAll(year);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<SubprogramEntity> findAllActive() {
-        return subprogramRepository.findAllActive();
+    public List<SubprogramEntity> findAllActive(Integer year) {
+        return subprogramRepository.findAllActive(year);
     }
 
     @Override

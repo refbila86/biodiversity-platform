@@ -22,8 +22,8 @@ import mz.co.biodiversity.model.enums.SubprogramTypeEnum;
 @Entity
 @Table(name = "SUBPROGRAM")
 @NamedQueries(
-{ @NamedQuery(name = "SubprogramEntity.findAll", query = "SELECT s FROM SubprogramEntity s ORDER BY s.name ASC"),
-		@NamedQuery(name = "SubprogramEntity.findAllActive", query = "SELECT s FROM SubprogramEntity s WHERE s.active = true ORDER BY s.name ASC"),
+{ @NamedQuery(name = "SubprogramEntity.findAll", query = "SELECT s FROM SubprogramEntity s WHERE year = :year ORDER BY s.name ASC"),
+		@NamedQuery(name = "SubprogramEntity.findAllActive", query = "SELECT s FROM SubprogramEntity s WHERE s.active = true AND year = :year ORDER BY s.name ASC"),
 		@NamedQuery(name = "SubprogramEntity.findByProgram", query = "SELECT s FROM SubprogramEntity s WHERE s.program.id = :programId ORDER BY s.name ASC"),
 		@NamedQuery(name = "SubprogramEntity.findById", query = "SELECT s FROM SubprogramEntity s WHERE s.id = :id") })
 public class SubprogramEntity implements Serializable

@@ -10,10 +10,10 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "product_indicators")
 @NamedQueries(
-{ @NamedQuery(name = "ProductIndicator.findAll", query = "SELECT i FROM ProductIndicatorEntity i ORDER BY i.code"),
-		@NamedQuery(name = "ProductIndicator.findOnlyActive", query = "SELECT i FROM ProductIndicatorEntity i WHERE i.active = true ORDER BY i.code"),
-		@NamedQuery(name = "ProductIndicator.findByCode", query = "SELECT i FROM ProductIndicatorEntity i WHERE i.code = :code"),
-		@NamedQuery(name = "ProductIndicator.findByName", query = "SELECT i FROM ProductIndicatorEntity i LEFT JOIN FETCH i.measureUnit WHERE LOWER(i.name) LIKE LOWER(CONCAT('%', :name, '%')) ORDER BY i.id DESC") })
+{ @NamedQuery(name = "ProductIndicatorEntity.findAll", query = "SELECT i FROM ProductIndicatorEntity i ORDER BY i.code"),
+		//@NamedQuery(name = "ProductIndicatorEntity.findOnlyActive", query = "SELECT i FROM ProductIndicatorEntity i WHERE i.active = true ORDER BY i.code"),
+		@NamedQuery(name = "ProductIndicatorEntity.findByCode", query = "SELECT i FROM ProductIndicatorEntity i WHERE i.code = :code"),
+		@NamedQuery(name = "ProductIndicatorEntity.findByName", query = "SELECT i FROM ProductIndicatorEntity i LEFT JOIN FETCH i.measureUnit WHERE LOWER(i.name) LIKE LOWER(CONCAT('%', :name, '%')) ORDER BY i.id DESC") })
 public class ProductIndicatorEntity extends AbstractIndicatorEntity
 {
 	private static final long serialVersionUID = 1L;

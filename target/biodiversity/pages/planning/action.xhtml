@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+	<ui:define name="content">
+		<style>
+.inst-hero {
+	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%);
+	border-radius: 18px;
+	padding: 22px 26px;
+	color: #fff;
+	display: flex;
+	gap: 20px;
+	align-items: center;
+	box-shadow: 0 12px 30px rgba(11, 61, 46, .25);
+	margin-bottom: 20px
+}
+
+.inst-hero h1 {
+	margin: 0;
+	font-size: 26px
+}
+
+.inst-hero p {
+	margin: 6px 0 0;
+	opacity: .88
+}
+
+.inst-card {
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
+	padding: 22px 24px;
+	margin-bottom: 18px
+}
+
+.inst-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 4px
+}
+</style>
+		<div class="inst-hero">
+			<div style="flex: 1">
+				<h1>Acções</h1>
+				<p>Actividades e projectos ligados a subprogramas e UGBs.</p>
+			</div>
+			<h:form id="headerForm">
+				<p:button value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat" style="color:#fff"
+					outcome="/pages/planning/action" />
+			</h:form>
+		</div>
+		<h:form id="listForm">
+			<p:messages id="msgs" showDetail="true" closable="true" />
+			<div class="inst-card">
+				<p:panelGrid columns="3" layout="grid"
+					styleClass="ui-panelgrid-blank">
+					<p:card>
+						<h3>#{actionBean.items.size()}</h3>
+						<p>Total</p>
+					</p:card>
+					<p:card>
+						<h3>#{actionBean.activeCount}</h3>
+						<p>Activas</p>
+					</p:card>
+					<p:card>
+						<h3>#{actionBean.inactiveCount}</h3>
+						<p>Inactivas</p>
+					</p:card>
+				</p:panelGrid>
+			</div>
+			<div class="inst-card">
+				<p:dataTable id="table" value="#{actionBean.items}" var="a"
+					filteredValue="#{actionBean.filteredItems}" paginator="true"
+					rows="10" rowsPerPageTemplate="10,20,50"
+					emptyMessage="Nenhuma acção encontrada.">
+					<p:column headerText="Código" filterBy="#{a.code}"
+						sortBy="#{a.code}">#{a.code}</p:column>
+					<p:column headerText="Tipo" filterBy="#{a.type}" sortBy="#{a.type}">#{a.type}</p:column>
+					<p:column headerText="Descrição" filterBy="#{a.description}">#{a.description}</p:column>
+					<p:column headerText="Subprograma">#{a.subprogram != null ? a.subprogram.code : ''}</p:column>
+					<p:column headerText="UGB">#{a.ugb != null ? a.ugb.code : ''}</p:column>
+					<p:column headerText="Localização">#{a.location}</p:column>
+					<p:column headerText="Período">#{a.startDate} - #{a.endDate}</p:column>
+					<p:column headerText="Responsável">#{a.responsible}</p:column>
+					<p:column headerText="Estado" sortBy="#{a.status}">#{a.status}</p:column>
+					<p:column headerText="Acções">
+						<p:commandButton value="Editar" icon="pi pi-pencil"
+							styleClass="ui-button-flat" action="#{actionBean.prepareEdit(a)}" />
+						<p:commandButton value="Eliminar" icon="pi pi-trash"
+							styleClass="ui-button-flat ui-button-danger"
+							action="#{actionBean.delete(a.id)}" update="@form"
+							onclick="return confirm('Eliminar esta acção?')" />
+					</p:column>
+				</p:dataTable>
+			</div>
+			<!-- BOTÕES FORA DA GRELHA -->
+			<div class="inst-actions">
+				<p:button value="Cancelar" icon="pi pi-times"
+					styleClass="ui-button-flat" outcome="/pages/planning/action" />
+				<p:commandButton value="Adicionar Acção" icon="pi pi-plus"
+					styleClass="institution-create-button"
+					action="#{actionBean.prepareNew}" />
+			</div>
+		</h:form>
+	</ui:define>
+</ui:composition>

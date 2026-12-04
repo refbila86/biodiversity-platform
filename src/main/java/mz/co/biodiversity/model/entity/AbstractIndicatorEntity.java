@@ -64,13 +64,11 @@ public abstract class AbstractIndicatorEntity implements Serializable
 		{
 			status = "ACTIVE";
 		}
-		// ÚLTIMA DEFESA: nunca deixa o code ir a null para a base
 		if (code == null || code.trim().isEmpty())
 		{
 			code = getCodePrefix() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 		}
-		// ÚLTIMA DEFESA: nunca deixa o name ir a null para a base
-		// Se o formulário não enviou o name, usa a description, senão usa o code  
+
 		if (name == null || name.trim().isEmpty())
 		{
 			if (description != null && !description.trim().isEmpty())
@@ -83,7 +81,6 @@ public abstract class AbstractIndicatorEntity implements Serializable
 		}
 	}
 
-	// Cada subclasse diz o seu prefixo
 	protected abstract String getCodePrefix();
 
 	public Long getId()

@@ -232,21 +232,21 @@
 				<h:panelGroup layout="block" styleClass="inst-grid">
 					<div class="inst-field full">
 						<p:outputLabel for="f_program" value="Programa *" />
-						<p:selectOneMenu id="f_program" required="true"
-							requiredMessage="Selecione o programa."
-							value="#{subprogramBean.selected.program}"
-							converter="#{programConverter}" filter="true"
-							filterMatchMode="contains"
-							filterPlaceholder="Pesquisar programa...">
-							<f:selectItem itemLabel="Selecione o programa..."
-								itemValue="#{null}" noSelectionOption="true" />
-							<f:selectItems value="#{subprogramBean.programs}" var="prog"
-								itemLabel="#{prog.code} - #{prog.description}"
-								itemValue="#{prog}" />
-							<p:ajax listener="#{subprogramBean.onProgramChange}"
-								process="@this"
-								update="programPeriod f_start_date f_end_date periodPreview codePrefix codePreview" />
+
+						<p:selectOneMenu id="f_program"
+							value="#{subprogramBean.selectedProgramId}" required="true"
+							requiredMessage="Selecione o programa." filter="true"
+							filterMatchMode="contains">
+							<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
+								noSelectionOption="true" />
+							<f:selectItems value="#{subprogramBean.programs}" var="p"
+								itemLabel="#{p.code} - #{p.description}" itemValue="#{p.id}" />
+							<p:ajax event="change"
+								listener="#{subprogramBean.onProgramChange}"
+								update="programPeriod codePrefix codePreview fields" />
 						</p:selectOneMenu>
+
+						<p:message for="f_program" />
 						<h:panelGroup id="programPeriod" layout="block">
 							<h:panelGroup
 								rendered="#{subprogramBean.programStartDate != null}"

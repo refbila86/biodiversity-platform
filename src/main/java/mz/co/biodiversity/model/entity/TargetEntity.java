@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 		@NamedQuery(name = "TargetEntity.countAll", query = "SELECT COUNT(e) FROM TargetEntity e"),
 		@NamedQuery(name = "TargetEntity.findByCode", query = "SELECT e FROM TargetEntity e WHERE e.code = :code ORDER BY e.id DESC"),
 		@NamedQuery(name = "TargetEntity.findByActive", query = "SELECT e FROM TargetEntity e WHERE e.active = :active ORDER BY e.id DESC"),
-		@NamedQuery(name = "TargetEntity.findByStrategicInstrumentId", query = "SELECT e FROM TargetEntity e WHERE e.strategic_instrument_id = :strategicInstrumentId ORDER BY e.id DESC") })
+		@NamedQuery(name = "TargetEntity.findByStrategicInstrumentId", query = "SELECT e FROM TargetEntity e WHERE e.strategic_instrument.id = :strategicInstrumentId ORDER BY e.id DESC") })
 @Entity
 @Table(name = "TARGET")
 public class TargetEntity implements Serializable
@@ -23,8 +23,9 @@ public class TargetEntity implements Serializable
 	@Column(name = "ID")
 	private Long id;
 
-	@Column(name = "STRATEGIC_INSTRUMENT_ID", nullable = true)
-	private Long strategic_instrument_id;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "STRATEGIC_INSTRUMENT_ID", nullable = false)
+	private StrategicInstrumentEntity strategic_instrument;
 
 	@Column(name = "CODE", nullable = true)
 	private String code;
@@ -51,15 +52,7 @@ public class TargetEntity implements Serializable
 		this.id = id;
 	}
 
-	public Long getStrategic_instrument_id()
-	{
-		return strategic_instrument_id;
-	}
-
-	public void setStrategic_instrument_id(Long strategic_instrument_id)
-	{
-		this.strategic_instrument_id = strategic_instrument_id;
-	}
+ 
 
 	public String getCode()
 	{
@@ -109,5 +102,15 @@ public class TargetEntity implements Serializable
 	public void setActive(Boolean active)
 	{
 		this.active = active;
+	}
+
+	public StrategicInstrumentEntity getStrategic_instrument_id()
+	{
+		return strategic_instrument;
+	}
+
+	public void setStrategic_instrument_id(StrategicInstrumentEntity strategic_instrument)
+	{
+		this.strategic_instrument= strategic_instrument;
 	}
 }

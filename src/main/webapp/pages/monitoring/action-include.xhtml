@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">#{actionBean.id == null ? 'Nova Acção' : 'Editar Acção'}</ui:define>
+
+	<ui:define name="metadata">
+		<f:metadata>
+			<f:viewParam name="id" value="#{actionBean.id}" />
+			<f:viewParam name="type" value="#{actionBean.typeParam}" />
+			<f:viewAction action="#{actionBean.load}" />
+		</f:metadata>
+	</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+/* ===== Página em largura e altura totais ===== */
+.inst-page {
+	width: 100%;
+	max-width: none;
+	min-height: calc(100vh - 80px);
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	box-sizing: border-box;
+}
+
+.inst-page .page-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.inst-page .page-heading h1 {
+	margin: 0 0 4px;
+	color: #0b3d2e;
+}
+
+.inst-page .page-heading p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 14px;
+}
+
+/* o form ocupa o resto da altura */
+.inst-page .main-form {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.inst-page .main-form>.content-card {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: none;
+	box-sizing: border-box;
+}
+
+.inst-page .form-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+/* ===== Secções ===== */
+.inst-page .form-section {
+	border: 1px solid #eef2f0;
+	border-left: 4px solid #0f7a4d;
+	border-radius: 10px;
+	padding: 18px 20px 20px;
+	background: #fff;
+}
+
+.inst-page .section-title {
+	margin: 0 0 14px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0b3d2e;
+}
+
+.inst-page .section-sub {
+	margin: -8px 0 14px;
+	font-size: 12px;
+	color: var(--muted);
+}
+
+/* ===== Grelha de 4 colunas ===== */
+.inst-page .form-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px 20px;
+}
+
+.inst-page .form-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.inst-page .form-field.span-2 {
+	grid-column: span 2;
+}
+
+.inst-page .form-field.full {
+	grid-column: 1/-1;
+}
+
+.inst-page .form-field label {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	color: #0b3d2e;
+}
+
+.inst-page .form-field .ui-inputtext, .inst-page .form-field .ui-inputtextarea,
+	.inst-page .form-field .ui-selectonemenu, .inst-page .form-field .ui-datepicker,
+	.inst-page .form-field .ui-calendar {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.inst-page .form-field .ui-inputtext:enabled:focus, .inst-page .form-field .ui-inputtextarea:enabled:focus,
+	.inst-page .form-field .ui-selectonemenu.ui-state-focus {
+	border-color: #0f7a4d;
+	box-shadow: 0 0 0 3px rgba(15, 122, 77, .18);
+}
+
+.inst-page .form-hint {
+	font-size: 12px;
+	color: var(--muted);
+	line-height: 1.4;
+}
+
+.inst-page .code-preview {
+	display: flex;
+	align-items: center;
+	padding: 10px 12px;
+	background: #e8f5ee;
+	border: 1px solid #0f7a4d;
+	border-radius: 8px;
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	color: #0b3d2e;
+	min-height: 42px;
+	box-sizing: border-box;
+}
+
+/* ===== Barra de acções fixa no fundo ===== */
+.inst-page .form-actions {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin: 22px -1px -1px;
+	padding: 14px 20px;
+	background: #fff;
+	border-top: 1px solid #eef2f0;
+	border-radius: 0 0 10px 10px;
+}
+
+/* ===== Responsivo ===== */
+@media ( max-width : 1100px) {
+	.inst-page .form-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media ( max-width : 640px) {
+	.inst-page .form-grid {
+		grid-template-columns: 1fr;
+	}
+	.inst-page .form-field.span-2 {
+		grid-column: auto;
+	}
+	.inst-page .form-actions {
+		justify-content: stretch;
+	}
+	.inst-page .form-actions .ui-button {
+		flex: 1;
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+			<div class="page-heading">
+				<div>
+					<h1>#{actionBean.id == null ? 'Nova Acção' : 'Editar Acção'}</h1>
+					<p>#{actionBean.id == null ? 'Escolhe primeiro a UGB, depois o
+						tipo — o código é gerado sozinho.' : 'Altera os dados da acção.'}</p>
+				</div>
+				<h:form id="headerForm">
+					<p:button value="Voltar" icon="pi pi-arrow-left"
+						styleClass="ui-button-flat" outcome="action" />
+				</h:form>
+			</div>
+
+			<h:form id="form" styleClass="main-form">
+				<p:messages id="msgs" showDetail="true" closable="true" />
+
+				<div class="content-card">
+					<div class="form-body">
+
+						<!-- ===== 1. IDENTIFICAÇÃO ===== -->
+						<div class="form-section">
+							<h2 class="section-title">Identificação</h2>
+							<h:panelGroup id="fields" layout="block" styleClass="form-grid">
+
+								<!-- 1º — UGB -->
+								<div class="form-field span-2">
+									<p:outputLabel for="f_ugb" value="UGB / Instituição *" />
+									<p:selectOneMenu id="f_ugb" value="#{actionBean.selectedUgbId}"
+										required="true" requiredMessage="Selecione a UGB."
+										filter="true" filterMatchMode="contains">
+										<f:selectItem itemLabel="Selecione a UGB..."
+											itemValue="#{null}" noSelectionOption="true" />
+										<f:selectItems value="#{actionBean.ugbs}" var="u"
+											itemLabel="#{u.code} - #{u.name}" itemValue="#{u.id}" />
+										<p:ajax event="change" listener="#{actionBean.onUgbChange}"
+											update="f_acronym f_code f_type f_productIndicator f_subprogramDisplay msgs" />
+									</p:selectOneMenu>
+									<p:message for="f_ugb" />
+								</div>
+
+								<!-- Trigrama do Sector — só leitura, vem da UGB -->
+								<div class="form-field">
+									<p:outputLabel for="f_acronym" value="Sector (Trigrama)" />
+									<p:inputText id="f_acronym" value="#{actionBean.sectorAcronym}"
+										readonly="true" disabled="true" placeholder="Ex: SAU" />
+									<span class="form-hint">Vem automaticamente do sector da
+										UGB.</span>
+								</div>
+
+								<!-- 2º — TIPO -->
+								<div class="form-field">
+									<p:outputLabel for="f_type" value="Tipo de Acção *" />
+									<p:selectOneMenu id="f_type"
+										value="#{actionBean.selected.type}" required="true"
+										requiredMessage="Selecione o tipo.">
+										<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
+											noSelectionOption="true" />
+										<f:selectItems value="#{actionBean.types}" var="t"
+											itemLabel="#{t}" itemValue="#{t}" />
+										<p:ajax event="change" listener="#{actionBean.onTypeChange}"
+											update="f_code msgs" />
+									</p:selectOneMenu>
+									<p:message for="f_type" />
+								</div>
+
+								<!-- 3º — CÓDIGO GERADO -->
+								<div class="form-field span-2">
+									<p:outputLabel for="f_code" value="Código da Acção" />
+									<h:outputText id="f_code" value="#{actionBean.selected.code}"
+										styleClass="code-preview" />
+									<span class="form-hint">Gerado: TRIGRAMA + ANO +
+										sequência. Projecto: 0001…9999 | Actividade: OF01…OF99</span>
+								</div>
+
+								<div class="form-field full">
+									<p:outputLabel for="f_description" value="Descrição *" />
+									<p:inputTextarea id="f_description"
+										value="#{actionBean.selected.description}" rows="3"
+										autoResize="false" required="true"
+										requiredMessage="A descrição é obrigatória."
+										placeholder="O que vai ser feito?" />
+									<p:message for="f_description" />
+								</div>
+
+							</h:panelGroup>
+						</div>
+
+						<!-- ===== 2. ENQUADRAMENTO ===== -->
+						<div class="form-section">
+							<h2 class="section-title">Enquadramento</h2>
+							<div class="form-grid">
+
+								<!-- INDICADOR — só dos subprogramas onde a UGB está associada -->
+								<div class="form-field span-2">
+									<p:outputLabel for="f_productIndicator"
+										value="Indicador de Produto *" />
+									<p:selectOneMenu id="f_productIndicator"
+										value="#{actionBean.selectedProductIndicatorId}"
+										required="true"
+										requiredMessage="Selecione o indicador de produto."
+										filter="true" filterMatchMode="contains"
+										disabled="#{actionBean.selectedUgbId == null}">
+										<f:selectItem
+											itemLabel="#{actionBean.selectedUgbId == null ? 'Escolha primeiro a UGB...' : 'Selecione...'}"
+											itemValue="#{null}" noSelectionOption="true" />
+										<f:selectItems value="#{actionBean.productIndicators}"
+											var="ind" itemLabel="#{ind.code} - #{ind.description}"
+											itemValue="#{ind.id}" />
+										<p:ajax event="change"
+											listener="#{actionBean.onProductIndicatorChange}"
+											update="f_subprogramDisplay msgs" />
+									</p:selectOneMenu>
+									<span class="form-hint">Só os indicadores dos
+										subprogramas onde esta UGB está associada.</span>
+									<p:message for="f_productIndicator" />
+								</div>
+
+								<!-- SUBPROGRAMA — vem do indicador, só leitura -->
+								<div class="form-field span-2">
+									<p:outputLabel for="f_subprogramDisplay" value="Subprograma" />
+									<p:inputText id="f_subprogramDisplay"
+										value="#{actionBean.selected.subprogram != null ? actionBean.selected.subprogram.code.concat(' - ').concat(actionBean.selected.subprogram.description) : ''}"
+										readonly="true" disabled="true"
+										placeholder="Vem automaticamente do indicador" />
+									<span class="form-hint">Trazido automaticamente do
+										indicador de produto.</span>
+								</div>
+
+							</div>
+						</div>
+
+						<!-- ===== 3. EXECUÇÃO ===== -->
+						<div class="form-section">
+							<h2 class="section-title">Execução</h2>
+							<div class="form-grid">
+
+								<div class="form-field span-2">
+									<p:outputLabel for="f_location" value="Localização" />
+									<p:inputText id="f_location"
+										value="#{actionBean.selected.location}"
+										placeholder="Ex: Reserva Nacional de Maputo" />
+								</div>
+
+								<div class="form-field span-2">
+									<p:outputLabel for="f_responsible" value="Responsável" />
+									<p:inputText id="f_responsible"
+										value="#{actionBean.selected.responsible}"
+										placeholder="Ex: Direcção Nacional de Biodiversidade" />
+								</div>
+
+								<div class="form-field">
+									<p:outputLabel for="f_start" value="Data de início" />
+									<p:datePicker id="f_start"
+										value="#{actionBean.selected.startDate}" pattern="dd/MM/yyyy"
+										showIcon="true" />
+								</div>
+
+								<div class="form-field">
+									<p:outputLabel for="f_end" value="Data de fim" />
+									<p:datePicker id="f_end" value="#{actionBean.selected.endDate}"
+										pattern="dd/MM/yyyy" showIcon="true" />
+								</div>
+
+								<div class="form-field">
+									<p:outputLabel for="f_status" value="Estado" />
+									<p:selectOneMenu id="f_status"
+										value="#{actionBean.selected.status}">
+										<f:selectItem itemLabel="Activo" itemValue="ACTIVE" />
+										<f:selectItem itemLabel="Inactivo" itemValue="INACTIVE" />
+									</p:selectOneMenu>
+								</div>
+
+							</div>
+						</div>
+
+					</div>
+
+					<div class="form-actions">
+						<p:button value="Cancelar" icon="pi pi-times"
+							styleClass="ui-button-flat" outcome="action" />
+						<p:commandButton value="Próximo" icon="pi pi-arrow-right"
+							iconPos="right" styleClass="ui-button-success" process="@form"
+							update="@form" action="#{actionBean.goToConfirm}" />
+					</div>
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

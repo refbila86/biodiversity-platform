@@ -11,8 +11,30 @@ import mz.co.biodiversity.service.ITargetService;
 public class TargetServiceImpl implements ITargetService {
     private final TargetRepository repository;
     public TargetServiceImpl(TargetRepository repository) { this.repository = repository; }
-    @Override @Transactional(readOnly = true) public List<TargetEntity> findAll() { return repository.findAllOrdered(); }
-    @Override @Transactional(readOnly = true) public Optional<TargetEntity> findById(Long id) { return repository.findById(id); }
-    @Override public TargetEntity save(TargetEntity entity) { return repository.save(entity); }
-    @Override public void deleteById(Long id) { repository.deleteById(id); }
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<TargetEntity> findAll()
+	{
+		return repository.findAllOrdered();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Optional<TargetEntity> findById(Long id)
+	{
+		return repository.findById(id);
+	}
+
+	@Override
+	public TargetEntity save(TargetEntity entity)
+	{
+		return repository.save(entity);
+	}
+
+	@Override
+	public void deleteById(Long id)
+	{
+		repository.deleteById(id);
+	}
 }

@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Confirmar Acção</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page {
+	width: 100%;
+	max-width: none;
+	min-height: calc(100vh - 80px);
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	box-sizing: border-box;
+}
+
+.inst-page .page-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+
+.inst-page .page-heading h1 {
+	margin: 0 0 4px;
+	color: #0b3d2e;
+}
+
+.inst-page .page-heading p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 14px;
+}
+
+.inst-page .main-form {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.inst-page .main-form>.content-card {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: none;
+	box-sizing: border-box;
+}
+
+.inst-page .form-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.inst-page .form-section {
+	border: 1px solid #eef2f0;
+	border-left: 4px solid #0f7a4d;
+	border-radius: 10px;
+	padding: 18px 20px 20px;
+	background: #fff;
+}
+
+.inst-page .section-title {
+	margin: 0 0 14px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0b3d2e;
+}
+
+.inst-page .form-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px 20px;
+}
+
+.inst-page .form-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.inst-page .form-field.span-2 {
+	grid-column: span 2;
+}
+
+.inst-page .form-field.full {
+	grid-column: 1/-1;
+}
+
+.inst-page .form-field label {
+	display: block;
+	font-size: 13px;
+	font-weight: 600;
+	color: #0b3d2e;
+}
+
+.inst-page .confirm-value {
+	display: flex;
+	align-items: center;
+	padding: 10px 12px;
+	background: #f8faf9;
+	border: 1px solid #eef2f0;
+	border-radius: 8px;
+	font-size: 14px;
+	color: #222;
+	min-height: 42px;
+	box-sizing: border-box;
+}
+
+.inst-page .code-preview {
+	display: flex;
+	align-items: center;
+	padding: 10px 12px;
+	background: #e8f5ee;
+	border: 1px solid #0f7a4d;
+	border-radius: 8px;
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	color: #0b3d2e;
+	min-height: 42px;
+	box-sizing: border-box;
+}
+
+.inst-page .form-actions {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin: 22px -1px -1px;
+	padding: 14px 20px;
+	background: #fff;
+	border-top: 1px solid #eef2f0;
+	border-radius: 0 0 10px 10px;
+}
+
+@media ( max-width : 1100px) {
+	.inst-page .form-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media ( max-width : 640px) {
+	.inst-page .form-grid {
+		grid-template-columns: 1fr;
+	}
+	.inst-page .form-field.span-2 {
+		grid-column: auto;
+	}
+	.inst-page .form-actions {
+		justify-content: stretch;
+	}
+	.inst-page .form-actions .ui-button {
+		flex: 1;
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+			<!-- ✅ UM ÚNICO FORM na página toda -->
+			<h:form id="actionConfirmForm" styleClass="main-form">
+				<div class="page-heading">
+					<div>
+						<h1>Confirmar Acção</h1>
+						<p>Confirma os dados antes de gravar.</p>
+					</div>
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						styleClass="ui-button-flat" process="@this" update="@none"
+						action="#{actionBean.backToInclude}" />
+				</div>
+
+				<p:messages id="msgs" showDetail="true" closable="true" />
+
+				<div class="content-card">
+					<div class="form-body">
+
+						<!-- ===== 1. IDENTIFICAÇÃO ===== -->
+						<div class="form-section">
+							<h2 class="section-title">Identificação</h2>
+							<div class="form-grid">
+
+								<div class="form-field span-2">
+									<label>UGB / Instituição</label>
+									<h:outputText
+										value="#{actionBean.selected.ugb != null ? actionBean.selected.ugb.code.concat(' - ').concat(actionBean.selected.ugb.name) : ''}"
+										styleClass="confirm-value" />
+								</div>
+
+								<div class="form-field">
+									<label>Sector (Trigrama)</label>
+									<h:outputText value="#{actionBean.sectorAcronym}"
+										styleClass="confirm-value" />
+								</div>
+
+								<div class="form-field">
+									<label>Tipo de Acção</label>
+									<h:outputText value="#{actionBean.selected.type}"
+										styleClass="confirm-value" />
+								</div>
+
+								<div class="form-field span-2">
+									<label>Código da Acção</label>
+									<h:outputText value="#{actionBean.selected.code}"
+										styleClass="code-preview" />
+								</div>
+
+								<div class="form-field full">
+									<label>Descrição</label>
+									<h:outputText value="#{actionBean.selected.description}"
+										styleClass="confirm-value" />
+								</div>
+
+							</div>
+						</div>
+
+						<!-- ===== 2. ENQUADRAMENTO ===== -->
+						<div class="form-section">
+							<h2 class="section-title">Enquadramento</h2>
+							<div class="form-grid">
+
+								<div class="form-field span-2">
+									<label>Indicador de Produto</label>
+									<h:outputText
+										value="#{actionBean.selected.productIndicator != null ? actionBean.selected.productIndicator.code.concat(' - ').concat(actionBean.selected.productIndicator.description) : ''}"
+										styleClass="confirm-value" />
+								</div>
+
+								<div class="form-field span-2">
+									<label>Subprograma</label>
+									<h:outputText
+										value="#{actionBean.selected.subprogram != null ? actionBean.selected.subprogram.code.concat(' - ').concat(actionBean.selected.subprogram.description) : ''}"
+										styleClass="confirm-value" />
+								</div>
+
+							</div>
+						</div>
+
+						<!-- ===== 3. EXECUÇÃO ===== -->
+						<div class="form-section">
+							<h2 class="section-title">Execução</h2>
+							<div class="form-grid">
+
+								<div class="form-field span-2">
+									<label>Localização</label>
+									<h:outputText value="#{actionBean.selected.location}"
+										styleClass="confirm-value" />
+								</div>
+
+								<div class="form-field span-2">
+									<label>Responsável</label>
+									<h:outputText value="#{actionBean.selected.responsible}"
+										styleClass="confirm-value" />
+								</div>
+
+								<div class="form-field">
+									<label>Data de início</label>
+									<h:outputText value="#{actionBean.selected.startDate}"
+										styleClass="confirm-value" />
+								</div>
+
+								<div class="form-field">
+									<label>Data de fim</label>
+									<h:outputText value="#{actionBean.selected.endDate}"
+										styleClass="confirm-value" />
+								</div>
+
+								<div class="form-field">
+									<label>Estado</label>
+									<h:outputText
+										value="#{actionBean.selected.status == 'ACTIVE' ? 'Activo' : 'Inactivo'}"
+										styleClass="confirm-value" />
+								</div>
+
+							</div>
+						</div>
+
+					</div>
+
+					<div class="form-actions">
+						<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+							styleClass="ui-button-flat" process="@this" update="@none"
+							action="#{actionBean.backToInclude}" />
+						<p:commandButton value="Confirmar e Gravar" icon="pi pi-check"
+							styleClass="ui-button-success" process="@form" update="@form"
+							action="#{actionBean.save}" />
+					</div>
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

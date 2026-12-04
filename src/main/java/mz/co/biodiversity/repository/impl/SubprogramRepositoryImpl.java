@@ -23,14 +23,16 @@ public class SubprogramRepositoryImpl implements ISubprogramRepository {
     }
 
     @Override
-    public List<SubprogramEntity> findAll() {
+    public List<SubprogramEntity> findAll(Integer year) {
         return entityManager.createNamedQuery("SubprogramEntity.findAll", SubprogramEntity.class)
-                .getResultList();
+        		.setParameter("year", year)
+        		.getResultList();
     }
 
     @Override
-    public List<SubprogramEntity> findAllActive() {
+    public List<SubprogramEntity> findAllActive(Integer year) {
         return entityManager.createNamedQuery("SubprogramEntity.findAllActive", SubprogramEntity.class)
+        		.setParameter("year", year)
                 .getResultList();
     }
 

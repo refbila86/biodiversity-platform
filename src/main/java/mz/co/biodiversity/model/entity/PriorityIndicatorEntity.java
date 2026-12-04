@@ -32,7 +32,6 @@ public class PriorityIndicatorEntity extends AbstractIndicatorEntity
 	@Column(name = "dimension", length = 50)
 	private DimensionEnum dimension;
 
-
 	public DimensionEnum getDimension()
 	{
 		return dimension;
@@ -42,7 +41,7 @@ public class PriorityIndicatorEntity extends AbstractIndicatorEntity
 	{
 		this.dimension = dimension;
 	}
-	
+
 	@Override
 	protected String getCodePrefix()
 	{

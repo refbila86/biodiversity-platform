@@ -23,6 +23,10 @@
 <h:body>
 	<f:view locale="#{localeBean.resolve(param.lang)}">
 
+		<!-- CORRIGIDO: metadata das páginas (f:viewParam / f:viewAction).
+		     Tem de ser filho directo do f:view. -->
+		<ui:insert name="metadata" />
+
 		<!-- Acessibilidade: saltar directamente para o conteúdo -->
 		<a class="skip-link" href="#main-content">Saltar para o conteúdo</a>
 

@@ -62,32 +62,31 @@ public class SubprogramBean implements Serializable
 	private SubprogramEntity selected;
 	private Long id;
 
-	// Id recebido pela tela de visualizacao (f:viewParam subprogramId)
 	private Long viewSubprogramId;
 
-	// VIEW
 	private List<SubprogramSpecificObjectiveEntity> viewSpecificObjectives = new ArrayList<>();
 	private List<SubprogramProductIndicatorEntity> viewProductIndicators = new ArrayList<>();
-	// UGBs da tela de ver
 	private List<SubprogramUnitEntity> viewSubprogramUnits = new ArrayList<>();
 
-	// Validade do Programa seleccionado
 	private LocalDate programStartDate;
 	private LocalDate programEndDate;
 
-	// Só os 2 dígitos do Subprograma — o código completo é Programa + estes 2
-	// dígitos
 	private String subprogramCodeSuffix;
+
+	private Integer currentYear;
+
+	private Long selectedProgramId;
 
 	@PostConstruct
 	public void init()
 	{
+		currentYear = Year.now().getValue();
 		load();
 	}
 
 	public void load()
 	{
-		items = subprogramService.findAll();
+		items = subprogramService.findAll(currentYear);
 		programs = programService.findOnlyActive();
 	}
 
@@ -132,7 +131,6 @@ public class SubprogramBean implements Serializable
 		if (viewSpecificObjectives == null)
 			viewSpecificObjectives = new ArrayList<>();
 
-		// UGBs associadas
 		loadViewSubprogramUnits();
 	}
 
@@ -142,19 +140,15 @@ public class SubprogramBean implements Serializable
 		if (viewSubprogramId == null)
 			return;
 
-		// Mesmo método que o SubprogramUnitBean usa para carregar as unidades gravadas
 		List<SubprogramUnitEntity> list = subprogramUnitService.findBySubprogramId(viewSubprogramId);
 		if (list != null)
 			viewSubprogramUnits = new ArrayList<>(list);
 	}
-	
-	
-	// O initView() já carrega a lista; o getter não deve ter efeitos secundários
-		public List<SubprogramUnitEntity> getViewSubprogramUnits()
-		{
-			return viewSubprogramUnits;
-		}
 
+	public List<SubprogramUnitEntity> getViewSubprogramUnits()
+	{
+		return viewSubprogramUnits;
+	}
 
 	public String goToUnits()
 	{
@@ -189,6 +183,7 @@ public class SubprogramBean implements Serializable
 		return "/pages/planning/subprograms?faces-redirect=true";
 	}
 
+	// ✅ CORRIGIDO: preenche selectedProgramId a partir do selected.getProgram()
 	public String loadSelected()
 	{
 		if (id != null)
@@ -203,15 +198,20 @@ public class SubprogramBean implements Serializable
 			programStartDate = null;
 			programEndDate = null;
 			subprogramCodeSuffix = null;
+			selectedProgramId = null;
 		}
 
 		programs = new ArrayList<>(programService.findOnlyActive());
 
 		if (selected != null && selected.getProgram() != null && selected.getProgram().getId() != null)
 		{
+			selectedProgramId = selected.getProgram().getId();
 			boolean jaEsta = programs.stream().anyMatch(p -> p.getId() != null && p.getId().equals(selected.getProgram().getId()));
 			if (!jaEsta)
 				programs.add(selected.getProgram());
+		} else
+		{
+			selectedProgramId = null;
 		}
 
 		if (selected != null && selected.getProgram() != null)
@@ -223,7 +223,6 @@ public class SubprogramBean implements Serializable
 		return null;
 	}
 
-	// AGR0101 + programa AGR01 -> sufixo = 01
 	private void extractSuffixFromFullCode()
 	{
 		subprogramCodeSuffix = null;
@@ -258,8 +257,23 @@ public class SubprogramBean implements Serializable
 		programEndDate = prog.getEnd_date();
 	}
 
+	// ✅ CORRIGIDO: usa selectedProgramId, não selected.getProgram() que está a null
 	public void onProgramChange()
 	{
+		if (selectedProgramId != null)
+		{
+			ProgramEntity prog = programService.findById(selectedProgramId).orElse(null);
+			if (prog != null)
+			{
+				if (selected == null)
+					selected = new SubprogramEntity();
+				selected.setProgram(prog);
+			}
+		} else
+		{
+			if (selected != null)
+				selected.setProgram(null);
+		}
 		loadProgramValidity();
 		if (selected != null)
 		{
@@ -297,6 +311,7 @@ public class SubprogramBean implements Serializable
 	{
 		selected = new SubprogramEntity();
 		selected.setActive(true);
+		selectedProgramId = null;
 		programStartDate = null;
 		programEndDate = null;
 		subprogramCodeSuffix = null;
@@ -307,6 +322,7 @@ public class SubprogramBean implements Serializable
 		selected = subprogramService.findById(item.getId());
 		if (selected != null && selected.getProgram() != null)
 		{
+			selectedProgramId = selected.getProgram().getId();
 			loadProgramValidity();
 			extractSuffixFromFullCode();
 		}
@@ -314,6 +330,19 @@ public class SubprogramBean implements Serializable
 
 	public String save()
 	{
+		// ✅ CORRIGIDO: resolve o Programa a partir do combo antes de validar
+		if (selectedProgramId != null)
+		{
+			ProgramEntity prog = programService.findById(selectedProgramId).orElse(null);
+			if (selected == null)
+				selected = new SubprogramEntity();
+			selected.setProgram(prog);
+		} else
+		{
+			if (selected != null)
+				selected.setProgram(null);
+		}
+
 		if (selected == null || selected.getProgram() == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
@@ -340,7 +369,7 @@ public class SubprogramBean implements Serializable
 		String prefix = getProgramCodePrefix();
 		selected.setCode(prefix + subprogramCodeSuffix);
 
-		boolean codigoDuplicado = subprogramService.findAll().stream().anyMatch(s -> s.getCode() != null
+		boolean codigoDuplicado = subprogramService.findAll(currentYear).stream().anyMatch(s -> s.getCode() != null
 				&& s.getCode().trim().equalsIgnoreCase(selected.getCode()) && (s.getId() == null || !s.getId().equals(selected.getId())));
 		if (codigoDuplicado)
 		{
@@ -489,7 +518,7 @@ public class SubprogramBean implements Serializable
 	public List<SubprogramEntity> getItems()
 	{
 		if (items == null)
-			items = subprogramService.findAll();
+			items = subprogramService.findAll(currentYear);
 		return items;
 	}
 
@@ -558,13 +587,6 @@ public class SubprogramBean implements Serializable
 		this.viewProductIndicators = viewProductIndicators;
 	}
 
-	public List<SubprogramUnitEntity> getViewSubprogramUnitss()
-	{
-		if ((viewSubprogramUnits == null || viewSubprogramUnits.isEmpty()) && viewSubprogramId != null)
-			loadViewSubprogramUnits();
-		return viewSubprogramUnits;
-	}
-
 	public void setViewSubprogramUnits(List<SubprogramUnitEntity> viewSubprogramUnits)
 	{
 		this.viewSubprogramUnits = viewSubprogramUnits;
@@ -598,5 +620,15 @@ public class SubprogramBean implements Serializable
 	public void setSubprogramCodeSuffix(String subprogramCodeSuffix)
 	{
 		this.subprogramCodeSuffix = subprogramCodeSuffix;
+	}
+
+	public Long getSelectedProgramId()
+	{
+		return selectedProgramId;
+	}
+
+	public void setSelectedProgramId(Long selectedProgramId)
+	{
+		this.selectedProgramId = selectedProgramId;
 	}
 }

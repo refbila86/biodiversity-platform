@@ -18,7 +18,7 @@ public class ResultIndicatorEntity extends AbstractIndicatorEntity
 {
 
 	private static final long serialVersionUID = 1L;
-	
+
 	@Override
 	protected String getCodePrefix()
 	{

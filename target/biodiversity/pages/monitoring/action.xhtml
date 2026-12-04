@@ -4,129 +4,409 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
+
 	<ui:define name="title">Acções</ui:define>
 
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.inst-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.inst-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.inst-page .stat-card.is-orange {
+	border-left-color: #f59e0b;
+}
+
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.inst-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr.ui-state-highlight td {
+	background: #dcfce7 !important;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.inst-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.inst-page .row-actions .ui-button.action-view {
+	color: #2563eb;
+}
+
+.inst-page .row-actions .ui-button.action-view:hover {
+	background: #dbeafe !important;
+	color: #1d4ed8;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.inst-page .row-actions .ui-button.action-power {
+	color: #b45309;
+}
+
+.inst-page .row-actions .ui-button.action-power:hover {
+	background: #fef3c7 !important;
+	color: #92400e;
+}
+
+.inst-page .ui-paginator .ui-paginator-page, .inst-page .ui-paginator .ui-paginator-next,
+	.inst-page .ui-paginator .ui-paginator-prev, .inst-page .ui-paginator .ui-paginator-first,
+	.inst-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.inst-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+.inst-page .table-footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	flex-wrap: wrap;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0;
+}
+
+.inst-page .selected-hint {
+	margin-top: 12px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.inst-page .selected-hint b {
+	color: #0b3d2e;
+}
+
+@media ( max-width : 640px) {
+	.inst-page .table-search {
+		width: 100%;
+	}
+}
+</style>
+	</ui:define>
+
 	<ui:define name="content">
-		<h2>Acções</h2>
+		<div class="inst-page">
+			<!-- CABEÇALHO -->
+			<div class="page-heading">
+				<div>
+					<h1>Acções</h1>
+					<p>Gestão das acções. Cada acção é uma actividade ou um
+						projecto ligado a um subprograma e a uma UGB.</p>
+				</div>
+				<h:form id="headerForm">
+					<p:commandButton value="Nova Acção" icon="pi pi-plus"
+						styleClass="ui-button-success" action="#{actionBean.prepareNew}" />
+				</h:form>
+			</div>
 
-		<h:form id="listForm">
-			<p:toolbar styleClass="mb-2">
-				<p:toolbarGroup>
-					<p:commandButton value="Novo" icon="pi pi-plus" process="@this"
-						actionListener="#{actionBean.prepareNew}"
-						update=":editForm:fields" oncomplete="PF('editDlg').show()" />
-				</p:toolbarGroup>
-			</p:toolbar>
+			<!-- INDICADORES — TOTALIZA PROJECTOS, ACTIVIDADES, TODAS AS ACÇÕES -->
+			<h:panelGroup id="stats" layout="block">
+				<div class="statistics-grid">
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue">
+							<i class="pi pi-th-large"></i>
+						</div>
+						<div>
+							<span>Todas as Acções</span>
+							<h2>#{actionBean.totalCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-icon green">
+							<i class="pi pi-briefcase"></i>
+						</div>
+						<div>
+							<span>Projectos</span>
+							<h2>#{actionBean.projectCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card is-orange">
+						<div class="stat-icon gray">
+							<i class="pi pi-play"></i>
+						</div>
+						<div>
+							<span>Actividades</span>
+							<h2>#{actionBean.activityCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-icon green">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span>Activas</span>
+							<h2>#{actionBean.activeCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card is-gray">
+						<div class="stat-icon gray">
+							<i class="pi pi-pause-circle"></i>
+						</div>
+						<div>
+							<span>Inactivas</span>
+							<h2>#{actionBean.inactiveCount}</h2>
+						</div>
+					</div>
+				</div>
+			</h:panelGroup>
 
-			<p:dataTable id="table" var="item" value="#{actionBean.items}"
-				rowKey="#{item.id}" paginator="true" rows="10"
-				rowsPerPageTemplate="10,25,50" emptyMessage="Sem registos."
-				reflow="true">
-				<p:column headerText="ID" sortBy="#{item.id}" width="70">
-					<h:outputText value="#{item.id}" />
-				</p:column>
-				<p:column headerText="Projecto (ID)" sortBy="#{item.project_id}">
-					<h:outputText value="#{item.project_id}" />
-				</p:column>
-				<p:column headerText="Instituição (ID)"
-					sortBy="#{item.institution_id}">
-					<h:outputText value="#{item.institution_id}" />
-				</p:column>
-				<p:column headerText="Intervenção Tipo (ID)"
-					sortBy="#{item.intervention_type_id}">
-					<h:outputText value="#{item.intervention_type_id}" />
-				</p:column>
-				<p:column headerText="Acção Estado (ID)"
-					sortBy="#{item.action_status_id}">
-					<h:outputText value="#{item.action_status_id}" />
-				</p:column>
-				<p:column headerText="Código" sortBy="#{item.code}">
-					<h:outputText value="#{item.code}" />
-				</p:column>
-				<p:column headerText="Título" sortBy="#{item.title}">
-					<h:outputText value="#{item.title}" />
-				</p:column>
-				<p:column headerText="Acções" width="110" exportable="false">
-					<p:commandButton icon="pi pi-pencil" title="Editar" process="@this"
-						update=":editForm:fields" oncomplete="PF('editDlg').show()">
-						<f:setPropertyActionListener value="#{item}"
-							target="#{actionBean.selected}" />
-					</p:commandButton>
-					<p:commandButton icon="pi pi-trash" title="Eliminar"
-						process="@this" update="table" styleClass="ui-button-danger"
-						action="#{actionBean.delete(item.id)}">
-						<p:confirm header="Confirmação" message="Eliminar este registo?"
-							icon="pi pi-exclamation-triangle" />
-					</p:commandButton>
-				</p:column>
-			</p:dataTable>
-		</h:form>
+			<!-- LISTAGEM -->
+			<h:form id="listForm">
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="actionTable" var="item"
+						value="#{actionBean.items}" rowKey="#{item.id}"
+						selectionMode="single" selection="#{actionBean.selected}"
+						globalFilterOnly="true" paginator="true" rows="5"
+						rowsPerPageTemplate="5,15,25" paginatorPosition="bottom"
+						emptyMessage="Sem registos." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
 
-		<p:dialog id="editDlg" widgetVar="editDlg" header="Acções"
-			modal="true" resizable="false" closeOnEscape="true" responsive="true"
-			width="640">
-			<h:form id="editForm">
-				<p:panelGrid id="fields" columns="2" layout="grid"
-					styleClass="ui-fluid"
-					columnClasses="col-12 md:col-4,col-12 md:col-8">
-					<p:outputLabel for="f_project_id" value="Projecto (ID)" />
-					<p:inputNumber id="f_project_id"
-						value="#{actionBean.selected.project_id}" decimalPlaces="0"
-						thousandSeparator="" />
-					<p:outputLabel for="f_institution_id" value="Instituição (ID)" />
-					<p:inputNumber id="f_institution_id"
-						value="#{actionBean.selected.institution_id}" decimalPlaces="0"
-						thousandSeparator="" />
-					<p:outputLabel for="f_intervention_type_id"
-						value="Intervenção Tipo (ID)" />
-					<p:inputNumber id="f_intervention_type_id"
-						value="#{actionBean.selected.intervention_type_id}"
-						decimalPlaces="0" thousandSeparator="" />
-					<p:outputLabel for="f_action_status_id" value="Acção Estado (ID)" />
-					<p:inputNumber id="f_action_status_id"
-						value="#{actionBean.selected.action_status_id}" decimalPlaces="0"
-						thousandSeparator="" />
-					<p:outputLabel for="f_code" value="Código" />
-					<p:inputText id="f_code" value="#{actionBean.selected.code}" />
-					<p:outputLabel for="f_title" value="Título" />
-					<p:inputText id="f_title" value="#{actionBean.selected.title}" />
-					<p:outputLabel for="f_description" value="Descrição" />
-					<p:inputTextarea id="f_description"
-						value="#{actionBean.selected.description}" rows="3"
-						autoResize="false" />
-					<p:outputLabel for="f_implementing_unit"
-						value="Implementadora Unidade" />
-					<p:inputText id="f_implementing_unit"
-						value="#{actionBean.selected.implementing_unit}" />
-					<p:outputLabel for="f_start_date" value="Início Data" />
-					<p:datePicker id="f_start_date"
-						value="#{actionBean.selected.start_date}" pattern="dd/MM/yyyy"
-						showIcon="true" />
-					<p:outputLabel for="f_planned_end_date" value="Planeada Fim Data" />
-					<p:datePicker id="f_planned_end_date"
-						value="#{actionBean.selected.planned_end_date}"
-						pattern="dd/MM/yyyy" showIcon="true" />
-					<p:outputLabel for="f_actual_end_date" value="Real Fim Data" />
-					<p:datePicker id="f_actual_end_date"
-						value="#{actionBean.selected.actual_end_date}"
-						pattern="dd/MM/yyyy" showIcon="true" />
-					<p:outputLabel for="f_reference_currency" value="Referência Moeda" />
-					<p:inputText id="f_reference_currency"
-						value="#{actionBean.selected.reference_currency}" />
-					<p:outputLabel for="f_created_by_id" value="Criado por (ID)" />
-					<p:inputNumber id="f_created_by_id"
-						value="#{actionBean.selected.created_by_id}" decimalPlaces="0"
-						thousandSeparator="" />
-				</p:panelGrid>
-				<div class="dialog-actions">
-					<p:commandButton value="Guardar" icon="pi pi-check" process="@form"
-						actionListener="#{actionBean.save}"
-						update="fields :listForm:table :growl"
-						oncomplete="if (!args.validationFailed) PF('editDlg').hide()" />
-					<p:commandButton value="Cancelar" icon="pi pi-times" type="button"
-						styleClass="ui-button-flat" onclick="PF('editDlg').hide()" />
+						<p:ajax event="rowSelect"
+							update=":listForm:footerActions :listForm:selectedHint" />
+						<p:ajax event="rowUnselect"
+							update=":listForm:footerActions :listForm:selectedHint" />
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de acções</span> <span
+										class="table-count">#{actionBean.totalCount} registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i> <p:inputText
+										id="globalFilter" placeholder="Pesquisar acção..."
+										onkeyup="PF('actionTable').filter()" /> </span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Código" sortBy="#{item.code}"
+							filterBy="#{item.code}" filterMatchMode="contains"
+							style="width:140px">
+							<span class="code-badge">#{item.code}</span>
+						</p:column>
+						<p:column headerText="Tipo" sortBy="#{item.type}"
+							filterBy="#{item.type}" filterMatchMode="contains"
+							style="width:130px">
+							<span class="status">#{item.type}</span>
+						</p:column>
+						<p:column headerText="Descrição" sortBy="#{item.description}"
+							filterBy="#{item.description}" filterMatchMode="contains">
+							<div class="cell-main">#{item.description}</div>
+						</p:column>
+
+						<p:column headerText="UGB" sortBy="#{item.ugb.code}"
+							filterBy="#{item.ugb.code}" filterMatchMode="contains">
+							<h:outputText value="#{item.ugb.code}"
+								rendered="#{item.ugb != null}" />
+							<h:outputText value="-" rendered="#{item.ugb == null}"
+								style="color:#9ca3af" />
+						</p:column>
+						<p:column headerText="Localização" sortBy="#{item.location}"
+							filterBy="#{item.location}" filterMatchMode="contains">
+							#{item.location}
+						</p:column>
+						<p:column headerText="Período" style="width:180px">
+							#{item.startDate} - #{item.endDate}
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{item.status}"
+							style="width:120px">
+							<span
+								class="status #{item.status == 'ACTIVE' ? '' : 'status-muted'}">#{item.status
+								== 'ACTIVE' ? 'Activo' : 'Inactivo'}</span>
+						</p:column>
+						<p:column headerText="Acções" exportable="false"
+							style="width:160px; text-align:center">
+							<div class="row-actions">
+								<p:commandButton icon="pi pi-eye" title="Visualizar"
+									styleClass="ui-button-flat action-view" process="@this"
+									action="#{actionBean.goToView(item)}" ajax="false" />
+								<!-- CORRIGIDO: sem diálogo, navega para a Include com o id -->
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									action="#{actionBean.prepareEdit(item)}" ajax="false" />
+								<p:commandButton
+									icon="#{item.status == 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check-circle'}"
+									title="#{item.status == 'ACTIVE' ? 'Inativar acção' : 'Ativar acção'}"
+									styleClass="ui-button-flat action-power" process="@this"
+									update=":stats table :growl"
+									action="#{actionBean.toggleStatus(item)}">
+									<p:confirm header="Confirmação"
+										message="#{item.status == 'ACTIVE' ? 'Inativar esta acção?' : 'Ativar esta acção?'}"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									update=":stats table :growl"
+									action="#{actionBean.delete(item.id)}">
+									<p:confirm header="Confirmação" message="Eliminar esta acção?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
+
+					<!-- HINT — FORA DA TABELA, APARECE SEMPRE -->
+					<h:panelGroup id="selectedHint" layout="block">
+						<div class="selected-hint">
+							<h:outputText
+								value="Selecionado: #{actionBean.selected.code} - #{actionBean.selected.description}"
+								rendered="#{actionBean.selected != null and actionBean.selected.id != null}" />
+							<h:outputText
+								value="👆 Clica numa linha para selecionar uma acção."
+								rendered="#{actionBean.selected == null or actionBean.selected.id == null}" />
+						</div>
+					</h:panelGroup>
+
+					<!-- RODAPÉ — 3 BOTÕES EMBAIXO, ALINHADOS À ESQUERDA -->
+					<h:panelGroup id="footerActions" layout="block">
+						<div class="table-footer-actions">
+							<p:commandButton value="Adicionar Acção Meta" icon="pi pi-plus"
+								styleClass="ui-button-success"
+								disabled="#{actionBean.selected == null or actionBean.selected.id == null}"
+								action="#{actionBean.prepareNewActionTarget}" ajax="false" />
+							<p:commandButton value="Adicionar Acção Planificada"
+								icon="pi pi-play"
+								styleClass="ui-button-success ui-button-outlined"
+								disabled="#{actionBean.selected == null or actionBean.selected.id == null}"
+								action="#{actionBean.prepareNewActionPlanned}" ajax="false" />
+							<p:commandButton value="Adicionar Acção Orçamental"
+								icon="pi pi-briefcase"
+								styleClass="ui-button-success ui-button-outlined"
+								disabled="#{actionBean.selected == null or actionBean.selected.id == null}"
+								action="#{actionBean.prepareActionBudget}" ajax="false" />
+						</div>
+					</h:panelGroup>
 				</div>
 			</h:form>
-		</p:dialog>
+		</div>
 	</ui:define>
 </ui:composition>

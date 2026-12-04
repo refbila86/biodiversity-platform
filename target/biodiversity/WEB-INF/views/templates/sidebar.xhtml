@@ -438,10 +438,6 @@ to {
 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/programs') ? 'active' : ''}" />
 					<h:link outcome="/pages/planning/subprograms" value="Subprogramas"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" />
-					<h:link outcome="/pages/planning/projects" value="Projetos"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/projects') ? 'active' : ''}" />
-					<h:link outcome="/pages/planning/actions" value="Ações"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/actions') ? 'active' : ''}" />
 				</div>
 			</details>
 
@@ -490,6 +486,8 @@ to {
 					<span>Monitorização</span> <i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
+					<h:link outcome="/pages/monitoring/action" value="Ação"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/action') ? 'active' : ''}" />
 					<h:link outcome="/pages/monitoring/budgets" value="Orçamentos"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/budgets') ? 'active' : ''}" />
 					<h:link outcome="/pages/monitoring/executions" value="Execuções"

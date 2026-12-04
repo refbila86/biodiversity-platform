@@ -7,9 +7,9 @@ public interface ISubprogramService {
 
     SubprogramEntity findById(Long id);
 
-    List<SubprogramEntity> findAll();
+    List<SubprogramEntity> findAll(Integer year);
 
-    List<SubprogramEntity> findAllActive();
+    List<SubprogramEntity> findAllActive(Integer year);
 
     List<SubprogramEntity> findByProgram(Long programId);
 

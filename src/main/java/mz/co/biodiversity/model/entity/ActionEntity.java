@@ -1,60 +1,83 @@
 package mz.co.biodiversity.model.entity;
 
-import jakarta.persistence.*;
-import java.io.Serializable;
-import java.time.*;
-import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Objects;
 
-@NamedQueries(
-{ @NamedQuery(name = "ActionEntity.findAll", query = "SELECT e FROM ActionEntity e ORDER BY e.id DESC"),
-		@NamedQuery(name = "ActionEntity.findById", query = "SELECT e FROM ActionEntity e WHERE e.id = :id"),
-		@NamedQuery(name = "ActionEntity.countAll", query = "SELECT COUNT(e) FROM ActionEntity e"),
-		@NamedQuery(name = "ActionEntity.findByCode", query = "SELECT e FROM ActionEntity e WHERE e.code = :code ORDER BY e.id DESC"),
-		@NamedQuery(name = "ActionEntity.findByProjectId", query = "SELECT e FROM ActionEntity e WHERE e.project_id = :projectId ORDER BY e.id DESC"),
-		@NamedQuery(name = "ActionEntity.findByInstitutionId", query = "SELECT e FROM ActionEntity e WHERE e.institution_id = :institutionId ORDER BY e.id DESC"),
-		@NamedQuery(name = "ActionEntity.findByInterventionTypeId", query = "SELECT e FROM ActionEntity e WHERE e.intervention_type_id = :interventionTypeId ORDER BY e.id DESC"),
-		@NamedQuery(name = "ActionEntity.findByActionStatusId", query = "SELECT e FROM ActionEntity e WHERE e.action_status_id = :actionStatusId ORDER BY e.id DESC"),
-		@NamedQuery(name = "ActionEntity.findByCreatedById", query = "SELECT e FROM ActionEntity e WHERE e.created_by_id = :createdById ORDER BY e.id DESC") })
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+import mz.co.biodiversity.model.enums.ActionTypeEnum;
+
 @Entity
-@Table(name = "ACTION")
-public class ActionEntity implements Serializable
+@Table(name = "actions")
+@NamedQueries(
+{ @NamedQuery(name = "ActionEntity.findAll", query = "SELECT a FROM ActionEntity a ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.findAllOrdered", query = "SELECT a FROM ActionEntity a ORDER BY a.code ASC"),
+		@NamedQuery(name = "ActionEntity.findOnlyActive", query = "SELECT a FROM ActionEntity a WHERE a.active = true ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.findByCode", query = "SELECT a FROM ActionEntity a WHERE a.code = :code"),
+		@NamedQuery(name = "ActionEntity.findBySubprogramId", query = "SELECT a FROM ActionEntity a WHERE a.subprogram.id = :subprogramId ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.findByUgbId", query = "SELECT a FROM ActionEntity a WHERE a.ugb.id = :ugbId ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.findByInstitutionId", query = "SELECT a FROM ActionEntity a WHERE a.ugb.id = :institutionId ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.countAll", query = "SELECT COUNT(a) FROM ActionEntity a") })
+
+public class ActionEntity extends AbstractAuditableEntity
 {
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "ID")
+	@Column(name = "id")
 	private Long id;
-	@Column(name = "PROJECT_ID", nullable = false)
-	private Long project_id;
-	@Column(name = "INSTITUTION_ID", nullable = true)
-	private Long institution_id;
-	@Column(name = "INTERVENTION_TYPE_ID", nullable = false)
-	private Long intervention_type_id;
-	@Column(name = "ACTION_STATUS_ID", nullable = true)
-	private Long action_status_id;
-	@Column(name = "CODE", nullable = true)
+
+	@Column(name = "code", nullable = false, unique = true, length = 50)
 	private String code;
-	@Column(name = "TITLE", nullable = true)
-	private String title;
-	@Column(name = "DESCRIPTION", nullable = false)
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "type", nullable = false, length = 20)
+	private ActionTypeEnum actionType;
+
+	@Column(name = "description", nullable = false, length = 500)
 	private String description;
-	@Column(name = "IMPLEMENTING_UNIT", nullable = false)
-	private String implementing_unit;
-	@Column(name = "START_DATE", nullable = false)
-	private java.time.LocalDate start_date;
-	@Column(name = "PLANNED_END_DATE", nullable = false)
-	private java.time.LocalDate planned_end_date;
-	@Column(name = "ACTUAL_END_DATE", nullable = false)
-	private java.time.LocalDate actual_end_date;
-	@Column(name = "REFERENCE_CURRENCY", nullable = true)
-	private String reference_currency;
-	@Column(name = "CREATED_BY_ID", nullable = false)
-	private Long created_by_id;
-	@Column(name = "CREATED_AT", nullable = true)
-	private java.time.OffsetDateTime created_at;
-	@Column(name = "UPDATED_AT", nullable = true)
-	private java.time.OffsetDateTime updated_at;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "subprogram_id")
+	private SubprogramEntity subprogram;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "product_indicator_id")
+	private ProductIndicatorEntity productIndicator;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "ugb_id")
+	private InstitutionEntity ugb;
+
+	@Column(name = "location", length = 255)
+	private String location;
+
+	@Column(name = "start_date")
+	private LocalDate startDate;
+
+	@Column(name = "end_date")
+	private LocalDate endDate;
+
+	@Column(name = "responsible", length = 255)
+	private String responsible;
+
+	@Column(name = "active", nullable = false)
+	private Boolean active = true;
+
+	@Column(name = "status", length = 20)
+	private String status = "ACTIVE";
 
 	public Long getId()
 	{
@@ -64,46 +87,6 @@ public class ActionEntity implements Serializable
 	public void setId(Long id)
 	{
 		this.id = id;
-	}
-
-	public Long getProject_id()
-	{
-		return project_id;
-	}
-
-	public void setProject_id(Long project_id)
-	{
-		this.project_id = project_id;
-	}
-
-	public Long getInstitution_id()
-	{
-		return institution_id;
-	}
-
-	public void setInstitution_id(Long institution_id)
-	{
-		this.institution_id = institution_id;
-	}
-
-	public Long getIntervention_type_id()
-	{
-		return intervention_type_id;
-	}
-
-	public void setIntervention_type_id(Long intervention_type_id)
-	{
-		this.intervention_type_id = intervention_type_id;
-	}
-
-	public Long getAction_status_id()
-	{
-		return action_status_id;
-	}
-
-	public void setAction_status_id(Long action_status_id)
-	{
-		this.action_status_id = action_status_id;
 	}
 
 	public String getCode()
@@ -116,14 +99,14 @@ public class ActionEntity implements Serializable
 		this.code = code;
 	}
 
-	public String getTitle()
+	public ActionTypeEnum getType()
 	{
-		return title;
+		return actionType;
 	}
 
-	public void setTitle(String title)
+	public void setType(ActionTypeEnum type)
 	{
-		this.title = title;
+		this.actionType = type;
 	}
 
 	public String getDescription()
@@ -136,83 +119,112 @@ public class ActionEntity implements Serializable
 		this.description = description;
 	}
 
-	public String getImplementing_unit()
+	public SubprogramEntity getSubprogram()
 	{
-		return implementing_unit;
+		return subprogram;
 	}
 
-	public void setImplementing_unit(String implementing_unit)
+	public void setSubprogram(SubprogramEntity subprogram)
 	{
-		this.implementing_unit = implementing_unit;
+		this.subprogram = subprogram;
 	}
 
-	public java.time.LocalDate getStart_date()
+	public InstitutionEntity getUgb()
 	{
-		return start_date;
+		return ugb;
 	}
 
-	public void setStart_date(java.time.LocalDate start_date)
+	public void setUgb(InstitutionEntity ugb)
 	{
-		this.start_date = start_date;
+		this.ugb = ugb;
 	}
 
-	public java.time.LocalDate getPlanned_end_date()
+	public String getLocation()
 	{
-		return planned_end_date;
+		return location;
 	}
 
-	public void setPlanned_end_date(java.time.LocalDate planned_end_date)
+	public void setLocation(String location)
 	{
-		this.planned_end_date = planned_end_date;
+		this.location = location;
 	}
 
-	public java.time.LocalDate getActual_end_date()
+	public LocalDate getStartDate()
 	{
-		return actual_end_date;
+		return startDate;
 	}
 
-	public void setActual_end_date(java.time.LocalDate actual_end_date)
+	public void setStartDate(LocalDate startDate)
 	{
-		this.actual_end_date = actual_end_date;
+		this.startDate = startDate;
 	}
 
-	public String getReference_currency()
+	public LocalDate getEndDate()
 	{
-		return reference_currency;
+		return endDate;
 	}
 
-	public void setReference_currency(String reference_currency)
+	public void setEndDate(LocalDate endDate)
 	{
-		this.reference_currency = reference_currency;
+		this.endDate = endDate;
 	}
 
-	public Long getCreated_by_id()
+	public String getResponsible()
 	{
-		return created_by_id;
+		return responsible;
 	}
 
-	public void setCreated_by_id(Long created_by_id)
+	public void setResponsible(String responsible)
 	{
-		this.created_by_id = created_by_id;
+		this.responsible = responsible;
 	}
 
-	public java.time.OffsetDateTime getCreated_at()
+	public ProductIndicatorEntity getProductIndicator()
 	{
-		return created_at;
+		return productIndicator;
 	}
 
-	public void setCreated_at(java.time.OffsetDateTime created_at)
+	public void setProductIndicator(ProductIndicatorEntity productIndicator)
 	{
-		this.created_at = created_at;
+		this.productIndicator = productIndicator;
 	}
 
-	public java.time.OffsetDateTime getUpdated_at()
+	public Boolean getActive()
 	{
-		return updated_at;
+		return active;
 	}
 
-	public void setUpdated_at(java.time.OffsetDateTime updated_at)
+	public void setActive(Boolean active)
 	{
-		this.updated_at = updated_at;
+		this.active = active;
+	}
+
+	public String getStatus()
+	{
+		return status;
+	}
+
+	public void setStatus(String status)
+	{
+		this.status = status;
+	}
+
+	@Override
+	public boolean equals(Object o)
+	{
+		if (this == o)
+			return true;
+		if (o == null || getClass() != o.getClass())
+			return false;
+		ActionEntity that = (ActionEntity) o;
+		if (getId() == null || that.getId() == null)
+			return false;
+		return Objects.equals(getId(), that.getId());
+	}
+
+	@Override
+	public int hashCode()
+	{
+		return getClass().hashCode();
 	}
 }
