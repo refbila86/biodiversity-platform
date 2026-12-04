@@ -183,6 +183,7 @@
 		<h:form id="form">
 			<p:messages id="msgs" showDetail="true" closable="true" />
 
+			<!-- ADICIONAR — UMA META POR VEZ, SÓ LISTA, NÃO GRAVA -->
 			<div class="si-card si-card-first">
 				<h3 class="si-section-title">
 					<i class="pi pi-plus" /> Adicionar Meta <span
@@ -191,7 +192,7 @@
 				</h3>
 				<p class="si-section-sub">Selecciona uma meta do sistema e
 					escreve a meta financeira desta acção. Clica Adicionar para a
-					colocar na grelha.</p>
+					colocar na grelha. Ainda não grava.</p>
 				<h:panelGroup layout="block" styleClass="si-grid">
 					<div class="si-field full">
 						<p:outputLabel for="f_target" value="Meta (do sistema) *" />
@@ -229,17 +230,20 @@
 				</h:panelGroup>
 				<div class="si-actions">
 					<p:commandButton value="Adicionar" icon="pi pi-plus"
-						action="#{actionTargetBean.save}" update="@form"
+						action="#{actionTargetBean.save}" process="@form"
+						update="msgs table"
 						style="background:#198754; border-color:#198754; color:#fff;" />
 				</div>
 			</div>
 
+			<!-- GRELHA — METAS ADICIONADAS -->
 			<div class="si-card">
 				<h3 class="si-section-title">
 					<i class="pi pi-list" /> Metas adicionadas a esta acção
 				</h3>
 				<p class="si-section-sub">Metas já ligadas a
-					#{actionTargetBean.selectedAction.code}.</p>
+					#{actionTargetBean.selectedAction.code}. As novas ainda não estão
+					gravadas.</p>
 				<p:dataTable id="table" var="item" value="#{actionTargetBean.items}"
 					emptyMessage="Ainda sem metas adicionadas a esta acção."
 					reflow="true">
@@ -262,8 +266,8 @@
 							actionListener="#{actionTargetBean.prepareEdit(item)}"
 							styleClass="ui-button-flat" />
 						<p:commandButton icon="pi pi-trash" title="Eliminar"
-							process="@this" update=":form:table"
-							action="#{actionTargetBean.delete(item.id)}"
+							process="@this" update=":form:table :form:msgs"
+							action="#{actionTargetBean.delete(item)}"
 							styleClass="ui-button-danger ui-button-flat">
 							<p:confirm header="Confirmação"
 								message="Remover esta meta desta acção?"
@@ -280,6 +284,7 @@
 						icon="pi pi-times" />
 				</p:confirmDialog>
 
+				<!-- PRÓXIMO ECRÃ -->
 				<div class="si-footer-nav">
 					<p:button value="Voltar para Acções" icon="pi pi-arrow-left"
 						styleClass="ui-button-secondary ui-button-outlined"

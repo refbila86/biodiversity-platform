@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+	<ui:define name="metadata">
+		<f:metadata>
+			<f:viewParam name="actionId" value="#{actionTargetBean.actionId}" />
+			<f:viewAction action="#{actionTargetBean.load}" />
+		</f:metadata>
+	</ui:define>
+	<ui:define name="title">Confirmar Metas da Acção</ui:define>
+	<ui:define name="content">
+		<style>
+.si-hero {
+	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%);
+	border-radius: 18px;
+	padding: 22px 26px;
+	color: #fff;
+	display: flex;
+	gap: 20px;
+	align-items: center;
+	box-shadow: 0 12px 30px rgba(11, 61, 46, .25);
+	margin-bottom: 20px
+}
+
+.si-hero-icon {
+	background: #fff;
+	border-radius: 16px;
+	width: 88px;
+	height: 88px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .18)
+}
+
+.si-hero h1 {
+	margin: 0;
+	font-size: 26px;
+	line-height: 1.2
+}
+
+.si-hero p {
+	margin: 6px 0 0;
+	opacity: .88
+}
+
+.si-hero .si-badge {
+	display: inline-block;
+	margin-top: 10px;
+	background: rgba(255, 255, 255, .16);
+	border: 1px solid rgba(255, 255, 255, .35);
+	padding: 4px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .4px
+}
+
+.si-card {
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
+	padding: 22px 24px;
+	margin-bottom: 18px
+}
+
+.si-section-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0b3d2e;
+	margin: 0 0 4px
+}
+
+.si-section-title i {
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	background: #e8f5ee;
+	color: #0f7a4d;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px
+}
+
+.si-section-sub {
+	color: #7a8a82;
+	font-size: 13px;
+	margin: 0 0 18px 44px
+}
+
+.si-footer-nav {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0
+}
+
+@media ( max-width :700px) {
+	.si-hero {
+		flex-direction: column;
+		align-items: flex-start
+	}
+	.si-footer-nav {
+		flex-direction: column
+	}
+}
+</style>
+		<div class="si-hero">
+			<div class="si-hero-icon">
+				<i class="pi pi-check-circle"
+					style="font-size: 42px; color: #0f5c40" />
+			</div>
+			<div style="flex: 1">
+				<h1>Confirmar Metas da Acção</h1>
+				<p>#{actionTargetBean.selectedAction.code} —
+					#{actionTargetBean.selectedAction.description}</p>
+				<span class="si-badge">🌿 BIODIVERSIDADE • CONFIRMAÇÃO</span>
+			</div>
+		</div>
+
+		<h:form id="form">
+			<p:messages id="msgs" showDetail="true" closable="true" />
+
+			<div class="si-card">
+				<h3 class="si-section-title">
+					<i class="pi pi-list" /> Metas adicionadas a esta acção
+				</h3>
+				<p class="si-section-sub">Confirma as metas antes de gravar.
+					Ainda não estão gravadas.</p>
+				<p:dataTable id="table" var="item" value="#{actionTargetBean.items}"
+					emptyMessage="Ainda sem metas adicionadas a esta acção."
+					reflow="true">
+					<p:column headerText="Meta">
+						<h:outputText
+							value="#{item.target.code} - #{item.target.description}" />
+					</p:column>
+					<p:column headerText="Contribuição Esperada">
+						<h:outputText value="#{item.expected_contribution}" />
+					</p:column>
+					<p:column headerText="Meta Financeira" width="160">
+						<h:outputText value="#{item.financialTarget}">
+							<f:convertNumber type="currency" currencySymbol="MT "
+								groupingUsed="true" maxFractionDigits="2" minFractionDigits="2" />
+						</h:outputText>
+					</p:column>
+				</p:dataTable>
+
+				<div class="si-footer-nav">
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						action="#{actionTargetBean.backToTarget}" ajax="false"
+						styleClass="ui-button-secondary ui-button-outlined" />
+					<p:commandButton value="Confirmar" icon="pi pi-check"
+						action="#{actionTargetBean.confirm}" ajax="false"
+						style="background:#0f5c40; border-color:#0f5c40; color:#fff;" />
+				</div>
+			</div>
+		</h:form>
+	</ui:define>
+</ui:composition>

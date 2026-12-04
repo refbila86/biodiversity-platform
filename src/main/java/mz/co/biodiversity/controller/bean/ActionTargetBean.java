@@ -30,8 +30,10 @@ public class ActionTargetBean implements Serializable
 	private Long actionId;
 	private ActionEntity selectedAction;
 	private Long selectedTargetId;
-	private List<Long> selectedTargetIds = new ArrayList<>();
+
 	private List<ActionTargetEntity> items;
+	private List<ActionTargetEntity> pendingItems = new ArrayList<>();
+
 	private List<TargetEntity> targets;
 
 	public ActionTargetBean(IActionTargetService service, IActionService actionService, ITargetService targetService)
@@ -39,62 +41,6 @@ public class ActionTargetBean implements Serializable
 		this.service = service;
 		this.actionService = actionService;
 		this.targetService = targetService;
-	}
-
-	public List<Long> getSelectedTargetIds()
-	{
-		return selectedTargetIds;
-	}
-
-	public void setSelectedTargetIds(List<Long> selectedTargetIds)
-	{
-		this.selectedTargetIds = selectedTargetIds;
-	}
-
-	public void saveMultiple()
-	{
-		if (selectedTargetIds == null || selectedTargetIds.isEmpty())
-		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione pelo menos uma Meta."));
-			return;
-		}
-		if (selected.getFinancialTarget() == null)
-		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a meta financeira."));
-			return;
-		}
-		if (selected.getExpected_contribution() == null || selected.getExpected_contribution().trim().isEmpty())
-		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a contribuição esperada."));
-			return;
-		}
-		for (Long targetId : selectedTargetIds)
-		{
-			ActionTargetEntity link = new ActionTargetEntity();
-			link.setAction(selectedAction);
-			link.setTarget(targetService.findById(targetId).orElse(null));
-			link.setFinancialTarget(selected.getFinancialTarget());
-			link.setExpected_contribution(selected.getExpected_contribution());
-			service.save(link);
-		}
-		selected = new ActionTargetEntity();
-		if (selectedAction != null)
-		{
-			selected.setAction(selectedAction);
-		}
-		selectedTargetIds = new ArrayList<>();
-		selectedTargetId = null;
-		items = null;
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Metas adicionadas com sucesso."));
-	}
-
-	public String goToConfirm()
-	{
-		if (actionId == null && selectedAction != null)
-		{
-			actionId = selectedAction.getId();
-		}
-		return "/pages/monitoring/action-target-confirm?faces-redirect=true&actionId=" + actionId;
 	}
 
 	public void load()
@@ -112,7 +58,6 @@ public class ActionTargetBean implements Serializable
 	{
 		selected = new ActionTargetEntity();
 		selectedTargetId = null;
-		selectedTargetIds = new ArrayList<>();
 		if (selectedAction != null)
 		{
 			selected.setAction(selectedAction);
@@ -131,7 +76,14 @@ public class ActionTargetBean implements Serializable
 				items = service.findByActionId(actionId);
 			}
 		}
-		return items;
+		List<ActionTargetEntity> all = new ArrayList<>(items);
+		all.addAll(pendingItems);
+		return all;
+	}
+
+	public List<ActionTargetEntity> getConfirmItems()
+	{
+		return getItems();
 	}
 
 	public List<TargetEntity> getTargets()
@@ -143,52 +95,143 @@ public class ActionTargetBean implements Serializable
 		return targets;
 	}
 
-	public String save()
+	// ADICIONAR — SÓ LISTA NA GRELHA, NÃO GRAVA + NÃO PERMITE DUPLICADO
+	public void save()
 	{
 		if (selectedTargetId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a Meta."));
-			return null;
+			return;
 		}
 		if (selected.getExpected_contribution() == null || selected.getExpected_contribution().trim().isEmpty())
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a contribuição esperada."));
-			return null;
+			return;
 		}
 		if (selected.getFinancialTarget() == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a meta financeira."));
-			return null;
+			return;
 		}
-		selected.setAction(selectedAction);
-		selected.setTarget(targetService.findById(selectedTargetId).orElse(null));
-		selected = service.save(selected);
-		items = null;
+
+		// TRAVA: não permite 2 instrumentos iguais na mesma acção
+		for (ActionTargetEntity existing : getItems())
+		{
+			if (existing == null || existing.getTarget() == null || existing.getTarget().getId() == null)
+			{
+				continue;
+			}
+			if (!selectedTargetId.equals(existing.getTarget().getId()))
+			{
+				continue;
+			}
+			// Se estiver a editar a própria linha, deixa passar
+			if (selected.getId() != null && selected.getId().equals(existing.getId()))
+			{
+				continue;
+			}
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Esta meta já foi adicionada a esta acção. Selecione outra meta."));
+			return;
+		}
+
+		// Se for edição de uma linha já gravada, só actualiza, não cria duplicado
+		if (selected.getId() != null)
+		{
+			selected.setAction(selectedAction);
+			selected.setTarget(targetService.findById(selectedTargetId).orElse(null));
+			resetForm();
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta actualizada na grelha."));
+			return;
+		}
+
+		ActionTargetEntity link = new ActionTargetEntity();
+		link.setAction(selectedAction);
+		link.setTarget(targetService.findById(selectedTargetId).orElse(null));
+		link.setFinancialTarget(selected.getFinancialTarget());
+		link.setExpected_contribution(selected.getExpected_contribution());
+		pendingItems.add(link);
 		resetForm();
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta associada à acção."));
-		return null;
+		FacesContext.getCurrentInstance().addMessage(null,
+				new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta adicionada à grelha. Ainda não foi gravada."));
+	}
+
+	public void delete(ActionTargetEntity item)
+	{
+		if (item == null)
+		{
+			return;
+		}
+		if (item.getId() == null)
+		{
+			pendingItems.remove(item);
+		} else
+		{
+			service.deleteById(item.getId());
+			items = null;
+		}
 	}
 
 	public void delete(Long id)
 	{
+		if (id == null)
+		{
+			return;
+		}
 		service.deleteById(id);
 		items = null;
 	}
 
 	public void prepareEdit(ActionTargetEntity item)
 	{
-		selected = item;
-		selectedTargetId = item.getTarget() != null ? item.getTarget().getId() : null;
-		selectedTargetIds = new ArrayList<>();
-		if (selectedTargetId != null)
+		if (item == null)
 		{
-			selectedTargetIds.add(selectedTargetId);
+			return;
 		}
+		if (item.getId() == null)
+		{
+			pendingItems.remove(item);
+			selected = item;
+		} else
+		{
+			selected = item;
+		}
+		selectedTargetId = item.getTarget() != null ? item.getTarget().getId() : null;
 	}
 
 	public void prepareNew()
 	{
 		resetForm();
+	}
+
+	public String goToConfirm()
+	{
+		if (actionId == null && selectedAction != null)
+		{
+			actionId = selectedAction.getId();
+		}
+		return "/pages/monitoring/action-target-confirm?faces-redirect=true&actionId=" + actionId;
+	}
+
+	public String backToTarget()
+	{
+		if (actionId == null && selectedAction != null)
+		{
+			actionId = selectedAction.getId();
+		}
+		return "/pages/monitoring/action-target?faces-redirect=true&actionId=" + actionId;
+	}
+
+	public String confirm()
+	{
+		for (ActionTargetEntity link : pendingItems)
+		{
+			service.save(link);
+		}
+		pendingItems.clear();
+		items = null;
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Metas gravadas com sucesso."));
+		return "/pages/monitoring/action?faces-redirect=true";
 	}
 
 	public ActionTargetEntity getSelected()
@@ -229,5 +272,10 @@ public class ActionTargetBean implements Serializable
 	public void setSelectedTargetId(Long selectedTargetId)
 	{
 		this.selectedTargetId = selectedTargetId;
+	}
+
+	public List<ActionTargetEntity> getPendingItems()
+	{
+		return pendingItems;
 	}
 }
