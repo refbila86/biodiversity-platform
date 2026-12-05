@@ -108,16 +108,16 @@
 				<section class="dash-hero">
 					<div class="hero-ring" style="--pct:#{dashboardBean.executionRate}"
 						role="img"
-						aria-label="Budget execution #{dashboardBean.executionRate} percent">
+						aria-label="Execução orçamental de #{dashboardBean.executionRate} por cento">
 						<div class="hero-ring-inner">
-							<strong>#{dashboardBean.executionRate}%</strong> <span>executed</span>
+							<strong>#{dashboardBean.executionRate}%</strong> <span>executado</span>
 						</div>
 					</div>
 					<div class="hero-figures">
-						<h2>Budget execution in #{dashboardBean.year}</h2>
+						<h2>Execução orçamental em #{dashboardBean.year}</h2>
 						<dl>
 							<div>
-								<dt>Planned budget</dt>
+								<dt>Orçamento planificado</dt>
 								<dd>
 									<h:outputText value="#{dashboardBean.budgetTotal}">
 										<f:convertNumber groupingUsed="true" maxFractionDigits="0" />
@@ -126,7 +126,7 @@
 								</dd>
 							</div>
 							<div>
-								<dt>Executed</dt>
+								<dt>Executado</dt>
 								<dd>
 									<h:outputText value="#{dashboardBean.executedTotal}">
 										<f:convertNumber groupingUsed="true" maxFractionDigits="0" />
@@ -137,7 +137,8 @@
 						</dl>
 					</div>
 					<h:form id="yearForm" styleClass="hero-year">
-						<span class="hero-year-label" id="yearLabel">Reporting year</span>
+						<span class="hero-year-label" id="yearLabel">Ano de
+							referência</span>
 						<p:selectOneButton value="#{dashboardBean.year}"
 							aria-labelledby="yearLabel" unselectable="false"
 							styleClass="year-toggle">
@@ -156,10 +157,10 @@
 					<div class="stat-icon blue">
 						<i class="pi pi-building"></i>
 					</div>
-					<span>Institutions</span>
+					<span>Instituições</span>
 					<h2 class="kpi-value"
 						data-count="#{dashboardBean.totalInstitutions}">#{dashboardBean.totalInstitutions}</h2>
-					<small>#{dashboardBean.activeInstitutions} active</small>
+					<small>#{dashboardBean.activeInstitutions} activas</small>
 				</h:link>
 
 				<h:link outcome="/pages/administration/sectors"
@@ -167,27 +168,27 @@
 					<div class="stat-icon green">
 						<i class="pi pi-th-large"></i>
 					</div>
-					<span>Sectors</span>
+					<span>Sectores</span>
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalSectors}">#{dashboardBean.totalSectors}</h2>
-					<small>#{dashboardBean.activeSectors} active</small>
+					<small>#{dashboardBean.activeSectors} activos</small>
 				</h:link>
 
 				<!-- 				<h:link outcome="/pages/planning/programs" styleClass="stat-card"> -->
 				<!-- 					<div class="stat-icon orange"> -->
 				<!-- 						<i class="pi pi-folder-open"></i> -->
 				<!-- 					</div> -->
-				<!-- 					<span>Projects</span> -->
+				<!-- 					<span>Projectos</span> -->
 				<!-- 					<h2 class="kpi-value" data-count="#{dashboardBean.totalProjects}">#{dashboardBean.totalProjects}</h2> -->
-				<!-- 					<small>Registered projects</small> -->
+				<!-- 					<small>Projectos registados</small> -->
 				<!-- 				</h:link> -->
 
 				<h:link outcome="/pages/monitoring/action" styleClass="stat-card">
 					<div class="stat-icon purple">
 						<i class="pi pi-list-check"></i>
 					</div>
-					<span>Actions</span>
+					<span>Acções</span>
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalActions}">#{dashboardBean.totalActions}</h2>
-					<small>Implemented and ongoing</small>
+					<small>Implementadas e em curso</small>
 				</h:link>
 
 				<h:link outcome="/pages/strategy/targets" styleClass="stat-card">
@@ -197,6 +198,16 @@
 					<span>Metas</span>
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalTargets}">#{dashboardBean.totalTargets}</h2>
 					<small>Metas registadas</small>
+				</h:link>
+
+				<h:link outcome="/pages/monitoring/action" styleClass="stat-card">
+					<div class="stat-icon blue">
+						<i class="pi pi-link"></i>
+					</div>
+					<span>Metas por Acção</span>
+					<h2 class="kpi-value"
+						data-count="#{dashboardBean.totalActionTargets}">#{dashboardBean.totalActionTargets}</h2>
+					<small>Metas associadas às acções</small>
 				</h:link>
 
 				<h:link outcome="/pages/strategy/strategic-instruments"
@@ -215,9 +226,9 @@
 				<!-- 					<div class="stat-icon blue"> -->
 				<!-- 						<i class="pi pi-chart-line"></i> -->
 				<!-- 					</div> -->
-				<!-- 					<span>Indicators</span> -->
+				<!-- 					<span>Indicadores</span> -->
 				<!-- 					<h2 class="kpi-value" data-count="#{dashboardBean.totalIndicators}">#{dashboardBean.totalIndicators}</h2> -->
-				<!-- 					<small>Monitoring indicators</small> -->
+				<!-- 					<small>Indicadores de monitoria</small> -->
 				<!-- 				</h:link> -->
 			</div>
 
@@ -225,17 +236,17 @@
 			<h:panelGroup id="chartsPanel" layout="block"
 				styleClass="charts-grid">
 				<section class="content-card">
-					<h3>Budget vs. execution by quarter</h3>
-					<p class="card-hint">Planned and executed amounts for
+					<h3>Orçamento vs. execução por trimestre</h3>
+					<p class="card-hint">Valores planificados e executados em
 						#{dashboardBean.year}.</p>
 					<div style="height: 280px">
 						<canvas id="budgetChart"></canvas>
 					</div>
 				</section>
 				<section class="content-card">
-					<h3>Actions by status</h3>
-					<p class="card-hint">Hover a segment for the count. Use the
-						status buttons below to filter the list.</p>
+					<h3>Acções por estado</h3>
+					<p class="card-hint">Passe o rato sobre um segmento para ver a
+						contagem. Use os botões de estado abaixo para filtrar a lista.</p>
 					<div style="height: 280px">
 						<canvas id="statusChart"></canvas>
 					</div>
@@ -245,8 +256,8 @@
 			<!-- ===== Instituições por sector (dados reais) ===== -->
 			<div class="charts-grid">
 				<section class="content-card">
-					<h3>Institutions by sector</h3>
-					<p class="card-hint">Number of registered institutions in each
+					<h3>Instituições por sector</h3>
+					<p class="card-hint">Número de instituições registadas em cada
 						sector.</p>
 					<div style="height: 320px">
 						<canvas id="sectorChart"></canvas>
@@ -257,38 +268,42 @@
 			<div class="dashboard-grid">
 				<section class="content-card">
 					<div class="card-head">
-						<h3>Recent Activities</h3>
+						<h3>Actividades Recentes</h3>
+						<!-- data-filter mantém os valores em inglês (Completed, Ongoing, Planned)
+						     porque é o texto que o bean devolve em activity.status.
+						     Se o bean passar a devolver em português, altera aqui também. -->
 						<div class="status-chips" role="group"
-							aria-label="Filter by status">
-							<button type="button" class="chip is-active" data-filter="">All</button>
-							<button type="button" class="chip" data-filter="Completed">Completed</button>
-							<button type="button" class="chip" data-filter="Ongoing">Ongoing</button>
-							<button type="button" class="chip" data-filter="Planned">Planned</button>
+							aria-label="Filtrar por estado">
+							<button type="button" class="chip is-active" data-filter="">Todas</button>
+							<button type="button" class="chip" data-filter="Completed">Concluídas</button>
+							<button type="button" class="chip" data-filter="Ongoing">Em
+								curso</button>
+							<button type="button" class="chip" data-filter="Planned">Planificadas</button>
 						</div>
 					</div>
 					<h:form id="activitiesForm">
 						<span class="dash-search-wrap"><i class="pi pi-search"></i>
 							<p:inputText id="globalFilter" styleClass="dash-search"
-								placeholder="Search activity, institution or status"
+								placeholder="Pesquisar actividade, instituição ou estado"
 								onkeyup="PF('activitiesTable').filter()" /> </span>
 						<p:dataTable widgetVar="activitiesTable"
 							value="#{dashboardBean.recentActivities}" var="activity"
 							lazy="false" globalFilterOnly="true"
-							emptyMessage="No activities match. Clear the search or choose All."
+							emptyMessage="Nenhuma actividade encontrada. Limpe a pesquisa ou escolha Todas."
 							paginator="true" rows="5" styleClass="dash-table">
-							<p:column headerText="Activity" filterBy="#{activity.title}"
+							<p:column headerText="Actividade" filterBy="#{activity.title}"
 								filterMatchMode="contains">
 								<h:outputText value="#{activity.title}" styleClass="cell-title" />
 							</p:column>
-							<p:column headerText="Institution"
+							<p:column headerText="Instituição"
 								filterBy="#{activity.institution}" filterMatchMode="contains">
 								<h:outputText value="#{activity.institution}" />
 							</p:column>
-							<p:column headerText="Date" filterBy="#{activity.date}"
+							<p:column headerText="Data" filterBy="#{activity.date}"
 								filterMatchMode="contains">
 								<h:outputText value="#{activity.date}" />
 							</p:column>
-							<p:column headerText="Status" filterBy="#{activity.status}"
+							<p:column headerText="Estado" filterBy="#{activity.status}"
 								filterMatchMode="contains">
 								<h:outputText value="#{activity.status}"
 									styleClass="status-pill" />
@@ -298,27 +313,27 @@
 				</section>
 
 				<section class="content-card">
-					<h3>Quick access</h3>
-					<p class="card-hint">Jump straight to the records you update
-						most.</p>
-					<nav class="shortcuts" aria-label="Quick access">
+					<h3>Acesso rápido</h3>
+					<p class="card-hint">Aceda directamente aos registos que mais
+						actualiza.</p>
+					<nav class="shortcuts" aria-label="Acesso rápido">
 						<h:link outcome="/pages/administration/institutions"
 							styleClass="shortcut">
 							<i class="pi pi-building"></i>
-							<span>Institutions</span>
+							<span>Instituições</span>
 						</h:link>
 						<h:link outcome="/pages/administration/sectors"
 							styleClass="shortcut">
 							<i class="pi pi-th-large"></i>
-							<span>Sectors</span>
+							<span>Sectores</span>
 						</h:link>
 						<h:link outcome="/pages/planning/programs" styleClass="shortcut">
 							<i class="pi pi-folder-open"></i>
-							<span>Projects</span>
+							<span>Projectos</span>
 						</h:link>
 						<h:link outcome="/pages/monitoring/action" styleClass="shortcut">
 							<i class="pi pi-list-check"></i>
-							<span>Actions</span>
+							<span>Acções</span>
 						</h:link>
 						<h:link outcome="/pages/strategy/targets" styleClass="shortcut">
 							<i class="pi pi-flag"></i>
@@ -332,11 +347,11 @@
 						<h:link outcome="/pages/indicators/indicator-values"
 							styleClass="shortcut">
 							<i class="pi pi-chart-line"></i>
-							<span>Indicator values</span>
+							<span>Valores de indicadores</span>
 						</h:link>
 						<h:link outcome="/pages/monitoring/budgets" styleClass="shortcut">
 							<i class="pi pi-wallet"></i>
-							<span>Budgets</span>
+							<span>Orçamentos</span>
 						</h:link>
 					</nav>
 				</section>

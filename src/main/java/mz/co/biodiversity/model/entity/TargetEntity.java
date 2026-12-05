@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 		@NamedQuery(name = "TargetEntity.findByStrategicInstrumentId", query = "SELECT e FROM TargetEntity e WHERE e.strategic_instrument.id = :strategicInstrumentId ORDER BY e.id DESC") })
 @Entity
 @Table(name = "TARGET")
-public class TargetEntity implements Serializable
+public class TargetEntity extends AbstractAuditableEntity
 {
 	private static final long serialVersionUID = 1L;
 
@@ -41,6 +41,9 @@ public class TargetEntity implements Serializable
 
 	@Column(name = "ACTIVE", nullable = true)
 	private Boolean active;
+	
+	@Column(name = "year", nullable = false)
+	private Integer year;
 
 	public Long getId()
 	{
@@ -112,5 +115,15 @@ public class TargetEntity implements Serializable
 	public void setStrategic_instrument_id(StrategicInstrumentEntity strategic_instrument)
 	{
 		this.strategic_instrument= strategic_instrument;
+	}
+
+	public Integer getYear()
+	{
+		return year;
+	}
+
+	public void setYear(Integer year)
+	{
+		this.year = year;
 	}
 }

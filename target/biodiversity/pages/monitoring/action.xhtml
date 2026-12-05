@@ -38,6 +38,10 @@
 	border-left-color: #f59e0b;
 }
 
+.inst-page .stat-card.is-purple {
+	border-left-color: #8b5cf6;
+}
+
 .inst-page .stat-card span {
 	margin-top: 0;
 	font-size: 12px;
@@ -49,6 +53,14 @@
 .inst-page .stat-card h2 {
 	margin: 2px 0 0;
 	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.inst-page .stat-card small {
+	display: block;
+	margin-top: 2px;
+	font-size: 11px;
+	color: #6b7280;
 }
 
 .inst-page .stat-icon.gray {
@@ -227,7 +239,7 @@
 				</h:form>
 			</div>
 
-			<!-- INDICADORES — TOTALIZA PROJECTOS, ACTIVIDADES, TODAS AS ACÇÕES -->
+			<!-- INDICADORES — TOTAIS, PROJECTOS, ACTIVIDADES, PLANIFICADO E ORÇAMENTADAS -->
 			<h:panelGroup id="stats" layout="block">
 				<div class="statistics-grid">
 					<div class="stat-card is-blue">
@@ -257,24 +269,38 @@
 							<h2>#{actionBean.activityCount}</h2>
 						</div>
 					</div>
+					<div class="stat-card is-purple">
+						<div class="stat-icon purple">
+							<i class="pi pi-wallet"></i>
+						</div>
+						<div>
+							<span>Total de metas</span>
+							<h2>
+								<h:outputText value="#{actionBean.budgetedTotal}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</h2>
+							<small>MZN</small>
+						</div>
+					</div>
 					<div class="stat-card">
 						<div class="stat-icon green">
-							<i class="pi pi-check-circle"></i>
+							<i class="pi pi-calendar"></i>
 						</div>
 						<div>
-							<span>Activas</span>
-							<h2>#{actionBean.activeCount}</h2>
+							<span>Planificado</span>
+							<h2>
+								<h:outputText value="#{actionBean.plannedTotal}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</h2>
+							<small>MZN · ano #{actionBean.currentYear}</small>
 						</div>
 					</div>
-					<div class="stat-card is-gray">
-						<div class="stat-icon gray">
-							<i class="pi pi-pause-circle"></i>
-						</div>
-						<div>
-							<span>Inactivas</span>
-							<h2>#{actionBean.inactiveCount}</h2>
-						</div>
-					</div>
+					
+
 				</div>
 			</h:panelGroup>
 

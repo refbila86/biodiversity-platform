@@ -1,27 +1,38 @@
 package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import mz.co.biodiversity.model.entity.ActionEntity;
+import mz.co.biodiversity.model.entity.ActionPlannedEntity;
+import mz.co.biodiversity.model.entity.ActionTargetEntity;
 import mz.co.biodiversity.model.entity.InstitutionEntity;
 import mz.co.biodiversity.model.entity.ProductIndicatorEntity;
 import mz.co.biodiversity.model.entity.SubprogramEntity;
 import mz.co.biodiversity.model.entity.SubprogramProductIndicatorEntity;
 import mz.co.biodiversity.model.entity.SubprogramUnitEntity;
+import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.model.enums.ActionTypeEnum;
+import mz.co.biodiversity.service.IActionPlannedService;
 import mz.co.biodiversity.service.IActionService;
+import mz.co.biodiversity.service.IActionTargetService;
 import mz.co.biodiversity.service.IInstitutionService;
 import mz.co.biodiversity.service.ISubprogramProductIndicatorService;
 import mz.co.biodiversity.service.ISubprogramService;
 import mz.co.biodiversity.service.ISubprogramUnitService;
+import mz.co.biodiversity.service.IUserAccountService;
 
 @Component("actionBean")
 @Scope("session")
@@ -52,9 +63,19 @@ public class ActionBean implements Serializable
 
 	private List<ProductIndicatorEntity> productIndicators;
 	private Long selectedProductIndicatorId;
-	
+
 	@Autowired
 	private transient ActionPlannedBean actionPlannedBean;
+
+	@Autowired
+	private transient IActionPlannedService actionPlannedService;
+	@Autowired
+	private transient IActionTargetService actionTargetService;
+
+	@Autowired
+	private IUserAccountService userAccountService;
+
+	private ActionEntity selectedAction;
 
 	public ActionBean(IActionService actionService, ISubprogramService subprogramService, IInstitutionService institutionService,
 			ISubprogramProductIndicatorService subprogramProductIndicatorService, ISubprogramUnitService subprogramUnitService)
@@ -75,7 +96,42 @@ public class ActionBean implements Serializable
 		// Passa a acção seleccionada na tabela
 		return actionPlannedBean.prepareNew(selected);
 	}
-	
+
+	public BigDecimal getPlannedTotal()
+	{
+		int year = getCurrentYear();
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionPlannedEntity> list = actionPlannedService.findAll();
+		if (list != null)
+		{
+			for (ActionPlannedEntity p : list)
+			{
+				if (p.getPlannedValue() != null && Boolean.TRUE.equals(p.getActive()) && p.getYear() != null && p.getYear() == year)
+				{
+					total = total.add(p.getPlannedValue());
+				}
+			}
+		}
+		return total;
+	}
+
+	public BigDecimal getBudgetedTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionTargetEntity> list = actionTargetService.findAll();
+		if (list != null)
+		{
+			for (ActionTargetEntity t : list)
+			{
+				if (t.getFinancialTarget() != null)
+				{
+					total = total.add(t.getFinancialTarget());
+				}
+			}
+		}
+		return total;
+	}
+
 	public List<ProductIndicatorEntity> getProductIndicators()
 	{
 		if (productIndicators == null)
@@ -482,6 +538,23 @@ public class ActionBean implements Serializable
 		return "/pages/monitoring/action?faces-redirect=true";
 	}
 
+	private Long getCurrentUserId()
+	{
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
+		{
+			return null;
+		}
+
+		String login = auth.getName();
+		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
+		if (user == null)
+		{
+			user = userAccountService.findByUsername(login).orElse(null);
+		}
+		return user != null ? user.getId() : null;
+	}
+
 	public void toggleStatus(ActionEntity item)
 	{
 		if (isActive(item))
@@ -551,6 +624,19 @@ public class ActionBean implements Serializable
 		{
 			selected.setUgb(null);
 		}
+
+		// === GRAVAR ANO E USER ===
+		// Ano: ano corrente (o mesmo que usas no currentYear)
+		if (selected.getYear() == null)
+		{
+			selected.setYear(currentYear);
+		}
+		// User: usa o applyAudit que já existe no AbstractAuditableEntity
+		// Novo: preenche created + updated. Edição: preenche só updated.
+		// Não apaga quem criou na edição.
+		boolean isNew = selected.getId() == null;
+		selected.applyAudit(getCurrentUserId(), isNew);
+
 		selected = actionService.save(selected);
 		items = null;
 		filteredItems = null;

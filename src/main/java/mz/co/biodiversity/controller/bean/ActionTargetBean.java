@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.context.annotation.Scope;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import jakarta.faces.application.FacesMessage;
@@ -64,6 +65,11 @@ public class ActionTargetBean implements Serializable
 		}
 	}
 
+	private void addMessage(FacesMessage.Severity severity, String summary, String detail)
+	{
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(severity, summary, detail));
+	}
+
 	public List<ActionTargetEntity> getItems()
 	{
 		if (items == null)
@@ -100,17 +106,17 @@ public class ActionTargetBean implements Serializable
 	{
 		if (selectedTargetId == null)
 		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a Meta."));
+			addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a Meta.");
 			return;
 		}
 		if (selected.getExpected_contribution() == null || selected.getExpected_contribution().trim().isEmpty())
 		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a contribuição esperada."));
+			addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a contribuição esperada.");
 			return;
 		}
 		if (selected.getFinancialTarget() == null)
 		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a meta financeira."));
+			addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a meta financeira.");
 			return;
 		}
 
@@ -130,8 +136,7 @@ public class ActionTargetBean implements Serializable
 			{
 				continue;
 			}
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Esta meta já foi adicionada a esta acção. Selecione outra meta."));
+			addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Esta meta já foi adicionada a esta acção. Selecione outra meta.");
 			return;
 		}
 
@@ -141,7 +146,7 @@ public class ActionTargetBean implements Serializable
 			selected.setAction(selectedAction);
 			selected.setTarget(targetService.findById(selectedTargetId).orElse(null));
 			resetForm();
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta actualizada na grelha."));
+			addMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta actualizada na grelha.");
 			return;
 		}
 
@@ -152,8 +157,7 @@ public class ActionTargetBean implements Serializable
 		link.setExpected_contribution(selected.getExpected_contribution());
 		pendingItems.add(link);
 		resetForm();
-		FacesContext.getCurrentInstance().addMessage(null,
-				new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta adicionada à grelha. Ainda não foi gravada."));
+		addMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta adicionada à grelha. Ainda não foi gravada.");
 	}
 
 	public void delete(ActionTargetEntity item)
@@ -164,11 +168,11 @@ public class ActionTargetBean implements Serializable
 		}
 		if (item.getId() == null)
 		{
+			// linha ainda não gravada: só sai da grelha
 			pendingItems.remove(item);
 		} else
 		{
-			service.deleteById(item.getId());
-			items = null;
+			deleteSaved(item.getId());
 		}
 	}
 
@@ -178,8 +182,24 @@ public class ActionTargetBean implements Serializable
 		{
 			return;
 		}
-		service.deleteById(id);
-		items = null;
+		deleteSaved(id);
+	}
+
+	// Elimina uma meta já gravada. Se existirem acções planificadas ligadas a ela
+	// (action_planned.action_target_id), a base de dados recusa — mostramos uma
+	// mensagem clara em vez de deixar rebentar a excepção.
+	private void deleteSaved(Long id)
+	{
+		try
+		{
+			service.deleteById(id);
+			items = null;
+			addMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta removida da acção.");
+		} catch (DataIntegrityViolationException e)
+		{
+			addMessage(FacesMessage.SEVERITY_WARN, "Não foi possível eliminar",
+					"Esta meta já tem valores planificados (acção planificada). Remova primeiro a planificação.");
+		}
 	}
 
 	public void prepareEdit(ActionTargetEntity item)
@@ -230,7 +250,7 @@ public class ActionTargetBean implements Serializable
 		}
 		pendingItems.clear();
 		items = null;
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Metas gravadas com sucesso."));
+		addMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Metas gravadas com sucesso.");
 		return "/pages/monitoring/action?faces-redirect=true";
 	}
 

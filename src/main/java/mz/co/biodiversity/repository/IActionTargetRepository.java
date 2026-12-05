@@ -18,6 +18,10 @@ public interface IActionTargetRepository
 	List<ActionTargetEntity> findByTargetId(Long targetId);
 
 	ActionTargetEntity save(ActionTargetEntity entity);
+	
+	List<ActionTargetEntity> findByAction(Long actionId);
 
 	void deleteById(Long id);
+
+	List<ActionTargetEntity> findAll();
 }

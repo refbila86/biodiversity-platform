@@ -23,11 +23,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.annotation.PostConstruct;
 import mz.co.biodiversity.model.entity.ActionEntity;
-import mz.co.biodiversity.model.entity.ActionTargetEntity;
+import mz.co.biodiversity.model.entity.ActionPlannedEntity;
 import mz.co.biodiversity.model.entity.InstitutionEntity;
 import mz.co.biodiversity.model.entity.RoleEntity;
 import mz.co.biodiversity.model.entity.SectorEntity;
 import mz.co.biodiversity.repository.RoleRepository;
+import mz.co.biodiversity.service.IActionPlannedService;
 import mz.co.biodiversity.service.IActionService;
 import mz.co.biodiversity.service.IActionTargetService;
 import mz.co.biodiversity.service.IInstitutionService;
@@ -55,6 +56,7 @@ public class DashboardBean implements Serializable
 	private long totalActions;
 	private long totalIndicators;
 	private long totalTargets;
+	private long totalActionTargets;
 	private long totalInstruments;
 
 	private BigDecimal budgetTotal = BigDecimal.ZERO;
@@ -83,6 +85,8 @@ public class DashboardBean implements Serializable
 	private transient IStrategicInstrumentService instrumentService;
 	@Autowired
 	private transient IActionTargetService actionTargetService;
+	@Autowired
+	private transient IActionPlannedService actionPlannedService;
 
 	private String userName = "";
 	private String userInitials = "?";
@@ -140,6 +144,10 @@ public class DashboardBean implements Serializable
 		// METAS
 		var targets = targetService.findAll();
 		totalTargets = targets == null ? 0 : targets.size();
+
+		// METAS POR ACÇÃO = associações Acção <-> Meta (action_target)
+		var actionTargets = actionTargetService.findAll();
+		totalActionTargets = actionTargets == null ? 0 : actionTargets.size();
 
 		// INSTRUMENTOS ESTRATÉGICOS
 		var instruments = instrumentService.findAll();
@@ -253,16 +261,17 @@ public class DashboardBean implements Serializable
 		{ 0, 0, 0, 0 };
 		long completed = 0, ongoing = 0, planning = 0, delayed = 0;
 
-		// ORÇAMENTO: soma das Metas Financeiras (ActionTarget) — planificado
-		List<ActionTargetEntity> links = actionTargetService.findAll();
+		// ORÇAMENTO PLANIFICADO: soma dos valores planificados (action_planned)
+		// do ano seleccionado, apenas registos activos
 		BigDecimal total = BigDecimal.ZERO;
-		if (links != null)
+		List<ActionPlannedEntity> plannedList = actionPlannedService.findAll();
+		if (plannedList != null)
 		{
-			for (ActionTargetEntity l : links)
+			for (ActionPlannedEntity p : plannedList)
 			{
-				if (l.getFinancialTarget() != null)
+				if (p.getPlannedValue() != null && Boolean.TRUE.equals(p.getActive()) && p.getYear() != null && p.getYear() == year)
 				{
-					total = total.add(l.getFinancialTarget());
+					total = total.add(p.getPlannedValue());
 				}
 			}
 		}
@@ -298,16 +307,16 @@ public class DashboardBean implements Serializable
 
 		double plannedSum = Arrays.stream(planned).sum();
 		double executedSum = Arrays.stream(executed).sum();
-		budgetTotal = BigDecimal.valueOf(plannedSum);
+		budgetTotal = total;
 		executedTotal = BigDecimal.valueOf(executedSum);
 		executionRate = plannedSum > 0 ? (int) Math.min(100, Math.round(executedSum * 100 / plannedSum)) : 0;
 
 		budgetChartModel = """
 				{"type":"bar",
-				 "data":{"labels":["Q1","Q2","Q3","Q4"],
+				 "data":{"labels":["T1","T2","T3","T4"],
 				   "datasets":[
-				     {"label":"Planned","data":%s,"backgroundColor":"#a7d3b4","borderRadius":6},
-				     {"label":"Executed","data":%s,"backgroundColor":"#15803d","borderRadius":6}]},
+				     {"label":"Planificado","data":%s,"backgroundColor":"#a7d3b4","borderRadius":6},
+				     {"label":"Executado","data":%s,"backgroundColor":"#15803d","borderRadius":6}]},
 				 "options":{"maintainAspectRatio":false,
 				   "plugins":{"legend":{"position":"bottom"}},
 				   "scales":{"y":{"beginAtZero":true}}}}
@@ -315,7 +324,7 @@ public class DashboardBean implements Serializable
 
 		statusChartModel = """
 				{"type":"doughnut",
-				 "data":{"labels":["Completed","Ongoing","Planned","Delayed"],
+				 "data":{"labels":["Concluídas","Em curso","Planificadas","Atrasadas"],
 				   "datasets":[{"data":[%d,%d,%d,%d],
 				     "backgroundColor":["#15803d","#2d6a9f","#e8b13a","#b8452f"],
 				     "borderWidth":2}]},
@@ -378,6 +387,11 @@ public class DashboardBean implements Serializable
 	public long getTotalTargets()
 	{
 		return totalTargets;
+	}
+
+	public long getTotalActionTargets()
+	{
+		return totalActionTargets;
 	}
 
 	public long getTotalInstruments()

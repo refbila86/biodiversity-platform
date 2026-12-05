@@ -17,9 +17,15 @@ public class ActionTargetRepositoryImpl implements IActionTargetRepository
 	private EntityManager entityManager;
 
 	@Override
-	public List<ActionTargetEntity> findAllOrdered()
+	public List<ActionTargetEntity> findAll()
 	{
 		return entityManager.createNamedQuery("ActionTargetEntity.findAll", ActionTargetEntity.class).getResultList();
+	}
+
+	@Override
+	public List<ActionTargetEntity> findAllOrdered()
+	{
+		return entityManager.createNamedQuery("ActionTargetEntity.findAllOrdered", ActionTargetEntity.class).getResultList();
 	}
 
 	@Override
@@ -56,8 +62,6 @@ public class ActionTargetRepositoryImpl implements IActionTargetRepository
 		}
 		return entityManager.merge(entity);
 	}
-	
-	
 
 	@Override
 	public void deleteById(Long id)
@@ -67,5 +71,11 @@ public class ActionTargetRepositoryImpl implements IActionTargetRepository
 		{
 			entityManager.remove(entity);
 		}
+	}
+
+	@Override
+	public List<ActionTargetEntity> findByAction(Long actionId)
+	{
+		return entityManager.createNamedQuery("ActionTargetEntity.findByAction", ActionTargetEntity.class).setParameter("actionId", actionId).getResultList();
 	}
 }

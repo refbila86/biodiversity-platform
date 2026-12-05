@@ -4,17 +4,19 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
-	<ui:define name="metadata">
-		<f:metadata>
-			<f:viewParam name="id" value="#{targetBean.id}" />
-			<f:viewAction action="#{targetBean.load}" />
-		</f:metadata>
-	</ui:define>
+
+	<f:metadata>
+		<f:viewParam name="id" value="#{targetBean.id}" />
+		<f:viewAction action="#{targetBean.load}" />
+	</f:metadata>
+
 	<ui:define name="title">#{empty targetBean.selected.id ? 'Nova Meta' : 'Editar Meta'}</ui:define>
-	<ui:define name="content">
+
+	<ui:define name="head">
 		<style>
-.si-hero {
-	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%);
+.inst-hero {
+	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%)
+		!important;
 	border-radius: 18px;
 	padding: 22px 26px;
 	color: #fff;
@@ -25,7 +27,7 @@
 	margin-bottom: 20px
 }
 
-.si-hero-icon {
+.inst-hero-icon {
 	background: #fff;
 	border-radius: 16px;
 	width: 88px;
@@ -37,18 +39,20 @@
 	box-shadow: 0 8px 20px rgba(0, 0, 0, .18)
 }
 
-.si-hero h1 {
+.inst-hero h1 {
 	margin: 0;
 	font-size: 26px;
-	line-height: 1.2
+	line-height: 1.2;
+	color: #fff;
 }
 
-.si-hero p {
+.inst-hero p {
 	margin: 6px 0 0;
-	opacity: .88
+	opacity: .88;
+	color: #fff;
 }
 
-.si-hero .si-badge {
+.inst-hero .inst-badge {
 	display: inline-block;
 	margin-top: 10px;
 	background: rgba(255, 255, 255, .16);
@@ -57,10 +61,11 @@
 	border-radius: 999px;
 	font-size: 12px;
 	font-weight: 600;
-	letter-spacing: .4px
+	letter-spacing: .4px;
+	color: #fff;
 }
 
-.si-card {
+.inst-card {
 	background: #fff;
 	border-radius: 16px;
 	box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
@@ -68,11 +73,11 @@
 	margin-bottom: 18px
 }
 
-.si-card-first {
+.inst-card-first {
 	border: 2px solid #0f5c40
 }
 
-.si-section-title {
+.inst-section-title {
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -82,7 +87,7 @@
 	margin: 0 0 4px
 }
 
-.si-section-title i {
+.inst-section-title i {
 	width: 34px;
 	height: 34px;
 	border-radius: 10px;
@@ -94,23 +99,23 @@
 	font-size: 16px
 }
 
-.si-section-sub {
+.inst-section-sub {
 	color: #7a8a82;
 	font-size: 13px;
 	margin: 0 0 18px 44px
 }
 
-.si-grid {
+.inst-grid {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 16px 20px
 }
 
-.si-grid .full {
+.inst-grid .full {
 	grid-column: 1/-1
 }
 
-.si-field label {
+.inst-field label {
 	font-weight: 600;
 	font-size: 13px;
 	color: #2f3e37;
@@ -118,39 +123,30 @@
 	margin-bottom: 6px
 }
 
-.si-field input, .si-field textarea, .si-field .ui-inputfield, .si-field .ui-selectonemenu,
-	.si-field .ui-datepicker {
+.inst-field input, .inst-field textarea, .inst-field .ui-inputfield,
+	.inst-field .ui-selectonemenu {
 	border-radius: 10px !important;
 	width: 100%
 }
 
-.si-field .ui-datepicker {
-	display: block
+.inst-field .ui-selectonemenu {
+	box-sizing: border-box
 }
 
-.si-hint {
+.inst-hint {
 	font-size: 12px;
 	color: #8a9a92;
 	margin-top: 5px
 }
 
-.si-check-row {
+.inst-actions {
 	display: flex;
-	align-items: center;
+	justify-content: flex-end;
 	gap: 10px;
-	padding: 10px 14px;
-	background: #e8f5ee;
-	border: 1px solid #c8e6d5;
-	border-radius: 10px;
-	color: #0b3d2e
+	margin-top: 4px
 }
 
-.si-check-row label {
-	margin-bottom: 0;
-	font-weight: 600
-}
-
-.si-step {
+.inst-step {
 	display: inline-block;
 	background: #0f5c40;
 	color: #fff;
@@ -161,33 +157,41 @@
 	margin-left: 8px
 }
 
-.si-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 10px;
-	margin-top: 4px
+.inst-divider {
+	border: none;
+	border-top: 1px solid #eef2f0;
+	margin: 18px 0
+}
+
+.inst-field-readonly input {
+	background: #f3f4f6 !important;
+	color: #374151;
+	cursor: not-allowed;
 }
 
 @media ( max-width :700px) {
-	.si-hero {
+	.inst-hero {
 		flex-direction: column;
 		align-items: flex-start
 	}
-	.si-grid {
+	.inst-grid {
 		grid-template-columns: 1fr
 	}
 }
 </style>
-		<div class="si-hero">
-			<div class="si-hero-icon">
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-hero">
+			<div class="inst-hero-icon">
 				<i class="pi pi-flag" style="font-size: 42px; color: #0f5c40" />
 			</div>
 			<div style="flex: 1">
 				<h1>#{empty targetBean.selected.id ? 'Nova Meta' : 'Editar
 					Meta'}</h1>
-				<p>#{empty targetBean.selected.id ? 'Preenche os dados gerais e
-					o período de vigência da meta.' : 'Atualiza os dados desta meta.'}</p>
-				<span class="si-badge">🌿 BIODIVERSIDADE • ADMINISTRAÇÃO</span>
+				<p>#{empty targetBean.selected.id ? 'Registe a meta de um
+					instrumento estratégico.' : 'Atualiza os dados desta meta.'}</p>
+				<span class="inst-badge">🌿 BIODIVERSIDADE • ESTRATÉGIA</span>
 			</div>
 			<h:form id="headerForm">
 				<p:button value="Voltar" icon="pi pi-arrow-left"
@@ -195,91 +199,94 @@
 					outcome="/pages/strategy/targets" />
 			</h:form>
 		</div>
+
 		<h:form id="editForm">
 			<p:messages id="msgs" showDetail="true" closable="true" />
-			<!-- SESSÃO 1 - DADOS GERAIS -->
-			<div class="si-card si-card-first">
-				<h3 class="si-section-title">
-					<i class="pi pi-flag" /> Dados Gerais <span class="si-step">1ª
-						SESSÃO</span>
+
+			<div class="inst-card inst-card-first">
+				<h3 class="inst-section-title">
+					<i class="pi pi-file" /> Instrumento e Identificação <span
+						class="inst-step">1ª SESSÃO</span>
 				</h3>
-				<p class="si-section-sub">Identificação da meta e o instrumento
-					estratégico a que pertence.</p>
-				<h:panelGroup id="fields" layout="block" styleClass="si-grid">
-					<div class="si-field">
-						<p:outputLabel for="f_strategic" value="Instrumento Estratégico *" />
-						<p:selectOneMenu id="f_strategic"
-							value="#{targetBean.selectedStrategicInstrumentId}"
-							required="true"
-							requiredMessage="Selecione o Instrumento Estratégico."
-							filter="true" filterMatchMode="contains">
-							<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
-								noSelectionOption="true" />
+				<p class="inst-section-sub">A que instrumento estratégico
+					pertence esta meta.</p>
+				<h:panelGroup id="fields" layout="block" styleClass="inst-grid">
+					<div class="inst-field">
+						<p:outputLabel for="f_instrument"
+							value="Instrumento Estratégico *" />
+						<p:selectOneMenu id="f_instrument" required="true"
+							requiredMessage="Seleccione o instrumento estratégico."
+							value="#{targetBean.selectedStrategicInstrumentId}" filter="true"
+							filterMatchMode="contains"
+							filterPlaceholder="Pesquisar instrumento...">
+							<f:selectItem itemLabel="Seleccione o instrumento..."
+								itemValue="#{null}" noSelectionOption="true" />
 							<f:selectItems value="#{targetBean.strategicInstruments}"
-								var="si" itemLabel="#{si.acronym} - #{si.name}" itemValue="#{si.id}" />
-							<p:ajax event="change"
-								listener="#{targetBean.onStrategicInstrumentChange}"
-								update="@this" />
+								var="inst" itemLabel="#{inst.acronym} - #{inst.name}"
+								itemValue="#{inst.id}" />
+							<p:ajax listener="#{targetBean.onStrategicInstrumentChange}"
+								update="f_code" />
 						</p:selectOneMenu>
-						<div class="si-hint">Instrumento a que esta meta pertence.</div>
 					</div>
-
-					<div class="si-field">
-						<p:outputLabel for="f_code" value="Código *" />
+					<div class="inst-field inst-field-readonly">
+						<p:outputLabel for="f_code" value="Código" />
 						<p:inputText id="f_code" value="#{targetBean.selected.code}"
-							required="true" requiredMessage="O código é obrigatório."
-							maxlength="50" placeholder="Ex.: META 01" />
-						<div class="si-hint">Código curto que identifica a meta.</div>
+							readonly="true" disabled="true"
+							placeholder="Gerado automaticamente" />
+						<div class="inst-hint">Gerado automaticamente a partir do
+							instrumento estratégico.</div>
 					</div>
-
-					<div class="si-field full">
+					<div class="inst-field full">
 						<p:outputLabel for="f_description" value="Descrição *" />
 						<p:inputTextarea id="f_description"
-							value="#{targetBean.selected.description}" rows="3"
-							autoResize="false" required="true"
-							requiredMessage="A descrição é obrigatória."
-							placeholder="Descreva o que esta meta pretende alcançar..." />
+							value="#{targetBean.selected.description}" required="true"
+							requiredMessage="A descrição é obrigatória." rows="4"
+							autoResize="false" maxlength="500"
+							placeholder="Ex.: Aumentar a área de conservação..." />
 					</div>
 				</h:panelGroup>
 			</div>
-			<!-- SESSÃO 2 - VIGÊNCIA + ESTADO -->
-			<div class="si-card">
-				<h3 class="si-section-title">
-					<i class="pi pi-calendar" /> Vigência e Estado <span
-						class="si-step">2ª SESSÃO</span>
+
+			<div class="inst-card">
+				<h3 class="inst-section-title">
+					<i class="pi pi-calendar" /> Período e Estado <span
+						class="inst-step">2ª SESSÃO</span>
 				</h3>
-				<p class="si-section-sub">Período de vigência e disponibilidade
-					da meta.</p>
-				<h:panelGroup id="fields2" layout="block" styleClass="si-grid">
-					<div class="si-field">
-						<p:outputLabel for="f_start_date" value="Data de Início" />
+				<p class="inst-section-sub">Por quanto tempo esta meta está em
+					vigor.</p>
+				<h:panelGroup layout="block" styleClass="inst-grid">
+					<div class="inst-field">
+						<p:outputLabel for="f_start_date" value="Data Início" />
 						<p:datePicker id="f_start_date"
 							value="#{targetBean.selected.start_date}" pattern="dd/MM/yyyy"
 							showIcon="true" placeholder="dd/MM/yyyy" />
 					</div>
-					<div class="si-field">
-						<p:outputLabel for="f_end_date" value="Data de Fim" />
+					<div class="inst-field">
+						<p:outputLabel for="f_end_date" value="Data Fim" />
 						<p:datePicker id="f_end_date"
 							value="#{targetBean.selected.end_date}" pattern="dd/MM/yyyy"
 							showIcon="true" placeholder="dd/MM/yyyy" />
 					</div>
-					<div class="si-field full">
-						<div class="si-check-row">
-							<p:selectBooleanCheckbox id="f_active"
-								value="#{targetBean.selected.active}" />
-							<p:outputLabel for="f_active" value="Meta activa" />
-						</div>
-						<div class="si-hint">Se desactivada, a meta deixa de
-							aparecer nas listas de selecção.</div>
+					<hr class="inst-divider full" />
+					<div class="inst-field full">
+						<p:outputLabel for="f_active" value="Estado" />
+						<p:selectOneMenu id="f_active"
+							value="#{targetBean.selected.active}">
+							<f:selectItem itemLabel="Activa" itemValue="true" />
+							<f:selectItem itemLabel="Inactiva" itemValue="false" />
+						</p:selectOneMenu>
+						<div class="inst-hint">Se inactiva, deixa de contar como
+							meta activa do instrumento.</div>
 					</div>
 				</h:panelGroup>
 			</div>
-			<div class="si-actions">
+
+			<div class="inst-actions">
 				<p:button value="Cancelar" icon="pi pi-times"
 					styleClass="ui-button-flat" outcome="/pages/strategy/targets" />
-				<p:commandButton value="Próximo" icon="pi pi-arrow-right"
-					styleClass="primary-button" process="@form"
-					action="#{targetBean.goToConfirm}" update="@form msgs :growl" />
+				<p:commandButton value="Guardar meta" icon="pi pi-check"
+					process="@form" action="#{targetBean.save}"
+					update="@form msgs :growl" />
 			</div>
 		</h:form>
 	</ui:define>

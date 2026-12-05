@@ -20,7 +20,7 @@ import jakarta.persistence.Table;
 @NamedQueries(
 { @NamedQuery(name = "ActionPlanned.findAll", query = "SELECT a FROM ActionPlannedEntity a ORDER BY a.id DESC"),
 		@NamedQuery(name = "ActionPlanned.findByAction", query = "SELECT a FROM ActionPlannedEntity a WHERE a.action.id = :actionId") })
-public class ActionPlannedEntity implements Serializable
+public class ActionPlannedEntity extends AbstractAuditableEntity
 {
 	private static final long serialVersionUID = 1L;
 
@@ -36,18 +36,17 @@ public class ActionPlannedEntity implements Serializable
 	@JoinColumn(name = "action_target_id", nullable = false)
 	private ActionTargetEntity actionTarget;
 
-	@ManyToOne
-	@JoinColumn(name = "target_id", nullable = false)
-	private TargetEntity target;
-
 	@Column(name = "planned_value", precision = 19, scale = 2)
 	private BigDecimal plannedValue;
-
-	@Column(name = "created_at")
-	private LocalDateTime createdAt;
-
-	@Column(name = "created_by_id")
-	private Long createdById;
+	
+	@Column(name = "ACTIVE", nullable = false)
+	private Boolean active = true;
+	
+	@Column(name = "STATUS", nullable = true)
+	private String status;
+	
+	@Column(name = "year", nullable = false)
+	private Integer year;
 
 	public Long getId()
 	{
@@ -79,16 +78,6 @@ public class ActionPlannedEntity implements Serializable
 		this.actionTarget = actionTarget;
 	}
 
-	public TargetEntity getTarget()
-	{
-		return target;
-	}
-
-	public void setTarget(TargetEntity target)
-	{
-		this.target = target;
-	}
-
 	public BigDecimal getPlannedValue()
 	{
 		return plannedValue;
@@ -99,23 +88,33 @@ public class ActionPlannedEntity implements Serializable
 		this.plannedValue = plannedValue;
 	}
 
-	public LocalDateTime getCreatedAt()
+	public Integer getYear()
 	{
-		return createdAt;
+		return year;
 	}
 
-	public void setCreatedAt(LocalDateTime createdAt)
+	public void setYear(Integer year)
 	{
-		this.createdAt = createdAt;
+		this.year = year;
 	}
 
-	public Long getCreatedById()
+	public Boolean getActive()
 	{
-		return createdById;
+		return active;
 	}
 
-	public void setCreatedById(Long createdById)
+	public void setActive(Boolean active)
 	{
-		this.createdById = createdById;
+		this.active = active;
+	}
+
+	public String getStatus()
+	{
+		return status;
+	}
+
+	public void setStatus(String status)
+	{
+		this.status = status;
 	}
 }

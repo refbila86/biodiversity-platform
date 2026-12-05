@@ -60,11 +60,18 @@ public class ActionTargetServiceImpl implements IActionTargetService
 	{
 		repository.deleteById(id);
 	}
-	
+
 	@Override
 	public long countAll()
 	{
 		return repository.countAll();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<ActionTargetEntity> findByAction(Long actionId)
+	{
+		return repository.findByAction(actionId);
 	}
 
 }

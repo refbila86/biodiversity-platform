@@ -17,178 +17,353 @@
 
 	<ui:define name="head">
 		<style type="text/css">
-/* ===== Página em largura e altura totais ===== */
-.inst-page {
+/* ===== Página em largura total ===== */
+.ap-page {
+	font-family: inherit;
 	width: 100%;
 	max-width: none;
+	margin: 0;
 	min-height: calc(100vh - 80px);
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
 	box-sizing: border-box;
 }
 
-.inst-page .page-heading {
+/* ===== HERO ===== */
+.ap-page .ap-hero {
+	background: linear-gradient(90deg, #0b3d2e 0%, #047857 55%, #059669 100%);
+	color: #fff;
+	border-radius: 14px;
+	padding: 20px 24px;
+	margin-bottom: 14px;
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
 	gap: 16px;
 	flex-wrap: wrap;
+	box-shadow: 0 4px 14px rgba(4, 120, 87, .25);
 }
 
-.inst-page .page-heading h1 {
-	margin: 0 0 4px;
-	color: #0b3d2e;
+.ap-page .ap-hero-icon {
+	width: 54px;
+	height: 54px;
+	min-width: 54px;
+	background: #fff;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
-.inst-page .page-heading p {
+.ap-page .ap-hero-icon svg {
+	width: 28px;
+	height: 28px;
+	stroke: #047857;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.ap-page .ap-hero h1 {
 	margin: 0;
-	color: var(--muted);
-	font-size: 14px;
+	font-size: 22px;
+	font-weight: 700;
+	color: #fff;
 }
 
-/* o form ocupa o resto da altura */
-.inst-page .main-form {
+.ap-page .ap-hero p {
+	margin: 4px 0 8px;
+	opacity: .9;
+	font-size: 13px;
+	color: #fff;
+}
+
+.ap-page .ap-badge {
+	display: inline-block;
+	background: rgba(255, 255, 255, .18);
+	border: 1px solid rgba(255, 255, 255, .35);
+	color: #d1fae5;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .05em;
+	padding: 4px 10px;
+	border-radius: 999px;
+}
+
+.ap-page .ap-hero .btn-voltar {
+	margin-left: auto;
+	background: rgba(255, 255, 255, .12) !important;
+	border: 1px solid rgba(255, 255, 255, .35) !important;
+	color: #fff !important;
+	border-radius: 8px !important;
+	font-weight: 600;
+}
+
+.ap-page .ap-hero .btn-voltar .ui-icon, .ap-page .ap-hero .btn-voltar .ui-button-text
+	{
+	color: #fff !important;
+}
+
+/* ===== PASSOS ===== */
+.ap-page .ap-steps {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 16px;
+	align-items: center;
+}
+
+.ap-page .ap-step {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #9ca3af;
+}
+
+.ap-page .ap-step .n {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: #e5e7eb;
+	color: #6b7280;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px;
+}
+
+.ap-page .ap-step.active {
+	color: #047857;
+}
+
+.ap-page .ap-step.active .n {
+	background: #047857;
+	color: #fff;
+}
+
+.ap-page .ap-step-line {
+	flex: 0 0 40px;
+	height: 2px;
+	background: #d1d5db;
+}
+
+.ap-page .ap-legend {
+	margin-left: auto;
+	font-size: 12px;
+	color: #6b7280;
+}
+
+/* ===== FORM ocupa o resto da altura ===== */
+.ap-page .ap-form {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
 	min-height: 0;
 }
 
-.inst-page .main-form>.content-card {
+.ap-page .ap-body {
 	flex: 1;
 	display: flex;
 	flex-direction: column;
-	width: 100%;
-	max-width: none;
-	box-sizing: border-box;
+	gap: 16px;
 }
 
-.inst-page .form-body {
-	flex: 1;
-	display: flex;
-	flex-direction: column;
-	gap: 22px;
-}
-
-/* ===== Secções ===== */
-.inst-page .form-section {
-	border: 1px solid #eef2f0;
-	border-left: 4px solid #0f7a4d;
-	border-radius: 10px;
-	padding: 18px 20px 20px;
+/* ===== SECÇÕES ===== */
+.ap-page .ap-card {
 	background: #fff;
+	border: 1px solid #dcfce7;
+	border-radius: 12px;
+	padding: 18px 20px 20px;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, .05);
 }
 
-.inst-page .section-title {
-	margin: 0 0 14px;
-	font-size: 15px;
+.ap-page .ap-card-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 4px;
+}
+
+.ap-page .ap-sec-icon {
+	width: 32px;
+	height: 32px;
+	min-width: 32px;
+	background: #f0fdf4;
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ap-page .ap-sec-icon svg {
+	width: 16px;
+	height: 16px;
+	stroke: #15803d;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.ap-page .ap-card-head h3 {
+	margin: 0;
+	font-size: 14px;
 	font-weight: 700;
-	color: #0b3d2e;
+	color: #111827;
 }
 
-.inst-page .section-sub {
-	margin: -8px 0 14px;
+.ap-page .ap-pill {
+	background: #166534;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	padding: 3px 9px;
+	border-radius: 999px;
+}
+
+.ap-page .ap-card-sub {
 	font-size: 12px;
-	color: var(--muted);
+	color: #6b7280;
+	margin: 0 0 16px 42px;
 }
 
-/* ===== Grelha de 4 colunas ===== */
-.inst-page .form-grid {
+/* ===== GRELHA DE 4 COLUNAS ===== */
+.ap-page .ap-grid {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 16px 20px;
 }
 
-.inst-page .form-field {
+.ap-page .ap-field {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
 	min-width: 0;
 }
 
-.inst-page .form-field.span-2 {
+.ap-page .ap-field.span-2 {
 	grid-column: span 2;
 }
 
-.inst-page .form-field.full {
+.ap-page .ap-field.full {
 	grid-column: 1/-1;
 }
 
-.inst-page .form-field label {
+.ap-page .ap-field label {
 	display: block;
 	font-size: 13px;
 	font-weight: 600;
 	color: #0b3d2e;
 }
 
-.inst-page .form-field .ui-inputtext, .inst-page .form-field .ui-inputtextarea,
-	.inst-page .form-field .ui-selectonemenu, .inst-page .form-field .ui-datepicker,
-	.inst-page .form-field .ui-calendar {
+.ap-page .ap-field .ui-inputtext, .ap-page .ap-field .ui-inputtextarea,
+	.ap-page .ap-field .ui-selectonemenu, .ap-page .ap-field .ui-datepicker,
+	.ap-page .ap-field .ui-calendar {
 	width: 100%;
 	box-sizing: border-box;
 }
 
-.inst-page .form-field .ui-inputtext:enabled:focus, .inst-page .form-field .ui-inputtextarea:enabled:focus,
-	.inst-page .form-field .ui-selectonemenu.ui-state-focus {
+.ap-page .ap-field .ui-inputtext:enabled:focus, .ap-page .ap-field .ui-inputtextarea:enabled:focus,
+	.ap-page .ap-field .ui-selectonemenu.ui-state-focus {
 	border-color: #0f7a4d;
 	box-shadow: 0 0 0 3px rgba(15, 122, 77, .18);
 }
 
-.inst-page .form-hint {
+.ap-page .ap-hint {
 	font-size: 12px;
-	color: var(--muted);
+	color: #6b7280;
 	line-height: 1.4;
 }
 
-.inst-page .code-preview {
+/* campos só de leitura (preenchidos automaticamente) */
+.ap-page .ap-field .is-readonly {
+	background: #f3f4f6 !important;
+	color: #374151 !important;
+	cursor: not-allowed;
+	opacity: 1 !important;
+}
+
+/* pré-visualização do código */
+.ap-page .ap-code {
 	display: flex;
 	align-items: center;
 	padding: 10px 12px;
+	min-height: 42px;
+	box-sizing: border-box;
 	background: #e8f5ee;
-	border: 1px solid #0f7a4d;
+	border: 1px dashed #0f7a4d;
 	border-radius: 8px;
 	font-size: 16px;
 	font-weight: 700;
 	letter-spacing: 1px;
 	color: #0b3d2e;
-	min-height: 42px;
-	box-sizing: border-box;
+	font-variant-numeric: tabular-nums;
 }
 
-/* ===== Barra de acções fixa no fundo ===== */
-.inst-page .form-actions {
+/* ===== BARRA DE ACÇÕES FIXA NO FUNDO ===== */
+.ap-page .ap-actions {
 	position: sticky;
 	bottom: 0;
 	z-index: 5;
 	display: flex;
 	justify-content: flex-end;
-	gap: 10px;
-	margin: 22px -1px -1px;
+	align-items: center;
+	gap: 12px;
+	margin-top: 16px;
 	padding: 14px 20px;
 	background: #fff;
-	border-top: 1px solid #eef2f0;
-	border-radius: 0 0 10px 10px;
+	border: 1px solid #dcfce7;
+	border-radius: 12px;
+	box-shadow: 0 -2px 10px rgba(0, 0, 0, .04);
 }
 
-/* ===== Responsivo ===== */
+.ap-page .btn-cancelar {
+	color: #047857 !important;
+	font-weight: 600;
+	background: transparent !important;
+}
+
+.ap-page .btn-proximo {
+	background: #047857 !important;
+	border-color: #047857 !important;
+	color: #fff !important;
+	border-radius: 8px !important;
+	padding: 11px 18px !important;
+	font-weight: 600 !important;
+}
+
+.ap-page .btn-proximo:hover {
+	background: #065f46 !important;
+}
+
+/* ===== RESPONSIVO ===== */
 @media ( max-width : 1100px) {
-	.inst-page .form-grid {
+	.ap-page .ap-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
 
 @media ( max-width : 640px) {
-	.inst-page .form-grid {
+	.ap-page .ap-grid {
 		grid-template-columns: 1fr;
 	}
-	.inst-page .form-field.span-2 {
+	.ap-page .ap-field.span-2 {
 		grid-column: auto;
 	}
-	.inst-page .form-actions {
+	.ap-page .ap-hero .btn-voltar {
+		margin-left: 0;
+	}
+	.ap-page .ap-card-sub {
+		margin-left: 0;
+	}
+	.ap-page .ap-steps {
+		flex-wrap: wrap;
+	}
+	.ap-page .ap-actions {
 		justify-content: stretch;
 	}
-	.inst-page .form-actions .ui-button {
+	.ap-page .ap-actions .ui-button {
 		flex: 1;
 	}
 }
@@ -196,190 +371,247 @@
 	</ui:define>
 
 	<ui:define name="content">
-		<div class="inst-page">
-			<div class="page-heading">
+		<div class="ap-page">
+
+			<!-- HERO -->
+			<div class="ap-hero">
+				<div class="ap-hero-icon">
+					<svg viewBox="0 0 24 24">
+						<path
+							d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+						<polyline points="14 2 14 8 20 8" />
+						<line x1="12" y1="18" x2="12" y2="12" />
+						<line x1="9" y1="15" x2="15" y2="15" /></svg>
+				</div>
 				<div>
 					<h1>#{actionBean.id == null ? 'Nova Acção' : 'Editar Acção'}</h1>
 					<p>#{actionBean.id == null ? 'Escolhe primeiro a UGB, depois o
 						tipo — o código é gerado sozinho.' : 'Altera os dados da acção.'}</p>
+					<span class="ap-badge">BIODIVERSIDADE · MONITORIA</span>
 				</div>
-				<h:form id="headerForm">
-					<p:button value="Voltar" icon="pi pi-arrow-left"
-						styleClass="ui-button-flat" outcome="action" />
-				</h:form>
+				<p:button value="Voltar" icon="pi pi-arrow-left"
+					styleClass="btn-voltar" outcome="action" />
 			</div>
 
-			<h:form id="form" styleClass="main-form">
+			<!-- PASSOS -->
+			<div class="ap-steps">
+				<div class="ap-step active">
+					<span class="n">1</span> Preencher
+				</div>
+				<div class="ap-step-line"></div>
+				<div class="ap-step">
+					<span class="n">2</span> Confirmar
+				</div>
+				<span class="ap-legend">* campos obrigatórios</span>
+			</div>
+
+			<h:form id="form" styleClass="ap-form">
 				<p:messages id="msgs" showDetail="true" closable="true" />
 
-				<div class="content-card">
-					<div class="form-body">
+				<div class="ap-body">
 
-						<!-- ===== 1. IDENTIFICAÇÃO ===== -->
-						<div class="form-section">
-							<h2 class="section-title">Identificação</h2>
-							<h:panelGroup id="fields" layout="block" styleClass="form-grid">
-
-								<!-- 1º — UGB -->
-								<div class="form-field span-2">
-									<p:outputLabel for="f_ugb" value="UGB / Instituição *" />
-									<p:selectOneMenu id="f_ugb" value="#{actionBean.selectedUgbId}"
-										required="true" requiredMessage="Selecione a UGB."
-										filter="true" filterMatchMode="contains">
-										<f:selectItem itemLabel="Selecione a UGB..."
-											itemValue="#{null}" noSelectionOption="true" />
-										<f:selectItems value="#{actionBean.ugbs}" var="u"
-											itemLabel="#{u.code} - #{u.name}" itemValue="#{u.id}" />
-										<p:ajax event="change" listener="#{actionBean.onUgbChange}"
-											update="f_acronym f_code f_type f_productIndicator f_subprogramDisplay msgs" />
-									</p:selectOneMenu>
-									<p:message for="f_ugb" />
-								</div>
-
-								<!-- Trigrama do Sector — só leitura, vem da UGB -->
-								<div class="form-field">
-									<p:outputLabel for="f_acronym" value="Sector (Trigrama)" />
-									<p:inputText id="f_acronym" value="#{actionBean.sectorAcronym}"
-										readonly="true" disabled="true" placeholder="Ex: SAU" />
-									<span class="form-hint">Vem automaticamente do sector da
-										UGB.</span>
-								</div>
-
-								<!-- 2º — TIPO -->
-								<div class="form-field">
-									<p:outputLabel for="f_type" value="Tipo de Acção *" />
-									<p:selectOneMenu id="f_type"
-										value="#{actionBean.selected.type}" required="true"
-										requiredMessage="Selecione o tipo.">
-										<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
-											noSelectionOption="true" />
-										<f:selectItems value="#{actionBean.types}" var="t"
-											itemLabel="#{t}" itemValue="#{t}" />
-										<p:ajax event="change" listener="#{actionBean.onTypeChange}"
-											update="f_code msgs" />
-									</p:selectOneMenu>
-									<p:message for="f_type" />
-								</div>
-
-								<!-- 3º — CÓDIGO GERADO -->
-								<div class="form-field span-2">
-									<p:outputLabel for="f_code" value="Código da Acção" />
-									<h:outputText id="f_code" value="#{actionBean.selected.code}"
-										styleClass="code-preview" />
-									<span class="form-hint">Gerado: TRIGRAMA + ANO +
-										sequência. Projecto: 0001…9999 | Actividade: OF01…OF99</span>
-								</div>
-
-								<div class="form-field full">
-									<p:outputLabel for="f_description" value="Descrição *" />
-									<p:inputTextarea id="f_description"
-										value="#{actionBean.selected.description}" rows="3"
-										autoResize="false" required="true"
-										requiredMessage="A descrição é obrigatória."
-										placeholder="O que vai ser feito?" />
-									<p:message for="f_description" />
-								</div>
-
-							</h:panelGroup>
-						</div>
-
-						<!-- ===== 2. ENQUADRAMENTO ===== -->
-						<div class="form-section">
-							<h2 class="section-title">Enquadramento</h2>
-							<div class="form-grid">
-
-								<!-- INDICADOR — só dos subprogramas onde a UGB está associada -->
-								<div class="form-field span-2">
-									<p:outputLabel for="f_productIndicator"
-										value="Indicador de Produto *" />
-									<p:selectOneMenu id="f_productIndicator"
-										value="#{actionBean.selectedProductIndicatorId}"
-										required="true"
-										requiredMessage="Selecione o indicador de produto."
-										filter="true" filterMatchMode="contains"
-										disabled="#{actionBean.selectedUgbId == null}">
-										<f:selectItem
-											itemLabel="#{actionBean.selectedUgbId == null ? 'Escolha primeiro a UGB...' : 'Selecione...'}"
-											itemValue="#{null}" noSelectionOption="true" />
-										<f:selectItems value="#{actionBean.productIndicators}"
-											var="ind" itemLabel="#{ind.code} - #{ind.description}"
-											itemValue="#{ind.id}" />
-										<p:ajax event="change"
-											listener="#{actionBean.onProductIndicatorChange}"
-											update="f_subprogramDisplay msgs" />
-									</p:selectOneMenu>
-									<span class="form-hint">Só os indicadores dos
-										subprogramas onde esta UGB está associada.</span>
-									<p:message for="f_productIndicator" />
-								</div>
-
-								<!-- SUBPROGRAMA — vem do indicador, só leitura -->
-								<div class="form-field span-2">
-									<p:outputLabel for="f_subprogramDisplay" value="Subprograma" />
-									<p:inputText id="f_subprogramDisplay"
-										value="#{actionBean.selected.subprogram != null ? actionBean.selected.subprogram.code.concat(' - ').concat(actionBean.selected.subprogram.description) : ''}"
-										readonly="true" disabled="true"
-										placeholder="Vem automaticamente do indicador" />
-									<span class="form-hint">Trazido automaticamente do
-										indicador de produto.</span>
-								</div>
-
+					<!-- ===== 1. IDENTIFICAÇÃO ===== -->
+					<div class="ap-card">
+						<div class="ap-card-head">
+							<div class="ap-sec-icon">
+								<svg viewBox="0 0 24 24">
+									<path
+										d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+									<line x1="7" y1="7" x2="7.01" y2="7" /></svg>
 							</div>
+							<h3>Identificação</h3>
+							<span class="ap-pill">SECÇÃO 1</span>
 						</div>
+						<p class="ap-card-sub">UGB, tipo e descrição da acção.</p>
 
-						<!-- ===== 3. EXECUÇÃO ===== -->
-						<div class="form-section">
-							<h2 class="section-title">Execução</h2>
-							<div class="form-grid">
+						<h:panelGroup id="fields" layout="block" styleClass="ap-grid">
 
-								<div class="form-field span-2">
-									<p:outputLabel for="f_location" value="Localização" />
-									<p:inputText id="f_location"
-										value="#{actionBean.selected.location}"
-										placeholder="Ex: Reserva Nacional de Maputo" />
-								</div>
-
-								<div class="form-field span-2">
-									<p:outputLabel for="f_responsible" value="Responsável" />
-									<p:inputText id="f_responsible"
-										value="#{actionBean.selected.responsible}"
-										placeholder="Ex: Direcção Nacional de Biodiversidade" />
-								</div>
-
-								<div class="form-field">
-									<p:outputLabel for="f_start" value="Data de início" />
-									<p:datePicker id="f_start"
-										value="#{actionBean.selected.startDate}" pattern="dd/MM/yyyy"
-										showIcon="true" />
-								</div>
-
-								<div class="form-field">
-									<p:outputLabel for="f_end" value="Data de fim" />
-									<p:datePicker id="f_end" value="#{actionBean.selected.endDate}"
-										pattern="dd/MM/yyyy" showIcon="true" />
-								</div>
-
-								<div class="form-field">
-									<p:outputLabel for="f_status" value="Estado" />
-									<p:selectOneMenu id="f_status"
-										value="#{actionBean.selected.status}">
-										<f:selectItem itemLabel="Activo" itemValue="ACTIVE" />
-										<f:selectItem itemLabel="Inactivo" itemValue="INACTIVE" />
-									</p:selectOneMenu>
-								</div>
-
+							<!-- 1º — UGB -->
+							<div class="ap-field span-2">
+								<p:outputLabel for="f_ugb" value="UGB / Instituição *" />
+								<p:selectOneMenu id="f_ugb" value="#{actionBean.selectedUgbId}"
+									required="true" requiredMessage="Selecione a UGB."
+									filter="true" filterMatchMode="contains">
+									<f:selectItem itemLabel="Selecione a UGB..."
+										itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.ugbs}" var="u"
+										itemLabel="#{u.code} - #{u.name}" itemValue="#{u.id}" />
+									<p:ajax event="change" listener="#{actionBean.onUgbChange}"
+										update="f_acronym f_code f_type f_productIndicator f_subprogramDisplay msgs" />
+								</p:selectOneMenu>
+								<p:message for="f_ugb" />
 							</div>
-						</div>
 
+							<!-- Trigrama do Sector — só leitura, vem da UGB -->
+							<div class="ap-field">
+								<p:outputLabel for="f_acronym" value="Sector (Trigrama)" />
+								<p:inputText id="f_acronym" value="#{actionBean.sectorAcronym}"
+									styleClass="is-readonly" readonly="true" disabled="true"
+									placeholder="Ex: SAU" />
+								<span class="ap-hint">Vem automaticamente do sector da
+									UGB.</span>
+							</div>
+
+							<!-- 2º — TIPO -->
+							<div class="ap-field">
+								<p:outputLabel for="f_type" value="Tipo de Acção *" />
+								<p:selectOneMenu id="f_type" value="#{actionBean.selected.type}"
+									required="true" requiredMessage="Selecione o tipo.">
+									<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
+										noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.types}" var="t"
+										itemLabel="#{t}" itemValue="#{t}" />
+									<p:ajax event="change" listener="#{actionBean.onTypeChange}"
+										update="f_code msgs" />
+								</p:selectOneMenu>
+								<p:message for="f_type" />
+							</div>
+
+							<!-- 3º — CÓDIGO GERADO -->
+							<div class="ap-field span-2">
+								<p:outputLabel for="f_code" value="Código da Acção" />
+								<h:outputText id="f_code"
+									value="#{empty actionBean.selected.code ? '—' : actionBean.selected.code}"
+									styleClass="ap-code" />
+								<span class="ap-hint">Gerado: TRIGRAMA + ANO + sequência.
+									Projecto: 0001…9999 | Actividade: OF01…OF99</span>
+							</div>
+
+							<div class="ap-field full">
+								<p:outputLabel for="f_description" value="Descrição *" />
+								<p:inputTextarea id="f_description"
+									value="#{actionBean.selected.description}" rows="3"
+									autoResize="false" required="true"
+									requiredMessage="A descrição é obrigatória."
+									placeholder="O que vai ser feito?" />
+								<p:message for="f_description" />
+							</div>
+
+						</h:panelGroup>
 					</div>
 
-					<div class="form-actions">
-						<p:button value="Cancelar" icon="pi pi-times"
-							styleClass="ui-button-flat" outcome="action" />
-						<p:commandButton value="Próximo" icon="pi pi-arrow-right"
-							iconPos="right" styleClass="ui-button-success" process="@form"
-							update="@form" action="#{actionBean.goToConfirm}" />
+					<!-- ===== 2. ENQUADRAMENTO ===== -->
+					<div class="ap-card">
+						<div class="ap-card-head">
+							<div class="ap-sec-icon">
+								<svg viewBox="0 0 24 24">
+									<polygon points="12 2 2 7 12 12 22 7 12 2" />
+									<polyline points="2 17 12 22 22 17" />
+									<polyline points="2 12 12 17 22 12" /></svg>
+							</div>
+							<h3>Enquadramento</h3>
+							<span class="ap-pill">SECÇÃO 2</span>
+						</div>
+						<p class="ap-card-sub">Indicador de produto e subprograma a
+							que a acção pertence.</p>
+
+						<div class="ap-grid">
+
+							<!-- INDICADOR — só dos subprogramas onde a UGB está associada -->
+							<div class="ap-field span-2">
+								<p:outputLabel for="f_productIndicator"
+									value="Indicador de Produto *" />
+								<p:selectOneMenu id="f_productIndicator"
+									value="#{actionBean.selectedProductIndicatorId}"
+									required="true"
+									requiredMessage="Selecione o indicador de produto."
+									filter="true" filterMatchMode="contains"
+									disabled="#{actionBean.selectedUgbId == null}">
+									<f:selectItem
+										itemLabel="#{actionBean.selectedUgbId == null ? 'Escolha primeiro a UGB...' : 'Selecione...'}"
+										itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.productIndicators}"
+										var="ind" itemLabel="#{ind.code} - #{ind.description}"
+										itemValue="#{ind.id}" />
+									<p:ajax event="change"
+										listener="#{actionBean.onProductIndicatorChange}"
+										update="f_subprogramDisplay msgs" />
+								</p:selectOneMenu>
+								<span class="ap-hint">Só os indicadores dos subprogramas
+									onde esta UGB está associada.</span>
+								<p:message for="f_productIndicator" />
+							</div>
+
+							<!-- SUBPROGRAMA — vem do indicador, só leitura -->
+							<div class="ap-field span-2">
+								<p:outputLabel for="f_subprogramDisplay" value="Subprograma" />
+								<p:inputText id="f_subprogramDisplay" styleClass="is-readonly"
+									value="#{actionBean.selected.subprogram != null ? actionBean.selected.subprogram.code.concat(' - ').concat(actionBean.selected.subprogram.description) : ''}"
+									readonly="true" disabled="true"
+									placeholder="Vem automaticamente do indicador" />
+								<span class="ap-hint">Trazido automaticamente do
+									indicador de produto.</span>
+							</div>
+
+						</div>
 					</div>
+
+					<!-- ===== 3. EXECUÇÃO ===== -->
+					<div class="ap-card">
+						<div class="ap-card-head">
+							<div class="ap-sec-icon">
+								<svg viewBox="0 0 24 24">
+									<rect x="3" y="4" width="18" height="18" rx="2" />
+									<line x1="16" y1="2" x2="16" y2="6" />
+									<line x1="8" y1="2" x2="8" y2="6" />
+									<line x1="3" y1="10" x2="21" y2="10" /></svg>
+							</div>
+							<h3>Execução</h3>
+							<span class="ap-pill">SECÇÃO 3</span>
+						</div>
+						<p class="ap-card-sub">Local, responsável, período e estado.</p>
+
+						<div class="ap-grid">
+
+							<div class="ap-field span-2">
+								<p:outputLabel for="f_location" value="Localização" />
+								<p:inputText id="f_location"
+									value="#{actionBean.selected.location}"
+									placeholder="Ex: Reserva Nacional de Maputo" />
+							</div>
+
+							<div class="ap-field span-2">
+								<p:outputLabel for="f_responsible" value="Responsável" />
+								<p:inputText id="f_responsible"
+									value="#{actionBean.selected.responsible}"
+									placeholder="Ex: Direcção Nacional de Biodiversidade" />
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_start" value="Data de início" />
+								<p:datePicker id="f_start"
+									value="#{actionBean.selected.startDate}" pattern="dd/MM/yyyy"
+									showIcon="true" inputStyle="width:100%" style="width:100%" />
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_end" value="Data de fim" />
+								<p:datePicker id="f_end" value="#{actionBean.selected.endDate}"
+									pattern="dd/MM/yyyy" showIcon="true" inputStyle="width:100%"
+									style="width:100%" />
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_status" value="Estado" />
+								<p:selectOneMenu id="f_status"
+									value="#{actionBean.selected.status}">
+									<f:selectItem itemLabel="Activo" itemValue="ACTIVE" />
+									<f:selectItem itemLabel="Inactivo" itemValue="INACTIVE" />
+								</p:selectOneMenu>
+							</div>
+
+						</div>
+					</div>
+
+				</div>
+
+				<!-- BOTÕES -->
+				<div class="ap-actions">
+					<p:button value="Cancelar" icon="pi pi-times"
+						styleClass="btn-cancelar ui-button-flat" outcome="action" />
+					<p:commandButton value="Próximo" icon="pi pi-arrow-right"
+						iconPos="right" styleClass="btn-proximo" process="@form"
+						update="@form" action="#{actionBean.goToConfirm}" />
 				</div>
 			</h:form>
 		</div>

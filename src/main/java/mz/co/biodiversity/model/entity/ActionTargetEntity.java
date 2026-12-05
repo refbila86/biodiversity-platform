@@ -15,14 +15,15 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 
-@NamedQueries(
-{ @NamedQuery(name = "ActionTargetEntity.findAll", query = "SELECT e FROM ActionTargetEntity e ORDER BY e.id DESC"),
-		@NamedQuery(name = "ActionTargetEntity.findById", query = "SELECT e FROM ActionTargetEntity e WHERE e.id = :id"),
-		@NamedQuery(name = "ActionTargetEntity.countAll", query = "SELECT COUNT(e) FROM ActionTargetEntity e"),
-		@NamedQuery(name = "ActionTargetEntity.findByActionId", query = "SELECT e FROM ActionTargetEntity e WHERE e.action.id = :actionId ORDER BY e.id DESC"),
-		@NamedQuery(name = "ActionTargetEntity.findByTargetId", query = "SELECT e FROM ActionTargetEntity e WHERE e.target.id = :targetId ORDER BY e.id DESC") })
 @Entity
 @Table(name = "ACTION_TARGET")
+@NamedQueries(
+{ @NamedQuery(name = "ActionTargetEntity.findAll", query = "SELECT a FROM ActionTargetEntity a LEFT JOIN FETCH a.target LEFT JOIN FETCH a.action ORDER BY a.id DESC"),
+		@NamedQuery(name = "ActionTargetEntity.findAllOrdered", query = "SELECT a FROM ActionTargetEntity a LEFT JOIN FETCH a.target LEFT JOIN FETCH a.action ORDER BY a.id DESC"),
+		@NamedQuery(name = "ActionTargetEntity.countAll", query = "SELECT COUNT(a) FROM ActionTargetEntity a"),
+		@NamedQuery(name = "ActionTargetEntity.findByActionId", query = "SELECT a FROM ActionTargetEntity a LEFT JOIN FETCH a.target LEFT JOIN FETCH a.action WHERE a.action.id = :actionId ORDER BY a.id DESC"),
+		@NamedQuery(name = "ActionTargetEntity.findByAction", query = "SELECT a FROM ActionTargetEntity a LEFT JOIN FETCH a.target LEFT JOIN FETCH a.action WHERE a.action.id = :actionId ORDER BY a.id DESC"),
+		@NamedQuery(name = "ActionTargetEntity.findByTargetId", query = "SELECT a FROM ActionTargetEntity a LEFT JOIN FETCH a.target LEFT JOIN FETCH a.action WHERE a.target.id = :targetId ORDER BY a.id DESC") })
 public class ActionTargetEntity implements Serializable
 {
 	private static final long serialVersionUID = 1L;

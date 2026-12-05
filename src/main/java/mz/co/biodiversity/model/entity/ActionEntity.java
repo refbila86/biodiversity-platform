@@ -1,6 +1,7 @@
 package mz.co.biodiversity.model.entity;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 import jakarta.persistence.Column;
@@ -78,6 +79,9 @@ public class ActionEntity extends AbstractAuditableEntity
 
 	@Column(name = "status", length = 20)
 	private String status = "ACTIVE";
+
+	@Column(name = "year", nullable = false)
+	private Integer year;
 
 	public Long getId()
 	{
@@ -208,6 +212,17 @@ public class ActionEntity extends AbstractAuditableEntity
 	{
 		this.status = status;
 	}
+	
+	public ActionTypeEnum getActionType()
+	{
+		return actionType;
+	}
+
+	public void setActionType(ActionTypeEnum actionType)
+	{
+		this.actionType = actionType;
+	}
+ 
 
 	@Override
 	public boolean equals(Object o)
@@ -226,5 +241,15 @@ public class ActionEntity extends AbstractAuditableEntity
 	public int hashCode()
 	{
 		return getClass().hashCode();
+	}
+
+	public Integer getYear()
+	{
+		return year;
+	}
+
+	public void setYear(Integer year)
+	{
+		this.year = year;
 	}
 }

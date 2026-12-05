@@ -11,94 +11,317 @@
 
 	<ui:define name="title">Metas</ui:define>
 
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.inst-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.inst-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.inst-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.inst-page .ui-paginator .ui-paginator-page, .inst-page .ui-paginator .ui-paginator-next,
+	.inst-page .ui-paginator .ui-paginator-prev, .inst-page .ui-paginator .ui-paginator-first,
+	.inst-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.inst-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+.inst-page .institution-create-button {
+	background: var(--green-600) !important;
+	border-color: var(--green-600) !important;
+	color: #fff !important;
+	font-weight: 600;
+}
+
+.inst-page .cell-main {
+	font-weight: 400;
+}
+
+@media ( max-width : 640px) {
+	.inst-page .table-search {
+		width: 100%;
+	}
+}
+</style>
+	</ui:define>
+
 	<ui:define name="content">
-		<h2>Metas</h2>
-		<p class="page-subtitle">Gestão das metas dos instrumentos
-			estratégicos.</p>
+		<div class="inst-page">
 
-		<h:form id="listForm">
-			<div
-				style="display: flex; justify-content: flex-end; margin: 1rem 0;">
-				<p:commandButton value="Nova Meta" icon="pi pi-plus" ajax="false"
-					action="#{targetBean.prepareNew}"
-					style="background:#198754; border-color:#198754; color:#fff;" />
+			<!-- CABEÇALHO -->
+			<div class="page-heading">
+				<div>
+					<h1>Metas</h1>
+					<p>Gestão das metas dos instrumentos estratégicos.</p>
+				</div>
+				<h:form id="newForm">
+					<p:commandButton value="Nova Meta" icon="pi pi-plus"
+						styleClass="institution-create-button" ajax="false"
+						action="#{targetBean.prepareNew}" />
+				</h:form>
 			</div>
 
-			<div style="display: flex; gap: 1rem; margin: 1rem 0;">
-				<div
-					style="flex: 1; padding: 1rem; border: 1px solid #dee2e6; border-radius: 8px; background: #fff;">
-					<div style="font-size: 1.8rem; font-weight: 700;">#{targetBean.totalCount}</div>
-					<div>Total de Metas</div>
+			<h:form id="listForm">
+
+				<!-- ESTATÍSTICAS -->
+				<h:panelGroup id="stats" layout="block" styleClass="statistics-grid">
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue">
+							<i class="pi pi-flag"></i>
+						</div>
+						<div>
+							<span>Total de Metas</span>
+							<h2>#{targetBean.totalCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-icon green">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span>Activas</span>
+							<h2>#{targetBean.activeCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card is-gray">
+						<div class="stat-icon gray">
+							<i class="pi pi-pause-circle"></i>
+						</div>
+						<div>
+							<span>Inactivas</span>
+							<h2>#{targetBean.inactiveCount}</h2>
+						</div>
+					</div>
+				</h:panelGroup>
+
+				<!-- TABELA -->
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="targetTable" var="item"
+						value="#{targetBean.items}"
+						filteredValue="#{targetBean.filteredItems}" rowKey="#{item.id}"
+						globalFilterOnly="true" paginator="true" rows="10"
+						rowsPerPageTemplate="10,25,50" paginatorPosition="bottom"
+						emptyMessage="Nenhuma meta encontrada." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de metas</span> <span
+										class="table-count">#{targetBean.totalCount} registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i> <p:inputText
+										id="globalFilter" placeholder="Pesquisar meta..."
+										onkeyup="PF('targetTable').filter()" /> </span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Código" sortBy="#{item.code}"
+							filterBy="#{item.code}" filterMatchMode="contains"
+							style="width:130px">
+							<div class="cell-main">#{item.code}</div>
+						</p:column>
+
+						<p:column headerText="Instrumento Estratégico"
+							sortBy="#{item.strategic_instrument_id.name}"
+							filterBy="#{item.strategic_instrument_id.acronym}"
+							filterMatchMode="contains" style="width:200px">
+							<div class="cell-main">#{item.strategic_instrument_id.acronym}</div>
+						</p:column>
+
+						<p:column headerText="Descrição" sortBy="#{item.description}"
+							filterBy="#{item.description}" filterMatchMode="contains">
+							<div class="cell-main">#{item.description}</div>
+						</p:column>
+
+						<p:column headerText="Início" sortBy="#{item.start_date}"
+							style="width:120px">
+							<h:outputText value="#{item.start_date}">
+								<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="Fim" sortBy="#{item.end_date}"
+							style="width:120px">
+							<h:outputText value="#{item.end_date}">
+								<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
+							</h:outputText>
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{item.active}"
+							style="width:120px">
+							<span class="status #{item.active ? '' : 'status-muted'}">#{item.active
+								? 'Activa' : 'Inactiva'}</span>
+						</p:column>
+
+						<p:column headerText="Acções" exportable="false"
+							style="width:170px; text-align:center">
+							<div class="row-actions">
+								<p:commandButton icon="pi pi-eye" title="Ver" ajax="false"
+									styleClass="ui-button-flat"
+									action="#{targetBean.goToView(item)}" />
+								<p:commandButton icon="pi pi-pencil" title="Editar" ajax="false"
+									styleClass="ui-button-flat action-edit"
+									action="#{targetBean.prepareEdit(item)}" />
+								<p:commandButton icon="pi pi-power-off"
+									title="Activar / Inactivar" process="@this"
+									update="table stats :growl" styleClass="ui-button-flat"
+									actionListener="#{targetBean.toggleStatus(item)}" />
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									process="@this" update="table stats :growl"
+									styleClass="ui-button-danger ui-button-flat"
+									action="#{targetBean.delete(item.id)}">
+									<p:confirm header="Confirmação"
+										message="Eliminar este registo?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
 				</div>
-				<div
-					style="flex: 1; padding: 1rem; border: 1px solid #dee2e6; border-radius: 8px; background: #fff;">
-					<div style="font-size: 1.8rem; font-weight: 700; color: #198754;">#{targetBean.activeCount}</div>
-					<div>Activas</div>
-				</div>
-				<div
-					style="flex: 1; padding: 1rem; border: 1px solid #dee2e6; border-radius: 8px; background: #fff;">
-					<div style="font-size: 1.8rem; font-weight: 700; color: #6c757d;">#{targetBean.inactiveCount}</div>
-					<div>Inactivas</div>
-				</div>
-			</div>
 
-			<p:dataTable id="table" var="item" value="#{targetBean.items}"
-				filteredValue="#{targetBean.filteredItems}" rowKey="#{item.id}"
-				paginator="true" rows="10" rowsPerPageTemplate="10,25,50"
-				emptyMessage="Sem registos." reflow="true">
-				<p:column headerText="Código" sortBy="#{item.code}">
-					<h:outputText value="#{item.code}" />
-				</p:column>
-
-				<p:column headerText="Instrumento Estratégico"
-					sortBy="#{item.strategic_instrument_id.name}">
-					<h:outputText value="#{item.strategic_instrument_id.acronym}" />
-				</p:column>
-
-				<p:column headerText="Descrição" sortBy="#{item.description}">
-					<h:outputText value="#{item.description}" />
-				</p:column>
-				<p:column headerText="Início" sortBy="#{item.start_date}">
-					<h:outputText value="#{item.start_date}">
-						<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
-					</h:outputText>
-				</p:column>
-				<p:column headerText="Fim" sortBy="#{item.end_date}">
-					<h:outputText value="#{item.end_date}">
-						<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
-					</h:outputText>
-				</p:column>
-				<p:column headerText="Activo" sortBy="#{item.active}">
-					<h:outputText value="#{item.active ? 'Sim' : 'Não'}" />
-				</p:column>
-				<p:column headerText="Acções" width="140" exportable="false">
-					<p:commandButton icon="pi pi-eye" title="Ver" ajax="false"
-						action="#{targetBean.goToView(item)}" styleClass="ui-button-flat" />
-					<p:commandButton icon="pi pi-pencil" title="Editar" ajax="false"
-						action="#{targetBean.prepareEdit(item)}"
-						styleClass="ui-button-flat" />
-					<p:commandButton icon="pi pi-power-off" title="Activar / Inactivar"
-						process="@this" update="table"
-						actionListener="#{targetBean.toggleStatus(item)}"
-						styleClass="ui-button-flat" />
-					<p:commandButton icon="pi pi-trash" title="Eliminar"
-						process="@this" update="table"
-						styleClass="ui-button-danger ui-button-flat"
-						action="#{targetBean.delete(item.id)}">
-						<p:confirm header="Confirmação" message="Eliminar este registo?"
-							icon="pi pi-exclamation-triangle" />
-					</p:commandButton>
-				</p:column>
-			</p:dataTable>
-
-			<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
-				responsive="true" width="350">
-				<p:commandButton value="Sim" type="button"
-					styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
-				<p:commandButton value="Não" type="button"
-					styleClass="ui-confirmdialog-no ui-button-secondary"
-					icon="pi pi-times" />
-			</p:confirmDialog>
-		</h:form>
+				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
+					responsive="true" width="350">
+					<p:commandButton value="Sim" type="button"
+						styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+					<p:commandButton value="Não" type="button"
+						styleClass="ui-confirmdialog-no ui-button-secondary"
+						icon="pi pi-times" />
+				</p:confirmDialog>
+			</h:form>
+		</div>
 	</ui:define>
 </ui:composition>

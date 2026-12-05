@@ -20,4 +20,7 @@ public interface IActionTargetService
 	ActionTargetEntity save(ActionTargetEntity entity);
 
 	void deleteById(Long id);
+	
+	List<ActionTargetEntity> findByAction(Long actionId);
+
 }
