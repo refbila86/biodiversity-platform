@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="id" value="#{actionBean.id}" />
+		<f:viewAction action="#{actionBean.load}" />
+	</f:metadata>
+
+	<ui:define name="title">Ver Acção</ui:define>
+
+	<ui:define name="head">
+		<style>
+/* ===== LAYOUT GERAL ===== */
+.view-page {
+	max-width: 1080px;
+	margin: 0 auto;
+	font-family: inherit;
+}
+
+/* ===== HERO ===== */
+.view-hero {
+	background: #0b3d2e;
+	background: linear-gradient(120deg, #0b3d2e 0%, #0f5c40 60%, #128a5c 100%);
+	border-radius: 20px;
+	padding: 28px 30px 24px;
+	color: #fff;
+	box-shadow: 0 16px 36px rgba(11, 61, 46, .28);
+	margin-bottom: 22px;
+	position: relative;
+	overflow: hidden;
+}
+
+.view-hero:after {
+	content: "";
+	position: absolute;
+	right: -40px;
+	top: -60px;
+	width: 240px;
+	height: 240px;
+	background: rgba(255, 255, 255, .06);
+	border-radius: 50%;
+}
+
+.view-hero-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	position: relative;
+	z-index: 1;
+}
+
+.view-hero-code {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: rgba(255, 255, 255, .14);
+	border: 1px solid rgba(255, 255, 255, .28);
+	padding: 6px 12px;
+	border-radius: 999px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .6px;
+}
+
+.view-hero h1 {
+	margin: 14px 0 8px;
+	font-size: 28px;
+	line-height: 1.15;
+	font-weight: 800;
+	max-width: 720px;
+}
+
+.view-hero-desc {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.6;
+	color: rgba(255, 255, 255, .88);
+	max-width: 760px;
+}
+
+.view-hero-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 18px;
+	position: relative;
+	z-index: 1;
+}
+
+.view-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: #fff;
+	color: #0b3d2e;
+	padding: 6px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.view-pill.ghost {
+	background: rgba(255, 255, 255, .14);
+	color: #fff;
+	border: 1px solid rgba(255, 255, 255, .28);
+}
+
+.view-pill .dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #22c55e;
+	display: inline-block;
+}
+
+.view-pill.inactive .dot {
+	background: #9ca3af;
+}
+
+.view-back {
+	color: #fff !important;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* ===== KPIs ===== */
+.view-kpis {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 14px;
+	margin-bottom: 20px;
+}
+
+.view-kpi {
+	background: #fff;
+	border: 1px solid #eef2f0;
+	border-radius: 16px;
+	padding: 16px 18px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .04);
+}
+
+.view-kpi span {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: #7a8a82;
+}
+
+.view-kpi strong {
+	display: block;
+	margin-top: 6px;
+	font-size: 18px;
+	line-height: 1.2;
+	color: #0b3d2e;
+}
+
+.view-kpi small {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	color: #7a8a82;
+}
+
+/* ===== CARDS ===== */
+.view-card {
+	background: #fff;
+	border: 1px solid #eef2f0;
+	border-radius: 18px;
+	padding: 22px 24px;
+	margin-bottom: 16px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .03);
+}
+
+.view-card-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 4px;
+}
+
+.view-card-head i {
+	width: 38px;
+	height: 38px;
+	border-radius: 11px;
+	background: #e8f5ee;
+	color: #0f7a4d;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 17px;
+	flex-shrink: 0;
+}
+
+.view-card-head h3 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 800;
+	color: #0b3d2e;
+}
+
+.view-card-sub {
+	margin: 0 0 18px 50px;
+	font-size: 13px;
+	color: #7a8a82;
+}
+
+.view-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 18px 22px;
+}
+
+.view-grid .full {
+	grid-column: 1/-1;
+}
+
+.view-label {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: #7a8a82;
+	margin-bottom: 5px;
+}
+
+.view-value {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #111827;
+}
+
+.view-value.muted {
+	color: #9ca3af;
+	font-style: italic;
+}
+
+.view-value.code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-weight: 700;
+	color: #0f5c40;
+}
+
+.view-desc {
+	font-size: 14px;
+	line-height: 1.7;
+	color: #1f2937;
+	background: #f9fafb;
+	border: 1px solid #eef2f0;
+	border-radius: 12px;
+	padding: 14px 16px;
+	white-space: pre-line;
+}
+
+.view-divider {
+	border: none;
+	border-top: 1px solid #eef2f0;
+	margin: 18px 0;
+}
+
+.view-timeline {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: #f0fdf4;
+	border: 1px solid #dcfce7;
+	border-radius: 12px;
+	padding: 12px 14px;
+}
+
+.view-timeline strong {
+	color: #0b3d2e;
+}
+
+.view-timeline span {
+	color: #7a8a82;
+	font-size: 13px;
+}
+
+.view-foot {
+	display: flex;
+	justify-content: flex-start;
+	margin-top: 6px;
+}
+
+@media ( max-width :800px) {
+	.view-kpis {
+		grid-template-columns: 1fr 1fr;
+	}
+	.view-hero h1 {
+		font-size: 22px;
+	}
+	.view-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media ( max-width :480px) {
+	.view-kpis {
+		grid-template-columns: 1fr;
+	}
+	.view-hero {
+		padding: 20px;
+	}
+	.view-hero-top {
+		flex-direction: column;
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="view-page">
+
+			<!-- HERO -->
+			<div class="view-hero">
+				<div class="view-hero-top">
+					<span class="view-hero-code"><i class="pi pi-hashtag" />
+						#{actionBean.selected.code}</span>
+					<h:form id="headerForm">
+						<p:button value="Voltar" icon="pi pi-arrow-left"
+							styleClass="ui-button-flat view-back"
+							outcome="/pages/monitoring/action" />
+					</h:form>
+				</div>
+				<h1>#{actionBean.selected.description}</h1>
+				<p class="view-hero-desc">Detalhe completo da acção —
+					identificação, enquadramento estratégico, período e valores.</p>
+				<div class="view-hero-meta">
+					<span
+						class="view-pill #{actionBean.selected.active ? '' : 'inactive'}"><span
+						class="dot" /> #{actionBean.selected.active ? 'Activa' :
+						'Inactiva'}</span> <span class="view-pill ghost"><i
+						class="pi pi-bolt" /> #{actionBean.selected.type}</span> <span
+						class="view-pill ghost"><i class="pi pi-calendar" /> Ano
+						#{actionBean.selected.year}</span>
+				</div>
+			</div>
+
+			<!-- KPIs -->
+			<div class="view-kpis">
+				<div class="view-kpi">
+					<span>Ano</span> <strong>#{actionBean.selected.year}</strong> <small>Exercício
+						da acção</small>
+				</div>
+				<div class="view-kpi">
+					<span>Total Planeado</span> <strong><h:outputText
+							value="#{actionBean.plannedTotal}">
+							<f:convertNumber type="currency" currencySymbol="MT " />
+						</h:outputText></strong> <small>Ano corrente</small>
+				</div>
+				<div class="view-kpi">
+					<span>Total Orçamentado</span> <strong><h:outputText
+							value="#{actionBean.budgetedTotal}">
+							<f:convertNumber type="currency" currencySymbol="MT " />
+						</h:outputText></strong> <small>Metas associadas</small>
+				</div>
+				<div class="view-kpi">
+					<span>Estado</span> <strong>#{actionBean.selected.active ?
+						'Activa' : 'Inactiva'}</strong> <small>#{actionBean.selected.status}</small>
+				</div>
+			</div>
+
+			<!-- IDENTIFICAÇÃO -->
+			<div class="view-card">
+				<div class="view-card-head">
+					<i class="pi pi-file" />
+					<h3>Identificação</h3>
+				</div>
+				<p class="view-card-sub">Dados principais da acção.</p>
+				<div class="view-grid">
+					<div>
+						<div class="view-label">Código</div>
+						<div class="view-value code">#{actionBean.selected.code}</div>
+					</div>
+					<div>
+						<div class="view-label">Tipo de Acção</div>
+						<div class="view-value">#{actionBean.selected.type}</div>
+					</div>
+					<div class="full">
+						<div class="view-label">Descrição</div>
+						<div class="view-desc">#{actionBean.selected.description}</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- ENQUADRAMENTO -->
+			<div class="view-card">
+				<div class="view-card-head">
+					<i class="pi pi-sitemap" />
+					<h3>Enquadramento Estratégico</h3>
+				</div>
+				<p class="view-card-sub">Onde esta acção se encaixa na
+					estratégia.</p>
+				<div class="view-grid">
+					<div>
+						<div class="view-label">Indicador de Produto</div>
+						<div class="view-value">
+							<h:outputText
+								value="#{actionBean.selected.productIndicator.code} - #{actionBean.selected.productIndicator.name}"
+								rendered="#{not empty actionBean.selected.productIndicator}" />
+							<h:outputText value="Sem indicador" styleClass="muted"
+								rendered="#{empty actionBean.selected.productIndicator}" />
+						</div>
+					</div>
+					<div>
+						<div class="view-label">Subprograma</div>
+						<div class="view-value">
+							<h:outputText value="#{actionBean.subprogramLabel}"
+								rendered="#{not empty actionBean.subprogramLabel}" />
+							<h:outputText value="Sem subprograma" styleClass="muted"
+								rendered="#{empty actionBean.subprogramLabel}" />
+						</div>
+					</div>
+					<div>
+						<div class="view-label">Programa</div>
+						<div class="view-value">
+							<h:outputText value="#{actionBean.programLabel}"
+								rendered="#{not empty actionBean.programLabel}" />
+							<h:outputText value="Sem programa" styleClass="muted"
+								rendered="#{empty actionBean.programLabel}" />
+						</div>
+					</div>
+					<div>
+						<div class="view-label">Instituição / UGB</div>
+						<div class="view-value">
+							<h:outputText
+								value="#{actionBean.selected.ugb.code} - #{actionBean.selected.ugb.name}"
+								rendered="#{not empty actionBean.selected.ugb}" />
+							<h:outputText value="Sem instituição" styleClass="muted"
+								rendered="#{empty actionBean.selected.ugb}" />
+						</div>
+					</div>
+				</div>
+				<hr class="view-divider" />
+				<div class="view-timeline">
+					<i class="pi pi-calendar" style="color: #0f7a4d" />
+					<div>
+						<strong> <h:outputText
+								value="#{actionBean.selected.startDate}">
+								<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
+							</h:outputText> <span> — </span> <h:outputText
+								value="#{actionBean.selected.endDate}">
+								<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
+							</h:outputText>
+						</strong> <br /> <span>Período de execução da acção</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- AUDITORIA -->
+			<div class="view-card">
+				<div class="view-card-head">
+					<i class="pi pi-history" />
+					<h3>Auditoria</h3>
+				</div>
+				<p class="view-card-sub">Quem criou e quem actualizou.</p>
+				<div class="view-grid">
+					<div>
+						<div class="view-label">Criado por</div>
+						<div class="view-value">#{actionBean.selected.created_by_id}</div>
+					</div>
+					<div>
+						<div class="view-label">Criado em</div>
+						<div class="view-value">
+							<h:outputText value="#{actionBean.selected.created_at}">
+								<f:convertDateTime pattern="dd/MM/yyyy HH:mm"
+									type="offsetDateTime" />
+							</h:outputText>
+						</div>
+					</div>
+					<div>
+						<div class="view-label">Actualizado por</div>
+						<div class="view-value">#{actionBean.selected.updated_by_id}</div>
+					</div>
+					<div>
+						<div class="view-label">Actualizado em</div>
+						<div class="view-value">
+							<h:outputText value="#{actionBean.selected.updated_at}">
+								<f:convertDateTime pattern="dd/MM/yyyy HH:mm"
+									type="offsetDateTime" />
+							</h:outputText>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="view-foot">
+				<h:form id="actionsForm">
+					<p:button value="Voltar à lista" icon="pi pi-arrow-left"
+						styleClass="ui-button-flat" outcome="/pages/monitoring/action" />
+				</h:form>
+			</div>
+		</div>
+	</ui:define>
+</ui:composition>

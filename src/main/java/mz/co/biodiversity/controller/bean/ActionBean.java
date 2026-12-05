@@ -453,6 +453,28 @@ public class ActionBean implements Serializable
 		return "/pages/monitoring/action-view?faces-redirect=true&id=" + item.getId();
 	}
 
+	// ================= LABELS PARA O VIEW =================
+	// Resolve Subprograma e Programa via SubprogramProductIndicatorEntity
+	// porque ProductIndicatorEntity não tem subprogram direto.
+
+	public String getSubprogramLabel()
+	{
+		if (selected == null || selected.getSubprogram() == null)
+		{
+			return null;
+		}
+		return selected.getSubprogram().getCode() + " - " + selected.getSubprogram().getName();
+	}
+
+	public String getProgramLabel()
+	{
+		if (selected == null || selected.getSubprogram() == null || selected.getSubprogram().getProgram() == null)
+		{
+			return null;
+		}
+		return selected.getSubprogram().getProgram().getCode() + " - " + selected.getSubprogram().getProgram().getName();
+	}
+
 	private void resetForNew(String type)
 	{
 		this.id = null;
