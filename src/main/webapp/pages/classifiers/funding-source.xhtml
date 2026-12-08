@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Fontes de Financiamento</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.inst-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.inst-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.inst-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr.ui-state-highlight td {
+	background: #dcfce7 !important;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.inst-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.inst-page .row-actions .ui-button.action-power {
+	color: #b45309;
+}
+
+.inst-page .row-actions .ui-button.action-power:hover {
+	background: #fef3c7 !important;
+	color: #92400e;
+}
+
+.inst-page .ui-paginator .ui-paginator-page, .inst-page .ui-paginator .ui-paginator-next,
+	.inst-page .ui-paginator .ui-paginator-prev, .inst-page .ui-paginator .ui-paginator-first,
+	.inst-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.inst-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+.inst-page .selected-hint {
+	margin-top: 12px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.inst-page .selected-hint b {
+	color: #0b3d2e;
+}
+
+.form-dialog .ui-dialog-title {
+	font-weight: 600;
+}
+
+.form-dialog .form-field .ui-inputtext, .form-dialog .form-field .ui-inputtextarea
+	{
+	width: 100%;
+}
+
+.form-dialog .form-hint {
+	font-size: 12px;
+	color: var(--muted);
+}
+
+@media ( max-width : 640px) {
+	.inst-page .table-search {
+		width: 100%;
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+			<!-- CABEÇALHO -->
+			<div class="page-heading">
+				<div>
+					<h1>Fontes de Financiamento</h1>
+					<p>Gestão das fontes de financiamento — Externas e Internas.</p>
+				</div>
+				<h:form id="headerForm">
+					<p:commandButton value="Nova fonte" icon="pi pi-plus"
+						styleClass="primary-button" process="@this" resetValues="true"
+						actionListener="#{fundingSourceBean.prepareNew}" update=":editDlg"
+						oncomplete="PF('editDlg').show()" />
+				</h:form>
+			</div>
+
+			<!-- INDICADORES -->
+			<h:panelGroup id="stats" layout="block">
+				<div class="statistics-grid">
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue">
+							<i class="pi pi-th-large"></i>
+						</div>
+						<div>
+							<span>Total</span>
+							<h2>#{fundingSourceBean.totalCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-icon green">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span>Activas</span>
+							<h2>#{fundingSourceBean.activeCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card is-gray">
+						<div class="stat-icon gray">
+							<i class="pi pi-pause-circle"></i>
+						</div>
+						<div>
+							<span>Inactivas</span>
+							<h2>#{fundingSourceBean.inactiveCount}</h2>
+						</div>
+					</div>
+				</div>
+			</h:panelGroup>
+
+			<!-- LISTAGEM -->
+			<h:form id="listForm">
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="fundingSourceTable" var="item"
+						value="#{fundingSourceBean.items}" rowKey="#{item.id}"
+						selectionMode="single" selection="#{fundingSourceBean.selected}"
+						globalFilterOnly="true" paginator="true" rows="5"
+						rowsPerPageTemplate="5,15,25" paginatorPosition="bottom"
+						emptyMessage="Sem registos." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<p:ajax event="rowSelect" update=":listForm:selectedHint" />
+						<p:ajax event="rowUnselect" update=":listForm:selectedHint" />
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de fontes de
+										financiamento</span> <span class="table-count">#{fundingSourceBean.totalCount}
+										registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i> <p:inputText
+										id="globalFilter" placeholder="Pesquisar fonte..."
+										onkeyup="PF('fundingSourceTable').filter()" /> </span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Código" sortBy="#{item.code}"
+							filterBy="#{item.code}" filterMatchMode="contains"
+							style="width:140px">
+							<span class="code-badge">#{item.code}</span>
+						</p:column>
+						<p:column headerText="Nome" sortBy="#{item.name}"
+							filterBy="#{item.name}" filterMatchMode="contains">
+							<div class="cell-main">#{item.name}</div>
+						</p:column>
+						<p:column headerText="Tipo" sortBy="#{item.type}"
+							filterBy="#{item.type}" filterMatchMode="contains"
+							style="width:130px">
+							<h:outputText
+								value="#{item.type == 'EXTERNO' ? 'Externo' : item.type == 'INTERNO' ? 'Interno' : item.type}" />
+						</p:column>
+						<p:column headerText="Descrição" sortBy="#{item.description}"
+							filterBy="#{item.description}" filterMatchMode="contains">
+							<h:outputText value="#{item.description}"
+								rendered="#{item.description != null and item.description != ''}" />
+							<h:outputText value="-"
+								rendered="#{item.description == null or item.description == ''}"
+								style="color:#9ca3af" />
+						</p:column>
+						<p:column headerText="Estado" sortBy="#{item.active}"
+							style="width:120px">
+							<span class="status #{item.active ? '' : 'status-muted'}">#{item.active
+								? 'Activo' : 'Inactivo'}</span>
+						</p:column>
+						<p:column headerText="Acções" exportable="false"
+							style="width:160px; text-align:center">
+							<div class="row-actions">
+								<!-- EDITAR -->
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									resetValues="true" update=":editDlg"
+									actionListener="#{fundingSourceBean.prepareEdit(item)}"
+									oncomplete="PF('editDlg').show()" />
+
+								<!-- INATIVAR / ATIVAR -->
+								<p:commandButton
+									icon="#{item.active ? 'pi pi-ban' : 'pi pi-check-circle'}"
+									title="#{item.active ? 'Inativar fonte' : 'Ativar fonte'}"
+									styleClass="ui-button-flat action-power" process="@this"
+									update=":stats table :growl"
+									action="#{fundingSourceBean.toggleStatus(item)}">
+									<p:confirm header="Confirmação"
+										message="#{item.active ? 'Inativar esta fonte?' : 'Ativar esta fonte?'}"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									update=":stats table :growl"
+									action="#{fundingSourceBean.delete(item.id)}">
+									<p:confirm header="Confirmação"
+										message="Eliminar esta fonte de financiamento?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
+
+					<h:panelGroup id="selectedHint" layout="block">
+						<div class="selected-hint">
+							<h:outputText
+								value="Selecionado: #{fundingSourceBean.selected.code} - #{fundingSourceBean.selected.name}"
+								rendered="#{fundingSourceBean.selected != null and fundingSourceBean.selected.id != null}" />
+							<h:outputText
+								value="👆 Clica numa linha para selecionar uma fonte de financiamento."
+								rendered="#{fundingSourceBean.selected == null or fundingSourceBean.selected.id == null}" />
+						</div>
+					</h:panelGroup>
+				</div>
+			</h:form>
+		</div>
+
+		<!-- DIÁLOGO DE EDIÇÃO -->
+		<p:dialog id="editDlg" widgetVar="editDlg"
+			header="#{fundingSourceBean.selected.id == null ? 'Nova fonte de financiamento' : 'Editar fonte de financiamento'}"
+			styleClass="form-dialog" modal="true" resizable="false"
+			closeOnEscape="true" responsive="true" width="560">
+			<h:form id="editForm">
+				<h:panelGroup id="fields" layout="block" styleClass="form-grid">
+					<div class="form-field">
+						<p:outputLabel for="f_code" value="Código" />
+						<p:inputText id="f_code"
+							value="#{fundingSourceBean.selected.code}" required="true"
+							requiredMessage="O código é obrigatório." maxlength="50"
+							placeholder="Ex: GEF01" style="text-transform:uppercase" />
+						<p:message for="f_code" />
+					</div>
+					<div class="form-field">
+						<p:outputLabel for="f_type" value="Tipo" />
+						<p:selectOneMenu id="f_type"
+							value="#{fundingSourceBean.selected.type}" required="true"
+							requiredMessage="O tipo é obrigatório.">
+							<f:selectItem itemLabel="Seleccione..." itemValue="#{null}"
+								noSelectionOption="true" />
+							<f:selectItems value="#{fundingSourceBean.types}" var="t"
+								itemLabel="#{t.label}" itemValue="#{t.name()}" />
+						</p:selectOneMenu>
+						<p:message for="f_type" />
+					</div>
+					<div class="form-field full">
+						<p:outputLabel for="f_name" value="Nome" />
+						<p:inputText id="f_name"
+							value="#{fundingSourceBean.selected.name}" maxlength="100"
+							placeholder="Ex: Fundo Global para o Ambiente" />
+						<p:message for="f_name" />
+					</div>
+					<div class="form-field full">
+						<p:outputLabel for="f_description" value="Descrição" />
+						<p:inputTextarea id="f_description"
+							value="#{fundingSourceBean.selected.description}" rows="3"
+							autoResize="false" required="true"
+							requiredMessage="A descrição é obrigatória."
+							placeholder="Descreve a fonte de financiamento..." />
+						<p:message for="f_description" />
+					</div>
+					<div class="form-field">
+						<p:outputLabel for="f_active" value="Estado" />
+						<p:selectOneMenu id="f_active"
+							value="#{fundingSourceBean.selected.active}">
+							<f:selectItem itemLabel="Activo" itemValue="#{true}" />
+							<f:selectItem itemLabel="Inactivo" itemValue="#{false}" />
+						</p:selectOneMenu>
+						<p:message for="f_active" />
+					</div>
+				</h:panelGroup>
+				<div class="dialog-actions">
+					<p:commandButton value="Cancelar" icon="pi pi-times" type="button"
+						styleClass="ui-button-flat" onclick="PF('editDlg').hide()" />
+					<p:commandButton value="Guardar" icon="pi pi-check" process="@form"
+						actionListener="#{fundingSourceBean.save}"
+						update="fields :stats :listForm:table :growl"
+						oncomplete="if (!args.validationFailed &amp;&amp; !args.saveFailed) PF('editDlg').hide()" />
+				</div>
+			</h:form>
+		</p:dialog>
+	</ui:define>
+</ui:composition>

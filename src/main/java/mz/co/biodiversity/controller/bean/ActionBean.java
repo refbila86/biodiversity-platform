@@ -24,6 +24,7 @@ import mz.co.biodiversity.model.entity.SubprogramEntity;
 import mz.co.biodiversity.model.entity.SubprogramProductIndicatorEntity;
 import mz.co.biodiversity.model.entity.SubprogramUnitEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
+import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.model.enums.ActionTypeEnum;
 import mz.co.biodiversity.service.IActionPlannedService;
 import mz.co.biodiversity.service.IActionService;
@@ -76,6 +77,9 @@ public class ActionBean implements Serializable
 	private IUserAccountService userAccountService;
 
 	private ActionEntity selectedAction;
+	
+	@Autowired
+	private ActionBudgetBean actionBudgetBean;
 
 	public ActionBean(IActionService actionService, ISubprogramService subprogramService, IInstitutionService institutionService,
 			ISubprogramProductIndicatorService subprogramProductIndicatorService, ISubprogramUnitService subprogramUnitService)
@@ -653,12 +657,10 @@ public class ActionBean implements Serializable
 		{
 			selected.setYear(currentYear);
 		}
-		// User: usa o applyAudit que já existe no AbstractAuditableEntity
-		// Novo: preenche created + updated. Edição: preenche só updated.
-		// Não apaga quem criou na edição.
+
 		boolean isNew = selected.getId() == null;
 		selected.applyAudit(getCurrentUserId(), isNew);
-
+		selected.setEstado(ActionEstadoEnum.CRIADA);
 		selected = actionService.save(selected);
 		items = null;
 		filteredItems = null;
@@ -846,7 +848,7 @@ public class ActionBean implements Serializable
 		return "/pages/monitoring/action-planned?faces-redirect=true&actionId=" + selected.getId();
 	}
 
-	public String prepareActionBudget()
+	public String prepareActionBudgets()
 	{
 		if (selected == null || selected.getId() == null)
 		{
@@ -854,6 +856,13 @@ public class ActionBean implements Serializable
 			return null;
 		}
 		return "/pages/monitoring/action-budget?faces-redirect=true&actionId=" + selected.getId();
+	}
+	
+	public String prepareActionBudget() {
+	    if (selected == null || selected.getId() == null) {
+	        return null;
+	    }
+	    return actionBudgetBean.prepareForAction(selected.getId());
 	}
 
 	public ActionEntity getSelected()

@@ -18,6 +18,127 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 
 ---
 
+## [1.5.0] - 2026-12-08
+### Adicionado
+
+#### Anos Fiscais (`FiscalYear`)
+- Entidade `FiscalYearEntity` com ano, descrição e estado
+- Tela `fiscal-year.xhtml` com diálogo de inclusão / edição na mesma página
+- CRUD completo: criar, listar, editar, eliminar, activar / inactivar
+- Contadores automáticos: Total / Activos / Inactivos
+- Ligação no menu Administração → Anos Fiscais
+- Conversor `FiscalYearConverter` com `Long` IDs
+- `hashCode` / `equals` com `getId()`
+
+#### Moedas (`Currency`)
+- Entidade `CurrencyEntity` com país e símbolo
+- Tela `currency.xhtml` com diálogo de inclusão / edição na mesma página
+- CRUD completo: criar, listar, editar, eliminar, activar / inactivar
+- Contadores automáticos: Total / Activos / Inactivos
+- Ligação no menu Administração → Moedas, depois de Anos Fiscais
+- Conversor com `Long` IDs
+- `hashCode` / `equals` com `getId()`
+
+#### Acção Orçamental (`ActionBudget`)
+- Entidade `ActionBudgetEntity` com acção, fonte de financiamento, ano fiscal, instrumento de planificação, valor orçamentado e estado
+- Fluxo em 3 ecrãs a partir da Acção: Acção → Acção Orçamental → Confirmar
+- 1º ecrã: dados da acção (meta, planificada) só para consulta
+- 2º ecrã: campos específicos do orçamento, sem redefinir a planificada
+- 3º ecrã: confirmar todos os dados e só lá é que grava
+- Botão **Adicionar Acção Orçamental** na lista de Acções
+- Tela `action-budget.xhtml` + `action-budget-data.xhtml` + `action-budget-data-confirm.xhtml` no padrão da Acção Planificada
+- Ano do orçamento vindo do Ano Fiscal, sem campo ano no formulário
+- Conversores `FundingSourceConverter` e `StrategicInstrumentConverter` com `Long` IDs
+- `hashCode` / `equals` com `getId()` nas entidades usadas nos conversores
+
+#### Estado da Acção (`ActionEstadoEnum`)
+- Enum `ActionEstadoEnum` com:
+  Em curso, Planificada, Atrasada, Concluído, Orçamentado
+- Cada valor do enum com `code` e `label`
+- Campo `estado` na `ActionEntity` com `@Enumerated(EnumType.STRING)`
+- Lista de Acções sem a coluna Localização
+- Lista de Acções com a coluna Estado a mostrar o enum, com cores por estado
+
+#### Actualização Automática do Estado da Acção
+- Ao gravar a Meta da Acção (`ActionTarget`), a acção passa automaticamente para **Em curso**
+- Ao gravar a Acção Planificada (`ActionPlanned`), a acção passa automaticamente para **Planificada**
+- Ao gravar a Acção Orçamental (`ActionBudget`), a acção passa automaticamente para **Orçamentado**
+- Actualização do estado só na confirmação / gravação, não ao adicionar à grelha
+
+---
+
+## [1.4.0] - 2026-12-04
+### Adicionado
+
+#### Acção Planificada (`ActionPlanned`)
+- Entidade `ActionPlannedEntity` com acção, meta da acção, valor planificado, ano, estado e status
+- Tela `action-planned.xhtml` com dados da acção no topo
+- Grelha com `actionTarget.target.description` e campo de valor planificado
+- Valor planificado por meta, com campo alinhado à direita
+- Botão Adicionar na mesma linha dos campos, sem compressão
+- Tela de confirmar `action-planned-confirm.xhtml` — só lá é que grava
+- Ao gravar a Acção Planificada grava o ano e o id do utilizador logado
+- Auditoria com `CREATED_BY_ID` / `UPDATED_BY_ID` e `CREATED_AT` / `UPDATED_AT`
+
+#### Metas da Acção (`ActionTarget`)
+- Entidade `ActionTargetEntity` com acção, meta, meta financeira, contribuição esperada, ano, estado e status
+- Tela `action-target.xhtml` com hero verde e cards no padrão `focal-point-include`
+- Selecção de **uma meta de cada vez** por `selectOneMenu`
+- Botão Adicionar na mesma linha: Meta | Meta Financeira | Contribuição Esperada | Botão
+- Campo Meta Financeira alinhado à direita, com símbolo `MT`, separador decimal `,` e milhar `.`
+- Adicionar lista na grelha por baixo **sem persistir**
+- Bloqueio de metas duplicadas por acção com mensagem `Esta meta já foi adicionada a esta acção`
+- Metas na grelha vindas de `ActionTarget` ligado à acção, não de todas as metas do sistema
+- Botão Próximo Ecrã abre a tela de confirmar
+- Tela de confirmar `action-target-confirm.xhtml` — só lá é que grava
+- Ao gravar grava o ano e o id do utilizador logado
+- Editar e Eliminar na grelha, com diálogo de confirmação para eliminar
+
+#### Ver Acção (`action-view.xhtml`)
+- Tela de ver Acção completa, com tudo sobre a acção
+- Campos no estilo profissional `codigo: XXXXX` / `nome: XXXXX`
+- Layout ponta a ponta, com header a ocupar toda a largura
+- Secção de Metas da Acção ligadas
+- Secção de Acção Planificada
+- Sem botão Editar na tela de ver
+- Botões Voltar no topo e no rodapé
+
+---
+
+## [1.3.0] - 2026-12-03
+### Adicionado
+
+#### Metas (`Target`)
+- Entidade `TargetEntity` com código, descrição, instrumento estratégico, ano, estado e status
+- Código da Meta **automático e não editável**
+- Tela `targets.xhtml` (lista) com estrutura `focal-point-include`
+- Tela `target-include.xhtml` (formulário) com hero verde `#0b3d2e` para `#0f5c40` `55%` para `#178a5c`, `inst-card`, `inst-section-title`, `inst-grid`, `inst-field`
+- CRUD completo: criar, listar, editar, ver, eliminar, activar / inactivar
+- Navegação a partir da lista: `targetBean.prepareNew()` para `/pages/strategy/target-include`
+- Associação Meta ↔ Instrumento Estratégico
+
+---
+
+## [1.2.0] - 2026-12-02
+### Adicionado
+
+#### Acções (`Action`)
+- Entidade `ActionEntity` com código, descrição, subprograma, tipo de acção, datas, ano, estado e status
+- Enum `ActionTypeEnum` com `ACTIVIDADE` e `PROJECTO` para tipo de acção
+- `ActionRepositoryImpl` como única implementação do repositório
+- `NamedQueries` na entidade: `findAll`, `findAllOrdered`, `countAll`
+- Associação com instituição via `ugb`, não por `institutionId`
+- Código da Acção com pré-visualização: código do programa + sufixo
+- Tela `action.xhtml` (lista) + `action-include.xhtml` (formulário)
+- CRUD completo: criar, listar, editar, ver, eliminar, activar / inactivar
+- Ao gravar a Acção grava o ano e o id do utilizador logado
+- Auditoria com `CREATED_BY_ID` / `UPDATED_BY_ID` e `CREATED_AT` / `UPDATED_AT`
+- `ActionBean` com Spring `@Component` + `@Scope("session")`, sem Lombok
+- Conversores com `Long` IDs, não com entidades inteiras
+- `hashCode` / `equals` com `getId()`
+
+---
+
 ## [1.1.0] - 2026-12-01
 ### Adicionado
 

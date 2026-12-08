@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Acção Orçamental - Confirmar</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.ap-page {
+	font-family: inherit;
+	width: 100%;
+	margin: 0
+}
+
+.ap-page .ap-hero {
+	background: linear-gradient(90deg, #0b3d2e 0%, #047857 55%, #059669 100%);
+	color: #fff;
+	border-radius: 14px;
+	padding: 20px 24px;
+	margin-bottom: 14px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+	box-shadow: 0 4px 14px rgba(4, 120, 87, .25)
+}
+
+.ap-page .ap-hero-icon {
+	width: 54px;
+	height: 54px;
+	min-width: 54px;
+	background: #fff;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center
+}
+
+.ap-page .ap-hero-icon svg {
+	width: 28px;
+	height: 28px;
+	stroke: #047857;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round
+}
+
+.ap-page .ap-hero h1 {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 700;
+	color: #fff
+}
+
+.ap-page .ap-hero p {
+	margin: 4px 0 8px;
+	opacity: .9;
+	font-size: 13px;
+	color: #fff
+}
+
+.ap-page .ap-badge {
+	display: inline-block;
+	background: rgba(255, 255, 255, .18);
+	border: 1px solid rgba(255, 255, 255, .35);
+	color: #d1fae5;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .05em;
+	padding: 4px 10px;
+	border-radius: 999px
+}
+
+.ap-page .ap-hero .btn-voltar {
+	margin-left: auto;
+	background: rgba(255, 255, 255, .12) !important;
+	border: 1px solid rgba(255, 255, 255, .35) !important;
+	color: #fff !important;
+	border-radius: 8px !important;
+	font-weight: 600
+}
+
+.ap-page .ap-steps {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 16px;
+	align-items: center
+}
+
+.ap-page .ap-step {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #9ca3af
+}
+
+.ap-page .ap-step .n {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: #e5e7eb;
+	color: #6b7280;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 12px
+}
+
+.ap-page .ap-step.active {
+	color: #047857
+}
+
+.ap-page .ap-step.active .n {
+	background: #047857;
+	color: #fff
+}
+
+.ap-page .ap-step-line {
+	flex: 0 0 40px;
+	height: 2px;
+	background: #d1d5db
+}
+
+.ap-page .ap-card {
+	background: #fff;
+	border: 1px solid #dcfce7;
+	border-radius: 12px;
+	padding: 18px 20px;
+	margin-bottom: 16px;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, .05)
+}
+
+.ap-page .ap-card-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 4px
+}
+
+.ap-page .ap-sec-icon {
+	width: 32px;
+	height: 32px;
+	min-width: 32px;
+	background: #f0fdf4;
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center
+}
+
+.ap-page .ap-sec-icon svg {
+	width: 16px;
+	height: 16px;
+	stroke: #15803d;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round
+}
+
+.ap-page .ap-card-head h3 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 700;
+	color: #111827
+}
+
+.ap-page .ap-pill {
+	background: #166534;
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	padding: 3px 9px;
+	border-radius: 999px
+}
+
+.ap-page .ap-card-sub {
+	font-size: 12px;
+	color: #6b7280;
+	margin: 0 0 14px 42px
+}
+
+.ap-page .ap-read-block {
+	font-size: 15px;
+	line-height: 2.0
+}
+
+.ap-page .ap-read-block .lbl {
+	display: inline-block;
+	width: 170px;
+	font-weight: 700;
+	color: #0b3d2e
+}
+
+.ap-page .ap-read-block .val {
+	font-weight: 600;
+	color: #111827
+}
+
+.ap-page .ui-datatable thead th {
+	background: #0b3d2e !important;
+	color: #fff !important;
+	font-size: 13px
+}
+
+.ap-page .ui-datatable tbody td {
+	font-size: 13px;
+	padding: 8px 12px
+}
+
+.ap-page .ui-datatable tbody tr:nth-child(even) {
+	background: #f9fefb
+}
+
+.ap-page .num {
+	text-align: right !important;
+	font-variant-numeric: tabular-nums
+}
+
+.ap-page .ap-tag {
+	display: inline-block;
+	margin-left: 8px;
+	background: #dcfce7;
+	color: #166534;
+	font-size: 10px;
+	font-weight: 700;
+	padding: 2px 8px;
+	border-radius: 999px
+}
+
+.ap-page .ap-summary {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+	margin-top: 14px
+}
+
+.ap-page .ap-stat {
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	border-radius: 12px;
+	padding: 12px 16px
+}
+
+.ap-page .ap-stat .k {
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	color: #166534
+}
+
+.ap-page .ap-stat .v {
+	font-size: 20px;
+	font-weight: 700;
+	color: #0b3d2e;
+	margin-top: 4px;
+	font-variant-numeric: tabular-nums
+}
+
+.ap-page .ap-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 16px;
+	margin-top: 18px;
+	align-items: center
+}
+
+.ap-page .btn-cancelar {
+	color: #047857 !important;
+	font-weight: 600;
+	background: transparent !important
+}
+
+.ap-page .btn-proximo {
+	background: #047857 !important;
+	border-color: #047857 !important;
+	color: #fff !important;
+	border-radius: 8px !important;
+	padding: 11px 18px !important;
+	font-weight: 600 !important
+}
+
+.ap-page .btn-proximo:hover {
+	background: #065f46 !important
+}
+
+@media ( max-width :640px) {
+	.ap-page .ap-hero .btn-voltar {
+		margin-left: 0
+	}
+	.ap-page .ap-card-sub {
+		margin-left: 0
+	}
+	.ap-page .ap-steps {
+		flex-wrap: wrap
+	}
+	.ap-page .ap-read-block .lbl {
+		width: 120px
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="ap-page">
+
+			<div class="ap-hero">
+				<div class="ap-hero-icon">
+					<svg viewBox="0 0 24 24">
+						<rect x="3" y="4" width="18" height="18" rx="2" />
+						<line x1="16" y1="2" x2="16" y2="6" />
+						<line x1="8" y1="2" x2="8" y2="6" />
+						<line x1="3" y1="10" x2="21" y2="10" />
+						<polyline points="9 16 11 18 15 14" /></svg>
+				</div>
+				<div>
+					<h1>Acção Orçamental</h1>
+					<p>Confirma todos os dados antes de gravar. A meta e a
+						planificada são só para consulta.</p>
+					<span class="ap-badge">BIODIVERSIDADE · ADMINISTRAÇÃO</span>
+				</div>
+				<p:button outcome="/pages/monitoring/action-budget-data"
+					value="Voltar" icon="pi pi-arrow-left" styleClass="btn-voltar" />
+			</div>
+
+			<div class="ap-steps">
+				<div class="ap-step">
+					<span class="n">1</span> Dados da Acção
+				</div>
+				<div class="ap-step-line"></div>
+				<div class="ap-step">
+					<span class="n">2</span> Dados do Orçamento
+				</div>
+				<div class="ap-step-line"></div>
+				<div class="ap-step active">
+					<span class="n">3</span> Confirmar
+				</div>
+			</div>
+
+			<h:form id="form">
+				<p:messages id="msgs" closable="true" showDetail="true" />
+
+				<div class="ap-card">
+					<div class="ap-card-head">
+						<div class="ap-sec-icon">
+							<svg viewBox="0 0 24 24">
+								<circle cx="12" cy="12" r="10" />
+								<line x1="12" y1="16" x2="12" y2="12" />
+								<line x1="12" y1="8" x2="12.01" y2="8" /></svg>
+						</div>
+						<h3>Dados da Acção</h3>
+						<span class="ap-pill">SECÇÃO 1</span>
+					</div>
+					<p class="ap-card-sub">Identificação da acção seleccionada.</p>
+					<div class="ap-read-block">
+						<div>
+							<span class="lbl">Código:</span> <span class="val">#{actionPlannedBean.selectedAction.code}</span>
+						</div>
+						<div>
+							<span class="lbl">Nome:</span> <span class="val">#{actionPlannedBean.selectedAction.description}</span>
+						</div>
+						<div>
+							<span class="lbl">Tipo:</span> <span class="val">#{actionPlannedBean.selectedAction.type}</span>
+						</div>
+						<div>
+							<span class="lbl">UGB:</span> <span class="val">#{actionPlannedBean.selectedAction.ugb.acronym}
+								- #{actionPlannedBean.selectedAction.ugb.name}</span>
+						</div>
+						<div>
+							<span class="lbl">Período:</span> <span class="val"><h:outputText
+									value="#{actionPlannedBean.selectedAction.startDate}">
+									<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
+								</h:outputText> <h:outputText value=" - " /> <h:outputText
+									value="#{actionPlannedBean.selectedAction.endDate}">
+									<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
+								</h:outputText></span>
+						</div>
+					</div>
+				</div>
+
+				<div class="ap-card">
+					<div class="ap-card-head">
+						<div class="ap-sec-icon">
+							<svg viewBox="0 0 24 24">
+								<line x1="8" y1="6" x2="21" y2="6" />
+								<line x1="8" y1="12" x2="21" y2="12" />
+								<line x1="8" y1="18" x2="21" y2="18" />
+								<line x1="3" y1="6" x2="3.01" y2="6" />
+								<line x1="3" y1="12" x2="3.01" y2="12" />
+								<line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+						</div>
+						<h3>Relação de metas e planificada da acção</h3>
+						<span class="ap-pill">SECÇÃO 2</span>
+					</div>
+					<p class="ap-card-sub">Só para consulta. A meta e a planificada
+						não se redefinem aqui.</p>
+					<p:dataTable id="grid" var="row" value="#{actionPlannedBean.rows}"
+						emptyMessage="Esta acção ainda não tem metas associadas.">
+						<p:column headerText="Meta">
+							<h:outputText
+								value="#{row.actionTarget.target.code} - #{row.actionTarget.target.description}" />
+							<h:outputText value="Já gravado" styleClass="ap-tag"
+								rendered="#{row.existing != null}" />
+						</p:column>
+						<p:column headerText="Meta Financeira" styleClass="num"
+							style="width:200px;">
+							<h:outputText value="#{row.actionTarget.financialTarget}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+						<p:column headerText="Valor Planificado" styleClass="num"
+							style="width:240px;">
+							<h:outputText value="#{row.plannedValue}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+					</p:dataTable>
+					<div class="ap-summary">
+						<div class="ap-stat">
+							<div class="k">Total Meta Financeira</div>
+							<div class="v">
+								<h:outputText value="#{actionPlannedBean.totalFinancialTarget}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</div>
+						</div>
+						<div class="ap-stat">
+							<div class="k">Total Planificado</div>
+							<div class="v">
+								<h:outputText value="#{actionPlannedBean.totalPlannedValue}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ap-card">
+					<div class="ap-card-head">
+						<div class="ap-sec-icon">
+							<svg viewBox="0 0 24 24">
+								<rect x="3" y="4" width="18" height="18" rx="2" />
+								<line x1="16" y1="2" x2="16" y2="6" />
+								<line x1="8" y1="2" x2="8" y2="6" />
+								<line x1="3" y1="10" x2="21" y2="10" />
+								<polyline points="9 16 11 18 15 14" /></svg>
+						</div>
+						<h3>Dados do Orçamento</h3>
+						<span class="ap-pill">SECÇÃO 3</span>
+					</div>
+					<p class="ap-card-sub">Confirma os dados do orçamento antes de
+						gravar.</p>
+					<div class="ap-read-block">
+						<div>
+							<span class="lbl">Ano Fiscal:</span> <span class="val">#{actionBudgetBean.selected.fiscal_year.year}
+								- #{actionBudgetBean.selected.fiscal_year.description}</span>
+						</div>
+						<div>
+							<span class="lbl">Ano:</span> <span class="val">#{actionBudgetBean.selected.year}</span>
+						</div>
+						<div>
+							<span class="lbl">Fonte de Financiamento:</span> <span
+								class="val">#{actionBudgetBean.selected.funding_source.name}</span>
+						</div>
+						<div>
+							<span class="lbl">Instrumento de Planeamento:</span> <span
+								class="val">#{actionBudgetBean.selected.planning_instrument.name}</span>
+						</div>
+						<div>
+							<span class="lbl">Moeda:</span> <span class="val">#{actionBudgetBean.selected.currency}</span>
+						</div>
+						<div>
+							<span class="lbl">Valor Aprovado:</span> <span class="val"><h:outputText
+									value="#{actionBudgetBean.selected.approved_amount}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</div>
+						<div>
+							<span class="lbl">Valor Revisto:</span> <span class="val"><h:outputText
+									value="#{actionBudgetBean.selected.revised_amount}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</div>
+					</div>
+					<div class="ap-summary">
+						<div class="ap-stat">
+							<div class="k">Valor Aprovado</div>
+							<div class="v">
+								<h:outputText
+									value="#{actionBudgetBean.selected.approved_amount}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</div>
+						</div>
+						<div class="ap-stat">
+							<div class="k">Valor Revisto</div>
+							<div class="v">
+								<h:outputText
+									value="#{actionBudgetBean.selected.revised_amount}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ap-actions">
+					<p:commandButton value="Cancelar" icon="pi pi-times"
+						styleClass="btn-cancelar ui-button-flat"
+						action="#{actionBudgetBean.backToActions}" ajax="false"
+						immediate="true" />
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						styleClass="btn-cancelar ui-button-flat"
+						action="#{actionBudgetBean.backToForm}" ajax="false"
+						immediate="true" />
+					<p:commandButton value="Gravar" icon="pi pi-save"
+						styleClass="btn-proximo" action="#{actionBudgetBean.save}"
+						ajax="false" />
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

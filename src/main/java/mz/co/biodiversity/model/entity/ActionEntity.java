@@ -1,7 +1,6 @@
 package mz.co.biodiversity.model.entity;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Objects;
 
 import jakarta.persistence.Column;
@@ -17,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.model.enums.ActionTypeEnum;
 
 @Entity
@@ -79,6 +79,10 @@ public class ActionEntity extends AbstractAuditableEntity
 
 	@Column(name = "status", length = 20)
 	private String status = "ACTIVE";
+
+	@Column(name = "estado", length = 20)
+	@Enumerated(EnumType.STRING)
+	private ActionEstadoEnum estado;
 
 	@Column(name = "year", nullable = false)
 	private Integer year;
@@ -212,7 +216,7 @@ public class ActionEntity extends AbstractAuditableEntity
 	{
 		this.status = status;
 	}
-	
+
 	public ActionTypeEnum getActionType()
 	{
 		return actionType;
@@ -222,7 +226,6 @@ public class ActionEntity extends AbstractAuditableEntity
 	{
 		this.actionType = actionType;
 	}
- 
 
 	@Override
 	public boolean equals(Object o)
@@ -251,5 +254,15 @@ public class ActionEntity extends AbstractAuditableEntity
 	public void setYear(Integer year)
 	{
 		this.year = year;
+	}
+
+	public ActionEstadoEnum getEstado()
+	{
+		return estado;
+	}
+
+	public void setEstado(ActionEstadoEnum estado)
+	{
+		this.estado = estado;
 	}
 }

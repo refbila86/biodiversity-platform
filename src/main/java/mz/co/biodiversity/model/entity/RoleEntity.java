@@ -25,12 +25,16 @@ public class RoleEntity implements Serializable
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "ID")
 	private Long id;
+
 	@Column(name = "CODE", nullable = true)
 	private String code;
+	
 	@Column(name = "NAME", nullable = true)
 	private String name;
+	
 	@Column(name = "DESCRIPTION", nullable = false)
 	private String description;
+	
 	@Column(name = "ACTIVE", nullable = true)
 	private Boolean active;
 

@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Anos Fiscais</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.inst-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.inst-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.inst-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0;
+}
+
+.inst-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
+.inst-page .ui-paginator .ui-paginator-page, .inst-page .ui-paginator .ui-paginator-next,
+	.inst-page .ui-paginator .ui-paginator-prev, .inst-page .ui-paginator .ui-paginator-first,
+	.inst-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px;
+}
+
+.inst-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff;
+}
+
+.inst-page .institution-create-button {
+	background: var(--green-600) !important;
+	border-color: var(--green-600) !important;
+	color: #fff !important;
+	font-weight: 600;
+}
+
+@media ( max-width : 640px) {
+	.inst-page .table-search {
+		width: 100%;
+	}
+}
+
+.fiscal-dialog-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.fiscal-dialog-form label {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: var(--muted);
+	margin-bottom: 6px;
+}
+
+.fiscal-dialog-form .ui-inputfield {
+	width: 100%;
+}
+
+.fiscal-dialog-footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 6px;
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+
+			<div class="page-heading">
+				<div>
+					<h1>Anos Fiscais</h1>
+					<p>Gestão dos anos fiscais utilizados na plataforma.</p>
+				</div>
+				<h:form id="newForm">
+					<p:commandButton value="Novo" icon="pi pi-plus"
+						styleClass="institution-create-button" process="@this"
+						actionListener="#{fiscalYearBean.prepareNew}"
+						update=":fiscalDialogForm"
+						oncomplete="PF('fiscalYearDialog').show()" />
+				</h:form>
+			</div>
+
+			<h:form id="listForm">
+
+				<h:panelGroup id="statsPanel" layout="block"
+					styleClass="statistics-grid">
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue">
+							<i class="pi pi-th-large"></i>
+						</div>
+						<div>
+							<span>Total</span>
+							<h2>#{fiscalYearBean.totalCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-icon green">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span>Activos</span>
+							<h2>#{fiscalYearBean.activeCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card is-gray">
+						<div class="stat-icon gray">
+							<i class="pi pi-pause-circle"></i>
+						</div>
+						<div>
+							<span>Inactivos</span>
+							<h2>#{fiscalYearBean.inactiveCount}</h2>
+						</div>
+					</div>
+				</h:panelGroup>
+
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="fiscalYearTable" var="item"
+						value="#{fiscalYearBean.items}" rowKey="#{item.id}"
+						globalFilterOnly="true" paginator="true" rows="5"
+						rowsPerPageTemplate="5,15,25" paginatorPosition="bottom"
+						emptyMessage="Sem registos." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de anos fiscais</span> <span
+										class="table-count">#{fiscalYearBean.totalCount}
+										registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i> <p:inputText
+										id="globalFilter" placeholder="Pesquisar ano fiscal..."
+										onkeyup="PF('fiscalYearTable').filter()" /> </span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Ano" sortBy="#{item.year}"
+							filterBy="#{item.year}" filterMatchMode="contains"
+							style="width:120px">
+							<div class="cell-main">#{item.year}</div>
+						</p:column>
+
+						<p:column headerText="Descrição" sortBy="#{item.description}"
+							filterBy="#{item.description}" filterMatchMode="contains">
+							<div class="cell-main">#{item.description}</div>
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{item.active}"
+							style="width:120px">
+							<span class="status #{item.active ? '' : 'status-muted'}">#{item.active
+								? 'Activo' : 'Inactivo'}</span>
+						</p:column>
+
+						<p:column headerText="Acções" exportable="false"
+							style="width:110px; text-align:center">
+							<div class="row-actions">
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									actionListener="#{fiscalYearBean.prepareEdit(item)}"
+									update=":fiscalDialogForm"
+									oncomplete="PF('fiscalYearDialog').show()" />
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									update=":listForm:table :listForm:statsPanel :growl"
+									action="#{fiscalYearBean.delete(item.id)}">
+									<p:confirm header="Confirmação"
+										message="Eliminar o ano fiscal #{item.year}?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
+				</div>
+			</h:form>
+
+			<!-- DIALOG DE INCLUSÃO / EDIÇÃO -->
+			<p:dialog id="fiscalDialog" widgetVar="fiscalYearDialog"
+				header="#{fiscalYearBean.selected.id == null ? 'Novo Ano Fiscal' : 'Editar Ano Fiscal'}"
+				modal="true" closable="true" resizable="false" draggable="false"
+				width="480">
+
+				<h:form id="fiscalDialogForm">
+					<div class="fiscal-dialog-form">
+
+						<div>
+							<label for="year">Ano *</label>
+							<p:inputNumber id="year" value="#{fiscalYearBean.selected.year}"
+								required="true" requiredMessage="O ano é obrigatório."
+								minValue="1900" maxValue="2100" decimalPlaces="0"
+								thousandSeparator="" placeholder="Ex: 2026" />
+						</div>
+
+						<div>
+							<label for="description">Descrição</label>
+							<p:inputText id="description"
+								value="#{fiscalYearBean.selected.description}" maxlength="255"
+								placeholder="Ex: Ano fiscal 2026" />
+						</div>
+
+						<div>
+							<label>Estado</label>
+							<p:selectBooleanCheckbox
+								value="#{fiscalYearBean.selected.active}" itemLabel="Activo" />
+						</div>
+
+					</div>
+
+					<div class="fiscal-dialog-footer">
+						<p:commandButton value="Cancelar" type="button"
+							styleClass="ui-button-flat"
+							onclick="PF('fiscalYearDialog').hide()" />
+						<p:commandButton value="Gravar" icon="pi pi-save"
+							styleClass="institution-create-button"
+							actionListener="#{fiscalYearBean.save}"
+							update=":listForm:table :listForm:statsPanel :growl"
+							oncomplete="if (!args.validationFailed) PF('fiscalYearDialog').hide()"
+							process="@form" />
+					</div>
+				</h:form>
+			</p:dialog>
+
+		</div>
+	</ui:define>
+</ui:composition>

@@ -13,16 +13,34 @@
 	<ui:define name="title">Metas da Acção</ui:define>
 	<ui:define name="content">
 		<style>
+.si-page {
+	width: 100%;
+	margin: 0;
+}
+
 .si-hero {
-	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%);
-	border-radius: 18px;
-	padding: 22px 26px;
+	background: linear-gradient(120deg, #0b3d2e 0%, #0f5c40 60%, #128a5c 100%);
+	border-radius: 20px;
+	padding: 26px 28px;
 	color: #fff;
 	display: flex;
 	gap: 20px;
 	align-items: center;
-	box-shadow: 0 12px 30px rgba(11, 61, 46, .25);
-	margin-bottom: 20px
+	box-shadow: 0 16px 36px rgba(11, 61, 46, .28);
+	margin-bottom: 20px;
+	position: relative;
+	overflow: hidden;
+}
+
+.si-hero:after {
+	content: "";
+	position: absolute;
+	right: -40px;
+	top: -60px;
+	width: 240px;
+	height: 240px;
+	background: rgba(255, 255, 255, .06);
+	border-radius: 50%;
 }
 
 .si-hero-icon {
@@ -34,18 +52,21 @@
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	box-shadow: 0 8px 20px rgba(0, 0, 0, .18)
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .18);
+	position: relative;
+	z-index: 1;
 }
 
 .si-hero h1 {
 	margin: 0;
 	font-size: 26px;
-	line-height: 1.2
+	line-height: 1.2;
 }
 
 .si-hero p {
 	margin: 6px 0 0;
-	opacity: .88
+	opacity: .88;
+	font-size: 14px;
 }
 
 .si-hero .si-badge {
@@ -57,19 +78,26 @@
 	border-radius: 999px;
 	font-size: 12px;
 	font-weight: 600;
-	letter-spacing: .4px
+	letter-spacing: .4px;
+}
+
+.si-hero .hero-right {
+	position: relative;
+	z-index: 1;
+	flex-shrink: 0;
 }
 
 .si-card {
 	background: #fff;
-	border-radius: 16px;
-	box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
-	padding: 22px 24px;
-	margin-bottom: 18px
+	border: 1px solid #eef2f0;
+	border-radius: 18px;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, .03);
+	padding: 22px 26px;
+	margin-bottom: 16px;
 }
 
 .si-card-first {
-	border: 2px solid #0f5c40
+	border: 2px solid #0f5c40;
 }
 
 .si-section-title {
@@ -77,68 +105,103 @@
 	align-items: center;
 	gap: 10px;
 	font-size: 15px;
-	font-weight: 700;
+	font-weight: 800;
 	color: #0b3d2e;
-	margin: 0 0 4px
+	margin: 0 0 4px;
 }
 
 .si-section-title i {
-	width: 34px;
-	height: 34px;
-	border-radius: 10px;
+	width: 38px;
+	height: 38px;
+	border-radius: 11px;
 	background: #e8f5ee;
 	color: #0f7a4d;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 16px
+	font-size: 16px;
+	flex-shrink: 0;
 }
 
 .si-section-sub {
 	color: #7a8a82;
 	font-size: 13px;
-	margin: 0 0 18px 44px
+	margin: 0 0 18px 48px;
 }
 
-.si-grid {
+.si-step {
+	display: inline-block;
+	background: #0f5c40;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: 999px;
+	margin-left: 8px;
+}
+
+/* LINHA ADICIONAR - SEM COMPRESSÃO */
+.si-add-row {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px 20px
+	grid-template-columns: minmax(240px, 2fr) minmax(180px, 1.2fr)
+		minmax(240px, 2fr) auto;
+	gap: 18px;
+	align-items: end;
 }
 
-.si-grid .full {
-	grid-column: 1/-1
+.si-field {
+	min-width: 0;
 }
 
 .si-field label {
-	font-weight: 600;
-	font-size: 13px;
-	color: #2f3e37;
+	font-weight: 700;
+	font-size: 12px;
+	color: #374151;
 	display: block;
-	margin-bottom: 6px
+	margin-bottom: 6px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
-.si-field input, .si-field textarea, .si-field .ui-inputfield, .si-field .ui-selectonemenu,
-	.si-field .ui-datepicker {
+.si-field input, .si-field textarea, .si-field .ui-inputfield, .si-field .ui-selectonemenu
+	{
 	border-radius: 10px !important;
-	width: 100%
-}
-
-.si-field .ui-datepicker {
-	display: block
+	width: 100%;
+	box-sizing: border-box;
 }
 
 .si-hint {
 	font-size: 12px;
 	color: #8a9a92;
-	margin-top: 5px
+	margin-top: 8px;
 }
 
-.si-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 10px;
-	margin-top: 4px
+/* VALOR À DIREITA */
+.si-money input, .si-money .ui-inputfield {
+	text-align: right !important;
+	font-weight: 700;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.si-add-btn {
+	height: 40px;
+	padding: 0 22px;
+	white-space: nowrap;
+	background: #198754 !important;
+	border-color: #198754 !important;
+	color: #fff !important;
+	font-weight: 700;
+	border-radius: 10px !important;
+}
+
+/* TABELA - SEM COMPRESSÃO */
+.si-card .ui-datatable thead th {
+	white-space: nowrap;
+}
+
+.si-card .ui-datatable thead th .ui-column-title {
+	white-space: nowrap;
 }
 
 .si-footer-nav {
@@ -147,154 +210,174 @@
 	gap: 10px;
 	margin-top: 18px;
 	padding-top: 16px;
-	border-top: 1px solid #eef2f0
+	border-top: 1px solid #eef2f0;
 }
 
-@media ( max-width :700px) {
+.si-next-btn {
+	background: #0f5c40 !important;
+	border-color: #0f5c40 !important;
+	color: #fff !important;
+	font-weight: 700;
+}
+
+@media ( max-width :1000px) {
+	.si-add-row {
+		grid-template-columns: 1fr 1fr;
+	}
+	.si-add-btn {
+		grid-column: 1/-1;
+		width: 100%;
+	}
 	.si-hero {
 		flex-direction: column;
-		align-items: flex-start
+		align-items: flex-start;
 	}
-	.si-grid {
-		grid-template-columns: 1fr
+}
+
+@media ( max-width :520px) {
+	.si-add-row {
+		grid-template-columns: 1fr;
 	}
 	.si-footer-nav {
-		flex-direction: column
+		flex-direction: column;
 	}
 }
 </style>
-		<div class="si-hero">
-			<div class="si-hero-icon">
-				<i class="pi pi-flag" style="font-size: 42px; color: #0f5c40" />
+		<div class="si-page">
+			<div class="si-hero">
+				<div class="si-hero-icon">
+					<i class="pi pi-flag" style="font-size: 42px; color: #0f5c40" />
+				</div>
+				<div style="flex: 1">
+					<h1>Metas da Acção</h1>
+					<p>#{actionTargetBean.selectedAction.code} —
+						#{actionTargetBean.selectedAction.description}</p>
+					<span class="si-badge">BIODIVERSIDADE • ADMINISTRAÇÃO</span>
+				</div>
+				<div class="hero-right">
+					<h:form id="headerForm">
+						<p:button value="Voltar" icon="pi pi-arrow-left"
+							styleClass="ui-button-flat" style="color:#fff"
+							outcome="/pages/monitoring/action" />
+					</h:form>
+				</div>
 			</div>
-			<div style="flex: 1">
-				<h1>Metas da Acção</h1>
-				<p>#{actionTargetBean.selectedAction.code} —
-					#{actionTargetBean.selectedAction.description}</p>
-				<span class="si-badge">🌿 BIODIVERSIDADE • ADMINISTRAÇÃO</span>
-			</div>
-			<h:form id="headerForm">
-				<p:button value="Voltar" icon="pi pi-arrow-left"
-					styleClass="ui-button-flat" style="color:#fff"
-					outcome="/pages/monitoring/action" />
+
+			<h:form id="form">
+				<p:messages id="msgs" showDetail="true" closable="true" />
+
+				<div class="si-card si-card-first">
+					<h3 class="si-section-title">
+						<i class="pi pi-plus" /> Adicionar Meta <span class="si-step">NOVA
+							ASSOCIAÇÃO</span>
+					</h3>
+					<p class="si-section-sub">Selecciona uma meta do sistema e
+						escreve a meta financeira desta acção. Clica Adicionar para a
+						colocar na grelha.</p>
+
+					<div class="si-add-row">   
+						<div class="si-field">
+							<p:outputLabel for="f_target" value="Meta (do sistema) *" />
+							<p:selectOneMenu id="f_target"
+								value="#{actionTargetBean.selectedTargetId}" required="true"
+								requiredMessage="Selecione a Meta." filter="true"
+								filterMatchMode="contains" style="width:100%">
+								<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
+									noSelectionOption="true" />
+								<f:selectItems value="#{actionTargetBean.targets}" var="t"
+									itemLabel="#{t.code} - #{t.description}" itemValue="#{t.id}" />
+							</p:selectOneMenu>
+						</div>
+
+						<div class="si-field si-money">
+							<p:outputLabel for="f_financial" value="Meta Financeira *" />
+							<p:inputNumber id="f_financial"
+								value="#{actionTargetBean.selected.financialTarget}"
+								symbol=" MT" symbolPosition="s" decimalSeparator=","
+								thousandSeparator="." decimalPlaces="2" minValue="0"
+								required="true" requiredMessage="Escreva a meta financeira."
+								placeholder="0,00" inputStyle="text-align:right" />
+						</div>
+
+						<div class="si-field">
+							<p:outputLabel for="f_contrib" value="Contribuição Esperada *" />
+							<p:inputText id="f_contrib"
+								value="#{actionTargetBean.selected.expected_contribution}"
+								required="true"
+								requiredMessage="Escreva a contribuição esperada."
+								placeholder="Ex.: Esta acção contribui para..." />
+						</div>
+
+						<div>
+							<p:commandButton value="Adicionar" icon="pi pi-plus"
+								styleClass="si-add-btn" action="#{actionTargetBean.save}"
+								process="@form" update="msgs table" />
+						</div>
+					</div>
+					<div class="si-hint">Selecciona uma meta por vez. Lista de
+						todas as metas gravadas no sistema. Valor em Meticais (MT).</div>
+				</div>
+
+				<div class="si-card">
+					<h3 class="si-section-title">
+						<i class="pi pi-list" /> Metas adicionadas a esta acção
+					</h3>
+					<p class="si-section-sub">Metas já ligadas a
+						#{actionTargetBean.selectedAction.code}.</p>
+
+					<p:dataTable id="table" var="item"
+						value="#{actionTargetBean.items}"
+						emptyMessage="Ainda sem metas adicionadas a esta acção."
+						reflow="true" paginator="true" rows="5" paginatorPosition="bottom">
+						<p:column headerText="Meta">
+							<h:outputText
+								value="#{item.target.code} - #{item.target.description}" />
+						</p:column>
+						<p:column headerText="Contribuição Esperada">
+							<h:outputText value="#{item.expected_contribution}" />
+						</p:column>
+						<p:column headerText="Meta Financeira" width="190"
+							style="text-align:right">
+							<h:outputText value="#{item.financialTarget}">
+								<f:convertNumber type="currency" currencySymbol="MT "
+									groupingUsed="true" maxFractionDigits="2" minFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+						<p:column headerText="Acções" width="110" exportable="false"
+							style="text-align:center">
+							<p:commandButton icon="pi pi-pencil" title="Editar"
+								process="@this" update=":form"
+								actionListener="#{actionTargetBean.prepareEdit(item)}"
+								styleClass="ui-button-flat" />
+							<p:commandButton icon="pi pi-trash" title="Eliminar"
+								process="@this" update=":form:table :form:msgs"
+								action="#{actionTargetBean.delete(item)}"
+								styleClass="ui-button-danger ui-button-flat">
+								<p:confirm header="Confirmação"
+									message="Remover esta meta desta acção?"
+									icon="pi pi-exclamation-triangle" />
+							</p:commandButton>
+						</p:column>
+					</p:dataTable>
+					<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
+						responsive="true" width="350">
+						<p:commandButton value="Sim" type="button"
+							styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+						<p:commandButton value="Não" type="button"
+							styleClass="ui-confirmdialog-no ui-button-secondary"
+							icon="pi pi-times" />
+					</p:confirmDialog>
+
+					<div class="si-footer-nav">
+						<p:button value="Voltar para Acções" icon="pi pi-arrow-left"
+							styleClass="ui-button-secondary ui-button-outlined"
+							outcome="/pages/monitoring/action" />
+						<p:commandButton value="Próximo Ecrã" icon="pi pi-arrow-right"
+							iconPos="right" action="#{actionTargetBean.goToConfirm}"
+							ajax="false" styleClass="si-next-btn" />
+					</div>
+				</div>
 			</h:form>
 		</div>
-
-		<h:form id="form">
-			<p:messages id="msgs" showDetail="true" closable="true" />
-
-			<!-- ADICIONAR — UMA META POR VEZ, SÓ LISTA, NÃO GRAVA -->
-			<div class="si-card si-card-first">
-				<h3 class="si-section-title">
-					<i class="pi pi-plus" /> Adicionar Meta <span
-						style="display: inline-block; background: #0f5c40; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-left: 8px;">NOVA
-						ASSOCIAÇÃO</span>
-				</h3>
-				<p class="si-section-sub">Selecciona uma meta do sistema e
-					escreve a meta financeira desta acção. Clica Adicionar para a
-					colocar na grelha. Ainda não grava.</p>
-				<h:panelGroup layout="block" styleClass="si-grid">
-					<div class="si-field full">
-						<p:outputLabel for="f_target" value="Meta (do sistema) *" />
-						<p:selectOneMenu id="f_target"
-							value="#{actionTargetBean.selectedTargetId}" required="true"
-							requiredMessage="Selecione a Meta." filter="true"
-							filterMatchMode="contains" style="width:100%">
-							<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
-								noSelectionOption="true" />
-							<f:selectItems value="#{actionTargetBean.targets}" var="t"
-								itemLabel="#{t.code} - #{t.description}" itemValue="#{t.id}" />
-						</p:selectOneMenu>
-						<div class="si-hint">Selecciona uma meta por vez. Lista de
-							todas as metas gravadas no sistema.</div>
-					</div>
-					<div class="si-field">
-						<p:outputLabel for="f_financial" value="Meta Financeira *" />
-						<p:inputNumber id="f_financial"
-							value="#{actionTargetBean.selected.financialTarget}" symbol=" MT"
-							symbolPosition="s" decimalSeparator="," thousandSeparator="."
-							decimalPlaces="2" minValue="0" required="true"
-							requiredMessage="Escreva a meta financeira."
-							placeholder="Ex.: 150.000,00" />
-						<div class="si-hint">Valor em Meticais (MT) para esta acção
-							nesta meta.</div>
-					</div>
-					<div class="si-field">
-						<p:outputLabel for="f_contrib" value="Contribuição Esperada *" />
-						<p:inputTextarea id="f_contrib"
-							value="#{actionTargetBean.selected.expected_contribution}"
-							rows="2" autoResize="false" required="true"
-							requiredMessage="Escreva a contribuição esperada."
-							placeholder="Ex.: Esta acção contribui para..." />
-					</div>
-				</h:panelGroup>
-				<div class="si-actions">
-					<p:commandButton value="Adicionar" icon="pi pi-plus"
-						action="#{actionTargetBean.save}" process="@form"
-						update="msgs table"
-						style="background:#198754; border-color:#198754; color:#fff;" />
-				</div>
-			</div>
-
-			<!-- GRELHA — METAS ADICIONADAS -->
-			<div class="si-card">
-				<h3 class="si-section-title">
-					<i class="pi pi-list" /> Metas adicionadas a esta acção
-				</h3>
-				<p class="si-section-sub">Metas já ligadas a
-					#{actionTargetBean.selectedAction.code}. As novas ainda não estão
-					gravadas.</p>
-				<p:dataTable id="table" var="item" value="#{actionTargetBean.items}"
-					emptyMessage="Ainda sem metas adicionadas a esta acção."
-					reflow="true">
-					<p:column headerText="Meta">
-						<h:outputText
-							value="#{item.target.code} - #{item.target.description}" />
-					</p:column>
-					<p:column headerText="Contribuição Esperada">
-						<h:outputText value="#{item.expected_contribution}" />
-					</p:column>
-					<p:column headerText="Meta Financeira" width="160">
-						<h:outputText value="#{item.financialTarget}">
-							<f:convertNumber type="currency" currencySymbol="MT "
-								groupingUsed="true" maxFractionDigits="2" minFractionDigits="2" />
-						</h:outputText>
-					</p:column>
-					<p:column headerText="Acções" width="110" exportable="false">
-						<p:commandButton icon="pi pi-pencil" title="Editar"
-							process="@this" update=":form"
-							actionListener="#{actionTargetBean.prepareEdit(item)}"
-							styleClass="ui-button-flat" />
-						<p:commandButton icon="pi pi-trash" title="Eliminar"
-							process="@this" update=":form:table :form:msgs"
-							action="#{actionTargetBean.delete(item)}"
-							styleClass="ui-button-danger ui-button-flat">
-							<p:confirm header="Confirmação"
-								message="Remover esta meta desta acção?"
-								icon="pi pi-exclamation-triangle" />
-						</p:commandButton>
-					</p:column>
-				</p:dataTable>
-				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
-					responsive="true" width="350">
-					<p:commandButton value="Sim" type="button"
-						styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
-					<p:commandButton value="Não" type="button"
-						styleClass="ui-confirmdialog-no ui-button-secondary"
-						icon="pi pi-times" />
-				</p:confirmDialog>
-
-				<!-- PRÓXIMO ECRÃ -->
-				<div class="si-footer-nav">
-					<p:button value="Voltar para Acções" icon="pi pi-arrow-left"
-						styleClass="ui-button-secondary ui-button-outlined"
-						outcome="/pages/monitoring/action" />
-					<p:commandButton value="Próximo Ecrã" icon="pi pi-arrow-right"
-						iconPos="right" action="#{actionTargetBean.goToConfirm}"
-						ajax="false"
-						style="background:#0f5c40; border-color:#0f5c40; color:#fff;" />
-				</div>
-			</div>
-		</h:form>
 	</ui:define>
 </ui:composition>
