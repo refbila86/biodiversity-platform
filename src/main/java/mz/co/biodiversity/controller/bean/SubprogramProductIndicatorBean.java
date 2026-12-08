@@ -20,8 +20,7 @@ import mz.co.biodiversity.service.ISubprogramService;
 
 @Component
 @Scope("session")
-public class SubprogramProductIndicatorBean implements Serializable
-{
+public class SubprogramProductIndicatorBean implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
@@ -43,8 +42,7 @@ public class SubprogramProductIndicatorBean implements Serializable
 	private ProductIndicatorEntity selectedAssociated;
 
 	// Chamado pela página com ?subprogramId=
-	public void init()
-	{
+	public void init() {
 		selectedAvailable = null;
 		selectedAssociated = null;
 
@@ -56,8 +54,7 @@ public class SubprogramProductIndicatorBean implements Serializable
 		reloadLists();
 	}
 
-	private void reloadLists()
-	{
+	private void reloadLists() {
 		availableIndicators = new ArrayList<>();
 		associatedIndicators = new ArrayList<>();
 		if (subprogram == null)
@@ -66,10 +63,8 @@ public class SubprogramProductIndicatorBean implements Serializable
 		// Associados = os que já têm registo na tabela de ligação
 		List<SubprogramProductIndicatorEntity> links = service.findBySubprogram(subprogram.getId());
 		List<Long> associatedIds = new ArrayList<>();
-		for (SubprogramProductIndicatorEntity link : links)
-		{
-			if (link.getProductIndicator() != null)
-			{
+		for (SubprogramProductIndicatorEntity link : links) {
+			if (link.getProductIndicator() != null) {
 				associatedIndicators.add(link.getProductIndicator());
 				associatedIds.add(link.getProductIndicator().getId());
 			}
@@ -77,23 +72,20 @@ public class SubprogramProductIndicatorBean implements Serializable
 
 		// Disponíveis = todos os activos MENOS os já associados
 		List<ProductIndicatorEntity> all = productIndicatorService.findByActive(true);
-		for (ProductIndicatorEntity ind : all)
-		{
+		for (ProductIndicatorEntity ind : all) {
 			if (!associatedIds.contains(ind.getId()))
 				availableIndicators.add(ind);
 		}
 	}
 
-	public String formatDate(java.time.LocalDate date)
-	{
+	public String formatDate(java.time.LocalDate date) {
 		if (date == null)
 			return "—";
 		return date.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 	}
 
 	// Só passa da esquerda para a direita — NÃO grava
-	public void associate()
-	{
+	public void associate() {
 		if (selectedAvailable == null)
 			return;
 		associatedIndicators.add(selectedAvailable);
@@ -102,8 +94,7 @@ public class SubprogramProductIndicatorBean implements Serializable
 	}
 
 	// Só passa da direita para a esquerda — NÃO grava
-	public void removeAssociation()
-	{
+	public void removeAssociation() {
 		if (selectedAssociated == null)
 			return;
 		availableIndicators.add(selectedAssociated);
@@ -112,29 +103,26 @@ public class SubprogramProductIndicatorBean implements Serializable
 	}
 
 	// SÓ AQUI é que grava — chamado na tela de confirmação
-	public String confirmAndSave()
-	{
+	public String confirmAndSave() {
 		if (subprogram == null)
 			return null;
-		try
-		{
+		try {
 			// O que já estava gravado na base
 			List<SubprogramProductIndicatorEntity> existing = service.findBySubprogram(subprogram.getId());
 
 			// 1. Apaga os que foram removidos na grelha
-			for (SubprogramProductIndicatorEntity link : existing)
-			{
-				boolean stillAssociated = associatedIndicators.stream().anyMatch(ind -> ind.getId().equals(link.getProductIndicator().getId()));
+			for (SubprogramProductIndicatorEntity link : existing) {
+				boolean stillAssociated = associatedIndicators.stream()
+						.anyMatch(ind -> ind.getId().equals(link.getProductIndicator().getId()));
 				if (!stillAssociated)
 					service.deleteById(link.getId());
 			}
 
 			// 2. Grava os novos que ainda não estavam na base
-			for (ProductIndicatorEntity ind : associatedIndicators)
-			{
-				boolean alreadyExists = existing.stream().anyMatch(link -> link.getProductIndicator().getId().equals(ind.getId()));
-				if (!alreadyExists)
-				{
+			for (ProductIndicatorEntity ind : associatedIndicators) {
+				boolean alreadyExists = existing.stream()
+						.anyMatch(link -> link.getProductIndicator().getId().equals(ind.getId()));
+				if (!alreadyExists) {
 					SubprogramProductIndicatorEntity link = new SubprogramProductIndicatorEntity();
 					link.setSubprogram(subprogram);
 					link.setProductIndicator(ind);
@@ -144,87 +132,77 @@ public class SubprogramProductIndicatorBean implements Serializable
 				}
 			}
 
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Indicadores gravados com sucesso."));
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Indicadores gravados com sucesso."));
 			return "/pages/planning/subprograms?faces-redirect=true";
-		} catch (Exception e)
-		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Erro ao gravar: " + e.getMessage()));
+		} catch (Exception e) {
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Erro ao gravar: " + e.getMessage()));
 			return null;
 		}
 	}
 
 	// ===== Para a tela de confirmação — igual ao ProgramResultIndicator =====
 
-	public static class DisplayItem implements Serializable
-	{
+	public static class DisplayItem implements Serializable {
 		private static final long serialVersionUID = 1L;
 		private ProductIndicatorEntity productIndicator;
 		private Integer year;
 		private String status = "ACTIVE";
 		private boolean pending;
 
-		public ProductIndicatorEntity getProductIndicator()
-		{
+		public ProductIndicatorEntity getProductIndicator() {
 			return productIndicator;
 		}
 
-		public void setProductIndicator(ProductIndicatorEntity productIndicator)
-		{
+		public void setProductIndicator(ProductIndicatorEntity productIndicator) {
 			this.productIndicator = productIndicator;
 		}
 
-		public Integer getYear()
-		{
+		public Integer getYear() {
 			return year;
 		}
 
-		public void setYear(Integer year)
-		{
+		public void setYear(Integer year) {
 			this.year = year;
 		}
 
-		public String getStatus()
-		{
+		public String getStatus() {
 			return status;
 		}
 
-		public void setStatus(String status)
-		{
+		public void setStatus(String status) {
 			this.status = status;
 		}
 
-		public boolean isPending()
-		{
+		public boolean isPending() {
 			return pending;
 		}
 
-		public void setPending(boolean pending)
-		{
+		public void setPending(boolean pending) {
 			this.pending = pending;
 		}
 	}
 
 	private List<DisplayItem> displayItems = new ArrayList<>();
 
-	public List<DisplayItem> getDisplayItems()
-	{
+	public List<DisplayItem> getDisplayItems() {
 		// Sincroniza sempre com a lista associada
-		if (displayItems == null || displayItems.size() != getAssociatedCount())
-		{
+		if (displayItems == null || displayItems.size() != getAssociatedCount()) {
 			rebuildDisplayItems();
 		}
 		return displayItems;
 	}
 
-	private void rebuildDisplayItems()
-	{
+	private void rebuildDisplayItems() {
 		displayItems = new ArrayList<>();
 		if (associatedIndicators == null)
 			return;
 		// O que já está gravado, para saber o que é (novo)
-		List<SubprogramProductIndicatorEntity> existing = subprogram != null ? service.findBySubprogram(subprogram.getId()) : new ArrayList<>();
-		for (ProductIndicatorEntity ind : associatedIndicators)
-		{
+		List<SubprogramProductIndicatorEntity> existing = subprogram != null
+				? service.findBySubprogram(subprogram.getId())
+				: new ArrayList<>();
+		for (ProductIndicatorEntity ind : associatedIndicators) {
 			DisplayItem item = new DisplayItem();
 			item.setProductIndicator(ind);
 			item.setYear(ind.getYear());
@@ -235,25 +213,21 @@ public class SubprogramProductIndicatorBean implements Serializable
 		}
 	}
 
-	public int getActiveCount()
-	{
+	public int getActiveCount() {
 		return (int) getDisplayItems().stream().filter(i -> "ACTIVE".equals(i.getStatus())).count();
 	}
 
-	public int getInactiveCount()
-	{
+	public int getInactiveCount() {
 		return (int) getDisplayItems().stream().filter(i -> !"ACTIVE".equals(i.getStatus())).count();
 	}
 
-	public void toggleStatus(DisplayItem row)
-	{
+	public void toggleStatus(DisplayItem row) {
 		if (row == null)
 			return;
 		row.setStatus("ACTIVE".equals(row.getStatus()) ? "INACTIVE" : "ACTIVE");
 	}
 
-	public void delete(DisplayItem row)
-	{
+	public void delete(DisplayItem row) {
 		if (row == null)
 			return;
 		displayItems.remove(row);
@@ -261,8 +235,7 @@ public class SubprogramProductIndicatorBean implements Serializable
 		availableIndicators.add(row.getProductIndicator());
 	}
 
-	public String goBackToIndicators()
-	{
+	public String goBackToIndicators() {
 		// Volta sem gravar e sem perder a lista
 		if (subprogramId == null && subprogram != null)
 			subprogramId = subprogram.getId();
@@ -270,101 +243,82 @@ public class SubprogramProductIndicatorBean implements Serializable
 	}
 
 	// Este é o Confirmar final — grava tudo
-	public String confirm()
-	{
+	public String confirm() {
 		return confirmAndSave();
 	}
 
-	public String goToConfirm()
-	{
-		if (associatedIndicators == null || associatedIndicators.isEmpty())
-		{
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Associa pelo menos um indicador antes de continuar."));
+	public String goToConfirm() {
+		if (associatedIndicators == null || associatedIndicators.isEmpty()) {
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção",
+					"Associa pelo menos um indicador antes de continuar."));
 			return null;
 		}
 		return "/pages/planning/subprogram-product-indicator-confirm?faces-redirect=true";
 	}
 
-	public String closeForm()
-	{
+	public String closeForm() {
 		return "/pages/planning/subprograms?faces-redirect=true";
 	}
 
 	// Contadores — igual ao ProgramResultIndicator
-	public int getAvailableCount()
-	{
+	public int getAvailableCount() {
 		return availableIndicators == null ? 0 : availableIndicators.size();
 	}
 
-	public int getAssociatedCount()
-	{
+	public int getAssociatedCount() {
 		return associatedIndicators == null ? 0 : associatedIndicators.size();
 	}
 
-	public int getTotalCount()
-	{
+	public int getTotalCount() {
 		return getAvailableCount() + getAssociatedCount();
 	}
 
 	// Getters / Setters
-	public SubprogramEntity getSubprogram()
-	{
+	public SubprogramEntity getSubprogram() {
 		return subprogram;
 	}
 
-	public void setSubprogram(SubprogramEntity subprogram)
-	{
+	public void setSubprogram(SubprogramEntity subprogram) {
 		this.subprogram = subprogram;
 	}
 
-	public Long getSubprogramId()
-	{
+	public Long getSubprogramId() {
 		return subprogramId;
 	}
 
-	public void setSubprogramId(Long subprogramId)
-	{
+	public void setSubprogramId(Long subprogramId) {
 		this.subprogramId = subprogramId;
 	}
 
-	public List<ProductIndicatorEntity> getAvailableIndicators()
-	{
+	public List<ProductIndicatorEntity> getAvailableIndicators() {
 		return availableIndicators;
 	}
 
-	public void setAvailableIndicators(List<ProductIndicatorEntity> availableIndicators)
-	{
+	public void setAvailableIndicators(List<ProductIndicatorEntity> availableIndicators) {
 		this.availableIndicators = availableIndicators;
 	}
 
-	public List<ProductIndicatorEntity> getAssociatedIndicators()
-	{
+	public List<ProductIndicatorEntity> getAssociatedIndicators() {
 		return associatedIndicators;
 	}
 
-	public void setAssociatedIndicators(List<ProductIndicatorEntity> associatedIndicators)
-	{
+	public void setAssociatedIndicators(List<ProductIndicatorEntity> associatedIndicators) {
 		this.associatedIndicators = associatedIndicators;
 	}
 
-	public ProductIndicatorEntity getSelectedAvailable()
-	{
+	public ProductIndicatorEntity getSelectedAvailable() {
 		return selectedAvailable;
 	}
 
-	public void setSelectedAvailable(ProductIndicatorEntity selectedAvailable)
-	{
+	public void setSelectedAvailable(ProductIndicatorEntity selectedAvailable) {
 		this.selectedAvailable = selectedAvailable;
 	}
 
-	public ProductIndicatorEntity getSelectedAssociated()
-	{
+	public ProductIndicatorEntity getSelectedAssociated() {
 		return selectedAssociated;
 	}
 
-	public void setSelectedAssociated(ProductIndicatorEntity selectedAssociated)
-	{
+	public void setSelectedAssociated(ProductIndicatorEntity selectedAssociated) {
 		this.selectedAssociated = selectedAssociated;
 	}
 }

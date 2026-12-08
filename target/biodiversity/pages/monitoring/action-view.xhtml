@@ -14,14 +14,13 @@
 
 	<ui:define name="head">
 		<style>
-/* ===== LAYOUT GERAL ===== */
+/* ===== PONTA A PONTA ===== */
 .view-page {
-	max-width: 1080px;
-	margin: 0 auto;
-	font-family: inherit;
+	width: 100%;
+	margin: 0;
 }
 
-/* ===== HERO ===== */
+/* ===== HERO - FICA COMO ESTÁ ===== */
 .view-hero {
 	background: #0b3d2e;
 	background: linear-gradient(120deg, #0b3d2e 0%, #0f5c40 60%, #128a5c 100%);
@@ -73,7 +72,6 @@
 	font-size: 28px;
 	line-height: 1.15;
 	font-weight: 800;
-	max-width: 720px;
 }
 
 .view-hero-desc {
@@ -81,7 +79,6 @@
 	font-size: 14px;
 	line-height: 1.6;
 	color: rgba(255, 255, 255, .88);
-	max-width: 760px;
 }
 
 .view-hero-meta {
@@ -129,7 +126,7 @@
 	white-space: nowrap;
 }
 
-/* ===== KPIs ===== */
+/* ===== KPIs PONTA A PONTA ===== */
 .view-kpis {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
@@ -169,12 +166,12 @@
 	color: #7a8a82;
 }
 
-/* ===== CARDS ===== */
+/* ===== CARDS PONTA A PONTA ===== */
 .view-card {
 	background: #fff;
 	border: 1px solid #eef2f0;
 	border-radius: 18px;
-	padding: 22px 24px;
+	padding: 22px 28px;
 	margin-bottom: 16px;
 	box-shadow: 0 4px 16px rgba(0, 0, 0, .03);
 }
@@ -207,81 +204,63 @@
 }
 
 .view-card-sub {
-	margin: 0 0 18px 50px;
+	margin: 0 0 16px 50px;
 	font-size: 13px;
 	color: #7a8a82;
 }
 
-.view-grid {
+/* ===== CAMPO: LABEL : VALOR - PROFISSIONAL ===== */
+.view-rows {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 18px 22px;
+	gap: 0 48px;
 }
 
-.view-grid .full {
+.view-row {
+	display: flex;
+	gap: 12px;
+	align-items: baseline;
+	padding: 13px 0;
+	border-bottom: 1px solid #eef2f0;
+}
+
+.view-row.full {
 	grid-column: 1/-1;
 }
 
-.view-label {
-	font-size: 11px;
-	font-weight: 700;
-	letter-spacing: .06em;
-	text-transform: uppercase;
-	color: #7a8a82;
-	margin-bottom: 5px;
+.view-row:last-child, .view-row:nth-last-child(2):nth-child(odd) {
+	border-bottom: none;
 }
 
-.view-value {
+.view-row .lbl {
+	min-width: 170px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #374151;
+	white-space: nowrap;
+}
+
+.view-row .val {
 	font-size: 14px;
 	line-height: 1.5;
 	color: #111827;
+	flex: 1;
 }
 
-.view-value.muted {
+.view-row .val.muted {
 	color: #9ca3af;
 	font-style: italic;
 }
 
-.view-value.code {
+.view-row .val.code {
 	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 	font-weight: 700;
 	color: #0f5c40;
 }
 
-.view-desc {
-	font-size: 14px;
-	line-height: 1.7;
-	color: #1f2937;
-	background: #f9fafb;
-	border: 1px solid #eef2f0;
-	border-radius: 12px;
-	padding: 14px 16px;
+.view-row .val.desc {
 	white-space: pre-line;
-}
-
-.view-divider {
-	border: none;
-	border-top: 1px solid #eef2f0;
-	margin: 18px 0;
-}
-
-.view-timeline {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	background: #f0fdf4;
-	border: 1px solid #dcfce7;
-	border-radius: 12px;
-	padding: 12px 14px;
-}
-
-.view-timeline strong {
-	color: #0b3d2e;
-}
-
-.view-timeline span {
-	color: #7a8a82;
-	font-size: 13px;
+	line-height: 1.7;
 }
 
 .view-foot {
@@ -297,8 +276,11 @@
 	.view-hero h1 {
 		font-size: 22px;
 	}
-	.view-grid {
+	.view-rows {
 		grid-template-columns: 1fr;
+	}
+	.view-row .lbl {
+		min-width: 120px;
 	}
 }
 
@@ -319,7 +301,7 @@
 	<ui:define name="content">
 		<div class="view-page">
 
-			<!-- HERO -->
+			<!-- HERO - FICA COMO ESTÁ -->
 			<div class="view-hero">
 				<div class="view-hero-top">
 					<span class="view-hero-code"><i class="pi pi-hashtag" />
@@ -375,18 +357,22 @@
 					<h3>Identificação</h3>
 				</div>
 				<p class="view-card-sub">Dados principais da acção.</p>
-				<div class="view-grid">
-					<div>
-						<div class="view-label">Código</div>
-						<div class="view-value code">#{actionBean.selected.code}</div>
+				<div class="view-rows">
+					<div class="view-row">
+						<span class="lbl">Código:</span> <span class="val code">#{actionBean.selected.code}</span>
 					</div>
-					<div>
-						<div class="view-label">Tipo de Acção</div>
-						<div class="view-value">#{actionBean.selected.type}</div>
+					<div class="view-row">
+						<span class="lbl">Tipo de Acção:</span> <span class="val">#{actionBean.selected.type}</span>
 					</div>
-					<div class="full">
-						<div class="view-label">Descrição</div>
-						<div class="view-desc">#{actionBean.selected.description}</div>
+					<div class="view-row">
+						<span class="lbl">Ano:</span> <span class="val">#{actionBean.selected.year}</span>
+					</div>
+					<div class="view-row">
+						<span class="lbl">Estado:</span> <span class="val">#{actionBean.selected.active
+							? 'Activa' : 'Inactiva'}</span>
+					</div>
+					<div class="view-row full">
+						<span class="lbl">Nome:</span> <span class="val desc">#{actionBean.selected.description}</span>
 					</div>
 				</div>
 			</div>
@@ -399,58 +385,54 @@
 				</div>
 				<p class="view-card-sub">Onde esta acção se encaixa na
 					estratégia.</p>
-				<div class="view-grid">
-					<div>
-						<div class="view-label">Indicador de Produto</div>
-						<div class="view-value">
+				<div class="view-rows">
+					<div class="view-row">
+						<span class="lbl">Indicador de Produto:</span> <span class="val">
 							<h:outputText
 								value="#{actionBean.selected.productIndicator.code} - #{actionBean.selected.productIndicator.name}"
 								rendered="#{not empty actionBean.selected.productIndicator}" />
 							<h:outputText value="Sem indicador" styleClass="muted"
 								rendered="#{empty actionBean.selected.productIndicator}" />
-						</div>
+						</span>
 					</div>
-					<div>
-						<div class="view-label">Subprograma</div>
-						<div class="view-value">
-							<h:outputText value="#{actionBean.subprogramLabel}"
-								rendered="#{not empty actionBean.subprogramLabel}" />
-							<h:outputText value="Sem subprograma" styleClass="muted"
+					<div class="view-row">
+						<span class="lbl">Subprograma:</span> <span class="val"> <h:outputText
+								value="#{actionBean.subprogramLabel}"
+								rendered="#{not empty actionBean.subprogramLabel}" /> <h:outputText
+								value="Sem subprograma" styleClass="muted"
 								rendered="#{empty actionBean.subprogramLabel}" />
-						</div>
+						</span>
 					</div>
-					<div>
-						<div class="view-label">Programa</div>
-						<div class="view-value">
-							<h:outputText value="#{actionBean.programLabel}"
-								rendered="#{not empty actionBean.programLabel}" />
-							<h:outputText value="Sem programa" styleClass="muted"
+					<div class="view-row">
+						<span class="lbl">Programa:</span> <span class="val"> <h:outputText
+								value="#{actionBean.programLabel}"
+								rendered="#{not empty actionBean.programLabel}" /> <h:outputText
+								value="Sem programa" styleClass="muted"
 								rendered="#{empty actionBean.programLabel}" />
-						</div>
+						</span>
 					</div>
-					<div>
-						<div class="view-label">Instituição / UGB</div>
-						<div class="view-value">
+					<div class="view-row">
+						<span class="lbl">Instituição / UGB:</span> <span class="val">
 							<h:outputText
 								value="#{actionBean.selected.ugb.code} - #{actionBean.selected.ugb.name}"
-								rendered="#{not empty actionBean.selected.ugb}" />
-							<h:outputText value="Sem instituição" styleClass="muted"
+								rendered="#{not empty actionBean.selected.ugb}" /> <h:outputText
+								value="Sem instituição" styleClass="muted"
 								rendered="#{empty actionBean.selected.ugb}" />
-						</div>
+						</span>
 					</div>
-				</div>
-				<hr class="view-divider" />
-				<div class="view-timeline">
-					<i class="pi pi-calendar" style="color: #0f7a4d" />
-					<div>
-						<strong> <h:outputText
+					<div class="view-row">
+						<span class="lbl">Data Início:</span> <span class="val"> <h:outputText
 								value="#{actionBean.selected.startDate}">
 								<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
-							</h:outputText> <span> — </span> <h:outputText
+							</h:outputText>
+						</span>
+					</div>
+					<div class="view-row">
+						<span class="lbl">Data Fim:</span> <span class="val"> <h:outputText
 								value="#{actionBean.selected.endDate}">
 								<f:convertDateTime pattern="dd/MM/yyyy" type="localDate" />
 							</h:outputText>
-						</strong> <br /> <span>Período de execução da acção</span>
+						</span>
 					</div>
 				</div>
 			</div>
@@ -462,32 +444,28 @@
 					<h3>Auditoria</h3>
 				</div>
 				<p class="view-card-sub">Quem criou e quem actualizou.</p>
-				<div class="view-grid">
-					<div>
-						<div class="view-label">Criado por</div>
-						<div class="view-value">#{actionBean.selected.created_by_id}</div>
+				<div class="view-rows">
+					<div class="view-row">
+						<span class="lbl">Criado por:</span> <span class="val">#{actionBean.selected.created_by_id}</span>
 					</div>
-					<div>
-						<div class="view-label">Criado em</div>
-						<div class="view-value">
-							<h:outputText value="#{actionBean.selected.created_at}">
+					<div class="view-row">
+						<span class="lbl">Criado em:</span> <span class="val"> <h:outputText
+								value="#{actionBean.selected.created_at}">
 								<f:convertDateTime pattern="dd/MM/yyyy HH:mm"
 									type="offsetDateTime" />
 							</h:outputText>
-						</div>
+						</span>
 					</div>
-					<div>
-						<div class="view-label">Actualizado por</div>
-						<div class="view-value">#{actionBean.selected.updated_by_id}</div>
+					<div class="view-row">
+						<span class="lbl">Actualizado por:</span> <span class="val">#{actionBean.selected.updated_by_id}</span>
 					</div>
-					<div>
-						<div class="view-label">Actualizado em</div>
-						<div class="view-value">
+					<div class="view-row">
+						<span class="lbl">Actualizado em:</span> <span class="val">
 							<h:outputText value="#{actionBean.selected.updated_at}">
 								<f:convertDateTime pattern="dd/MM/yyyy HH:mm"
 									type="offsetDateTime" />
 							</h:outputText>
-						</div>
+						</span>
 					</div>
 				</div>
 			</div>
