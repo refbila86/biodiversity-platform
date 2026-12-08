@@ -19,6 +19,7 @@ import jakarta.persistence.Table;
 @Table(name = "action_planned")
 @NamedQueries(
 { @NamedQuery(name = "ActionPlanned.findAll", query = "SELECT a FROM ActionPlannedEntity a ORDER BY a.id DESC"),
+		@NamedQuery(name = "ActionPlannedEntity.findByActionId", query = "SELECT p FROM ActionPlannedEntity p WHERE p.action.id = :actionId ORDER BY p.id"),
 		@NamedQuery(name = "ActionPlanned.findByAction", query = "SELECT a FROM ActionPlannedEntity a WHERE a.action.id = :actionId") })
 public class ActionPlannedEntity extends AbstractAuditableEntity
 {
@@ -38,13 +39,13 @@ public class ActionPlannedEntity extends AbstractAuditableEntity
 
 	@Column(name = "planned_value", precision = 19, scale = 2)
 	private BigDecimal plannedValue;
-	
+
 	@Column(name = "ACTIVE", nullable = false)
 	private Boolean active = true;
-	
+
 	@Column(name = "STATUS", nullable = true)
 	private String status;
-	
+
 	@Column(name = "year", nullable = false)
 	private Integer year;
 

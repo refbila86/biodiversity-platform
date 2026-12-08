@@ -8,6 +8,7 @@ public enum ActionEstadoEnum
 	PLANIFICADA("PLANIFICADA", "Planificada"),
 	ORÇAMENTADA("ORÇAMENTADA", "Orçamentada"), 
 	ATRASADA("ATRASADA", "Atrasada"),
+	EXECUTADA("EXECUTADA", "Executada"),
 	CONCLUIDO("CONCLUIDO", "Concluído");
 
 	private final String code;

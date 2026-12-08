@@ -2,50 +2,310 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
 	xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets"
 	xmlns:p="http://primefaces.org/ui">
-
 <ui:composition template="/WEB-INF/views/templates/main-template.xhtml">
-
 	<ui:define name="title">Dashboard</ui:define>
-
 	<ui:define name="head">
 		<link rel="stylesheet" href="#{request.contextPath}/css/dashboard.css" />
 		<link rel="stylesheet"
 			href="#{request.contextPath}/css/dashboard-theme.css" />
 		<script
 			src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+		<script
+			src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+		<style>
+.chart-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	justify-content: space-between;
+	margin: 10px 0 14px
+}
+
+.chart-view-group, .chart-extra {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	align-items: center
+}
+
+.chart-view-btn {
+	border: 1px solid #d1d5db;
+	background: #fff;
+	color: #374151;
+	border-radius: 999px;
+	padding: 6px 12px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px
+}
+
+.chart-view-btn:hover {
+	border-color: #15803d;
+	color: #15803d
+}
+
+.chart-view-btn.is-active {
+	background: #15803d;
+	border-color: #15803d;
+	color: #fff
+}
+
+.chart-view-btn i {
+	font-size: 12px
+}
+
+.chart-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: #4b5563;
+	cursor: pointer
+}
+
+.chart-toggle input {
+	accent-color: #15803d
+}
+
+.chart-wrap {
+	position: relative;
+	height: 280px
+}
+
+.chart-empty {
+	position: absolute;
+	inset: 0;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	color: #6b7280;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px dashed #d1d5db;
+	border-radius: 10px;
+	text-align: center;
+	padding: 16px
+}
+
+.chart-empty.is-visible {
+	display: flex
+}
+
+.read-hint {
+	font-size: 12px;
+	color: #6b7280
+}
+
+.dash dd, .kpi-value, .dash-table td {
+	font-variant-numeric: tabular-nums
+}
+
+.dash button:focus-visible, .dash a:focus-visible {
+	outline: 3px solid #b45309;
+	outline-offset: 2px
+}
+
+/* ===== Linha controladora — VERDE BEM ESCURO, bem visível em cima do verde ===== */
+.pace {
+	position: relative;
+	height: 14px;
+	margin-top: 26px;
+	border-radius: 7px;
+	background: rgba(255, 255, 255, .45);
+	border: 1px solid rgba(255, 255, 255, .85);
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25)
+}
+
+.pace-fill {
+	height: 100%;
+	border-radius: 6px 0 0 6px;
+	background: #15803d
+}
+
+.pace-today {
+	position: absolute;
+	top: -12px;
+	bottom: -12px;
+	width: 6px;
+	margin-left: -3px;
+	background: #052e16;
+	border: 2px solid #ffffff;
+	border-radius: 3px;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+	z-index: 2
+}
+
+.pace-today-label {
+	position: absolute;
+	top: -26px;
+	left: 50%;
+	transform: translateX(-50%);
+	background: #052e16;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: .5px;
+	padding: 3px 9px;
+	border: 2px solid #ffffff;
+	border-radius: 999px;
+	white-space: nowrap;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .35)
+}
+
+.pace-scale {
+	display: flex;
+	justify-content: space-between;
+	font-size: 12px;
+	font-weight: 600;
+	color: #ffffff;
+	margin-top: 8px;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, .35)
+}
+
+.pace-text {
+	margin: 10px 0 0;
+	font-size: 13px;
+	font-weight: 600;
+	color: #ffffff;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, .35)
+}
+
+/* ===== LEGENDA CLARA — caixinhas brancas com letra preta ===== */
+.pace-legend {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-top: 10px
+}
+
+.pace-legend span {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	background: #ffffff;
+	color: #111827;
+	font-size: 12px;
+	font-weight: 700;
+	padding: 6px 11px;
+	border-radius: 999px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, .25)
+}
+
+.pace-dot {
+	width: 14px;
+	height: 14px;
+	border-radius: 4px;
+	display: inline-block;
+	flex-shrink: 0;
+	border: 1px solid rgba(0, 0, 0, .15)
+}
+
+.pace-dot.green {
+	background: #15803d
+}
+
+.pace-dot.darkgreen {
+	background: #052e16;
+	border: 1px solid #052e16
+}
+
+.pace-dot.white {
+	background: #ffffff;
+	border: 1px solid #9ca3af
+}
+
+/* ===== Indicadores utilizados — um bloco por tipo ===== */
+.indicator-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 12px 0 4px
+}
+
+.indicator-block {
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	padding: 12px 14px;
+	background: #fff;
+	display: flex;
+	gap: 12px;
+	align-items: flex-start
+}
+
+.indicator-icon {
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	flex-shrink: 0;
+	font-size: 18px
+}
+
+.indicator-block-body {
+	flex: 1;
+	min-width: 0
+}
+
+.indicator-block-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap
+}
+
+.indicator-name {
+	font-size: 15px
+}
+
+.indicator-count {
+	margin-left: auto;
+	font-size: 20px;
+	font-weight: 800
+}
+
+.indicator-desc {
+	font-size: 12px;
+	color: #6b7280;
+	margin-top: 4px
+}
+</style>
 	</ui:define>
 
 	<ui:define name="content">
-
 		<script type="text/javascript">
 //<![CDATA[
 (function () {
 	'use strict';
-	var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var charts = {}, configs = {};
+	var values = {}, legend = { budget: true, status: true };
+	function $id(id) { return document.getElementById(id); }
 	function countUp() {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
 		document.querySelectorAll('.kpi-value[data-count]').forEach(function (el) {
-			var target = parseInt(el.getAttribute('data-count'), 10);
-			if (isNaN(target) || reduceMotion || target === 0) { return; }
-			var start = null, duration = 900;
+			var target = parseInt(el.getAttribute('data-count'), 10), start = null;
+			if (!target) { return; }
 			function step(ts) {
-				if (start === null) { start = ts; }
-				var t = Math.min((ts - start) / duration, 1);
-				var eased = 1 - Math.pow(1 - t, 3);
-				el.textContent = Math.round(target * eased);
+				start = start === null ? ts : start;
+				var t = Math.min((ts - start) / 900, 1);
+				el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
 				if (t < 1) { requestAnimationFrame(step); }
 			}
-			el.textContent = '0';
 			requestAnimationFrame(step);
 		});
 	}
 	function classifyStatus() {
+		var rules = [['is-done', /complet|conclu|execut/], ['is-ongoing', /andamento|curso/], ['is-planned', /plan|pendente/], ['is-late', /atras|cancel/]];
 		document.querySelectorAll('.status-pill').forEach(function (el) {
-			var s = (el.textContent || '').toLowerCase();
-			el.classList.remove('is-done', 'is-ongoing', 'is-planned', 'is-late');
-			if (/complet|conclu|done|finish|execut/.test(s)) { el.classList.add('is-done'); }
-			else if (/ongo|andamento|progress|curso/.test(s)) { el.classList.add('is-ongoing'); }
-			else if (/plan|pendin|pendente/.test(s)) { el.classList.add('is-planned'); }
-			else if (/late|delay|atras|cancel/.test(s)) { el.classList.add('is-late'); }
+			var s = el.textContent.toLowerCase();
+			var rule = rules.find(function (r) { return r[1].test(s); });
+			if (rule) { el.classList.add(rule[0]); }
 		});
 	}
 	function applyFilter(text) {
@@ -57,53 +317,86 @@
 			c.classList.toggle('is-active', c.getAttribute('data-filter') === text);
 		});
 	}
-	window.dashFilterStatus = applyFilter;
 	document.addEventListener('click', function (e) {
-		var chip = e.target.closest ? e.target.closest('.status-chips .chip') : null;
-		if (chip) { applyFilter(chip.getAttribute('data-filter') || ''); }
+		var chip = e.target.closest('.status-chips .chip');
+		if (chip) { applyFilter(chip.getAttribute('data-filter')); }
 	});
-	function renderCharts() {
-		try {
-			var budgetEl = document.getElementById('budgetChart');
-			var statusEl = document.getElementById('statusChart');
-			var sectorEl = document.getElementById('sectorChart');
-			var budgetCfg = JSON.parse(document.getElementById('budgetChartJson').textContent || '{}');
-			var statusCfg = JSON.parse(document.getElementById('statusChartJson').textContent || '{}');
-			var sectorCfg = JSON.parse(document.getElementById('sectorChartJson').textContent || '{}');
-			if (budgetEl && budgetCfg.data) { new Chart(budgetEl, budgetCfg); }
-			if (statusEl && statusCfg.data) { new Chart(statusEl, statusCfg); }
-			if (sectorEl && sectorCfg.data) { new Chart(sectorEl, sectorCfg); }
-		} catch (err) { console.warn('Dashboard charts', err); }
+	function currentView(key) {
+		var active = document.querySelector('[data-chart="' + key + '"] .chart-type-group .is-active');
+		return active ? active.getAttribute('data-view') : 'default';
 	}
+	function build(key, view) {
+		var c = JSON.parse(JSON.stringify(configs[key]));
+		var o = c.options = c.options || {};
+		o.plugins = o.plugins || {};
+		o.plugins.legend = o.plugins.legend || {};
+		o.plugins.legend.display = legend[key];
+		var labelled = values[key] && window.ChartDataLabels;
+		o.plugins.datalabels = labelled
+			? { display: true, color: '#111827', formatter: function (v) { return Number(v).toLocaleString('pt-MZ'); } }
+			: { display: false };
+		c.plugins = labelled ? [ChartDataLabels] : [];
+		if (view === 'line') {
+			c.type = 'line';
+			c.data.datasets.forEach(function (d) { d.tension = 0.35; d.borderWidth = 3; d.pointRadius = 5; d.borderColor = d.backgroundColor; });
+		}
+		if (key === 'budget') {
+			o.scales.x = { stacked: view === 'stacked' };
+			o.scales.y = { stacked: view === 'stacked', beginAtZero: true };
+		} else {
+			c.type = view === 'pie' ? 'pie' : view === 'bar' ? 'bar' : view === 'polar' ? 'polarArea' : 'doughnut';
+			if (c.type !== 'doughnut') { delete o.cutout; }
+			if (view === 'bar') {
+				o.indexAxis = 'y';
+				o.plugins.legend.display = false;
+				o.scales = { x: { beginAtZero: true, ticks: { precision: 0 } } };
+			}
+			o.onClick = function (e, els, chart) {
+				if (els.length) { applyFilter(chart.data.labels[els[0].index]); }
+			};
+		}
+		return c;
+	}
+	function render(key) {
+		var canvas = $id(key + 'Chart'), empty = $id(key + 'Empty');
+		if (!canvas || !configs[key] || !configs[key].data) { return; }
+		if (charts[key]) { charts[key].destroy(); charts[key] = null; }
+		var has = configs[key].data.datasets.some(function (d) { return d.data.some(function (v) { return v > 0; }); });
+		empty.classList.toggle('is-visible', !has);
+		if (has) { charts[key] = new Chart(canvas, build(key, currentView(key))); }
+	}
+	function renderAll() {
+		['budget', 'status'].forEach(function (key) {
+			try {
+				configs[key] = JSON.parse($id(key + 'ChartJson').textContent || '{}');
+				render(key);
+			} catch (err) { console.warn('Dashboard', key, err); }
+		});
+	}
+	window.dashSetChartView = function (key, btn) {
+		btn.parentNode.querySelectorAll('.chart-view-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+		render(key);
+	};
+	window.dashToggleValues = function (key, on) { values[key] = on; render(key); };
+	window.dashToggleLegend = function (key, on) { legend[key] = on; render(key); };
 	document.addEventListener('DOMContentLoaded', function () {
 		countUp();
 		classifyStatus();
-		renderCharts();
-		var table = document.querySelector('.dash-table');
-		if (table && window.MutationObserver) {
-			new MutationObserver(classifyStatus).observe(table, { childList: true, subtree: true });
-		}
+		renderAll();
+		var table = document.querySelector('.dash-table.activities');
+		if (table) { new MutationObserver(classifyStatus).observe(table, { childList: true, subtree: true }); }
 	});
+	if (window.PrimeFaces) { $(document).on('pfAjaxComplete', function (e, xhr, settings) {
+		if (String(settings.source && (settings.source.id || settings.source)).indexOf('yearForm') === 0) { renderAll(); }
+		classifyStatus();
+	}); }
 })();
 //]]>
-		</script>
-
-		<!-- JSON dos gráficos vindos do DashboardBean real -->
-		<h:outputText id="budgetChartJson"
-			value="#{dashboardBean.budgetChartModel}" escape="false"
-			style="display:none" />
-		<h:outputText id="statusChartJson"
-			value="#{dashboardBean.statusChartModel}" escape="false"
-			style="display:none" />
-		<h:outputText id="sectorChartJson"
-			value="#{dashboardBean.sectorChartModel}" escape="false"
-			style="display:none" />
+</script>
 
 		<div class="dash">
-
 			<p:messages id="dashMessages" closable="true" />
 
-			<!-- ===== Hero: execução orçamental ===== -->
 			<h:panelGroup id="heroPanel" layout="block">
 				<section class="dash-hero">
 					<div class="hero-ring" style="--pct:#{dashboardBean.executionRate}"
@@ -120,7 +413,7 @@
 								<dt>Orçamento planificado</dt>
 								<dd>
 									<h:outputText value="#{dashboardBean.budgetTotal}">
-										<f:convertNumber groupingUsed="true" maxFractionDigits="0" />
+										<f:convertNumber maxFractionDigits="0" />
 									</h:outputText>
 									<small>MZN</small>
 								</dd>
@@ -129,12 +422,43 @@
 								<dt>Executado</dt>
 								<dd>
 									<h:outputText value="#{dashboardBean.executedTotal}">
-										<f:convertNumber groupingUsed="true" maxFractionDigits="0" />
+										<f:convertNumber maxFractionDigits="0" />
+									</h:outputText>
+									<small>MZN</small>
+								</dd>
+							</div>
+							<div>
+								<dt>#{dashboardBean.executedTotal >
+									dashboardBean.budgetTotal ? 'Acima do plano' : 'Por executar'}</dt>
+								<dd>
+									<h:outputText
+										value="#{dashboardBean.executedTotal > dashboardBean.budgetTotal ? dashboardBean.executedTotal - dashboardBean.budgetTotal : dashboardBean.budgetTotal - dashboardBean.executedTotal}">
+										<f:convertNumber maxFractionDigits="0" />
 									</h:outputText>
 									<small>MZN</small>
 								</dd>
 							</div>
 						</dl>
+						<!-- LINHA CONTROLADORA: verde = executado, VERDE ESCURO = onde estamos hoje -->
+						<div class="pace" role="img"
+							aria-label="Execução #{dashboardBean.executionRate} por cento, decorreu #{dashboardBean.yearElapsed} por cento do ano">
+							<div class="pace-fill"
+								style="width:min(#{dashboardBean.executionRate}%, 100%)"></div>
+							<div class="pace-today"
+								style="left:#{dashboardBean.yearElapsed}%">
+								<span class="pace-today-label">HOJE</span>
+							</div>
+						</div>
+						<div class="pace-scale">
+							<span>0% — Início do ano</span><span>100% — Fim do ano</span>
+						</div>
+						<div class="pace-legend">
+							<span><span class="pace-dot green"></span> Verde = quanto
+								já executaste</span> <span><span class="pace-dot darkgreen"></span>
+								Verde escuro = onde estamos hoje</span> <span><span
+								class="pace-dot white"></span> Branco = quanto falta executar</span>
+						</div>
+						<p class="pace-text">#{dashboardBean.paceText}</p>
 					</div>
 					<h:form id="yearForm" styleClass="hero-year">
 						<span class="hero-year-label" id="yearLabel">Ano de
@@ -150,7 +474,6 @@
 				</section>
 			</h:panelGroup>
 
-			<!-- ===== KPIs — DADOS REAIS ===== -->
 			<div class="statistics-grid">
 				<h:link outcome="/pages/administration/institutions"
 					styleClass="stat-card">
@@ -162,35 +485,14 @@
 						data-count="#{dashboardBean.totalInstitutions}">#{dashboardBean.totalInstitutions}</h2>
 					<small>#{dashboardBean.activeInstitutions} activas</small>
 				</h:link>
-
-				<h:link outcome="/pages/administration/sectors"
-					styleClass="stat-card">
-					<div class="stat-icon green">
-						<i class="pi pi-th-large"></i>
-					</div>
-					<span>Sectores</span>
-					<h2 class="kpi-value" data-count="#{dashboardBean.totalSectors}">#{dashboardBean.totalSectors}</h2>
-					<small>#{dashboardBean.activeSectors} activos</small>
-				</h:link>
-
-				<!-- 				<h:link outcome="/pages/planning/programs" styleClass="stat-card"> -->
-				<!-- 					<div class="stat-icon orange"> -->
-				<!-- 						<i class="pi pi-folder-open"></i> -->
-				<!-- 					</div> -->
-				<!-- 					<span>Projectos</span> -->
-				<!-- 					<h2 class="kpi-value" data-count="#{dashboardBean.totalProjects}">#{dashboardBean.totalProjects}</h2> -->
-				<!-- 					<small>Projectos registados</small> -->
-				<!-- 				</h:link> -->
-
 				<h:link outcome="/pages/monitoring/action" styleClass="stat-card">
 					<div class="stat-icon purple">
 						<i class="pi pi-list-check"></i>
 					</div>
 					<span>Acções</span>
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalActions}">#{dashboardBean.totalActions}</h2>
-					<small>Implementadas e em curso</small>
+					<small>Total registadas</small>
 				</h:link>
-
 				<h:link outcome="/pages/strategy/targets" styleClass="stat-card">
 					<div class="stat-icon green">
 						<i class="pi pi-flag"></i>
@@ -199,7 +501,6 @@
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalTargets}">#{dashboardBean.totalTargets}</h2>
 					<small>Metas registadas</small>
 				</h:link>
-
 				<h:link outcome="/pages/monitoring/action" styleClass="stat-card">
 					<div class="stat-icon blue">
 						<i class="pi pi-link"></i>
@@ -209,7 +510,6 @@
 						data-count="#{dashboardBean.totalActionTargets}">#{dashboardBean.totalActionTargets}</h2>
 					<small>Metas associadas às acções</small>
 				</h:link>
-
 				<h:link outcome="/pages/strategy/strategic-instruments"
 					styleClass="stat-card">
 					<div class="stat-icon orange">
@@ -220,48 +520,107 @@
 						data-count="#{dashboardBean.totalInstruments}">#{dashboardBean.totalInstruments}</h2>
 					<small>Instrumentos estratégicos</small>
 				</h:link>
-
-				<!-- 				<h:link outcome="/pages/indicators/indicators" -->
-				<!-- 					styleClass="stat-card"> -->
-				<!-- 					<div class="stat-icon blue"> -->
-				<!-- 						<i class="pi pi-chart-line"></i> -->
-				<!-- 					</div> -->
-				<!-- 					<span>Indicadores</span> -->
-				<!-- 					<h2 class="kpi-value" data-count="#{dashboardBean.totalIndicators}">#{dashboardBean.totalIndicators}</h2> -->
-				<!-- 					<small>Indicadores de monitoria</small> -->
-				<!-- 				</h:link> -->
 			</div>
 
-			<!-- ===== Gráficos (dependem do ano) ===== -->
 			<h:panelGroup id="chartsPanel" layout="block"
 				styleClass="charts-grid">
-				<section class="content-card">
+				<h:outputText id="budgetChartJson"
+					value="#{dashboardBean.budgetChartModel}" style="display:none" />
+				<h:outputText id="statusChartJson"
+					value="#{dashboardBean.statusChartModel}" style="display:none" />
+				<section class="content-card" data-chart="budget">
 					<h3>Orçamento vs. execução por trimestre</h3>
-					<p class="card-hint">Valores planificados e executados em
-						#{dashboardBean.year}.</p>
-					<div style="height: 280px">
+					<p class="card-hint">Ano de #{dashboardBean.year}. O
+						planificado anual é repartido em partes iguais pelos 4 trimestres.</p>
+					<div class="chart-toolbar">
+						<div class="chart-view-group chart-type-group" role="group"
+							aria-label="Tipo de gráfico">
+							<button type="button" class="chart-view-btn is-active"
+								data-view="bar" onclick="dashSetChartView('budget',this)">Barras</button>
+							<button type="button" class="chart-view-btn" data-view="line"
+								onclick="dashSetChartView('budget',this)">Linha</button>
+							<button type="button" class="chart-view-btn" data-view="stacked"
+								onclick="dashSetChartView('budget',this)">Empilhado</button>
+						</div>
+						<div class="chart-extra">
+							<label class="chart-toggle"><input type="checkbox"
+								onchange="dashToggleValues('budget',this.checked)" /> Mostrar
+								valores</label> <label class="chart-toggle"><input
+								type="checkbox" checked="checked"
+								onchange="dashToggleLegend('budget',this.checked)" /> Legenda</label>
+						</div>
+					</div>
+					<div class="chart-wrap">
 						<canvas id="budgetChart"></canvas>
+						<div class="chart-empty" id="budgetEmpty">Ainda não há
+							valores em #{dashboardBean.year}.</div>
 					</div>
 				</section>
-				<section class="content-card">
+				<section class="content-card" data-chart="status">
 					<h3>Acções por estado</h3>
-					<p class="card-hint">Passe o rato sobre um segmento para ver a
-						contagem. Use os botões de estado abaixo para filtrar a lista.</p>
-					<div style="height: 280px">
+					<p class="card-hint">Clique num segmento para filtrar a lista
+						de actividades recentes.</p>
+					<div class="chart-toolbar">
+						<div class="chart-view-group chart-type-group" role="group"
+							aria-label="Tipo de gráfico">
+							<button type="button" class="chart-view-btn is-active"
+								data-view="doughnut" onclick="dashSetChartView('status',this)">Donut</button>
+							<button type="button" class="chart-view-btn" data-view="pie"
+								onclick="dashSetChartView('status',this)">Circular</button>
+							<button type="button" class="chart-view-btn" data-view="bar"
+								onclick="dashSetChartView('status',this)">Barras</button>
+							<button type="button" class="chart-view-btn" data-view="polar"
+								onclick="dashSetChartView('status',this)">Polar</button>
+						</div>
+						<div class="chart-extra">
+							<label class="chart-toggle"><input type="checkbox"
+								onchange="dashToggleValues('status',this.checked)" /> Mostrar
+								valores</label> <label class="chart-toggle"><input
+								type="checkbox" checked="checked"
+								onchange="dashToggleLegend('status',this.checked)" /> Legenda</label>
+						</div>
+					</div>
+					<div class="chart-wrap">
 						<canvas id="statusChart"></canvas>
+						<div class="chart-empty" id="statusEmpty">Ainda não há
+							acções registadas.</div>
 					</div>
 				</section>
 			</h:panelGroup>
 
-			<!-- ===== Instituições por sector (dados reais) ===== -->
+			<!-- ===== INDICADORES UTILIZADOS ===== -->
 			<div class="charts-grid">
 				<section class="content-card">
-					<h3>Instituições por sector</h3>
-					<p class="card-hint">Número de instituições registadas em cada
-						sector.</p>
-					<div style="height: 320px">
-						<canvas id="sectorChart"></canvas>
-					</div>
+					<h3>Indicadores utilizados</h3>
+					<p class="card-hint">
+						Estes são os indicadores que o sistema já está a usar para medir o
+						trabalho. Total: <strong>#{dashboardBean.totalIndicators}
+							indicadores</strong> (Metas + Instrumentos).
+					</p>
+					<h:form id="indicatorForm">
+						<div class="indicator-list">
+							<ui:repeat value="#{dashboardBean.indicatorBreakdown}" var="ind">
+								<div class="indicator-block">
+									<div class="indicator-icon" style="background:#{ind.color}">
+										<i class="#{ind.icon}"></i>
+									</div>
+									<div class="indicator-block-body">
+										<div class="indicator-block-head">
+											<strong class="indicator-name">#{ind.rank}.
+												#{ind.name}</strong> <span class="indicator-count"
+												style="color:#{ind.color}">#{ind.count}</span>
+										</div>
+										<div class="indicator-desc">#{ind.description}</div>
+									</div>
+								</div>
+							</ui:repeat>
+						</div>
+					</h:form>
+					<p class="read-hint">
+						Como ler: <strong>Metas</strong> é o que se quer alcançar. <strong>Instrumentos</strong>
+						são os documentos que orientam. <strong>Metas por Acção</strong> é
+						o que já está ligado a uma acção e a ser executado.
+					</p>
 				</section>
 			</div>
 
@@ -269,40 +628,35 @@
 				<section class="content-card">
 					<div class="card-head">
 						<h3>Actividades Recentes</h3>
-						<!-- data-filter mantém os valores em inglês (Completed, Ongoing, Planned)
-						     porque é o texto que o bean devolve em activity.status.
-						     Se o bean passar a devolver em português, altera aqui também. -->
 						<div class="status-chips" role="group"
 							aria-label="Filtrar por estado">
 							<button type="button" class="chip is-active" data-filter="">Todas</button>
-							<button type="button" class="chip" data-filter="Completed">Concluídas</button>
-							<button type="button" class="chip" data-filter="Ongoing">Em
+							<button type="button" class="chip" data-filter="Concluído">Concluídas</button>
+							<button type="button" class="chip" data-filter="Em curso">Em
 								curso</button>
-							<button type="button" class="chip" data-filter="Planned">Planificadas</button>
+							<button type="button" class="chip" data-filter="Planificada">Planificadas</button>
+							<button type="button" class="chip" data-filter="Atrasada">Atrasadas</button>
+							<button type="button" class="chip" data-filter="Executado">Executado</button>
 						</div>
 					</div>
 					<h:form id="activitiesForm">
 						<span class="dash-search-wrap"><i class="pi pi-search"></i>
 							<p:inputText id="globalFilter" styleClass="dash-search"
 								placeholder="Pesquisar actividade, instituição ou estado"
-								onkeyup="PF('activitiesTable').filter()" /> </span>
+								onkeyup="PF('activitiesTable').filter()" /></span>
 						<p:dataTable widgetVar="activitiesTable"
 							value="#{dashboardBean.recentActivities}" var="activity"
-							lazy="false" globalFilterOnly="true"
-							emptyMessage="Nenhuma actividade encontrada. Limpe a pesquisa ou escolha Todas."
-							paginator="true" rows="5" styleClass="dash-table">
+							globalFilterOnly="true" paginator="true" rows="5"
+							styleClass="dash-table activities"
+							emptyMessage="Nenhuma actividade encontrada. Limpe a pesquisa ou escolha Todas.">
 							<p:column headerText="Actividade" filterBy="#{activity.title}"
 								filterMatchMode="contains">
 								<h:outputText value="#{activity.title}" styleClass="cell-title" />
 							</p:column>
 							<p:column headerText="Instituição"
-								filterBy="#{activity.institution}" filterMatchMode="contains">
-								<h:outputText value="#{activity.institution}" />
-							</p:column>
+								filterBy="#{activity.institution}" filterMatchMode="contains">#{activity.institution}</p:column>
 							<p:column headerText="Data" filterBy="#{activity.date}"
-								filterMatchMode="contains">
-								<h:outputText value="#{activity.date}" />
-							</p:column>
+								filterMatchMode="contains">#{activity.date}</p:column>
 							<p:column headerText="Estado" filterBy="#{activity.status}"
 								filterMatchMode="contains">
 								<h:outputText value="#{activity.status}"
@@ -356,9 +710,7 @@
 					</nav>
 				</section>
 			</div>
-
 		</div>
 	</ui:define>
-
 </ui:composition>
 </html>

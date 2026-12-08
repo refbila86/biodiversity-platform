@@ -208,14 +208,11 @@ public class ActionPlannedBean implements Serializable
 					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Digita o valor planificado de pelo menos uma meta antes de gravar."));
 			return null;
 		}
-
 		Long userId = getCurrentUserId();
-
 		for (PlannedRow r : filled)
 		{
 			ActionPlannedEntity entity = r.getExisting();
 			boolean isNew = entity == null;
-
 			if (isNew)
 			{
 				entity = new ActionPlannedEntity();
@@ -226,15 +223,11 @@ public class ActionPlannedBean implements Serializable
 				entity.setStatus("ACTIVE");
 				entity.setActive(true);
 			}
-
 			entity.setPlannedValue(r.getPlannedValue());
 			entity.setUpdated_by_id(userId);
-
 			entity.applyAudit(userId, isNew);
-
 			actionPlannedService.save(entity);
 		}
-
 		// Ao gravar a planificada, a acção passa automaticamente para PLANIFICADA
 		if (selectedAction != null && selectedAction.getId() != null)
 		{
@@ -243,10 +236,8 @@ public class ActionPlannedBean implements Serializable
 			selectedAction.applyAudit(userId, false);
 			actionService.save(selectedAction);
 		}
-
 		rows = new ArrayList<>();
 		availableTargets = new ArrayList<>();
-
 		return "/pages/monitoring/action?faces-redirect=true";
 	}
 

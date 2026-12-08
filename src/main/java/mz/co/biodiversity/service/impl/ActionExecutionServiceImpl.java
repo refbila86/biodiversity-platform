@@ -11,8 +11,14 @@ import mz.co.biodiversity.service.IActionExecutionService;
 public class ActionExecutionServiceImpl implements IActionExecutionService {
     private final ActionExecutionRepository repository;
     public ActionExecutionServiceImpl(ActionExecutionRepository repository) { this.repository = repository; }
-    @Override @Transactional(readOnly = true) public List<ActionExecutionEntity> findAll() { return repository.findAllOrdered(); }
+   // @Override @Transactional(readOnly = true) public List<ActionExecutionEntity> findAll() { return repository.findAllOrdered(); }
     @Override @Transactional(readOnly = true) public Optional<ActionExecutionEntity> findById(Long id) { return repository.findById(id); }
     @Override public ActionExecutionEntity save(ActionExecutionEntity entity) { return repository.save(entity); }
     @Override public void deleteById(Long id) { repository.deleteById(id); }
+	@Override
+	public List<ActionExecutionEntity> findAll()
+	{
+		// TODO Auto-generated method stub
+		return null;
+	}
 }

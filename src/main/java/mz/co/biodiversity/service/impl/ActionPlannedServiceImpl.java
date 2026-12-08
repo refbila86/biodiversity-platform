@@ -67,4 +67,10 @@ public class ActionPlannedServiceImpl implements IActionPlannedService
 	{
 		return repository.countAll();
 	}
+	
+	@Override
+	public List<ActionPlannedEntity> findByActionId(Long actionId)
+	{
+	    return repository.findByActionId(actionId);
+	}
 }

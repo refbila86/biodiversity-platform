@@ -1,60 +1,87 @@
 package mz.co.biodiversity.repository.impl;
 
 import java.util.List;
+import java.util.Optional;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 import mz.co.biodiversity.model.entity.ActionExecutionEntity;
-import mz.co.biodiversity.repository.ActionExecutionRepositoryCustom;
+import mz.co.biodiversity.repository.IActionExecutionRepository;
 
 @Repository
-public class ActionExecutionRepositoryImpl implements ActionExecutionRepositoryCustom {
-    @PersistenceContext
-    private EntityManager entityManager;
+public class ActionExecutionRepositoryImpl implements IActionExecutionRepository
+{
 
-    @Override
-    public List<ActionExecutionEntity> findAllOrdered() {
-        return entityManager.createNamedQuery("ActionExecutionEntity.findAll", ActionExecutionEntity.class)
-                .getResultList();
-    }
+	@PersistenceContext
+	private EntityManager em;
 
-    @Override
-    public long countAll() {
-        return entityManager.createNamedQuery("ActionExecutionEntity.countAll", Long.class).getSingleResult();
-    }
+	@Override
+	public List<ActionExecutionEntity> findAll()
+	{
+		return em.createNamedQuery("ActionExecutionEntity.findAll", ActionExecutionEntity.class).getResultList();
+	}
 
-    @Override
-    public List<ActionExecutionEntity> findByActionId(Long actionId) {
-        return entityManager.createNamedQuery("ActionExecutionEntity.findByActionId", ActionExecutionEntity.class)
-                .setParameter("actionId", actionId)
-                .getResultList();
-    }
+	@Override
+	public Optional<ActionExecutionEntity> findById(Long id)
+	{
+		return Optional.ofNullable(em.createNamedQuery("ActionExecutionEntity.findById", ActionExecutionEntity.class).setParameter("id", id).getResultStream()
+				.findFirst().orElse(null));
+	}
 
-    @Override
-    public List<ActionExecutionEntity> findByFundingSourceId(Long fundingSourceId) {
-        return entityManager.createNamedQuery("ActionExecutionEntity.findByFundingSourceId", ActionExecutionEntity.class)
-                .setParameter("fundingSourceId", fundingSourceId)
-                .getResultList();
-    }
+	@Override
+	public long countAll()
+	{
+		return em.createNamedQuery("ActionExecutionEntity.countAll", Long.class).getSingleResult();
+	}
 
-    @Override
-    public List<ActionExecutionEntity> findByValidationStatusId(Long validationStatusId) {
-        return entityManager.createNamedQuery("ActionExecutionEntity.findByValidationStatusId", ActionExecutionEntity.class)
-                .setParameter("validationStatusId", validationStatusId)
-                .getResultList();
-    }
+	@Override
+	public List<ActionExecutionEntity> findByActionId(Long actionId)
+	{
+		return em.createNamedQuery("ActionExecutionEntity.findByActionId", ActionExecutionEntity.class).setParameter("actionId", actionId).getResultList();
+	}
 
-    @Override
-    public List<ActionExecutionEntity> findByRecordedById(Long recordedById) {
-        return entityManager.createNamedQuery("ActionExecutionEntity.findByRecordedById", ActionExecutionEntity.class)
-                .setParameter("recordedById", recordedById)
-                .getResultList();
-    }
+	@Override
+	public List<ActionExecutionEntity> findByFundingSourceId(Long fundingSourceId)
+	{
+		return em.createNamedQuery("ActionExecutionEntity.findByFundingSourceId", ActionExecutionEntity.class).setParameter("fundingSourceId", fundingSourceId)
+				.getResultList();
+	}
 
-    @Override
-    public List<ActionExecutionEntity> findByValidatedById(Long validatedById) {
-        return entityManager.createNamedQuery("ActionExecutionEntity.findByValidatedById", ActionExecutionEntity.class)
-                .setParameter("validatedById", validatedById)
-                .getResultList();
-    }
+	@Override
+	public List<ActionExecutionEntity> findByValidationStatusId(Long validationStatusId)
+	{
+		return em.createNamedQuery("ActionExecutionEntity.findByValidationStatusId", ActionExecutionEntity.class)
+				.setParameter("validationStatusId", validationStatusId).getResultList();
+	}
+
+	@Override
+	public List<ActionExecutionEntity> findByRecordedById(Long recordedById)
+	{
+		return em.createNamedQuery("ActionExecutionEntity.findByRecordedById", ActionExecutionEntity.class).setParameter("recordedById", recordedById)
+				.getResultList();
+	}
+
+	@Override
+	public List<ActionExecutionEntity> findByValidatedById(Long validatedById)
+	{
+		return em.createNamedQuery("ActionExecutionEntity.findByValidatedById", ActionExecutionEntity.class).setParameter("validatedById", validatedById)
+				.getResultList();
+	}
+
+	@Override
+	public ActionExecutionEntity save(ActionExecutionEntity entity)
+	{
+		if (entity.getId() == null)
+		{
+			em.persist(entity);
+			return entity;
+		}
+		return em.merge(entity);
+	}
+
+	@Override
+	public void deleteById(Long id)
+	{
+		findById(id).ifPresent(em::remove);
+	}
 }

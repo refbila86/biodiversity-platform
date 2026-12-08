@@ -233,6 +233,7 @@ mz/co/biodiversity/service/impl/ActionIndicatorServiceImpl.class
 mz/co/biodiversity/model/entity/AbstractIndicatorEntity.class
 mz/co/biodiversity/repository/impl/CurrencyRepositoryImpl.class
 mz/co/biodiversity/model/entity/MeasureUnitEntity.class
+mz/co/biodiversity/controller/bean/DashboardBean$IndicatorBreakdown.class
 mz/co/biodiversity/repository/impl/ProgramSpecificObjectiveRepositoryImpl.class
 mz/co/biodiversity/model/entity/EvidenceEntity.class
 mz/co/biodiversity/PasswordTest.class
@@ -304,6 +305,7 @@ mz/co/biodiversity/service/impl/LocationServiceImpl.class
 mz/co/biodiversity/service/impl/TargetServiceImpl.class
 mz/co/biodiversity/repository/impl/BiodiversityClassificationRepositoryImpl.class
 mz/co/biodiversity/model/entity/ImportBatchEntity.class
+mz/co/biodiversity/repository/IActionExecutionRepository.class
 mz/co/biodiversity/controller/bean/CurrencyBean.class
 mz/co/biodiversity/service/impl/IndicatorServiceImpl.class
 mz/co/biodiversity/controller/bean/ActionPlannedBean$PlannedRow.class

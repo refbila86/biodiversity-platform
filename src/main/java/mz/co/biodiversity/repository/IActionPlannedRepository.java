@@ -18,6 +18,8 @@ public interface IActionPlannedRepository
 	ActionPlannedEntity save(ActionPlannedEntity entity);
 
 	void delete(Long id);
+	
+	List<ActionPlannedEntity> findByActionId(Long actionId);
 
 	long countAll();
 }
