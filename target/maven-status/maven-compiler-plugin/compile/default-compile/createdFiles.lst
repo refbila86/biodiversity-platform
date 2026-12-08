@@ -11,6 +11,7 @@ mz/co/biodiversity/model/enums/SubprogramTypeEnum.class
 mz/co/biodiversity/model/entity/PillarEntity.class
 mz/co/biodiversity/controller/bean/SubprogramUnitBean.class
 mz/co/biodiversity/controller/bean/ActionIndicatorBean.class
+mz/co/biodiversity/repository/IActionBudgetRepository.class
 mz/co/biodiversity/model/entity/ValidationStatusEntity.class
 mz/co/biodiversity/service/IImportBatchService.class
 mz/co/biodiversity/service/impl/SubprogramServiceImpl.class
@@ -155,6 +156,7 @@ mz/co/biodiversity/repository/SectorRepository.class
 mz/co/biodiversity/service/IFocalPointService.class
 mz/co/biodiversity/model/entity/AuditHistoryEntity.class
 mz/co/biodiversity/config/SecurityConfig.class
+mz/co/biodiversity/controller/converter/StrategicInstrumentConverter.class
 mz/co/biodiversity/controller/bean/StrategicInstrumentBean.class
 mz/co/biodiversity/controller/converter/ProductIndicatorConverter.class
 mz/co/biodiversity/controller/bean/LoggedUserBean.class
@@ -220,6 +222,7 @@ mz/co/biodiversity/model/entity/AbstractAuditableEntity.class
 mz/co/biodiversity/repository/impl/ProgramResultIndicatorRepositoryImpl.class
 mz/co/biodiversity/service/IActionIndicatorService.class
 mz/co/biodiversity/controller/bean/MeasurementUnitBean.class
+mz/co/biodiversity/model/enums/ActionEstadoEnum.class
 mz/co/biodiversity/controller/bean/PillarSpecificObjectiveBean.class
 mz/co/biodiversity/repository/impl/ActionPlannedRepositoryImpl.class
 mz/co/biodiversity/model/entity/TargetEntity.class
@@ -319,6 +322,7 @@ mz/co/biodiversity/repository/ICurrencyRepository.class
 mz/co/biodiversity/repository/impl/TargetRepositoryImpl.class
 mz/co/biodiversity/controller/bean/ActionBean.class
 mz/co/biodiversity/controller/bean/ProgramBean$CentralUnitOption.class
+mz/co/biodiversity/controller/converter/FundingSourceConverter.class
 mz/co/biodiversity/repository/ProgramRepositoryCustom.class
 mz/co/biodiversity/controller/bean/LocaleBean.class
 mz/co/biodiversity/service/impl/UserAccountServiceImpl.class
@@ -375,5 +379,6 @@ mz/co/biodiversity/controller/bean/RecentActivity.class
 mz/co/biodiversity/controller/bean/ActionBiodiversityTaggingBean.class
 mz/co/biodiversity/repository/ActionBudgetRepository.class
 mz/co/biodiversity/repository/impl/PillarImpactIndicatorRepositoryImpl.class
+mz/co/biodiversity/controller/converter/FiscalYearConverter.class
 mz/co/biodiversity/service/IMeasurementUnitService.class
 mz/co/biodiversity/service/IActionTargetService.class

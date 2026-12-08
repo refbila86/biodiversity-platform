@@ -1,6 +1,8 @@
 package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
+import jakarta.annotation.PostConstruct;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +28,12 @@ public class FundingSourceBean implements Serializable
 
 	private List<FundingSourceEntity> items = new ArrayList<>();
 	private FundingSourceEntity selected = new FundingSourceEntity();
+
+	@PostConstruct
+	public void init()
+	{
+		load();
+	}
 
 	public void load()
 	{
@@ -123,6 +131,10 @@ public class FundingSourceBean implements Serializable
 
 	public List<FundingSourceEntity> getItems()
 	{
+		if (items == null || items.isEmpty())
+		{
+			load();
+		}
 		return items;
 	}
 

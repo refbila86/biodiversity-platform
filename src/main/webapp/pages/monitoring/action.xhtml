@@ -299,7 +299,7 @@
 							<small>MZN · ano #{actionBean.currentYear}</small>
 						</div>
 					</div>
-					
+
 
 				</div>
 			</h:panelGroup>
@@ -355,9 +355,13 @@
 							<h:outputText value="-" rendered="#{item.ugb == null}"
 								style="color:#9ca3af" />
 						</p:column>
-						<p:column headerText="Localização" sortBy="#{item.location}"
-							filterBy="#{item.location}" filterMatchMode="contains">
-							#{item.location}
+
+						<p:column headerText="Estado" sortBy="#{item.estado}"
+							filterBy="#{item.estado}" filterMatchMode="contains"
+							style="width:140px">
+							<span
+								class="estado #{item.estado == 'EM_CURSO' ? 'em-curso' : item.estado == 'PLANIFICADA' ? 'planificada' : item.estado == 'ATRASADA' ? 'atrasada' : item.estado == 'CONCLUIDO' ? 'concluido' : ''}">
+								#{item.estado.label} </span>
 						</p:column>
 						<p:column headerText="Período" style="width:180px">
 							#{item.startDate} - #{item.endDate}
