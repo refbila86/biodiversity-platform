@@ -183,7 +183,6 @@
 	transition: transform .2s;
 }
 
-/* Só roda o chevron do summary directo, não os dos filhos */
 .sb-group[open]>.sb-summary>.sb-chev {
 	transform: rotate(180deg);
 }
@@ -239,7 +238,7 @@
 	color: #fff;
 }
 
-/* ---------- Submenu aninhado dentro de Estratégia e Indicadores ---------- */
+/* ---------- Submenu aninhado ---------- */
 .sb-nested {
 	margin: 2px 0;
 }
@@ -294,7 +293,6 @@
 	outline-offset: 1px;
 }
 
-/* Grupo que contém a página activa fica destacado */
 .sb-group:has(a.sb-link.active)>.sb-summary {
 	background: rgba(255, 255, 255, .09);
 }
@@ -303,7 +301,6 @@
 	box-shadow: 0 0 0 2px rgba(255, 255, 255, .55);
 }
 
-/* Sub-link activo: barra lateral em vez de bloco branco */
 .sidebar.sb a.sb-link.sb-sub.active {
 	background: rgba(255, 255, 255, .16);
 	color: #fff;
@@ -318,7 +315,6 @@
 	transition: background .15s, color .15s, transform .15s;
 }
 
-/* Abertura suave dos grupos */
 .sb-group[open]>.sb-sub-list {
 	animation: sb-open .2s ease;
 }
@@ -404,6 +400,35 @@ to {
 					<h:link outcome="/pages/administration/focal-points"
 						value="Pontos Focais"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/focal-points') ? 'active' : ''}" />
+
+					<h:link outcome="/pages/administration/fiscal-year"
+						value="Anos Fiscais"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/fiscal-year') ? 'active' : ''}" />
+
+					<h:link outcome="/pages/administration/currency" value="Moedas"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/currency') ? 'active' : ''}" />
+				</div>
+			</details>
+
+			<!-- Classificadores -->
+			<details class="sb-group">
+				<summary class="sb-summary">
+					<span class="sb-ico t-green"><i class="pi pi-globe"></i></span> <span>Classificadores</span>
+					<i class="pi pi-chevron-down sb-chev"></i>
+				</summary>
+				<div class="sb-sub-list">
+					<!-- SUBMENU CLASSIFICADORES ORÇAMENTAIS -->
+					<details class="sb-group sb-nested">
+						<summary class="sb-summary sb-sub-summary">
+							<span>Classificadores Orçamentais</span> <i
+								class="pi pi-chevron-down sb-chev"></i>
+						</summary>
+						<div class="sb-sub-list sb-sub-list-nested">
+							<h:link outcome="/pages/classifiers/funding-source"
+								value="Fontes de Financiamento"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/classifiers/funding-source') ? 'active' : ''}" />
+						</div>
+					</details>
 				</div>
 			</details>
 
@@ -473,7 +498,7 @@ to {
 							<h:link outcome="/pages/indicators/priority-indicators"
 								value="Indicadores de Prioridade"
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/priority-indicators') ? 'active' : ''}" />
-							
+
 						</div>
 					</details>
 				</div>
@@ -537,12 +562,10 @@ to {
 	var saved = [];
 	try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { saved = []; }
 
-	// Restaura os grupos que o utilizador deixou abertos
 	groups.forEach(function (d, i) {
 		if (saved.indexOf(i) !== -1) { d.open = true; }
 	});
 
-	// Abre TODOS os <details> ancestrais da página actual
 	var active = document.querySelector('.sidebar.sb a.sb-link.active');
 	document.querySelectorAll('.sidebar.sb a.sb-link.active').forEach(function (a) {
 		var d = a.closest('details');
@@ -552,7 +575,6 @@ to {
 		}
 	});
 
-	// Guarda o estado ao abrir/fechar (depois da restauração inicial)
 	setTimeout(function () {
 		groups.forEach(function (d) {
 			d.addEventListener('toggle', function () {

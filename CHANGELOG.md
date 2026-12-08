@@ -18,6 +18,79 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 
 ---
 
+## [1.4.0] - 2026-12-04
+### Adicionado
+
+
+#### Acção Planificada (`ActionPlanned`)
+- Entidade `ActionPlannedEntity` com acção, meta da acção, valor planificado, ano, estado e status
+- Tela `action-planned.xhtml` com dados da acção no topo
+- Grelha com `actionTarget.target.description` e campo de valor planificado
+- Valor planificado por meta, com campo alinhado à direita
+- Botão Adicionar na mesma linha dos campos, sem compressão
+- Tela de confirmar `action-planned-confirm.xhtml` — só lá é que grava
+- Ao gravar a Acção Planificada grava o ano e o id do utilizador logado
+- Auditoria com `CREATED_BY_ID` / `UPDATED_BY_ID` e `CREATED_AT` / `UPDATED_AT`
+
+#### Metas da Acção (`ActionTarget`)
+- Entidade `ActionTargetEntity` com acção, meta, meta financeira, contribuição esperada, ano, estado e status
+- Tela `action-target.xhtml` com hero verde e cards no padrão `focal-point-include`
+- Selecção de **uma meta de cada vez** por `selectOneMenu`
+- Botão Adicionar na mesma linha: Meta | Meta Financeira | Contribuição Esperada | Botão
+- Campo Meta Financeira alinhado à direita, com símbolo `MT`, separador decimal `,` e milhar `.`
+- Adicionar lista na grelha por baixo **sem persistir**
+- Bloqueio de metas duplicadas por acção com mensagem `Esta meta já foi adicionada a esta acção`
+- Metas na grelha vindas de `ActionTarget` ligado à acção, não de todas as metas do sistema
+- Botão Próximo Ecrã abre a tela de confirmar
+- Tela de confirmar `action-target-confirm.xhtml` — só lá é que grava
+- Ao gravar grava o ano e o id do utilizador logado
+- Editar e Eliminar na grelha, com diálogo de confirmação para eliminar
+
+#### Ver Acção (`action-view.xhtml`)
+- Tela de ver Acção completa, com tudo sobre a acção
+- Campos no estilo profissional `codigo: XXXXX` / `nome: XXXXX`
+- Layout ponta a ponta, com header a ocupar toda a largura
+- Secção de Metas da Acção ligadas
+- Secção de Acção Planificada
+- Sem botão Editar na tela de ver
+- Botões Voltar no topo e no rodapé
+
+---
+
+## [1.3.0] - 2026-12-03
+### Adicionado
+
+#### Metas (`Target`)
+- Entidade `TargetEntity` com código, descrição, instrumento estratégico, ano, estado e status
+- Código da Meta **automático e não editável**
+- Tela `targets.xhtml` (lista) com estrutura `focal-point-include`
+- Tela `target-include.xhtml` (formulário) com hero verde `#0b3d2e` para `#0f5c40` `55%` para `#178a5c`, `inst-card`, `inst-section-title`, `inst-grid`, `inst-field`
+- CRUD completo: criar, listar, editar, ver, eliminar, activar / inactivar
+- Navegação a partir da lista: `targetBean.prepareNew()` para `/pages/strategy/target-include`
+- Associação Meta ↔ Instrumento Estratégico
+
+---
+
+## [1.2.0] - 2026-12-02
+### Adicionado
+
+#### Acções (`Action`)
+- Entidade `ActionEntity` com código, descrição, subprograma, tipo de acção, datas, ano, estado e status
+- Enum `ActionTypeEnum` com `ACTIVIDADE` e `PROJECTO` para tipo de acção
+- `ActionRepositoryImpl` como única implementação do repositório
+- `NamedQueries` na entidade: `findAll`, `findAllOrdered`, `countAll`
+- Associação com instituição via `ugb`, não por `institutionId`
+- Código da Acção com pré-visualização: código do programa + sufixo
+- Tela `action.xhtml` (lista) + `action-include.xhtml` (formulário)
+- CRUD completo: criar, listar, editar, ver, eliminar, activar / inactivar
+- Ao gravar a Acção grava o ano e o id do utilizador logado
+- Auditoria com `CREATED_BY_ID` / `UPDATED_BY_ID` e `CREATED_AT` / `UPDATED_AT`
+- `ActionBean` com Spring `@Component` + `@Scope("session")`, sem Lombok
+- Conversores com `Long` IDs, não com entidades inteiras
+- `hashCode` / `equals` com `getId()`
+
+---
+
 ## [1.1.0] - 2026-12-01
 ### Adicionado
 
