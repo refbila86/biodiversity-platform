@@ -4,8 +4,11 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import jakarta.faces.application.FacesMessage;
@@ -13,9 +16,12 @@ import jakarta.faces.context.FacesContext;
 import mz.co.biodiversity.model.entity.ActionEntity;
 import mz.co.biodiversity.model.entity.ActionTargetEntity;
 import mz.co.biodiversity.model.entity.TargetEntity;
+import mz.co.biodiversity.model.entity.UserAccountEntity;
+import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.service.IActionService;
 import mz.co.biodiversity.service.IActionTargetService;
 import mz.co.biodiversity.service.ITargetService;
+import mz.co.biodiversity.service.IUserAccountService;
 
 @Component("actionTargetBean")
 @Scope("session")
@@ -36,6 +42,9 @@ public class ActionTargetBean implements Serializable
 	private List<ActionTargetEntity> pendingItems = new ArrayList<>();
 
 	private List<TargetEntity> targets;
+
+	@Autowired
+	private IUserAccountService userAccountService;
 
 	public ActionTargetBean(IActionTargetService service, IActionService actionService, ITargetService targetService)
 	{
@@ -92,6 +101,19 @@ public class ActionTargetBean implements Serializable
 		return getItems();
 	}
 
+	private Long getCurrentUserId()
+	{
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
+			return null;
+
+		String login = auth.getName();
+		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
+		if (user == null)
+			user = userAccountService.findByUsername(login).orElse(null);
+		return user != null ? user.getId() : null;
+	}
+
 	public List<TargetEntity> getTargets()
 	{
 		if (targets == null)
@@ -120,7 +142,7 @@ public class ActionTargetBean implements Serializable
 			return;
 		}
 
-		// TRAVA: não permite 2 instrumentos iguais na mesma acção
+		// TRAVA: não permite 2 metas iguais na mesma acção
 		for (ActionTargetEntity existing : getItems())
 		{
 			if (existing == null || existing.getTarget() == null || existing.getTarget().getId() == null)
@@ -131,7 +153,6 @@ public class ActionTargetBean implements Serializable
 			{
 				continue;
 			}
-			// Se estiver a editar a própria linha, deixa passar
 			if (selected.getId() != null && selected.getId().equals(existing.getId()))
 			{
 				continue;
@@ -250,6 +271,14 @@ public class ActionTargetBean implements Serializable
 		}
 		pendingItems.clear();
 		items = null;
+
+		// Ao gravar a meta, a acção passa automaticamente para EM CURSO
+		if (selectedAction != null && selectedAction.getId() != null)
+		{
+			selectedAction.setEstado(ActionEstadoEnum.EM_CURSO);
+			actionService.save(selectedAction);
+		}
+
 		addMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Metas gravadas com sucesso.");
 		return "/pages/monitoring/action?faces-redirect=true";
 	}

@@ -108,4 +108,21 @@ public class StrategicInstrumentEntity implements Serializable
 	{
 		this.active = active;
 	}
+
+	@Override
+	public boolean equals(Object o)
+	{
+		if (this == o)
+			return true;
+		if (o == null || getClass() != o.getClass())
+			return false;
+		StrategicInstrumentEntity that = (StrategicInstrumentEntity) o;
+		return getId() != null && getId().equals(that.getId());
+	}
+
+	@Override
+	public int hashCode()
+	{
+		return getId() == null ? 0 : getId().hashCode();
+	}
 }

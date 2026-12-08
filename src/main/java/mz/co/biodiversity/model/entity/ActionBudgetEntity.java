@@ -10,8 +10,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
+
 import java.io.Serializable;
 import java.math.BigDecimal;
+
 
 @NamedQueries(
 { @NamedQuery(name = "ActionBudgetEntity.findAll", query = "SELECT e FROM ActionBudgetEntity e ORDER BY e.id DESC"),
@@ -20,6 +23,7 @@ import java.math.BigDecimal;
 		@NamedQuery(name = "ActionBudgetEntity.findByActionId", query = "SELECT e FROM ActionBudgetEntity e WHERE e.action_id = :actionId ORDER BY e.id DESC"),
 		@NamedQuery(name = "ActionBudgetEntity.findByFundingSourceId", query = "SELECT e FROM ActionBudgetEntity e WHERE e.funding_source.id = :fundingSourceId ORDER BY e.id DESC") })
 @Entity
+@Table(name = "action_budget")
 public class ActionBudgetEntity extends AbstractAuditableEntity
 {
 

@@ -18,9 +18,57 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 
 ---
 
-## [1.4.0] - 2026-12-04
+## [1.5.0] - 2026-12-08
 ### Adicionado
 
+#### Anos Fiscais (`FiscalYear`)
+- Entidade `FiscalYearEntity` com ano, descrição e estado
+- Tela `fiscal-year.xhtml` com diálogo de inclusão / edição na mesma página
+- CRUD completo: criar, listar, editar, eliminar, activar / inactivar
+- Contadores automáticos: Total / Activos / Inactivos
+- Ligação no menu Administração → Anos Fiscais
+- Conversor `FiscalYearConverter` com `Long` IDs
+- `hashCode` / `equals` com `getId()`
+
+#### Moedas (`Currency`)
+- Entidade `CurrencyEntity` com país e símbolo
+- Tela `currency.xhtml` com diálogo de inclusão / edição na mesma página
+- CRUD completo: criar, listar, editar, eliminar, activar / inactivar
+- Contadores automáticos: Total / Activos / Inactivos
+- Ligação no menu Administração → Moedas, depois de Anos Fiscais
+- Conversor com `Long` IDs
+- `hashCode` / `equals` com `getId()`
+
+#### Acção Orçamental (`ActionBudget`)
+- Entidade `ActionBudgetEntity` com acção, fonte de financiamento, ano fiscal, instrumento de planificação, valor orçamentado e estado
+- Fluxo em 3 ecrãs a partir da Acção: Acção → Acção Orçamental → Confirmar
+- 1º ecrã: dados da acção (meta, planificada) só para consulta
+- 2º ecrã: campos específicos do orçamento, sem redefinir a planificada
+- 3º ecrã: confirmar todos os dados e só lá é que grava
+- Botão **Adicionar Acção Orçamental** na lista de Acções
+- Tela `action-budget.xhtml` + `action-budget-data.xhtml` + `action-budget-data-confirm.xhtml` no padrão da Acção Planificada
+- Ano do orçamento vindo do Ano Fiscal, sem campo ano no formulário
+- Conversores `FundingSourceConverter` e `StrategicInstrumentConverter` com `Long` IDs
+- `hashCode` / `equals` com `getId()` nas entidades usadas nos conversores
+
+#### Estado da Acção (`ActionEstadoEnum`)
+- Enum `ActionEstadoEnum` com:
+  Em curso, Planificada, Atrasada, Concluído, Orçamentado
+- Cada valor do enum com `code` e `label`
+- Campo `estado` na `ActionEntity` com `@Enumerated(EnumType.STRING)`
+- Lista de Acções sem a coluna Localização
+- Lista de Acções com a coluna Estado a mostrar o enum, com cores por estado
+
+#### Actualização Automática do Estado da Acção
+- Ao gravar a Meta da Acção (`ActionTarget`), a acção passa automaticamente para **Em curso**
+- Ao gravar a Acção Planificada (`ActionPlanned`), a acção passa automaticamente para **Planificada**
+- Ao gravar a Acção Orçamental (`ActionBudget`), a acção passa automaticamente para **Orçamentado**
+- Actualização do estado só na confirmação / gravação, não ao adicionar à grelha
+
+---
+
+## [1.4.0] - 2026-12-04
+### Adicionado
 
 #### Acção Planificada (`ActionPlanned`)
 - Entidade `ActionPlannedEntity` com acção, meta da acção, valor planificado, ano, estado e status

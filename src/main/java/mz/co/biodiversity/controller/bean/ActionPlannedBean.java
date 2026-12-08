@@ -19,7 +19,9 @@ import mz.co.biodiversity.model.entity.ActionEntity;
 import mz.co.biodiversity.model.entity.ActionPlannedEntity;
 import mz.co.biodiversity.model.entity.ActionTargetEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
+import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.service.IActionPlannedService;
+import mz.co.biodiversity.service.IActionService;
 import mz.co.biodiversity.service.IActionTargetService;
 import mz.co.biodiversity.service.IUserAccountService;
 
@@ -46,6 +48,9 @@ public class ActionPlannedBean implements Serializable
 
 	// Grelha: UMA linha por meta associada à acção. O utilizador só digita o valor.
 	private List<PlannedRow> rows = new ArrayList<>();
+
+	@Autowired
+	private transient IActionService actionService;
 
 	private Long getCurrentUserId()
 	{
@@ -208,7 +213,6 @@ public class ActionPlannedBean implements Serializable
 
 		for (PlannedRow r : filled)
 		{
-			// Se a meta já tinha valor gravado neste ano, actualiza; senão cria
 			ActionPlannedEntity entity = r.getExisting();
 			boolean isNew = entity == null;
 
@@ -226,10 +230,18 @@ public class ActionPlannedBean implements Serializable
 			entity.setPlannedValue(r.getPlannedValue());
 			entity.setUpdated_by_id(userId);
 
-			// Garante CREATED_AT / UPDATED_AT
 			entity.applyAudit(userId, isNew);
 
 			actionPlannedService.save(entity);
+		}
+
+		// Ao gravar a planificada, a acção passa automaticamente para PLANIFICADA
+		if (selectedAction != null && selectedAction.getId() != null)
+		{
+			selectedAction.setEstado(ActionEstadoEnum.PLANIFICADA);
+			selectedAction.setUpdated_by_id(userId);
+			selectedAction.applyAudit(userId, false);
+			actionService.save(selectedAction);
 		}
 
 		rows = new ArrayList<>();
