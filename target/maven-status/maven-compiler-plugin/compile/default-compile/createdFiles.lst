@@ -11,6 +11,7 @@ mz/co/biodiversity/model/enums/SubprogramTypeEnum.class
 mz/co/biodiversity/model/entity/PillarEntity.class
 mz/co/biodiversity/controller/bean/SubprogramUnitBean.class
 mz/co/biodiversity/controller/bean/ActionIndicatorBean.class
+mz/co/biodiversity/repository/IUserAccountRepository.class
 mz/co/biodiversity/repository/IActionBudgetRepository.class
 mz/co/biodiversity/model/entity/ValidationStatusEntity.class
 mz/co/biodiversity/service/IImportBatchService.class
@@ -36,6 +37,7 @@ mz/co/biodiversity/repository/IndicatorValueRepository.class
 mz/co/biodiversity/controller/bean/MainUnitBean.class
 mz/co/biodiversity/service/impl/ValidationStatusServiceImpl.class
 mz/co/biodiversity/controller/bean/PillarSpecificObjectiveBean$DisplayRow.class
+mz/co/biodiversity/repository/IRoleRepository.class
 mz/co/biodiversity/service/impl/SectorServiceImpl.class
 mz/co/biodiversity/service/impl/FiscalYearServiceImpl.class
 mz/co/biodiversity/repository/InterventionTypeRepository.class

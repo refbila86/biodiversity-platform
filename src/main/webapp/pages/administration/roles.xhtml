@@ -4,78 +4,113 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
-	<ui:define name="title">Perfis</ui:define>
 
 	<ui:define name="content">
-		<h2>Perfis</h2>
+		<h:form id="roleForm">
+			<p:growl id="growl" showDetail="true" life="4000" />
 
-		<h:form id="listForm">
-			<p:toolbar styleClass="mb-2">
-				<p:toolbarGroup>
-					<p:commandButton value="Novo" icon="pi pi-plus" process="@this"
-						actionListener="#{roleBean.prepareNew}" update=":editForm:fields"
-						oncomplete="PF('editDlg').show()" />
-				</p:toolbarGroup>
-			</p:toolbar>
+			<!-- HERO -->
+			<div class="institution-hero">
+				<div>
+					<h1>Perfis de Acesso</h1>
+					<p>Gestão dos cinco perfis definidos no Anexo E</p>
+				</div>
+				<p:commandButton value="Novo Perfil" icon="pi pi-plus"
+					styleClass="institution-create-button"
+					oncomplete="PF('roleDialog').show()"
+					actionListener="#{roleBean.prepareCreate}" update=":roleDialogForm" />
+			</div>
 
-			<p:dataTable id="table" var="item" value="#{roleBean.items}"
-				rowKey="#{item.id}" paginator="true" rows="10"
-				rowsPerPageTemplate="10,25,50" emptyMessage="Sem registos."
-				reflow="true">
-				<p:column headerText="ID" sortBy="#{item.id}" width="70">
-					<h:outputText value="#{item.id}" />
+			<!-- ESTATÍSTICAS -->
+			<div class="institution-stats">
+				<div class="stat-card">
+					<span>Total de Perfis</span> <strong>#{roleBean.totalRoles}</strong>
+				</div>
+			</div>
+
+			<!-- GRID -->
+			<p:dataTable id="roleTable" value="#{roleBean.roles}" var="role"
+				paginator="true" rows="10" rowKey="#{role.id}"
+				emptyMessage="Nenhum perfil encontrado.">
+
+				<p:column headerText="Código">
+					<h:outputText value="#{role.code}" />
 				</p:column>
-				<p:column headerText="Código" sortBy="#{item.code}">
-					<h:outputText value="#{item.code}" />
+
+				<p:column headerText="Nome">
+					<h:outputText value="#{role.name}" style="font-weight:bold;" />
 				</p:column>
-				<p:column headerText="Nome" sortBy="#{item.name}">
-					<h:outputText value="#{item.name}" />
+
+				<p:column headerText="Descrição">
+					<h:outputText value="#{role.description}" />
 				</p:column>
-				<p:column headerText="Activo" sortBy="#{item.active}">
-					<h:outputText value="#{item.active ? 'Sim' : 'Não'}" />
+
+				<p:column headerText="Activo" style="text-align:center; width:90px;">
+					<h:outputText value="#{role.active ? 'Sim' : 'Não'}" />
 				</p:column>
-				<p:column headerText="Acções" width="110" exportable="false">
-					<p:commandButton icon="pi pi-pencil" title="Editar" process="@this"
-						update=":editForm:fields" oncomplete="PF('editDlg').show()">
-						<f:setPropertyActionListener value="#{item}"
-							target="#{roleBean.selected}" />
-					</p:commandButton>
-					<p:commandButton icon="pi pi-trash" title="Eliminar"
-						process="@this" update="table" styleClass="ui-button-danger"
-						action="#{roleBean.delete(item.id)}">
-						<p:confirm header="Confirmação" message="Eliminar este registo?"
+
+				<p:column headerText="Acções"
+					style="text-align:center; width:140px;">
+					<p:commandButton icon="pi pi-pencil" title="Editar"
+						styleClass="ui-button-text-only"
+						oncomplete="PF('roleDialog').show()"
+						actionListener="#{roleBean.prepareEdit(role)}"
+						update=":roleDialogForm" />
+					<p:commandButton icon="pi pi-power-off" title="Activar / Inactivar"
+						styleClass="ui-button-text-only"
+						actionListener="#{roleBean.toggleActive(role)}"
+						update=":roleForm:roleTable :roleForm:growl" />
+					<p:commandButton icon="pi pi-trash" title="Remover"
+						styleClass="ui-button-text-only"
+						actionListener="#{roleBean.delete(role)}"
+						update=":roleForm:roleTable :roleForm:growl">
+						<p:confirm header="Confirmar" message="Remover este perfil?"
 							icon="pi pi-exclamation-triangle" />
 					</p:commandButton>
 				</p:column>
 			</p:dataTable>
+
+			<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+				<p:commandButton value="Sim" type="button"
+					styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+				<p:commandButton value="Não" type="button"
+					styleClass="ui-confirmdialog-no" icon="pi pi-times" />
+			</p:confirmDialog>
 		</h:form>
 
-		<p:dialog id="editDlg" widgetVar="editDlg" header="Perfis"
-			modal="true" resizable="false" closeOnEscape="true" responsive="true"
-			width="640">
-			<h:form id="editForm">
-				<p:panelGrid id="fields" columns="2" layout="grid"
-					styleClass="ui-fluid"
-					columnClasses="col-12 md:col-4,col-12 md:col-8">
-					<p:outputLabel for="f_code" value="Código" />
-					<p:inputText id="f_code" value="#{roleBean.selected.code}" />
-					<p:outputLabel for="f_name" value="Nome" />
-					<p:inputText id="f_name" value="#{roleBean.selected.name}" />
-					<p:outputLabel for="f_description" value="Descrição" />
-					<p:inputTextarea id="f_description"
+		<!-- DIALOG -->
+		<p:dialog header="Perfil" widgetVar="roleDialog" modal="true"
+			responsive="true" width="500">
+			<h:form id="roleDialogForm">
+				<p:panelGrid columns="2" layout="grid" styleClass="ui-fluid">
+					<p:outputLabel for="code" value="Código *" />
+					<p:inputText id="code" value="#{roleBean.selected.code}"
+						required="true" placeholder="Ex: ADMINISTRADOR"
+						style="text-transform:uppercase;" />
+
+					<p:outputLabel for="name" value="Nome *" />
+					<p:inputText id="name" value="#{roleBean.selected.name}"
+						required="true" placeholder="Ex: Administrador" />
+
+					<p:outputLabel for="description" value="Descrição" />
+					<p:inputTextarea id="description"
 						value="#{roleBean.selected.description}" rows="3"
-						autoResize="false" />
-					<p:outputLabel for="f_active" value="Activo" />
-					<p:selectBooleanCheckbox id="f_active"
+						placeholder="Função preliminar do perfil" />
+
+					<p:outputLabel for="active" value="Activo" />
+					<p:selectBooleanCheckbox id="active"
 						value="#{roleBean.selected.active}" />
 				</p:panelGrid>
-				<div class="dialog-actions">
-					<p:commandButton value="Guardar" icon="pi pi-check" process="@form"
+
+				<div style="margin-top: 1rem; text-align: right;">
+					<p:commandButton value="Cancelar" icon="pi pi-times"
+						onclick="PF('roleDialog').hide()" type="button"
+						styleClass="ui-button-secondary" />
+					<p:commandButton value="Gravar" icon="pi pi-check"
+						styleClass="institution-create-button"
 						actionListener="#{roleBean.save}"
-						update="fields :listForm:table :growl"
-						oncomplete="if (!args.validationFailed) PF('editDlg').hide()" />
-					<p:commandButton value="Cancelar" icon="pi pi-times" type="button"
-						styleClass="ui-button-flat" onclick="PF('editDlg').hide()" />
+						update=":roleForm:roleTable :roleForm:growl"
+						oncomplete="PF('roleDialog').hide()" />
 				</div>
 			</h:form>
 		</p:dialog>

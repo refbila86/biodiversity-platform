@@ -4,6 +4,31 @@
 
 	<style type="text/css">
 /*<![CDATA[*/
+/* ---------- Header: esquerda = utilizador, direita = acções ---------- */
+.topbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	width: 100%;
+}
+
+.topbar .topbar-left {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	flex: 1;
+}
+
+.topbar .topbar-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
 /* ---------- Acessibilidade ---------- */
 .skip-link {
 	position: absolute;
@@ -85,14 +110,60 @@
 
 .topbar .user-avatar {
 	box-shadow: 0 0 0 2px #fff, 0 0 0 4px #bbf7d0;
+	flex-shrink: 0;
+}
+
+/* ---------- Info do utilizador logado - ESQUERDA ---------- */
+.topbar .user-profile {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+}
+
+.topbar .user-information {
+	display: flex;
+	flex-direction: column;
+	line-height: 1.2;
+	min-width: 0;
+	align-items: flex-start;
+	text-align: left;
+}
+
+.topbar .user-information strong {
+	font-size: 13px;
+	white-space: normal;
+	overflow: visible;
+	max-width: none;
+	line-height: 1.3;
+}
+
+.topbar .user-institution {
+	font-size: 12px;
+	font-weight: 600;
+	color: #14532d;
+	white-space: normal;
+	overflow: visible;
+	max-width: none;
+	line-height: 1.3;
+}
+
+.topbar .user-meta {
+	font-size: 11.5px;
+	color: #6b7280;
+	white-space: normal;
+	overflow: visible;
+	max-width: none;
+	line-height: 1.3;
+}
+
+.topbar .user-meta b {
+	color: #374151;
 }
 
 /* ---------- Responsivo ---------- */
 @media ( max-width : 760px) {
 	.topbar .user-information {
-		display: none;
-	}
-	.topbar .topbar-title span {
 		display: none;
 	}
 }
@@ -109,11 +180,22 @@
 	<!-- O idioma já é aplicado pelo f:view do main-template -->
 	<header class="topbar" role="banner">
 
-		<div class="topbar-title">
-			<span>#{msg['header.platform']}</span>
-			<h2>#{msg['header.portal']}</h2>
+		<!-- ESQUERDA: dados do utilizador logado -->
+		<div class="topbar-left">
+			<div class="user-profile">
+				<div class="user-avatar" aria-hidden="true">#{loggedUserBean.initials}</div>
+				<div class="user-information"
+					title="#{loggedUserBean.displayName} - #{loggedUserBean.institutionName} - #{loggedUserBean.roleLabel} - NUIT #{loggedUserBean.nuit}">
+					<strong>#{loggedUserBean.displayName}</strong> <span
+						class="user-institution">#{loggedUserBean.institutionName}</span>
+					<span class="user-meta">#{loggedUserBean.roleLabel}
+						&#160;•&#160; NUIT: <b>#{loggedUserBean.nuit}</b>
+					</span>
+				</div>
+			</div>
 		</div>
 
+		<!-- DIREITA: só idioma, notificações e terminar sessão -->
 		<div class="topbar-actions">
 
 			<!-- Idioma -->
@@ -132,22 +214,15 @@
 				<i class="pi pi-bell" aria-hidden="true"></i>
 			</button>
 
-			<!-- Utilizador logado + Logout -->
-			<div class="user-profile">
-				<div class="user-avatar" aria-hidden="true">#{loggedUserBean.initials}</div>
-				<div class="user-information">
-					<strong>#{loggedUserBean.displayName}</strong> <span>#{loggedUserBean.roleLabel}</span>
-				</div>
-
-				<form method="post" action="#{request.contextPath}/logout"
-					style="margin: 0;">
-					<input type="hidden" name="_csrf" value="#{_csrf.token}" />
-					<button type="submit" class="logout-btn"
-						title="#{msg['menu.logout']}" aria-label="#{msg['menu.logout']}">
-						<i class="pi pi-sign-out" aria-hidden="true"></i>
-					</button>
-				</form>
-			</div>
+			<!-- Terminar sessão -->
+			<form method="post" action="#{request.contextPath}/logout"
+				style="margin: 0;">
+				<input type="hidden" name="_csrf" value="#{_csrf.token}" />
+				<button type="submit" class="logout-btn"
+					title="#{msg['menu.logout']}" aria-label="#{msg['menu.logout']}">
+					<i class="pi pi-sign-out" aria-hidden="true"></i>
+				</button>
+			</form>
 
 		</div>
 

@@ -1,28 +1,537 @@
 package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import org.springframework.stereotype.Component;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Component;
+
+import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import mz.co.biodiversity.model.entity.InstitutionEntity;
+import mz.co.biodiversity.model.entity.RoleEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
+import mz.co.biodiversity.service.IInstitutionService;
+import mz.co.biodiversity.service.IRoleService;
 import mz.co.biodiversity.service.IUserAccountService;
 
-@Component("userAccountBean")
-@Scope("view")
+@Component
+@Scope("session")
 public class UserAccountBean implements Serializable
 {
 	private static final long serialVersionUID = 1L;
-	private final IUserAccountService service;
-	private UserAccountEntity selected = new UserAccountEntity();
+	private static final String LIST_PAGE = "/pages/administration/user-account?faces-redirect=true";
+	private static final String FORM_PAGE = "/pages/administration/user-account-include?faces-redirect=true";
 
-	public UserAccountBean(IUserAccountService service)
+	@Autowired
+	private IUserAccountService userAccountService;
+	@Autowired
+	private IInstitutionService institutionService;
+	@Autowired
+	private IRoleService roleService;
+
+	private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+	private List<UserAccountEntity> users = new ArrayList<>();
+	private List<UserAccountEntity> filteredItems = new ArrayList<>();
+	private List<InstitutionEntity> institutions = new ArrayList<>();
+	private List<RoleEntity> roles = new ArrayList<>();
+
+	private UserAccountEntity selected;
+	private InstitutionEntity selectedInstitution;
+	private Long filterRoleId;
+	private String plainPassword;
+	private String confirmPassword;
+
+	private Long searchInstitutionId;
+	private Long searchRoleId;
+	private String searchResultText;
+	private String institutionFilter;
+	private String roleFilter;
+	private String institutionStatusFilter;
+
+	private long activeCount;
+	private long inactiveCount;
+	private Map<Long, Long> roleCounts = new HashMap<>();
+	private Map<Long, Long> institutionCounts = new HashMap<>();
+
+	private Long loggedInstitutionId;
+	private String loggedRoleCode;
+	private boolean loggedAdmin = false;
+	private boolean loggedInstitutionLoaded = false;
+
+	@PostConstruct
+	public void init()
 	{
-		this.service = service;
+		load();
+	}
+
+	public void load()
+	{
+		try
+		{
+			institutions = institutionService.findAll();
+			roles = roleService.findAll();
+		} catch (Exception e)
+		{
+			institutions = new ArrayList<>();
+			roles = new ArrayList<>();
+		}
+		if (institutions == null)
+			institutions = new ArrayList<>();
+		if (roles == null)
+			roles = new ArrayList<>();
+		loadLoggedUser();
+		filter();
+	}
+
+	private void loadLoggedUser()
+	{
+		if (loggedInstitutionLoaded)
+			return;
+		loggedInstitutionLoaded = true;
+		try
+		{
+			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+			if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
+			{
+				return;
+			}
+			String login = auth.getName();
+			UserAccountEntity me = userAccountService.findByEmail(login).orElse(null);
+			if (me == null)
+			{
+				me = userAccountService.findByUsername(login).orElse(null);
+			}
+			if (me == null)
+				return;
+
+			loggedInstitutionId = me.getInstitution_id();
+
+			// Descobre o código do perfil: ADMINISTRADOR / EDITOR_INSTITUCIONAL / etc
+			if (me.getRole_id() != null)
+			{
+				for (RoleEntity r : roles)
+				{
+					if (me.getRole_id().equals(r.getId()))
+					{
+						loggedRoleCode = r.getCode();
+						break;
+					}
+				}
+				// Se não achou na lista, vai à base
+				if (loggedRoleCode == null)
+				{
+					try
+					{
+						RoleEntity r = roleService.findById(me.getRole_id()).orElse(null);
+						if (r != null)
+							loggedRoleCode = r.getCode();
+					} catch (Exception e)
+					{
+					}
+				}
+			}
+
+			loggedAdmin = "ADMINISTRADOR".equalsIgnoreCase(loggedRoleCode) || "ADMIN".equalsIgnoreCase(loggedRoleCode);
+
+			// Se não é Admin, trava logo na instituição dele
+			if (!loggedAdmin && loggedInstitutionId != null)
+			{
+				searchInstitutionId = loggedInstitutionId;
+				selectedInstitution = institutions.stream().filter(i -> loggedInstitutionId.equals(i.getId())).findFirst().orElse(null);
+				// Só mostra a instituição dele na lista do filtro
+				institutions = institutions.stream().filter(i -> loggedInstitutionId.equals(i.getId())).collect(Collectors.toList());
+			}
+		} catch (Exception e)
+		{
+			// Se falhar, não trava — o Admin vê tudo
+		}
+	}
+
+	// O filtro nunca deixa um não-admin fugir da sua instituição
+	private void enforceLoggedInstitution()
+	{
+		if (!loggedAdmin && loggedInstitutionId != null)
+		{
+			searchInstitutionId = loggedInstitutionId;
+			selectedInstitution = institutions.stream().filter(i -> loggedInstitutionId.equals(i.getId())).findFirst().orElse(selectedInstitution);
+		}
+	}
+
+	// ===== LISTA / FILTRO =====
+
+	public void filter()
+	{
+		enforceLoggedInstitution();
+		try
+		{
+			Long instId = selectedInstitution != null ? selectedInstitution.getId() : null;
+			if (instId != null)
+			{
+				users = userAccountService.findByInstitutionId(instId);
+				if (filterRoleId != null && users != null)
+					users = users.stream().filter(u -> filterRoleId.equals(u.getRole_id())).collect(Collectors.toList());
+			} else if (filterRoleId != null)
+				users = userAccountService.findByRoleId(filterRoleId);
+			else
+				users = userAccountService.findAll();
+		} catch (Exception e)
+		{
+			users = new ArrayList<>();
+		}
+		if (users == null)
+			users = new ArrayList<>();
+		filteredItems = new ArrayList<>(users);
+		calcCounts();
+	}
+
+	/**
+	 * Uma única consulta alimenta os totais e as contagens por perfil e por
+	 * instituição.
+	 */
+	private void calcCounts()
+	{
+		activeCount = 0;
+		inactiveCount = 0;
+		roleCounts = new HashMap<>();
+		institutionCounts = new HashMap<>();
+		try
+		{
+			for (UserAccountEntity u : userAccountService.findAll())
+			{
+				if ("ACTIVE".equals(u.getStatus()))
+					activeCount++;
+				else
+					inactiveCount++;
+				if (u.getRole_id() != null)
+					roleCounts.merge(u.getRole_id(), 1L, Long::sum);
+				if (u.getInstitution_id() != null)
+					institutionCounts.merge(u.getInstitution_id(), 1L, Long::sum);
+			}
+		} catch (Exception e)
+		{
+			// mantém zeros
+		}
+	}
+
+	/** Escolher um perfil mantém a instituição filtrada; null = todos os perfis. */
+	public void filterByRole(Long roleId)
+	{
+		searchRoleId = roleId;
+		search();
+	}
+
+	public void filterByInstitution(InstitutionEntity institution)
+	{
+		selectedInstitution = institution;
+		searchInstitutionId = institution != null ? institution.getId() : null;
+		filterRoleId = null;
+		searchRoleId = null;
+		filter();
+		searchResultText = "A mostrar " + users.size() + " utilizador(es) da instituição " + (institution != null ? institution.getName() : "");
+	}
+
+	public void search()
+	{
+		selectedInstitution = institutions.stream().filter(i -> i.getId() != null && i.getId().equals(searchInstitutionId)).findFirst().orElse(null);
+		filterRoleId = searchRoleId;
+		filter();
+		if (selectedInstitution == null && filterRoleId == null)
+		{
+			searchResultText = null; // sem filtros: nada a anunciar
+			return;
+		}
+		String instName = selectedInstitution != null ? selectedInstitution.getName() : "todas as instituições";
+		String roleName = filterRoleId != null ? getRoleName(filterRoleId) : "todos os perfis";
+		searchResultText = "A mostrar " + users.size() + " utilizador(es) de " + instName + " · " + roleName;
+	}
+
+	public void clearSearch()
+	{
+		searchRoleId = null;
+		filterRoleId = null;
+		searchResultText = null;
+		if (loggedAdmin)
+		{
+			searchInstitutionId = null;
+			selectedInstitution = null;
+		}
+		// Se não é Admin, o searchInstitutionId fica na instituição dele
+		filter();
+	}
+
+	public void filterInstitutionStatus(String status)
+	{
+		this.institutionStatusFilter = status;
+	}
+
+	public void clearInstitutionStatusFilter()
+	{
+		this.institutionStatusFilter = null;
+	}
+
+	// ===== LISTAS FILTRADAS =====
+
+	public List<InstitutionEntity> getFilteredInstitutions()
+	{
+		String f = institutionFilter == null ? "" : institutionFilter.trim().toLowerCase();
+		boolean byStatus = institutionStatusFilter != null && !institutionStatusFilter.isEmpty();
+		List<InstitutionEntity> out = new ArrayList<>();
+		for (InstitutionEntity inst : institutions)
+		{
+			if (byStatus && !institutionStatusFilter.equals(inst.getStatus()))
+				continue;
+			String hay = (nz(inst.getCode()) + " " + nz(inst.getName()) + " " + nz(inst.getAcronym())).toLowerCase();
+			if (f.isEmpty() || hay.contains(f))
+				out.add(inst);
+		}
+		return out;
+	}
+
+	public List<RoleEntity> getFilteredRoles()
+	{
+		if (roleFilter == null || roleFilter.trim().isEmpty())
+			return roles;
+		String f = roleFilter.trim().toLowerCase();
+		return roles.stream().filter(r -> (nz(r.getCode()) + " " + nz(r.getName())).toLowerCase().contains(f)).collect(Collectors.toList());
+	}
+
+	private static String nz(String s)
+	{
+		return s == null ? "" : s;
+	}
+
+	// ===== CONTAGENS (sem consultas por linha) =====
+
+	public long countUsersByInstitution(Long institutionId)
+	{
+		return institutionId == null ? 0 : institutionCounts.getOrDefault(institutionId, 0L);
+	}
+
+	public long countUsersByRole(Long roleId)
+	{
+		return roleId == null ? 0 : roleCounts.getOrDefault(roleId, 0L);
+	}
+
+	// ===== NOMES / CÓDIGOS =====
+
+	public String getInstitutionName(Long id)
+	{
+		return institutions.stream().filter(i -> id != null && id.equals(i.getId())).map(i -> nz(i.getName())).findFirst().orElse("");
+	}
+
+	public String getInstitutionCode(Long id)
+	{
+		return institutions.stream().filter(i -> id != null && id.equals(i.getId())).map(i -> nz(i.getCode())).findFirst().orElse("");
+	}
+
+	public String getRoleName(Long id)
+	{
+		return roles.stream().filter(r -> id != null && id.equals(r.getId())).map(r -> nz(r.getName())).findFirst().orElse("");
+	}
+
+	// ===== NAVEGAÇÃO =====
+
+	public String prepareNew()
+	{
+		selected = new UserAccountEntity();
+		selected.setStatus("ACTIVE");
+		// pré-selecciona o que estiver filtrado, para poupar cliques
+		selected.setInstitution_id(searchInstitutionId);
+		selected.setRole_id(searchRoleId);
+		plainPassword = null;
+		confirmPassword = null;
+		return FORM_PAGE;
+	}
+
+	public String prepareCreate()
+	{
+		return prepareNew();
+	}
+
+	public String prepareEdit(UserAccountEntity u)
+	{
+		selected = u;
+		plainPassword = null;
+		confirmPassword = null;
+		return FORM_PAGE;
+	}
+
+	public String backToList()
+	{
+		selected = null;
+		load();
+		return LIST_PAGE;
+	}
+
+	// ===== GRAVAR =====
+
+	public String save()
+	{
+		try
+		{
+			if (selected == null)
+				return null;
+			if (isBlank(selected.getName()))
+				return fail("O nome é obrigatório.");
+			if (isBlank(selected.getUsername()))
+				return fail("O nome de utilizador é obrigatório.");
+			if (selected.getInstitution_id() == null)
+				return fail("A instituição é obrigatória.");
+			if (selected.getRole_id() == null)
+				return fail("O perfil é obrigatório.");
+
+			boolean typed = !isBlank(plainPassword);
+			if (selected.getId() == null)
+			{
+				if (!typed)
+					return fail("A palavra-passe é obrigatória.");
+				selected.setPassword_hash(passwordEncoder.encode(plainPassword));
+				selected.setLast_login_at(null);
+				userAccountService.save(selected);
+				info("Utilizador criado com sucesso.");
+			} else
+			{
+				if (typed)
+				{
+					if (!plainPassword.equals(confirmPassword))
+						return fail("As palavras-passe não coincidem.");
+					selected.setPassword_hash(passwordEncoder.encode(plainPassword));
+				}
+				userAccountService.update(selected);
+				info("Utilizador actualizado com sucesso.");
+			}
+			// mantém a mensagem depois do redirect para a lista
+			FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
+			return backToList();
+		} catch (Exception e)
+		{
+			return fail("Erro ao gravar: " + e.getMessage());
+		}
+	}
+
+	private boolean usernameTaken(String username)
+	{
+		try
+		{
+			// Object: o serviço pode devolver a entidade, um Optional ou uma lista
+			Object found = userAccountService.findByUsername(username.trim());
+			if (found instanceof java.util.Optional)
+				return ((java.util.Optional<?>) found).isPresent();
+			if (found instanceof java.util.Collection)
+				return !((java.util.Collection<?>) found).isEmpty();
+			return found != null;
+		} catch (Exception e)
+		{
+			return false;
+		}
+	}
+
+	public void delete(UserAccountEntity entity)
+	{
+		try
+		{
+			userAccountService.delete(entity);
+			info("Utilizador eliminado com sucesso.");
+			filter();
+		} catch (Exception e)
+		{
+			fail("Erro ao eliminar: " + e.getMessage());
+		}
+	}
+
+	private static boolean isBlank(String s)
+	{
+		return s == null || s.trim().isEmpty();
+	}
+
+	private void info(String msg)
+	{
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, msg, null));
+	}
+
+	private String fail(String msg)
+	{
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, msg, null));
+		return null;
+	}
+
+	// ===== GETTERS / SETTERS =====
+
+	/**
+	 * Parâmetro "id" da página de edição (f:viewParam): carrega o utilizador
+	 * pedido.
+	 */
+	public Long getId()
+	{
+		return selected != null ? selected.getId() : null;
+	}
+
+	public void setId(Long id)
+	{
+		if (id == null)
+			return;
+		users.stream().filter(u -> id.equals(u.getId())).findFirst().ifPresent(u -> selected = u);
+	}
+
+	public List<UserAccountEntity> getUsers()
+	{
+		return users;
+	}
+
+	public void setUsers(List<UserAccountEntity> users)
+	{
+		this.users = users;
 	}
 
 	public List<UserAccountEntity> getItems()
 	{
-		return service.findAll();
+		return users;
+	}
+
+	public void setItems(List<UserAccountEntity> items)
+	{
+		this.users = items;
+	}
+
+	public List<UserAccountEntity> getFilteredItems()
+	{
+		return filteredItems;
+	}
+
+	public void setFilteredItems(List<UserAccountEntity> filteredItems)
+	{
+		this.filteredItems = filteredItems;
+	}
+
+	public List<InstitutionEntity> getInstitutions()
+	{
+		return institutions;
+	}
+
+	public void setInstitutions(List<InstitutionEntity> institutions)
+	{
+		this.institutions = institutions;
+	}
+
+	public List<RoleEntity> getRoles()
+	{
+		return roles;
+	}
+
+	public void setRoles(List<RoleEntity> roles)
+	{
+		this.roles = roles;
 	}
 
 	public UserAccountEntity getSelected()
@@ -35,18 +544,133 @@ public class UserAccountBean implements Serializable
 		this.selected = selected;
 	}
 
-	public void prepareNew()
+	public InstitutionEntity getSelectedInstitution()
 	{
-		selected = new UserAccountEntity();
+		return selectedInstitution;
 	}
 
-	public void save()
+	public void setSelectedInstitution(InstitutionEntity selectedInstitution)
 	{
-		selected = service.save(selected);
+		this.selectedInstitution = selectedInstitution;
 	}
 
-	public void delete(Long id)
+	public Long getFilterRoleId()
 	{
-		service.deleteById(id);
+		return filterRoleId;
+	}
+
+	public void setFilterRoleId(Long filterRoleId)
+	{
+		this.filterRoleId = filterRoleId;
+	}
+
+	public String getPlainPassword()
+	{
+		return plainPassword;
+	}
+
+	public void setPlainPassword(String plainPassword)
+	{
+		this.plainPassword = plainPassword;
+	}
+
+	public String getConfirmPassword()
+	{
+		return confirmPassword;
+	}
+
+	public void setConfirmPassword(String confirmPassword)
+	{
+		this.confirmPassword = confirmPassword;
+	}
+
+	public Long getSearchInstitutionId()
+	{
+		return searchInstitutionId;
+	}
+
+	public void setSearchInstitutionId(Long searchInstitutionId)
+	{
+		this.searchInstitutionId = searchInstitutionId;
+	}
+
+	public Long getSearchRoleId()
+	{
+		return searchRoleId;
+	}
+
+	public void setSearchRoleId(Long searchRoleId)
+	{
+		this.searchRoleId = searchRoleId;
+	}
+
+	public String getSearchResultText()
+	{
+		return searchResultText;
+	}
+
+	public void setSearchResultText(String searchResultText)
+	{
+		this.searchResultText = searchResultText;
+	}
+
+	public String getInstitutionFilter()
+	{
+		return institutionFilter;
+	}
+
+	public void setInstitutionFilter(String institutionFilter)
+	{
+		this.institutionFilter = institutionFilter;
+	}
+
+	public String getRoleFilter()
+	{
+		return roleFilter;
+	}
+
+	public void setRoleFilter(String roleFilter)
+	{
+		this.roleFilter = roleFilter;
+	}
+
+	public String getInstitutionStatusFilter()
+	{
+		return institutionStatusFilter;
+	}
+
+	public void setInstitutionStatusFilter(String institutionStatusFilter)
+	{
+		this.institutionStatusFilter = institutionStatusFilter;
+	}
+
+	public long getActiveCount()
+	{
+		return activeCount;
+	}
+
+	public long getInactiveCount()
+	{
+		return inactiveCount;
+	}
+
+	public long getTotalCount()
+	{
+		return activeCount + inactiveCount;
+	}
+
+	public boolean isLoggedAdmin()
+	{
+		return loggedAdmin;
+	}
+
+	public Long getLoggedInstitutionId()
+	{
+		return loggedInstitutionId;
+	}
+
+	public String getLoggedRoleCode()
+	{
+		return loggedRoleCode;
 	}
 }
