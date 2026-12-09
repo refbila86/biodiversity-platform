@@ -431,38 +431,52 @@
 			</h:form>
 
 			<!-- DIÁLOGO — ALTERAR ESTADO -->
-			<p:dialog id="estadoDialog" widgetVar="estadoDialog"
-				header="Alterar estado da acção" modal="true" closable="true"
-				resizable="false" width="480" appendTo="@(body)">
+			<p:dialog id="dlgEstado" widgetVar="dlgEstado"
+				header="Mudar Estado da Acção" modal="true" closable="true"
+				draggable="false" resizable="false" width="480" responsive="true"
+				showEffect="fade" hideEffect="fade">
+
 				<h:form id="estadoForm">
-					<div class="dlg-info">
-						<div class="code">#{actionBean.estadoItem.code}</div>
-						<div class="desc">#{actionBean.estadoItem.description}</div>
-						<div class="current">
-							Estado actual: <span
-								class="estado #{actionBean.estadoItem.estado}">#{actionBean.estadoItem.estado.label}</span>
+
+					<!-- Acção seleccionada -->
+					<div
+						style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px;">
+						<div
+							style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: .5px;">Acção</div>
+						<div
+							style="font-size: 15px; font-weight: 700; color: #14532d; margin-top: 2px;">
+							#{actionBean.estadoItem.code}</div>
+						<div style="font-size: 13px; color: #334155; margin-top: 2px;">
+							#{actionBean.estadoItem.description}</div>
+						<div style="font-size: 12px; color: #64748b; margin-top: 6px;">
+							Estado actual: <b style="color: #15803d;">#{actionBean.estadoItem.estado}</b>
 						</div>
 					</div>
 
-					<p:outputLabel for="novoEstado" value="Novo estado"
+					<!-- Novo estado -->
+					<p:outputLabel for="novoEstado" value="Novo Estado"
 						style="font-weight:600;" />
 					<p:selectOneMenu id="novoEstado" value="#{actionBean.novoEstado}"
 						style="width:100%; margin-top:6px;">
 						<f:selectItems value="#{actionBean.estados}" var="e"
 							itemValue="#{e}" itemLabel="#{e.label}" />
 					</p:selectOneMenu>
+					<p:message for="novoEstado" />
 
+					<!-- Botões -->
 					<div
 						style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;">
-						<p:commandButton value="Cancelar" icon="pi pi-times"
-							styleClass="ui-button-secondary ui-button-outlined"
-							onclick="PF('estadoDialog').hide(); return false;" />
-						<p:commandButton value="Gravar" icon="pi pi-check"
-							styleClass="ui-button-success" process="@this novoEstado"
-							update=":listForm:table :listForm:msgs :stats"
-							oncomplete="PF('estadoDialog').hide()"
-							action="#{actionBean.confirmChangeEstado}" />
+						<p:commandButton value="Cancelar" type="button"
+							styleClass="ui-button-secondary"
+							onclick="PF('dlgEstado').hide(); return false;" />
+
+						<p:commandButton value="Confirmar" icon="pi pi-check"
+							styleClass="institution-create-button"
+							action="#{actionBean.confirmChangeEstado}" process="@form"
+							update="@form :form:table :growl"
+							oncomplete="if(!args.validationFailed) PF('dlgEstado').hide();" />
 					</div>
+
 				</h:form>
 			</p:dialog>
 

@@ -5,17 +5,19 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
-import mz.co.biodiversity.model.entity.ActionBudgetEntity;
 import mz.co.biodiversity.model.entity.ActionEntity;
 import mz.co.biodiversity.model.entity.ActionPlannedEntity;
 import mz.co.biodiversity.model.entity.ActionTargetEntity;
@@ -27,7 +29,6 @@ import mz.co.biodiversity.model.entity.SubprogramUnitEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.model.enums.ActionTypeEnum;
-import mz.co.biodiversity.service.IActionBudgetService;
 import mz.co.biodiversity.service.IActionPlannedService;
 import mz.co.biodiversity.service.IActionService;
 import mz.co.biodiversity.service.IActionTargetService;
@@ -36,6 +37,9 @@ import mz.co.biodiversity.service.ISubprogramProductIndicatorService;
 import mz.co.biodiversity.service.ISubprogramService;
 import mz.co.biodiversity.service.ISubprogramUnitService;
 import mz.co.biodiversity.service.IUserAccountService;
+import mz.co.biodiversity.model.entity.ActionBudgetEntity;
+import mz.co.biodiversity.model.entity.FundingSourceEntity;
+import mz.co.biodiversity.service.IActionBudgetService;
 
 @Component("actionBean")
 @Scope("session")
@@ -67,7 +71,13 @@ public class ActionBean implements Serializable
 	private List<ProductIndicatorEntity> productIndicators;
 	private Long selectedProductIndicatorId;
 
-	private ActionEntity estadoItem;
+	// ===== INSTITUIÇÃO LOGADA =====
+	private Long loggedInstitutionId;
+	private String loggedInstitutionCode;
+	private String loggedRoleCode;
+	private boolean loggedAdmin = false;
+	private boolean loggedInstitutionLoaded = false;
+	private ActionEntity estadoItem = new ActionEntity();
 	private ActionEstadoEnum novoEstado;
 
 	@Autowired
@@ -75,10 +85,6 @@ public class ActionBean implements Serializable
 
 	@Autowired
 	private transient IActionPlannedService actionPlannedService;
-
-	@Autowired
-	private transient IActionBudgetService actionBudgetService;
-
 	@Autowired
 	private transient IActionTargetService actionTargetService;
 
@@ -90,6 +96,9 @@ public class ActionBean implements Serializable
 	@Autowired
 	private ActionBudgetBean actionBudgetBean;
 
+	@Autowired
+	private transient IActionBudgetService actionBudgetService;
+
 	public ActionBean(IActionService actionService, ISubprogramService subprogramService, IInstitutionService institutionService,
 			ISubprogramProductIndicatorService subprogramProductIndicatorService, ISubprogramUnitService subprogramUnitService)
 	{
@@ -98,6 +107,229 @@ public class ActionBean implements Serializable
 		this.institutionService = institutionService;
 		this.subprogramProductIndicatorService = subprogramProductIndicatorService;
 		this.subprogramUnitService = subprogramUnitService;
+	}
+
+	// ===== LÓGICA INSTITUIÇÃO LOGADA =====
+
+	private void loadLoggedUser()
+	{
+		if (loggedInstitutionLoaded)
+			return;
+		loggedInstitutionLoaded = true;
+		try
+		{
+			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+			if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
+			{
+				return;
+			}
+			String login = auth.getName();
+			UserAccountEntity me = userAccountService.findByEmail(login).orElse(null);
+			if (me == null)
+			{
+				me = userAccountService.findByUsername(login).orElse(null);
+			}
+			if (me == null)
+				return;
+
+			loggedInstitutionId = me.getInstitution_id();
+
+			if (loggedInstitutionId != null)
+			{
+				InstitutionEntity inst = institutionService.findById(loggedInstitutionId).orElse(null);
+				if (inst != null && inst.getCode() != null)
+				{
+					loggedInstitutionCode = inst.getCode().trim();
+				}
+			}
+
+			// Perfil só para mostrar no banner, NÃO trava mais o acesso
+			if (auth.getAuthorities() != null)
+			{
+				for (GrantedAuthority ga : auth.getAuthorities())
+				{
+					String a = ga.getAuthority();
+					if (a != null && !a.trim().isEmpty())
+					{
+						loggedRoleCode = a.trim().toUpperCase().replace("ROLE_", "");
+						break;
+					}
+				}
+			}
+
+			// REGRA FINAL:
+			// Se for 35A000141, vê TODAS as acções, de TODAS as UGBs, inclusive 35A004241
+			// Aceita "35A000141" exacto ou com sufixo, ex: "35A000141 - MINISTÉRIO..."
+			loggedAdmin = loggedInstitutionCode != null && loggedInstitutionCode.toUpperCase().contains("35A000141");
+		} catch (Exception e)
+		{
+		}
+	}
+
+	// ===== ESTADO — para action-execution.xhtml =====
+
+	public ActionEntity getEstadoItem()
+	{
+		return estadoItem;
+	}
+
+	public void setEstadoItem(ActionEntity estadoItem)
+	{
+		this.estadoItem = estadoItem;
+	}
+
+	// Chamado quando clicas em "Mudar Estado" na linha da tabela
+
+	public void prepareEstadoChange(ActionEntity item)
+	{
+		this.estadoItem = item;
+		this.novoEstado = item != null ? item.getEstado() : null;
+	}
+
+	public String confirmChangeEstado()
+	{
+		try
+		{
+			if (estadoItem == null || estadoItem.getId() == null)
+			{
+				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Nenhuma acção seleccionada."));
+				return null;
+			}
+			if (novoEstado != null)
+			{
+				estadoItem.setEstado(novoEstado);
+			}
+			actionService.save(estadoItem);
+			items = null;
+			filteredItems = null;
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso",
+					"Estado da acção " + estadoItem.getCode() + " alterado para " + estadoItem.getEstado()));
+			novoEstado = null;
+		} catch (Exception e)
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro ao gravar estado", e.getMessage()));
+		}
+		return null;
+	}
+
+	// Botão "Mudar Estado" na linha da tabela — action-execution.xhtml @421
+	public String openChangeEstado(ActionEntity item)
+	{
+		this.estadoItem = item;
+		this.novoEstado = item != null ? item.getEstado() : null;
+		return null;
+	}
+
+	public String confirmChasngeEstado()
+	{
+		try
+		{
+			if (estadoItem == null || estadoItem.getId() == null)
+			{
+				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Nenhuma acção seleccionada."));
+				return null;
+			}
+			if (novoEstado != null)
+			{
+				estadoItem.setEstado(novoEstado);
+			}
+			actionService.save(estadoItem);
+			items = null;
+			filteredItems = null;
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso",
+					"Estado da acção " + estadoItem.getCode() + " alterado para " + estadoItem.getEstado()));
+			novoEstado = null;
+		} catch (Exception e)
+		{
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro ao gravar estado", e.getMessage()));
+		}
+		return null;
+	}
+
+	public void saveEstado()
+	{
+		if (estadoItem == null || estadoItem.getId() == null)
+		{
+			return;
+		}
+		if (novoEstado != null)
+		{
+			estadoItem.setEstado(novoEstado);
+		}
+		actionService.save(estadoItem);
+		items = null;
+		filteredItems = null;
+		novoEstado = null;
+	}
+
+	public void prepareEstadoChanges(ActionEntity item)
+	{
+		this.estadoItem = item;
+	}
+
+	// ===== LISTA DE ESTADOS — para o dropdown em action-execution.xhtml =====
+
+	public ActionEstadoEnum[] getEstados()
+	{
+		return ActionEstadoEnum.values();
+	}
+
+	// Chamado no botão "Guardar" do diálogo de estado
+	public void saveEstados()
+	{
+		if (estadoItem == null || estadoItem.getId() == null)
+		{
+			return;
+		}
+		actionService.save(estadoItem);
+		items = null;
+		filteredItems = null;
+	}
+
+	private Set<Long> getVisibleActionIds()
+	{
+		Set<Long> ids = new HashSet<>();
+		for (ActionEntity a : getItems())
+		{
+			if (a != null && a.getId() != null)
+				ids.add(a.getId());
+		}
+		return ids;
+	}
+
+	public boolean isLoggedAdmin()
+	{
+		loadLoggedUser();
+		return loggedAdmin;
+	}
+
+	public boolean getLoggedAdmin()
+	{
+		return isLoggedAdmin();
+	}
+
+	public Long getLoggedInstitutionId()
+	{
+		loadLoggedUser();
+		return loggedInstitutionId;
+	}
+
+	public String getLoggedInstitutionCode()
+	{
+		loadLoggedUser();
+		return loggedInstitutionCode;
+	}
+
+	public String getLoggedRoleCode()
+	{
+		loadLoggedUser();
+		return loggedRoleCode;
+	}
+
+	public String getLoggedDebug()
+	{
+		loadLoggedUser();
+		return "UGB=" + loggedInstitutionCode + " | id=" + loggedInstitutionId + " | Perfil=" + loggedRoleCode + " | SuperAdmin=" + loggedAdmin;
 	}
 
 	public String prepareNewActionPlanned()
@@ -116,10 +348,16 @@ public class ActionBean implements Serializable
 		List<ActionPlannedEntity> list = actionPlannedService.findAll();
 		if (list != null)
 		{
+			Set<Long> visibleIds = getVisibleActionIds();
 			for (ActionPlannedEntity p : list)
 			{
 				if (p.getPlannedValue() != null && Boolean.TRUE.equals(p.getActive()) && p.getYear() != null && p.getYear() == year)
 				{
+					if (!loggedAdmin && loggedInstitutionId != null)
+					{
+						if (p.getAction() == null || p.getAction().getId() == null || !visibleIds.contains(p.getAction().getId()))
+							continue;
+					}
 					total = total.add(p.getPlannedValue());
 				}
 			}
@@ -127,71 +365,79 @@ public class ActionBean implements Serializable
 		return total;
 	}
 
+	// ===== FONTE DE FINANCIAMENTO POR ACÇÃO — para action-execution.xhtml =====
+
+	public String fundingSourceByAction(Long actionId)
+	{
+		if (actionId == null || actionBudgetService == null)
+		{
+			return "-";
+		}
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findAll();
+			if (budgets == null || budgets.isEmpty())
+			{
+				return "-";
+			}
+			Set<String> names = new HashSet<>();
+			for (ActionBudgetEntity b : budgets)
+			{
+				if (b == null || b.getAction_id() == null)
+				{
+					continue;
+				}
+				if (!actionId.equals(b.getAction_id()))
+				{
+					continue;
+				}
+				FundingSourceEntity fundingSource = b.getFunding_source();
+				if (fundingSource == null)
+				{
+					continue;
+				}
+				String name = fundingSource.getName();
+				if (name == null || name.trim().isEmpty())
+				{
+					name = fundingSource.getDescription();
+				}
+				if (name != null && !name.trim().isEmpty())
+				{
+					names.add(name.trim());
+				}
+			}
+			if (names.isEmpty())
+			{
+				return "-";
+			}
+			return String.join(", ", names);
+		} catch (Exception e)
+		{
+			return "-";
+		}
+	}
+
 	public BigDecimal getBudgetedTotal()
 	{
 		BigDecimal total = BigDecimal.ZERO;
-		List<ActionBudgetEntity> list = actionBudgetService.findAll();
+		List<ActionTargetEntity> list = actionTargetService.findAll();
 		if (list != null)
 		{
-			for (ActionBudgetEntity b : list)
+			Set<Long> visibleIds = getVisibleActionIds();
+			for (ActionTargetEntity t : list)
 			{
-				if (b != null && b.getApproved_amount() != null)
+				if (t.getFinancialTarget() != null)
 				{
-					total = total.add(b.getApproved_amount());
+					if (!loggedAdmin && loggedInstitutionId != null)
+					{
+						if (t.getAction() == null || t.getAction().getId() == null || !visibleIds.contains(t.getAction().getId()))
+							continue;
+					}
+					total = total.add(t.getFinancialTarget());
 				}
 			}
 		}
 		return total;
-	}
-
-	public BigDecimal plannedTotalByAction(Long actionId)
-	{
-		if (actionId == null)
-		{
-			return BigDecimal.ZERO;
-		}
-		BigDecimal total = BigDecimal.ZERO;
-		List<ActionPlannedEntity> list = actionPlannedService.findByActionId(actionId);
-		if (list == null)
-		{
-			return BigDecimal.ZERO;
-		}
-		for (ActionPlannedEntity p : list)
-		{
-			if (p != null && p.getPlannedValue() != null)
-			{
-				total = total.add(p.getPlannedValue());
-			}
-		}
-		return total;
-	}
-
-	public BigDecimal budgetedTotalByAction(Long actionId)
-	{
-		if (actionId == null)
-		{
-			return BigDecimal.ZERO;
-		}
-		BigDecimal total = BigDecimal.ZERO;
-		List<ActionBudgetEntity> list = actionBudgetService.findByActionId(actionId);
-		if (list == null)
-		{
-			return BigDecimal.ZERO;
-		}
-		for (ActionBudgetEntity b : list)
-		{
-			if (b != null && b.getApproved_amount() != null)
-			{
-				total = total.add(b.getApproved_amount());
-			}
-		}
-		return total;
-	}
-
-	public void refreshItems()
-	{
-		items = null;
-		filteredItems = null;
 	}
 
 	public List<ProductIndicatorEntity> getProductIndicators()
@@ -358,11 +604,25 @@ public class ActionBean implements Serializable
 		}
 	}
 
+	// ===== USA findByUgbId =====
 	public List<ActionEntity> getItems()
 	{
 		if (items == null)
 		{
-			items = actionService.findAll();
+			loadLoggedUser();
+			if (loggedAdmin || loggedInstitutionId == null)
+			{
+				// 35A000141: vê tudo, de qualquer UGB
+				items = actionService.findAll();
+			} else
+			{
+				// Outra UGB: só as suas, directo da base
+				items = actionService.findByUgbId(loggedInstitutionId);
+			}
+			if (items == null)
+			{
+				items = new ArrayList<>();
+			}
 		}
 		return items;
 	}
@@ -390,7 +650,22 @@ public class ActionBean implements Serializable
 	{
 		if (ugbs == null)
 		{
-			ugbs = institutionService.findAll();
+			loadLoggedUser();
+			List<InstitutionEntity> all = institutionService.findAll();
+			if (all == null)
+				all = new ArrayList<>();
+			if (loggedAdmin || loggedInstitutionId == null)
+			{
+				ugbs = all;
+			} else
+			{
+				ugbs = new ArrayList<>();
+				for (InstitutionEntity i : all)
+				{
+					if (loggedInstitutionId.equals(i.getId()))
+						ugbs.add(i);
+				}
+			}
 		}
 		return ugbs;
 	}
@@ -556,6 +831,17 @@ public class ActionBean implements Serializable
 		}
 		selected.setStatus("ACTIVE");
 		selected.setActive(true);
+		loadLoggedUser();
+		if (!loggedAdmin && loggedInstitutionId != null)
+		{
+			this.selectedUgbId = loggedInstitutionId;
+			InstitutionEntity ugb = institutionService.findById(loggedInstitutionId).orElse(null);
+			if (ugb != null)
+			{
+				selected.setUgb(ugb);
+				sectorAcronym = resolveSectorAcronym(ugb);
+			}
+		}
 	}
 
 	public String goToConfirm()
@@ -654,6 +940,11 @@ public class ActionBean implements Serializable
 
 	private boolean doSave()
 	{
+		loadLoggedUser();
+		if (!loggedAdmin && loggedInstitutionId != null)
+		{
+			selectedUgbId = loggedInstitutionId;
+		}
 		if (selectedProductIndicatorId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione o indicador de produto."));
@@ -831,17 +1122,25 @@ public class ActionBean implements Serializable
 		}
 	}
 
+	// ===== AQUI ESTÁ A CORRECÇÃO: sequência SÓ dentro da UGB que estás a gravar
+	// =====
 	private int nextSequence(String acronym, int year, ActionTypeEnum type)
 	{
 		String prefix = acronym + year;
 		int max = 0;
-		for (ActionEntity a : getItems())
+		if (selectedUgbId == null)
+		{
+			return 1;
+		}
+		// Só as acções DESTA UGB — não as de todas as UGBs
+		List<ActionEntity> ugbActions = actionService.findByUgbId(selectedUgbId);
+		if (ugbActions == null)
+		{
+			return 1;
+		}
+		for (ActionEntity a : ugbActions)
 		{
 			if (a == null || a.getCode() == null)
-			{
-				continue;
-			}
-			if (a.getUgb() == null || !selectedUgbId.equals(a.getUgb().getId()))
 			{
 				continue;
 			}
@@ -889,103 +1188,6 @@ public class ActionBean implements Serializable
 		return "/pages/monitoring/action-target?faces-redirect=true&actionId=" + selected.getId();
 	}
 
-	public void saveEstado(ActionEntity item)
-	{
-		if (item == null || item.getId() == null)
-		{
-			return;
-		}
-		item.setUpdated_by_id(getCurrentUserId());
-		item.applyAudit(getCurrentUserId(), false);
-		actionService.save(item);
-		items = null;
-		filteredItems = null;
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso",
-				"Estado da acção " + item.getCode() + " alterado para " + (item.getEstado() != null ? item.getEstado().getLabel() : "-") + "."));
-	}
-
-	public long getConcluidoCount()
-	{
-		return getItems().stream().filter(a -> a.getEstado() == ActionEstadoEnum.CONCLUIDO).count();
-	}
-
-	public ActionEntity getEstadoItem()
-	{
-		return estadoItem;
-	}
-
-	public void setEstadoItem(ActionEntity estadoItem)
-	{
-		this.estadoItem = estadoItem;
-	}
-
-	public ActionEstadoEnum getNovoEstado()
-	{
-		return novoEstado;
-	}
-
-	public void setNovoEstado(ActionEstadoEnum novoEstado)
-	{
-		this.novoEstado = novoEstado;
-	}
-
-	public void openChangeEstado(ActionEntity item)
-	{
-		this.estadoItem = item;
-		this.novoEstado = item != null ? item.getEstado() : null;
-	}
-
-	public void confirmChangeEstado()
-	{
-		if (estadoItem == null || novoEstado == null)
-		{
-			return;
-		}
-		estadoItem.setEstado(novoEstado);
-		saveEstado(estadoItem);
-		estadoItem = null;
-		novoEstado = null;
-	}
-
-	public long getEmCursoCount()
-	{
-		return getItems().stream().filter(a -> a.getEstado() == ActionEstadoEnum.EM_CURSO).count();
-	}
-
-	public long getPlanificadaCount()
-	{
-		return getItems().stream().filter(a -> a.getEstado() == ActionEstadoEnum.PLANIFICADA).count();
-	}
-
-	public long getAtrasadaCount()
-	{
-		return getItems().stream().filter(a -> a.getEstado() == ActionEstadoEnum.ATRASADA).count();
-	}
-
-	public String fundingSourceByAction(Long actionId)
-	{
-		if (actionId == null)
-		{
-			return "-";
-		}
-		List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(actionId);
-		if (budgets == null || budgets.isEmpty())
-		{
-			return "-";
-		}
-		ActionBudgetEntity first = budgets.get(0);
-		if (first == null || first.getFunding_source() == null)
-		{
-			return "-";
-		}
-
-		if (first.getFunding_source().getName() != null)
-		{
-			return first.getFunding_source().getName();
-		}
-		return "-";
-	}
-
 	public String prepareNewActionPlanneds()
 	{
 		if (selected == null || selected.getId() == null)
@@ -1013,6 +1215,58 @@ public class ActionBean implements Serializable
 			return null;
 		}
 		return actionBudgetBean.prepareForAction(selected.getId());
+	}
+
+	// ===== CONTADORES POR ESTADO — para action-execution.xhtml =====
+
+	public long getCriadaCount()
+	{
+		return countByEstado(ActionEstadoEnum.CRIADA);
+	}
+
+	public long getEmCursoCount()
+	{
+		return countByEstado(ActionEstadoEnum.EM_CURSO);
+	}
+
+	public long getPlanificadaCount()
+	{
+		return countByEstado(ActionEstadoEnum.PLANIFICADA);
+	}
+
+	public long getAtrasadaCount()
+	{
+		return countByEstado(ActionEstadoEnum.ATRASADA);
+	}
+
+	public long getConcluidoCount()
+	{
+		return countByEstado(ActionEstadoEnum.CONCLUIDO);
+	}
+
+	public long getOrcamentadaCount()
+	{
+		return countByEstado(ActionEstadoEnum.ORÇAMENTADA);
+	}
+
+	public long getExecutadoCount()
+	{
+		return countByEstado(ActionEstadoEnum.EXECUTADA);
+	}
+
+	// Alias, caso a página use este nome
+	public long getConcluidasCount()
+	{
+		return getConcluidoCount();
+	}
+
+	private long countByEstado(ActionEstadoEnum estado)
+	{
+		if (estado == null)
+		{
+			return 0;
+		}
+		return getItems().stream().filter(a -> a != null && estado.equals(a.getEstado())).count();
 	}
 
 	public ActionEntity getSelected()
@@ -1065,9 +1319,13 @@ public class ActionBean implements Serializable
 		this.selectedUgbId = selectedUgbId;
 	}
 
-	public ActionEstadoEnum[] getEstados()
+	public ActionEstadoEnum getNovoEstado()
 	{
-		return ActionEstadoEnum.values();
+		return novoEstado;
 	}
 
+	public void setNovoEstado(ActionEstadoEnum novoEstado)
+	{
+		this.novoEstado = novoEstado;
+	}
 }

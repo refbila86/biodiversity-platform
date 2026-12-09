@@ -6,6 +6,7 @@
 	template="/WEB-INF/views/templates/main-template.xhtml">
 
 	<ui:define name="title">Acções</ui:define>
+
 	<ui:define name="metadata">
 		<f:metadata>
 			<f:viewAction action="#{actionBean.load}" />
@@ -24,11 +25,6 @@
 	gap: 16px;
 	border-left: 4px solid var(--green-600);
 	transition: box-shadow .15s, transform .15s;
-}
-
-.inst-page .estado.CRIADA {
-	background: #f3f4f6;
-	color: #6b7280;
 }
 
 .inst-page .stat-card:hover {
@@ -159,42 +155,6 @@
 	background: currentColor;
 }
 
-.inst-page .estado {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 12px;
-	font-weight: 600;
-	padding: 3px 10px;
-	border-radius: 999px;
-	white-space: nowrap;
-}
-
-.inst-page .estado.EM_CURSO {
-	background: #dbeafe;
-	color: #1d4ed8;
-}
-
-.inst-page .estado.PLANIFICADA {
-	background: #fef3c7;
-	color: #92400e;
-}
-
-.inst-page .estado.ATRASADA {
-	background: #fee2e2;
-	color: #991b1b;
-}
-
-.inst-page .estado.CONCLUIDO {
-	background: #dcfce7;
-	color: #166534;
-}
-
-.inst-page .estado.ORCAMENTADA {
-	background: #e0e7ff;
-	color: #4338ca;
-}
-
 .inst-page .row-actions {
 	display: flex;
 	justify-content: center;
@@ -262,6 +222,19 @@
 	color: #0b3d2e;
 }
 
+.inst-page .locked-banner {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 14px;
+	background: #e8f5ee;
+	border: 1px solid #c8e6d5;
+	border-radius: 10px;
+	padding: 10px 12px;
+	font-size: 13px;
+	color: #0b3d2e;
+}
+
 @media ( max-width : 640px) {
 	.inst-page .table-search {
 		width: 100%;
@@ -272,7 +245,6 @@
 
 	<ui:define name="content">
 		<div class="inst-page">
-			<!-- CABEÇALHO -->
 			<div class="page-heading">
 				<div>
 					<h1>Acções</h1>
@@ -285,7 +257,13 @@
 				</h:form>
 			</div>
 
-			<!-- INDICADORES — TOTAIS, PROJECTOS, ACTIVIDADES, PLANIFICADO E ORÇAMENTADAS -->
+			<h:panelGroup rendered="#{!actionBean.loggedAdmin}" layout="block">
+				<div class="locked-banner">
+					<i class="pi pi-lock"></i> <span>A mostrar apenas as acções
+						da tua UGB.</span>
+				</div>
+			</h:panelGroup>
+
 			<h:panelGroup id="stats" layout="block">
 				<div class="statistics-grid">
 					<div class="stat-card is-blue">
@@ -348,7 +326,6 @@
 				</div>
 			</h:panelGroup>
 
-			<!-- LISTAGEM -->
 			<h:form id="listForm">
 				<div class="content-card table-card">
 					<p:dataTable id="table" widgetVar="actionTable" var="item"
@@ -400,32 +377,22 @@
 								style="color:#9ca3af" />
 						</p:column>
 
-						<p:column headerText="Planificada"
-							sortBy="#{actionBean.plannedTotalByAction(item.id)}"
-							style="width:150px; text-align:right">
-							<h:outputText value="#{actionBean.plannedTotalByAction(item.id)}">
-								<f:convertNumber groupingUsed="true" minFractionDigits="2"
-									maxFractionDigits="2" />
-							</h:outputText>
-							<small> MZN</small>
-						</p:column>
-
-						<p:column headerText="Orçamentada"
-							sortBy="#{actionBean.budgetedTotalByAction(item.id)}"
-							style="width:150px; text-align:right">
-							<h:outputText
-								value="#{actionBean.budgetedTotalByAction(item.id)}">
-								<f:convertNumber groupingUsed="true" minFractionDigits="2"
-									maxFractionDigits="2" />
-							</h:outputText>
-							<small> MZN</small>
-						</p:column>
-
 						<p:column headerText="Estado" sortBy="#{item.estado}"
-							filterBy="#{item.estado.label}" filterMatchMode="contains"
-							style="width:150px">
-							<span class="estado #{item.estado}"> #{item.estado.label}
-							</span>
+							filterBy="#{item.estado}" filterMatchMode="contains"
+							style="width:140px">
+							<span
+								class="estado #{item.estado == 'EM_CURSO' ? 'em-curso' : item.estado == 'PLANIFICADA' ? 'planificada' : item.estado == 'ATRASADA' ? 'atrasada' : item.estado == 'CONCLUIDO' ? 'concluido' : ''}">
+								#{item.estado.label} </span>
+						</p:column>
+						<p:column headerText="Período" style="width:180px">
+							#{item.startDate} - #{item.endDate}
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{item.status}"
+							style="width:120px">
+							<span
+								class="status #{item.status == 'ACTIVE' ? '' : 'status-muted'}">#{item.status
+								== 'ACTIVE' ? 'Activo' : 'Inactivo'}</span>
 						</p:column>
 						<p:column headerText="Acções" exportable="false"
 							style="width:160px; text-align:center">
@@ -433,7 +400,6 @@
 								<p:commandButton icon="pi pi-eye" title="Visualizar"
 									styleClass="ui-button-flat action-view" process="@this"
 									action="#{actionBean.goToView(item)}" ajax="false" />
-								<!-- CORRIGIDO: sem diálogo, navega para a Include com o id -->
 								<p:commandButton icon="pi pi-pencil" title="Editar"
 									styleClass="ui-button-flat action-edit" process="@this"
 									action="#{actionBean.prepareEdit(item)}" ajax="false" />
@@ -458,7 +424,6 @@
 						</p:column>
 					</p:dataTable>
 
-					<!-- HINT — FORA DA TABELA, APARECE SEMPRE -->
 					<h:panelGroup id="selectedHint" layout="block">
 						<div class="selected-hint">
 							<h:outputText
@@ -470,7 +435,6 @@
 						</div>
 					</h:panelGroup>
 
-					<!-- RODAPÉ — 3 BOTÕES EMBAIXO, ALINHADOS À ESQUERDA -->
 					<h:panelGroup id="footerActions" layout="block">
 						<div class="table-footer-actions">
 							<p:commandButton value="Adicionar Acção Meta" icon="pi pi-plus"
