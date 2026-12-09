@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import mz.co.biodiversity.model.entity.ActionBudgetEntity;
 import mz.co.biodiversity.model.entity.ActionEntity;
 import mz.co.biodiversity.model.entity.ActionPlannedEntity;
 import mz.co.biodiversity.model.entity.ActionTargetEntity;
@@ -26,6 +27,7 @@ import mz.co.biodiversity.model.entity.SubprogramUnitEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.model.enums.ActionTypeEnum;
+import mz.co.biodiversity.service.IActionBudgetService;
 import mz.co.biodiversity.service.IActionPlannedService;
 import mz.co.biodiversity.service.IActionService;
 import mz.co.biodiversity.service.IActionTargetService;
@@ -65,11 +67,18 @@ public class ActionBean implements Serializable
 	private List<ProductIndicatorEntity> productIndicators;
 	private Long selectedProductIndicatorId;
 
+	private ActionEntity estadoItem;
+	private ActionEstadoEnum novoEstado;
+
 	@Autowired
 	private transient ActionPlannedBean actionPlannedBean;
 
 	@Autowired
 	private transient IActionPlannedService actionPlannedService;
+
+	@Autowired
+	private transient IActionBudgetService actionBudgetService;
+
 	@Autowired
 	private transient IActionTargetService actionTargetService;
 
@@ -77,7 +86,7 @@ public class ActionBean implements Serializable
 	private IUserAccountService userAccountService;
 
 	private ActionEntity selectedAction;
-	
+
 	@Autowired
 	private ActionBudgetBean actionBudgetBean;
 
@@ -97,7 +106,6 @@ public class ActionBean implements Serializable
 		{
 			return null;
 		}
-		// Passa a acção seleccionada na tabela
 		return actionPlannedBean.prepareNew(selected);
 	}
 
@@ -122,18 +130,68 @@ public class ActionBean implements Serializable
 	public BigDecimal getBudgetedTotal()
 	{
 		BigDecimal total = BigDecimal.ZERO;
-		List<ActionTargetEntity> list = actionTargetService.findAll();
+		List<ActionBudgetEntity> list = actionBudgetService.findAll();
 		if (list != null)
 		{
-			for (ActionTargetEntity t : list)
+			for (ActionBudgetEntity b : list)
 			{
-				if (t.getFinancialTarget() != null)
+				if (b != null && b.getApproved_amount() != null)
 				{
-					total = total.add(t.getFinancialTarget());
+					total = total.add(b.getApproved_amount());
 				}
 			}
 		}
 		return total;
+	}
+
+	public BigDecimal plannedTotalByAction(Long actionId)
+	{
+		if (actionId == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionPlannedEntity> list = actionPlannedService.findByActionId(actionId);
+		if (list == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		for (ActionPlannedEntity p : list)
+		{
+			if (p != null && p.getPlannedValue() != null)
+			{
+				total = total.add(p.getPlannedValue());
+			}
+		}
+		return total;
+	}
+
+	public BigDecimal budgetedTotalByAction(Long actionId)
+	{
+		if (actionId == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionBudgetEntity> list = actionBudgetService.findByActionId(actionId);
+		if (list == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		for (ActionBudgetEntity b : list)
+		{
+			if (b != null && b.getApproved_amount() != null)
+			{
+				total = total.add(b.getApproved_amount());
+			}
+		}
+		return total;
+	}
+
+	public void refreshItems()
+	{
+		items = null;
+		filteredItems = null;
 	}
 
 	public List<ProductIndicatorEntity> getProductIndicators()
@@ -375,6 +433,8 @@ public class ActionBean implements Serializable
 
 	public void load()
 	{
+		items = null;
+		filteredItems = null;
 		if (returningFromConfirm)
 		{
 			returningFromConfirm = false;
@@ -456,10 +516,6 @@ public class ActionBean implements Serializable
 	{
 		return "/pages/monitoring/action-view?faces-redirect=true&id=" + item.getId();
 	}
-
-	// ================= LABELS PARA O VIEW =================
-	// Resolve Subprograma e Programa via SubprogramProductIndicatorEntity
-	// porque ProductIndicatorEntity não tem subprogram direto.
 
 	public String getSubprogramLabel()
 	{
@@ -571,7 +627,6 @@ public class ActionBean implements Serializable
 		{
 			return null;
 		}
-
 		String login = auth.getName();
 		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
 		if (user == null)
@@ -650,14 +705,10 @@ public class ActionBean implements Serializable
 		{
 			selected.setUgb(null);
 		}
-
-		// === GRAVAR ANO E USER ===
-		// Ano: ano corrente (o mesmo que usas no currentYear)
 		if (selected.getYear() == null)
 		{
 			selected.setYear(currentYear);
 		}
-
 		boolean isNew = selected.getId() == null;
 		selected.applyAudit(getCurrentUserId(), isNew);
 		selected.setEstado(ActionEstadoEnum.CRIADA);
@@ -838,6 +889,103 @@ public class ActionBean implements Serializable
 		return "/pages/monitoring/action-target?faces-redirect=true&actionId=" + selected.getId();
 	}
 
+	public void saveEstado(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+		{
+			return;
+		}
+		item.setUpdated_by_id(getCurrentUserId());
+		item.applyAudit(getCurrentUserId(), false);
+		actionService.save(item);
+		items = null;
+		filteredItems = null;
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso",
+				"Estado da acção " + item.getCode() + " alterado para " + (item.getEstado() != null ? item.getEstado().getLabel() : "-") + "."));
+	}
+
+	public long getConcluidoCount()
+	{
+		return getItems().stream().filter(a -> a.getEstado() == ActionEstadoEnum.CONCLUIDO).count();
+	}
+
+	public ActionEntity getEstadoItem()
+	{
+		return estadoItem;
+	}
+
+	public void setEstadoItem(ActionEntity estadoItem)
+	{
+		this.estadoItem = estadoItem;
+	}
+
+	public ActionEstadoEnum getNovoEstado()
+	{
+		return novoEstado;
+	}
+
+	public void setNovoEstado(ActionEstadoEnum novoEstado)
+	{
+		this.novoEstado = novoEstado;
+	}
+
+	public void openChangeEstado(ActionEntity item)
+	{
+		this.estadoItem = item;
+		this.novoEstado = item != null ? item.getEstado() : null;
+	}
+
+	public void confirmChangeEstado()
+	{
+		if (estadoItem == null || novoEstado == null)
+		{
+			return;
+		}
+		estadoItem.setEstado(novoEstado);
+		saveEstado(estadoItem);
+		estadoItem = null;
+		novoEstado = null;
+	}
+
+	public long getEmCursoCount()
+	{
+		return getItems().stream().filter(a -> a.getEstado() == ActionEstadoEnum.EM_CURSO).count();
+	}
+
+	public long getPlanificadaCount()
+	{
+		return getItems().stream().filter(a -> a.getEstado() == ActionEstadoEnum.PLANIFICADA).count();
+	}
+
+	public long getAtrasadaCount()
+	{
+		return getItems().stream().filter(a -> a.getEstado() == ActionEstadoEnum.ATRASADA).count();
+	}
+
+	public String fundingSourceByAction(Long actionId)
+	{
+		if (actionId == null)
+		{
+			return "-";
+		}
+		List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(actionId);
+		if (budgets == null || budgets.isEmpty())
+		{
+			return "-";
+		}
+		ActionBudgetEntity first = budgets.get(0);
+		if (first == null || first.getFunding_source() == null)
+		{
+			return "-";
+		}
+
+		if (first.getFunding_source().getName() != null)
+		{
+			return first.getFunding_source().getName();
+		}
+		return "-";
+	}
+
 	public String prepareNewActionPlanneds()
 	{
 		if (selected == null || selected.getId() == null)
@@ -857,12 +1005,14 @@ public class ActionBean implements Serializable
 		}
 		return "/pages/monitoring/action-budget?faces-redirect=true&actionId=" + selected.getId();
 	}
-	
-	public String prepareActionBudget() {
-	    if (selected == null || selected.getId() == null) {
-	        return null;
-	    }
-	    return actionBudgetBean.prepareForAction(selected.getId());
+
+	public String prepareActionBudget()
+	{
+		if (selected == null || selected.getId() == null)
+		{
+			return null;
+		}
+		return actionBudgetBean.prepareForAction(selected.getId());
 	}
 
 	public ActionEntity getSelected()
@@ -914,4 +1064,10 @@ public class ActionBean implements Serializable
 	{
 		this.selectedUgbId = selectedUgbId;
 	}
+
+	public ActionEstadoEnum[] getEstados()
+	{
+		return ActionEstadoEnum.values();
+	}
+
 }

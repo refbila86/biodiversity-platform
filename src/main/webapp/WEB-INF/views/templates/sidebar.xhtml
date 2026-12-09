@@ -512,14 +512,13 @@ to {
 				</summary>
 				<div class="sb-sub-list">
 					<h:link outcome="/pages/monitoring/action" value="Ação"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/action') ? 'active' : ''}" />
-					<h:link outcome="/pages/monitoring/budgets" value="Orçamentos"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/budgets') ? 'active' : ''}" />
-					<h:link outcome="/pages/monitoring/executions" value="Execuções"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/executions') ? 'active' : ''}" />
+						styleClass="sb-link sb-sub #{view.viewId eq '/pages/monitoring/action.xhtml' ? 'active' : ''}" />
+
+					<h:link outcome="/pages/monitoring/action-execution"
+						value="Execuções"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/action-execution') ? 'active' : ''}" />
 				</div>
 			</details>
-
 			<span class="sb-label">Outros</span>
 
 			<h:link outcome="/pages/evidence/evidence"

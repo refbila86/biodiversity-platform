@@ -106,7 +106,6 @@ public class ActionTargetBean implements Serializable
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
 			return null;
-
 		String login = auth.getName();
 		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
 		if (user == null)
@@ -123,7 +122,6 @@ public class ActionTargetBean implements Serializable
 		return targets;
 	}
 
-	// ADICIONAR — SÓ LISTA NA GRELHA, NÃO GRAVA + NÃO PERMITE DUPLICADO
 	public void save()
 	{
 		if (selectedTargetId == null)
@@ -141,8 +139,6 @@ public class ActionTargetBean implements Serializable
 			addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Escreva a meta financeira.");
 			return;
 		}
-
-		// TRAVA: não permite 2 metas iguais na mesma acção
 		for (ActionTargetEntity existing : getItems())
 		{
 			if (existing == null || existing.getTarget() == null || existing.getTarget().getId() == null)
@@ -160,8 +156,6 @@ public class ActionTargetBean implements Serializable
 			addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Esta meta já foi adicionada a esta acção. Selecione outra meta.");
 			return;
 		}
-
-		// Se for edição de uma linha já gravada, só actualiza, não cria duplicado
 		if (selected.getId() != null)
 		{
 			selected.setAction(selectedAction);
@@ -170,7 +164,6 @@ public class ActionTargetBean implements Serializable
 			addMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Meta actualizada na grelha.");
 			return;
 		}
-
 		ActionTargetEntity link = new ActionTargetEntity();
 		link.setAction(selectedAction);
 		link.setTarget(targetService.findById(selectedTargetId).orElse(null));
@@ -189,7 +182,6 @@ public class ActionTargetBean implements Serializable
 		}
 		if (item.getId() == null)
 		{
-			// linha ainda não gravada: só sai da grelha
 			pendingItems.remove(item);
 		} else
 		{
@@ -206,9 +198,6 @@ public class ActionTargetBean implements Serializable
 		deleteSaved(id);
 	}
 
-	// Elimina uma meta já gravada. Se existirem acções planificadas ligadas a ela
-	// (action_planned.action_target_id), a base de dados recusa — mostramos uma
-	// mensagem clara em vez de deixar rebentar a excepção.
 	private void deleteSaved(Long id)
 	{
 		try
@@ -265,20 +254,37 @@ public class ActionTargetBean implements Serializable
 
 	public String confirm()
 	{
+		Long userId = getCurrentUserId();
 		for (ActionTargetEntity link : pendingItems)
 		{
+			if (link.getAction() == null)
+			{
+				link.setAction(selectedAction);
+			}
 			service.save(link);
 		}
 		pendingItems.clear();
 		items = null;
-
-		// Ao gravar a meta, a acção passa automaticamente para EM CURSO
+		Long idDaAccao = null;
 		if (selectedAction != null && selectedAction.getId() != null)
 		{
-			selectedAction.setEstado(ActionEstadoEnum.EM_CURSO);
-			actionService.save(selectedAction);
+			idDaAccao = selectedAction.getId();
+		} else if (actionId != null)
+		{
+			idDaAccao = actionId;
 		}
-
+		if (idDaAccao != null)
+		{
+			ActionEntity action = actionService.findById(idDaAccao).orElse(null);
+			if (action != null)
+			{
+				action.setEstado(ActionEstadoEnum.EM_CURSO);
+				action.setUpdated_by_id(userId);
+				action.applyAudit(userId, false);
+				actionService.save(action);
+				selectedAction = action;
+			}
+		}
 		addMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Metas gravadas com sucesso.");
 		return "/pages/monitoring/action?faces-redirect=true";
 	}

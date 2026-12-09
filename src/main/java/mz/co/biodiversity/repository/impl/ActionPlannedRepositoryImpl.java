@@ -73,4 +73,10 @@ public class ActionPlannedRepositoryImpl implements IActionPlannedRepository
 	{
 		return em.createQuery("SELECT COUNT(a) FROM ActionPlannedEntity a", Long.class).getSingleResult();
 	}
+
+	@Override
+	public List<ActionPlannedEntity> findByActionId(Long actionId)
+	{
+		return em.createNamedQuery("ActionPlannedEntity.findByActionId", ActionPlannedEntity.class).setParameter("actionId", actionId).getResultList();
+	}
 }

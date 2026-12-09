@@ -1,0 +1,471 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Execução de Acções</ui:define>
+	<ui:define name="metadata">
+		<f:metadata>
+			<f:viewAction action="#{actionBean.load}" />
+		</f:metadata>
+	</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 14px;
+	margin-bottom: 18px;
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-left: 4px solid var(--green-600);
+	border-radius: 12px;
+	padding: 16px 18px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+	transition: box-shadow .15s, transform .15s;
+}
+
+.inst-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px);
+}
+
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.inst-page .stat-card.is-orange {
+	border-left-color: #f59e0b;
+}
+
+.inst-page .stat-card.is-red {
+	border-left-color: #ef4444;
+}
+
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: #6b7280;
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+	font-size: 28px;
+	font-variant-numeric: tabular-nums;
+	color: #111827;
+}
+
+.inst-page .stat-card small {
+	display: block;
+	margin-top: 2px;
+	font-size: 11px;
+	color: #6b7280;
+}
+
+.inst-page .stat-icon {
+	width: 48px;
+	height: 48px;
+	flex: 0 0 48px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 12px;
+	font-size: 20px;
+}
+
+.inst-page .stat-icon.green {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.inst-page .stat-icon.blue {
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+
+.inst-page .stat-icon.orange {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+.inst-page .stat-icon.red {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.inst-page .estado {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 5px 12px;
+	border-radius: 999px;
+	white-space: nowrap;
+}
+
+.inst-page .estado.CRIADA {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .estado.EM_CURSO {
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+
+.inst-page .estado.PLANIFICADA {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+.inst-page .estado.ATRASADA {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.inst-page .estado.CONCLUIDO {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.inst-page .estado.ORCAMENTADA {
+	background: #e0e7ff;
+	color: #4338ca;
+}
+
+.inst-page .estado.EXECUTADO {
+	background: #ccfbf1;
+	color: #0f766e;
+}
+
+.inst-page .table-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-title {
+	font-size: 16px;
+	font-weight: 700;
+	color: #111827;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px;
+	font-weight: 600;
+	color: #111827;
+}
+
+.inst-page .cell-main {
+	color: #374151;
+	font-size: 13px;
+	margin-top: 2px;
+}
+
+.inst-page .cell-muted {
+	color: #9ca3af;
+	font-size: 13px;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 6px;
+}
+
+.inst-page .row-actions .ui-button {
+	font-size: 12px !important;
+	padding: 5px 10px !important;
+}
+
+.inst-page .dlg-info {
+	background: #f9fafb;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	padding: 14px 16px;
+	margin-bottom: 14px;
+}
+
+.inst-page .dlg-info .code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-weight: 700;
+	color: #111827;
+}
+
+.inst-page .dlg-info .desc {
+	color: #374151;
+	font-size: 13px;
+	margin-top: 4px;
+}
+
+.inst-page .dlg-info .current {
+	margin-top: 10px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+@media ( max-width : 640px) {
+	.inst-page .table-search {
+		width: 100%;
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+			<!-- CABEÇALHO -->
+			<div class="page-heading">
+				<div>
+					<h1>Execução de Acções</h1>
+					<p>Confirmar o estado das acções já definidas. Altera o estado
+						na grelha e grava — serve principalmente para colocar a acção em
+						Executado.</p>
+				</div>
+			</div>
+
+			<!-- INDICADORES — SÓ ESTADOS -->
+			<h:panelGroup id="stats" layout="block">
+				<div class="statistics-grid">
+					<div class="stat-card">
+						<div class="stat-icon green">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span>Concluídas</span>
+							<h2>#{actionBean.concluidoCount}</h2>
+							<small>Estado Concluído</small>
+						</div>
+					</div>
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue">
+							<i class="pi pi-play"></i>
+						</div>
+						<div>
+							<span>Em curso</span>
+							<h2>#{actionBean.emCursoCount}</h2>
+							<small>Estado Em curso</small>
+						</div>
+					</div>
+					<div class="stat-card is-orange">
+						<div class="stat-icon orange">
+							<i class="pi pi-calendar"></i>
+						</div>
+						<div>
+							<span>Planificadas</span>
+							<h2>#{actionBean.planificadaCount}</h2>
+							<small>Estado Planificada</small>
+						</div>
+					</div>
+					<div class="stat-card is-red">
+						<div class="stat-icon red">
+							<i class="pi pi-exclamation-triangle"></i>
+						</div>
+						<div>
+							<span>Atrasadas</span>
+							<h2>#{actionBean.atrasadaCount}</h2>
+							<small>Estado Atrasada</small>
+						</div>
+					</div>
+				</div>
+			</h:panelGroup>
+
+			<!-- LISTAGEM -->
+			<h:form id="listForm">
+				<p:growl id="msgs" showDetail="true" life="4000" />
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="executionTable" var="item"
+						value="#{actionBean.items}" rowKey="#{item.id}"
+						globalFilterOnly="true" paginator="true" rows="10"
+						rowsPerPageTemplate="10,20,50" paginatorPosition="bottom"
+						emptyMessage="Sem registos." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de acções para execução</span>
+									<span class="table-count">#{actionBean.totalCount}
+										registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i> <p:inputText
+										id="globalFilter" placeholder="Pesquisar acção..."
+										onkeyup="PF('executionTable').filter()" /> </span>
+							</div>
+						</f:facet>
+
+						<!-- AÇÃO -->
+						<p:column headerText="Acção" sortBy="#{item.code}"
+							filterBy="#{item.code} #{item.description}"
+							filterMatchMode="contains">
+							<span class="code-badge">#{item.code}</span>
+							<div class="cell-main">#{item.description}</div>
+						</p:column>
+
+						<!-- TIPO -->
+						<p:column headerText="Tipo" sortBy="#{item.type}"
+							filterBy="#{item.type}" filterMatchMode="contains"
+							style="width:130px">
+							<h:outputText value="#{item.type}" />
+						</p:column>
+
+						<!-- FONTE FINANCIAMENTO -->
+						<p:column headerText="Fonte Financiamento"
+							sortBy="#{actionBean.fundingSourceByAction(item.id)}"
+							filterBy="#{actionBean.fundingSourceByAction(item.id)}"
+							filterMatchMode="contains" style="width:200px">
+							<h:outputText
+								value="#{actionBean.fundingSourceByAction(item.id)}" />
+						</p:column>
+
+						<!-- DATA INÍCIO -->
+						<p:column headerText="Data Início" sortBy="#{item.startDate}"
+							style="width:130px; text-align:center">
+							<h:outputText value="#{item.startDate}">
+								<f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<!-- DATA FIM -->
+						<p:column headerText="Data Fim" sortBy="#{item.endDate}"
+							style="width:130px; text-align:center">
+							<h:outputText value="#{item.endDate}">
+								<f:convertDateTime type="localDate" pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+
+						<!-- ESTADO — FIXO, SÓ LEITURA -->
+						<p:column headerText="Estado" sortBy="#{item.estado}"
+							filterBy="#{item.estado.label}" filterMatchMode="contains"
+							style="width:160px; text-align:center">
+							<span class="estado #{item.estado}">#{item.estado.label}</span>
+						</p:column>
+
+						<!-- ACÇÕES — ALTERAR + VER DETALHES -->
+						<p:column headerText="Acções" exportable="false"
+							style="width:220px; text-align:center">
+							<div class="row-actions">
+								<p:commandButton value="Alterar" icon="pi pi-pencil"
+									styleClass="ui-button-success" process="@this"
+									update=":estadoForm" oncomplete="PF('estadoDialog').show()"
+									action="#{actionBean.openChangeEstado(item)}" />
+								<p:commandButton value="Ver detalhes" icon="pi pi-eye"
+									styleClass="ui-button-secondary ui-button-outlined"
+									process="@this" action="#{actionBean.goToView(item)}"
+									ajax="false" />
+							</div>
+						</p:column>
+
+					</p:dataTable>
+				</div>
+			</h:form>
+
+			<!-- DIÁLOGO — ALTERAR ESTADO -->
+			<p:dialog id="estadoDialog" widgetVar="estadoDialog"
+				header="Alterar estado da acção" modal="true" closable="true"
+				resizable="false" width="480" appendTo="@(body)">
+				<h:form id="estadoForm">
+					<div class="dlg-info">
+						<div class="code">#{actionBean.estadoItem.code}</div>
+						<div class="desc">#{actionBean.estadoItem.description}</div>
+						<div class="current">
+							Estado actual: <span
+								class="estado #{actionBean.estadoItem.estado}">#{actionBean.estadoItem.estado.label}</span>
+						</div>
+					</div>
+
+					<p:outputLabel for="novoEstado" value="Novo estado"
+						style="font-weight:600;" />
+					<p:selectOneMenu id="novoEstado" value="#{actionBean.novoEstado}"
+						style="width:100%; margin-top:6px;">
+						<f:selectItems value="#{actionBean.estados}" var="e"
+							itemValue="#{e}" itemLabel="#{e.label}" />
+					</p:selectOneMenu>
+
+					<div
+						style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px;">
+						<p:commandButton value="Cancelar" icon="pi pi-times"
+							styleClass="ui-button-secondary ui-button-outlined"
+							onclick="PF('estadoDialog').hide(); return false;" />
+						<p:commandButton value="Gravar" icon="pi pi-check"
+							styleClass="ui-button-success" process="@this novoEstado"
+							update=":listForm:table :listForm:msgs :stats"
+							oncomplete="PF('estadoDialog').hide()"
+							action="#{actionBean.confirmChangeEstado}" />
+					</div>
+				</h:form>
+			</p:dialog>
+
+		</div>
+	</ui:define>
+</ui:composition>

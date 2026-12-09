@@ -1,6 +1,7 @@
 package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,8 +13,10 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import mz.co.biodiversity.model.entity.ActionBudgetEntity;
 import mz.co.biodiversity.model.entity.ActionEntity;
+import mz.co.biodiversity.model.entity.ActionPlannedEntity;
 import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.service.IActionBudgetService;
+import mz.co.biodiversity.service.IActionPlannedService;
 import mz.co.biodiversity.service.IActionService;
 
 @Component
@@ -34,6 +37,12 @@ public class ActionBudgetBean implements Serializable
 
 	@Autowired
 	private ActionPlannedBean actionPlannedBean;
+
+	@Autowired
+	private IActionBudgetService actionBudgetService;
+
+	@Autowired
+	private IActionPlannedService actionPlannedService;
 
 	private List<ActionBudgetEntity> items;
 	private ActionBudgetEntity selected;
@@ -142,8 +151,7 @@ public class ActionBudgetBean implements Serializable
 			selected.setAction_id(selectedActionId);
 		}
 		service.save(selected);
-
-		// Ao gravar o orçamento, a acção passa automaticamente para ORÇAMENTADO
+		// Ao gravar o orçamento, a acção passa automaticamente para ORÇAMENTADA
 		if (selectedActionId != null)
 		{
 			ActionEntity action = actionService.findById(selectedActionId).orElse(null);
@@ -153,7 +161,6 @@ public class ActionBudgetBean implements Serializable
 				actionService.save(action);
 			}
 		}
-
 		load();
 		addMessage("Orçamento da acção gravado com sucesso.");
 		return "/pages/monitoring/action?faces-redirect=true";
@@ -169,6 +176,40 @@ public class ActionBudgetBean implements Serializable
 	private void addMessage(String message)
 	{
 		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, message, null));
+	}
+
+	public BigDecimal plannedTotalByAction(Long actionId)
+	{
+		if (actionId == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		{
+			for (ActionPlannedEntity p : actionPlannedService.findByActionId(actionId))
+				if (p != null && p.getPlannedValue() != null)
+				{
+					total = total.add(p.getPlannedValue());
+				}
+		}
+		return total;
+	}
+
+	public BigDecimal budgetedTotalByAction(Long actionId)
+	{
+		if (actionId == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		for (ActionBudgetEntity b : actionBudgetService.findByActionId(actionId))
+		{
+			if (b != null && b.getRevised_amount() != null)
+			{
+				total = total.add(b.getRevised_amount());
+			}
+		}
+		return total;
 	}
 
 	public List<ActionBudgetEntity> getItems()

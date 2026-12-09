@@ -6,6 +6,11 @@
 	template="/WEB-INF/views/templates/main-template.xhtml">
 
 	<ui:define name="title">Acções</ui:define>
+	<ui:define name="metadata">
+		<f:metadata>
+			<f:viewAction action="#{actionBean.load}" />
+		</f:metadata>
+	</ui:define>
 
 	<ui:define name="head">
 		<style type="text/css">
@@ -19,6 +24,11 @@
 	gap: 16px;
 	border-left: 4px solid var(--green-600);
 	transition: box-shadow .15s, transform .15s;
+}
+
+.inst-page .estado.CRIADA {
+	background: #f3f4f6;
+	color: #6b7280;
 }
 
 .inst-page .stat-card:hover {
@@ -147,6 +157,42 @@
 	height: 6px;
 	border-radius: 50%;
 	background: currentColor;
+}
+
+.inst-page .estado {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 3px 10px;
+	border-radius: 999px;
+	white-space: nowrap;
+}
+
+.inst-page .estado.EM_CURSO {
+	background: #dbeafe;
+	color: #1d4ed8;
+}
+
+.inst-page .estado.PLANIFICADA {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+.inst-page .estado.ATRASADA {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.inst-page .estado.CONCLUIDO {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.inst-page .estado.ORCAMENTADA {
+	background: #e0e7ff;
+	color: #4338ca;
 }
 
 .inst-page .row-actions {
@@ -299,8 +345,6 @@
 							<small>MZN · ano #{actionBean.currentYear}</small>
 						</div>
 					</div>
-
-
 				</div>
 			</h:panelGroup>
 
@@ -356,22 +400,32 @@
 								style="color:#9ca3af" />
 						</p:column>
 
-						<p:column headerText="Estado" sortBy="#{item.estado}"
-							filterBy="#{item.estado}" filterMatchMode="contains"
-							style="width:140px">
-							<span
-								class="estado #{item.estado == 'EM_CURSO' ? 'em-curso' : item.estado == 'PLANIFICADA' ? 'planificada' : item.estado == 'ATRASADA' ? 'atrasada' : item.estado == 'CONCLUIDO' ? 'concluido' : ''}">
-								#{item.estado.label} </span>
-						</p:column>
-						<p:column headerText="Período" style="width:180px">
-							#{item.startDate} - #{item.endDate}
+						<p:column headerText="Planificada"
+							sortBy="#{actionBean.plannedTotalByAction(item.id)}"
+							style="width:150px; text-align:right">
+							<h:outputText value="#{actionBean.plannedTotalByAction(item.id)}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<small> MZN</small>
 						</p:column>
 
-						<p:column headerText="Estado" sortBy="#{item.status}"
-							style="width:120px">
-							<span
-								class="status #{item.status == 'ACTIVE' ? '' : 'status-muted'}">#{item.status
-								== 'ACTIVE' ? 'Activo' : 'Inactivo'}</span>
+						<p:column headerText="Orçamentada"
+							sortBy="#{actionBean.budgetedTotalByAction(item.id)}"
+							style="width:150px; text-align:right">
+							<h:outputText
+								value="#{actionBean.budgetedTotalByAction(item.id)}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+							<small> MZN</small>
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{item.estado}"
+							filterBy="#{item.estado.label}" filterMatchMode="contains"
+							style="width:150px">
+							<span class="estado #{item.estado}"> #{item.estado.label}
+							</span>
 						</p:column>
 						<p:column headerText="Acções" exportable="false"
 							style="width:160px; text-align:center">
