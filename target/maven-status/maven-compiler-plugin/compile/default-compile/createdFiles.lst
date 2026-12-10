@@ -148,6 +148,7 @@ mz\co\biodiversity\service\impl\ImpactIndicatorServiceImpl.class
 mz\co\biodiversity\repository\ActionTargetRepository.class
 mz\co\biodiversity\controller\bean\VersionBean.class
 mz\co\biodiversity\controller\bean\RoleBean.class
+mz\co\biodiversity\repository\IUserAccountRepository.class
 mz\co\biodiversity\controller\bean\LocationBean.class
 mz\co\biodiversity\controller\converter\SectorConverter.class
 mz\co\biodiversity\model\entity\UserAccountEntity.class
@@ -315,6 +316,7 @@ mz\co\biodiversity\service\ITargetService.class
 mz\co\biodiversity\controller\bean\LocaleBean.class
 mz\co\biodiversity\model\entity\ActionEntity.class
 mz\co\biodiversity\model\entity\FocalPointEntity.class
+mz\co\biodiversity\repository\IRoleRepository.class
 mz\co\biodiversity\repository\StrategicInstrumentRepository.class
 mz\co\biodiversity\model\entity\SubprogramProductIndicatorEntity.class
 mz\co\biodiversity\repository\ActionBiodiversityTaggingRepositoryCustom.class

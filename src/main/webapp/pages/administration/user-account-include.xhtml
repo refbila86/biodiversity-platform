@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+	<ui:define name="metadata">
+		<f:metadata>
+			<f:viewParam name="id" value="#{userAccountBean.id}" />
+			<f:viewAction action="#{userAccountBean.load}" />
+		</f:metadata>
+	</ui:define>
+	<ui:define name="title">#{empty userAccountBean.selected.id ? 'Novo utilizador' : 'Editar utilizador'}</ui:define>
+	<ui:define name="content">
+		<style>
+.user-hero {
+	background: linear-gradient(135deg, #0b3d2e 0%, #0f5c40 55%, #178a5c 100%);
+	border-radius: 18px;
+	padding: 22px 26px;
+	color: #fff;
+	display: flex;
+	gap: 20px;
+	align-items: center;
+	box-shadow: 0 12px 30px rgba(11, 61, 46, .25);
+	margin-bottom: 20px
+}
+
+.user-hero-icon {
+	background: #fff;
+	border-radius: 16px;
+	width: 88px;
+	height: 88px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .18)
+}
+
+.user-hero h1 {
+	margin: 0;
+	font-size: 26px;
+	line-height: 1.2
+}
+
+.user-hero p {
+	margin: 6px 0 0;
+	opacity: .88
+}
+
+.user-hero .user-badge {
+	display: inline-block;
+	margin-top: 10px;
+	background: rgba(255, 255, 255, .16);
+	border: 1px solid rgba(255, 255, 255, .35);
+	padding: 4px 12px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .4px
+}
+
+.user-card {
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
+	padding: 22px 24px;
+	margin-bottom: 18px
+}
+
+.user-card-first {
+	border: 2px solid #0f5c40
+}
+
+.user-section-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0b3d2e;
+	margin: 0 0 4px
+}
+
+.user-section-title i {
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	background: #e8f5ee;
+	color: #0f7a4d;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px
+}
+
+.user-section-sub {
+	color: #7a8a82;
+	font-size: 13px;
+	margin: 0 0 18px 44px
+}
+
+.user-grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px 20px
+}
+
+.user-grid .full {
+	grid-column: 1/-1
+}
+
+.user-field label {
+	font-weight: 600;
+	font-size: 13px;
+	color: #2f3e37;
+	display: block;
+	margin-bottom: 6px
+}
+
+.user-field input, .user-field textarea, .user-field .ui-inputfield,
+	.user-field .ui-selectonemenu {
+	border-radius: 10px !important;
+	width: 100%
+}
+
+.user-field .ui-selectonemenu {
+	box-sizing: border-box
+}
+
+.user-field.disabled {
+	opacity: .5
+}
+
+.user-hint {
+	font-size: 12px;
+	color: #8a9a92;
+	margin-top: 5px
+}
+
+.user-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 4px
+}
+
+.user-preview {
+	margin-top: 8px;
+	background: #e8f5ee;
+	border: 1px solid #c8e6d5;
+	border-radius: 10px;
+	padding: 10px 12px;
+	font-size: 13px;
+	color: #0b3d2e
+}
+
+.user-preview b {
+	color: #0f5c40
+}
+
+.user-step {
+	display: inline-block;
+	background: #0f5c40;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: 999px;
+	margin-left: 8px
+}
+
+.user-divider {
+	border: none;
+	border-top: 1px solid #eef2f0;
+	margin: 18px 0
+}
+
+@media ( max-width :700px) {
+	.user-hero {
+		flex-direction: column;
+		align-items: flex-start
+	}
+	.user-grid {
+		grid-template-columns: 1fr
+	}
+}
+</style>
+		<div class="user-hero">
+			<div class="user-hero-icon">
+				<i class="pi pi-user" style="font-size: 42px; color: #0f5c40" />
+			</div>
+			<div style="flex: 1">
+				<h1>#{empty userAccountBean.selected.id ? 'Novo utilizador' :
+					'Editar utilizador'}</h1>
+				<p>#{empty userAccountBean.selected.id ? 'Primeiro escolhe a
+					instituição e o perfil, depois preenche os dados cadastrais.' :
+					'Atualiza os dados deste utilizador.'}</p>
+				<span class="user-badge">🌿 BIODIVERSIDADE • ADMINISTRAÇÃO</span>
+			</div>
+			<h:form id="headerForm">
+				<p:button value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat" style="color:#fff"
+					outcome="/pages/administration/user-account" />
+			</h:form>
+		</div>
+		<h:form id="editForm">
+			<p:messages id="msgs" showDetail="true" closable="true" />
+			<!-- SESSÃO 1 - INSTITUIÇÃO + PERFIL -->
+			<div class="user-card user-card-first">
+				<h3 class="user-section-title">
+					<i class="pi pi-building" /> Instituição e Perfil <span
+						class="user-step">1ª SESSÃO</span>
+				</h3>
+				<p class="user-section-sub">Primeiro escolhe onde o utilizador
+					trabalha e o que ele pode fazer no sistema.</p>
+				<h:panelGroup layout="block" styleClass="user-grid">
+					<div class="user-field">
+						<p:outputLabel for="f_institution" value="Instituição *" />
+						<p:selectOneMenu id="f_institution" required="true"
+							requiredMessage="Seleccione a instituição."
+							value="#{userAccountBean.selected.institution_id}" filter="true"
+							filterMatchMode="contains"
+							filterPlaceholder="Pesquisar instituição...">
+							<f:selectItem itemLabel="Selecione a instituição..."
+								itemValue="#{null}" noSelectionOption="true" />
+							<f:selectItems value="#{userAccountBean.institutions}" var="inst"
+								itemLabel="#{inst.name} (#{inst.acronym})"
+								itemValue="#{inst.id}" />
+							<p:ajax process="@this" update="institutionPreview" />
+						</p:selectOneMenu>
+						<div class="user-hint">Ex: DINAB, DNPO, ANAC, Província,
+							Parceiro.</div>
+					</div>
+					<div class="user-field">
+						<p:outputLabel for="f_role" value="Perfil *" />
+						<p:selectOneMenu id="f_role" required="true"
+							requiredMessage="Seleccione o perfil."
+							value="#{userAccountBean.selected.role_id}">
+							<f:selectItem itemLabel="Selecione o perfil..."
+								itemValue="#{null}" noSelectionOption="true" />
+							<f:selectItems value="#{userAccountBean.roles}" var="r"
+								itemLabel="#{r.name}" itemValue="#{r.id}" />
+						</p:selectOneMenu>
+						<div class="user-hint">Administrador, Editor, Validador,
+							Visualizador Técnico ou Decisor.</div>
+					</div>
+					<div class="user-field full">
+						<h:panelGroup id="institutionPreview">
+							<h:panelGroup
+								rendered="#{not empty userAccountBean.getInstitutionName(userAccountBean.selected.institution_id)}"
+								styleClass="user-preview" layout="block">
+								✅ Instituição seleccionada: <b>#{userAccountBean.getInstitutionName(userAccountBean.selected.institution_id)}</b>
+							</h:panelGroup>
+						</h:panelGroup>
+					</div>
+				</h:panelGroup>
+			</div>
+			<!-- SESSÃO 2 - DADOS CADASTRAIS -->
+			<div class="user-card">
+				<h3 class="user-section-title">
+					<i class="pi pi-id-card" /> Dados Cadastrais <span
+						class="user-step">2ª SESSÃO</span>
+				</h3>
+				<p class="user-section-sub">Identificação, contacto e acesso.</p>
+				<h:panelGroup id="fields" layout="block" styleClass="user-grid">
+					<div class="user-field">
+						<p:outputLabel for="f_name" value="Nome completo *" />
+						<p:inputText id="f_name" required="true"
+							placeholder="Ex: João Silva"
+							requiredMessage="O nome é obrigatório."
+							value="#{userAccountBean.selected.name}" />
+					</div>
+					<div class="user-field">
+						<p:outputLabel for="f_nuit" value="NUIT *" />
+						<p:inputText id="f_nuit" required="true"
+							placeholder="9 dígitos — ex: 123456789"
+							requiredMessage="O NUIT é obrigatório." maxlength="9"
+							value="#{userAccountBean.selected.nuit}">
+							<p:keyFilter mask="num" />
+						</p:inputText>
+						<div class="user-hint">Número Único de Identificação
+							Tributária, exactamente 9 dígitos.</div>
+					</div>
+					<div class="user-field">
+						<p:outputLabel for="f_username" value="Username *" />
+						<p:inputText id="f_username" required="true"
+							requiredMessage="O username é obrigatório."
+							value="#{userAccountBean.selected.username}" />
+					</div>
+					<div class="user-field">
+						<p:outputLabel for="f_email" value="Email" />
+						<p:inputText id="f_email" placeholder="exemplo@instituicao.gov.mz"
+							value="#{userAccountBean.selected.email}" />
+					</div>
+					<hr class="user-divider full" />
+					<div class="user-field">
+						<p:outputLabel for="f_password"
+							value="Password #{empty userAccountBean.selected.id ? '*' : ''}" />
+						<p:password id="f_password" feedback="false"
+							placeholder="#{empty userAccountBean.selected.id ? 'Password do novo utilizador' : 'Preencher só para alterar'}"
+							value="#{userAccountBean.plainPassword}" />
+						<div class="user-hint">
+							<h:outputText value="Obrigatória para novo utilizador."
+								rendered="#{empty userAccountBean.selected.id}" />
+							<h:outputText value="Deixa vazio para manter a password actual."
+								rendered="#{not empty userAccountBean.selected.id}" />
+						</div>
+					</div>
+					<div class="user-field">
+						<p:outputLabel for="f_status" value="Estado" />
+						<p:selectOneMenu id="f_status"
+							value="#{userAccountBean.selected.status}">
+							<f:selectItem itemLabel="Activo" itemValue="ACTIVE" />
+							<f:selectItem itemLabel="Inactivo" itemValue="INACTIVE" />
+						</p:selectOneMenu>
+					</div>
+				</h:panelGroup>
+			</div>
+			<div class="user-actions">
+				<p:button value="Cancelar" icon="pi pi-times"
+					styleClass="ui-button-flat"
+					outcome="/pages/administration/user-account" />
+				<p:commandButton value="Guardar utilizador" icon="pi pi-check"
+					styleClass="primary-button" process="@form"
+					action="#{userAccountBean.save}" update="@form msgs :growl" />
+			</div>
+		</h:form>
+	</ui:define>
+</ui:composition>

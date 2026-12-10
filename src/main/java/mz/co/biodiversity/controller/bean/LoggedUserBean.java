@@ -12,9 +12,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 import mz.co.biodiversity.model.dto.UserAccountDTO;
+import mz.co.biodiversity.model.entity.InstitutionEntity;
 import mz.co.biodiversity.model.entity.RoleEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.repository.RoleRepository;
+import mz.co.biodiversity.service.IInstitutionService;
 import mz.co.biodiversity.service.IUserAccountService;
 
 @Component("loggedUserBean")
@@ -25,15 +27,22 @@ public class LoggedUserBean implements Serializable
 
 	private final IUserAccountService userAccountService;
 	private final RoleRepository roleRepository;
+	private final IInstitutionService institutionService;
 
 	private UserAccountDTO cachedUser;
 	private String cachedPerfilLabel;
 	private String cachedPerfilFuncao;
+	private String cachedInstitutionName;
+	private boolean institutionLoaded = false;
+	private String cachedRoleName;
+	private boolean roleLoaded = false;
 
-	public LoggedUserBean(IUserAccountService userAccountService, RoleRepository roleRepository)
+
+	public LoggedUserBean(IUserAccountService userAccountService, RoleRepository roleRepository, IInstitutionService institutionService)
 	{
 		this.userAccountService = userAccountService;
 		this.roleRepository = roleRepository;
+		this.institutionService = institutionService;
 	}
 
 	private UserAccountDTO getLoggedUser()
@@ -118,14 +127,40 @@ public class LoggedUserBean implements Serializable
 		return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase();
 	}
 
+ 
+
+
 	public String getRoleLabel()
 	{
-		UserAccountDTO user = getLoggedUser();
-		if (user != null)
+		if (roleLoaded)
 		{
-			return user.getRoleLabel();
+			return cachedRoleName != null ? cachedRoleName : "";
 		}
-		return "Sessão ativa";
+		roleLoaded = true;
+		cachedRoleName = "";
+
+		UserAccountDTO user = getLoggedUser();
+		if (user == null || user.getRole_id() == null)
+		{
+			return "";
+		}
+		try
+		{
+			RoleEntity role = roleRepository.findById(user.getRole_id()).orElse(null);
+			if (role != null && role.getName() != null)
+			{
+				cachedRoleName = role.getName();
+			}
+		} catch (Exception e)
+		{
+			cachedRoleName = "";
+		}
+		// Fallback: se não achar na base, usa o que vem no DTO
+		if ((cachedRoleName == null || cachedRoleName.isEmpty()) && user.getRoleLabel() != null)
+		{
+			cachedRoleName = user.getRoleLabel();
+		}
+		return cachedRoleName;
 	}
 
 	public String getPerfilLabel()
@@ -148,5 +183,55 @@ public class LoggedUserBean implements Serializable
 	{
 		UserAccountDTO user = getLoggedUser();
 		return user != null ? user.getEmail() : "";
+	}
+
+	public String getInstitutionName()
+	{
+		if (institutionLoaded)
+		{
+			return cachedInstitutionName != null ? cachedInstitutionName : "";
+		}
+		institutionLoaded = true;
+		cachedInstitutionName = "";
+
+		UserAccountDTO user = getLoggedUser();
+		if (user == null || user.getInstitution_id() == null)
+		{
+			return "";
+		}
+		try
+		{
+			InstitutionEntity inst = institutionService.findById(user.getInstitution_id()).orElse(null);
+			if (inst == null)
+			{
+				return "";
+			}
+			String code = inst.getCode() != null ? inst.getCode() : "";
+			String name = inst.getName() != null ? inst.getName() : "";
+			if (!code.isEmpty() && !name.isEmpty())
+			{
+				cachedInstitutionName = code + " - " + name;
+			} else if (!name.isEmpty())
+			{
+				cachedInstitutionName = name;
+			} else
+			{
+				cachedInstitutionName = code;
+			}
+		} catch (Exception e)
+		{
+			cachedInstitutionName = "";
+		}
+		return cachedInstitutionName;
+	}
+
+	public String getNuit()
+	{
+		UserAccountDTO user = getLoggedUser();
+		if (user == null || user.getNuit() == null)
+		{
+			return "";
+		}
+		return user.getNuit();
 	}
 }

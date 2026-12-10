@@ -14,6 +14,7 @@ public class UserAccountDTO implements Serializable
 	private String email;
 	private String username;
 	private String status;
+	private String nuit;
 
 	public UserAccountDTO()
 	{
@@ -28,6 +29,7 @@ public class UserAccountDTO implements Serializable
 		this.email = e.getEmail();
 		this.username = e.getUsername();
 		this.status = e.getStatus();
+		this.nuit = e.getNuit();
 	}
 
 	public Long getId()
@@ -111,5 +113,15 @@ public class UserAccountDTO implements Serializable
 		if (role_id == 3L)
 			return "User";
 		return "Role " + role_id;
+	}
+
+	public String getNuit()
+	{
+		return nuit;
+	}
+
+	public void setNuit(String nuit)
+	{
+		this.nuit = nuit;
 	}
 }

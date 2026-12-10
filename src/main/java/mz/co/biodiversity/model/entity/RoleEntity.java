@@ -2,23 +2,18 @@ package mz.co.biodiversity.model.entity;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
-import java.time.*;
-import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 
 @NamedQueries(
-{ @NamedQuery(name = "RoleEntity.findAll", query = "SELECT e FROM RoleEntity e ORDER BY e.id DESC"),
+{ @NamedQuery(name = "RoleEntity.findAll", query = "SELECT e FROM RoleEntity e ORDER BY e.id ASC"),
 		@NamedQuery(name = "RoleEntity.findById", query = "SELECT e FROM RoleEntity e WHERE e.id = :id"),
 		@NamedQuery(name = "RoleEntity.countAll", query = "SELECT COUNT(e) FROM RoleEntity e"),
-		@NamedQuery(name = "RoleEntity.findByCode", query = "SELECT e FROM RoleEntity e WHERE e.code = :code ORDER BY e.id DESC"),
-
-		@NamedQuery(name = "RoleEntity.findByCodeIn", query = "SELECT r FROM RoleEntity r WHERE r.code IN :codes"),
-		@NamedQuery(name = "RoleEntity.findAllActiveOrdered", query = "SELECT r FROM RoleEntity r WHERE r.active = true ORDER BY r.id ASC"),
-
-		@NamedQuery(name = "RoleEntity.findByActive", query = "SELECT e FROM RoleEntity e WHERE e.active = :active ORDER BY e.id DESC") })
+		@NamedQuery(name = "RoleEntity.findByCode", query = "SELECT e FROM RoleEntity e WHERE e.code = :code") })
 @Entity
 @Table(name = "ROLE")
 public class RoleEntity implements Serializable
 {
+
 	private static final long serialVersionUID = 1L;
 
 	@Id
@@ -26,17 +21,23 @@ public class RoleEntity implements Serializable
 	@Column(name = "ID")
 	private Long id;
 
-	@Column(name = "CODE", nullable = true)
+	@Column(name = "CODE", nullable = false, unique = true, length = 50)
 	private String code;
-	
-	@Column(name = "NAME", nullable = true)
+
+	@Column(name = "NAME", nullable = false, length = 100)
 	private String name;
-	
-	@Column(name = "DESCRIPTION", nullable = false)
+
+	@Column(name = "DESCRIPTION", nullable = true, length = 500)
 	private String description;
-	
-	@Column(name = "ACTIVE", nullable = true)
+
+	@Column(name = "ACTIVE", nullable = false)
 	private Boolean active;
+
+	@Column(name = "CREATED_AT", nullable = true)
+	private OffsetDateTime created_at;
+
+	@Column(name = "UPDATED_AT", nullable = true)
+	private OffsetDateTime updated_at;
 
 	public Long getId()
 	{
@@ -86,5 +87,25 @@ public class RoleEntity implements Serializable
 	public void setActive(Boolean active)
 	{
 		this.active = active;
+	}
+
+	public OffsetDateTime getCreated_at()
+	{
+		return created_at;
+	}
+
+	public void setCreated_at(OffsetDateTime created_at)
+	{
+		this.created_at = created_at;
+	}
+
+	public OffsetDateTime getUpdated_at()
+	{
+		return updated_at;
+	}
+
+	public void setUpdated_at(OffsetDateTime updated_at)
+	{
+		this.updated_at = updated_at;
 	}
 }

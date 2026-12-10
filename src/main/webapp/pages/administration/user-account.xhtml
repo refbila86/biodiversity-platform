@@ -1,0 +1,613 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Utilizadores</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.user-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))
+}
+
+.user-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s
+}
+
+.user-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px)
+}
+
+.user-page .stat-card.is-gray {
+	border-left-color: #9ca3af
+}
+
+.user-page .stat-card.is-blue {
+	border-left-color: #3b82f6
+}
+
+.user-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em
+}
+
+.user-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums
+}
+
+.user-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280
+}
+
+/* barra de filtros */
+.user-page .filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	align-items: flex-end;
+	margin-bottom: 18px
+}
+
+.user-page .filter-bar .search-field {
+	flex: 1 1 240px;
+	margin: 0
+}
+
+.user-page .filter-bar .ui-selectonemenu {
+	width: 100%
+}
+
+.user-page .search-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px
+}
+
+.user-page .search-field label {
+	font-size: 13px;
+	font-weight: 600;
+	color: #2f3e37
+}
+
+.user-page .filter-actions {
+	display: flex;
+	gap: 10px
+}
+
+.user-page .search-result {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+	background: #e8f5ee;
+	border: 1px solid #c8e6d5;
+	border-radius: 10px;
+	padding: 10px 12px;
+	font-size: 13px;
+	color: #0b3d2e
+}
+
+.user-page .locked-hint {
+	display: block;
+	margin-top: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #14532d
+}
+
+/* tabela */
+.user-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px
+}
+
+.user-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px
+}
+
+.user-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600
+}
+
+.user-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%
+}
+
+.user-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1
+}
+
+.user-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px
+}
+
+.user-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none
+}
+
+.user-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4
+}
+
+.user-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0
+}
+
+.user-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px
+}
+
+.user-page .muted-text {
+	color: var(--muted);
+	font-style: italic
+}
+
+.user-page .unit-badge, .user-page .mini-count {
+	display: inline-block;
+	background: var(--green-100);
+	color: var(--green-700);
+	padding: 2px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap
+}
+
+.user-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	background: #dcfce7;
+	color: #166534
+}
+
+.user-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor
+}
+
+.user-page .status.status-muted {
+	background: #f3f4f6;
+	color: #4b5563
+}
+
+.user-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px
+}
+
+.user-page .row-actions .ui-button.action-edit {
+	color: var(--green-700)
+}
+
+.user-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900)
+}
+
+.user-page .ui-paginator .ui-paginator-page, .user-page .ui-paginator .ui-paginator-next,
+	.user-page .ui-paginator .ui-paginator-prev, .user-page .ui-paginator .ui-paginator-first,
+	.user-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px
+}
+
+.user-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff
+}
+
+/* perfis */
+.user-page .user-layout {
+	display: grid;
+	grid-template-columns: 280px minmax(0, 1fr);
+	gap: 18px;
+	align-items: start
+}
+
+.user-page .user-main {
+	min-width: 0
+}
+
+.user-page .user-layout aside {
+	position: sticky;
+	top: 12px
+}
+
+.user-page .bottom-box {
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 6px 22px rgba(0, 0, 0, .06);
+	padding: 18px 20px
+}
+
+.user-page .bottom-box h3 {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 15px;
+	font-weight: 700;
+	color: #0b3d2e;
+	margin: 0 0 4px
+}
+
+.user-page .bottom-box h3 i {
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	background: #e8f5ee;
+	color: #0f7a4d;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 16px
+}
+
+.user-page .bottom-sub {
+	color: #5f6f67;
+	font-size: 13px;
+	margin: 0 0 14px 44px
+}
+
+.user-page .mini-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 12px;
+	max-height: 60vh;
+	overflow-y: auto
+}
+
+.user-page a.mini-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px;
+	border: 1px solid #eef2f0;
+	border-radius: 10px;
+	background: #f9fafb;
+	text-decoration: none
+}
+
+.user-page a.mini-item:hover, .user-page a.mini-item:focus-visible {
+	background: #f0fdf4;
+	border-color: #c8e6d5;
+	outline: none
+}
+
+.user-page a.mini-item.is-active {
+	background: #e8f5ee;
+	border-color: #15803d
+}
+
+.user-page a.mini-item.is-active b {
+	color: #14532d
+}
+
+.user-page .mini-item b {
+	display: block;
+	font-size: 13px;
+	color: #2f3e37
+}
+
+.user-page .mini-item small {
+	display: block;
+	font-size: 12px;
+	color: #5f6f67
+}
+
+.user-page .mini-search {
+	display: block;
+	width: 100%
+}
+
+.user-page .mini-search input.ui-inputtext {
+	width: 100%
+}
+
+@media ( max-width :900px) {
+	.user-page .user-layout {
+		grid-template-columns: 1fr
+	}
+	.user-page .user-layout aside {
+		position: static
+	}
+}
+
+@media ( max-width :640px) {
+	.user-page .table-search {
+		width: 100%
+	}
+	.user-page .bottom-sub {
+		margin-left: 0
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="user-page">
+			<div class="page-heading">
+				<div>
+					<h1>Utilizadores</h1>
+					<p>Gestão dos utilizadores, com a sua instituição, perfil e
+						estado.</p>
+				</div>
+				<h:form id="headerForm">
+					<p:commandButton value="Novo utilizador" icon="pi pi-plus"
+						styleClass="primary-button" process="@this"
+						action="#{userAccountBean.prepareNew}" />
+				</h:form>
+			</div>
+
+			<div class="statistics-grid">
+				<div class="stat-card is-blue">
+					<div class="stat-icon blue">
+						<i class="pi pi-users"></i>
+					</div>
+					<div>
+						<span>Total</span>
+						<h2>#{userAccountBean.totalCount}</h2>
+					</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon green">
+						<i class="pi pi-check-circle"></i>
+					</div>
+					<div>
+						<span>Activos</span>
+						<h2>#{userAccountBean.activeCount}</h2>
+					</div>
+				</div>
+				<div class="stat-card is-gray">
+					<div class="stat-icon gray">
+						<i class="pi pi-pause-circle"></i>
+					</div>
+					<div>
+						<span>Inactivos</span>
+						<h2>#{userAccountBean.inactiveCount}</h2>
+					</div>
+				</div>
+				<div class="stat-card">
+					<div class="stat-icon green">
+						<i class="pi pi-building"></i>
+					</div>
+					<div>
+						<span>Instituições</span>
+						<h2>#{userAccountBean.institutions.size()}</h2>
+					</div>
+				</div>
+			</div>
+
+			<h:form id="listForm">
+				<p:growl id="growl" showDetail="true" />
+
+				<div class="user-layout">
+					<aside class="bottom-box" aria-label="Perfis">
+						<h3>
+							<i class="pi pi-shield"></i> Perfis
+						</h3>
+						<span class="table-search mini-search"><i
+							class="pi pi-search"></i> <p:inputText
+								value="#{userAccountBean.roleFilter}"
+								placeholder="Pesquisar perfil...">
+								<p:ajax event="keyup" update="roleList" delay="300" />
+							</p:inputText></span>
+						<h:panelGroup id="roleList" layout="block">
+							<div class="mini-list">
+								<p:commandLink
+									styleClass="mini-item #{empty userAccountBean.searchRoleId ? 'is-active' : ''}"
+									process="@this"
+									actionListener="#{userAccountBean.filterByRole(null)}"
+									update=":listForm:tbl :listForm:growl :listForm:result :listForm:roleList">
+									<span><b>Todos os perfis</b></span>
+									<span class="mini-count">#{userAccountBean.totalCount}</span>
+								</p:commandLink>
+								<ui:repeat value="#{userAccountBean.filteredRoles}" var="r">
+									<p:commandLink
+										styleClass="mini-item #{userAccountBean.searchRoleId eq r.id ? 'is-active' : ''}"
+										process="@this"
+										actionListener="#{userAccountBean.filterByRole(r.id)}"
+										update=":listForm:tbl :listForm:growl :listForm:result :listForm:roleList">
+										<span><b>#{r.name}</b><small>#{r.code}</small></span>
+										<span class="mini-count">#{userAccountBean.countUsersByRole(r.id)}</span>
+									</p:commandLink>
+								</ui:repeat>
+							</div>
+							<h:panelGroup rendered="#{empty userAccountBean.filteredRoles}">
+								<span class="muted-text">Nenhum perfil encontrado.</span>
+							</h:panelGroup>
+						</h:panelGroup>
+					</aside>
+					<div class="user-main">
+						<!-- ===== Filtros: utilizadores por instituição e perfil ===== -->
+						<div class="content-card">
+							<div class="filter-bar">
+								<div class="search-field">
+									<label for="listForm:instMenu">Instituição</label>
+									<p:selectOneMenu id="instMenu"
+										value="#{userAccountBean.searchInstitutionId}" filter="true"
+										filterMatchMode="contains"
+										filterPlaceholder="Pesquisar instituição..."
+										disabled="#{!userAccountBean.loggedAdmin}">
+										<p:ajax listener="#{userAccountBean.search}"
+											update=":listForm:tbl :listForm:growl :listForm:result" />
+										<f:selectItem itemLabel="Todas as instituições"
+											itemValue="#{null}" noSelectionOption="true" />
+										<f:selectItems value="#{userAccountBean.institutions}"
+											var="inst" itemLabel="#{inst.code} - #{inst.name}"
+											itemValue="#{inst.id}" />
+									</p:selectOneMenu>
+									<h:panelGroup rendered="#{!userAccountBean.loggedAdmin}">
+										<small class="locked-hint">A mostrar apenas os
+											utilizadores da tua instituição.</small>
+									</h:panelGroup>
+								</div>
+								<div class="filter-actions">
+									<p:commandButton value="Limpar filtros" icon="pi pi-times"
+										styleClass="ui-button-flat" process="@this"
+										actionListener="#{userAccountBean.clearSearch}"
+										update=":listForm:tbl :listForm:growl :listForm:result instMenu :listForm:roleList" />
+								</div>
+							</div>
+							<h:panelGroup id="result" layout="block">
+								<h:panelGroup
+									rendered="#{not empty userAccountBean.searchResultText}">
+									<div class="search-result" role="status">
+										<i class="pi pi-check-circle"></i>#{userAccountBean.searchResultText}
+									</div>
+								</h:panelGroup>
+							</h:panelGroup>
+						</div>
+
+						<div class="content-card table-card" style="margin-top: 18px">
+							<p:dataTable id="tbl" widgetVar="userTable" var="u"
+								value="#{userAccountBean.items}" rowKey="#{u.id}"
+								filteredValue="#{userAccountBean.filteredItems}"
+								globalFilterOnly="true" paginator="true" rows="10"
+								rowsPerPageTemplate="10,25,50" paginatorPosition="bottom"
+								emptyMessage="Nenhum utilizador encontrado. Altere os filtros ou limpe a pesquisa."
+								reflow="true"
+								currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+								paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+								<f:facet name="header">
+									<div class="table-header">
+										<div class="table-heading-left">
+											<span class="table-title">Lista de utilizadores</span> <span
+												class="table-count">#{userAccountBean.items.size()}
+												registos</span>
+										</div>
+										<span class="table-search"><i class="pi pi-search"></i>
+											<p:inputText id="globalFilter"
+												placeholder="Pesquisar nesta lista..."
+												onkeyup="PF('userTable').filter()" /></span>
+									</div>
+								</f:facet>
+
+								<p:column headerText="NUIT" sortBy="#{u.nuit}"
+									filterBy="#{u.nuit}" filterMatchMode="contains"
+									style="width:130px">
+									<span class="code-badge">#{u.nuit}</span>
+								</p:column>
+
+								<p:column headerText="Utilizador" sortBy="#{u.name}"
+									filterBy="#{u.name}" filterMatchMode="contains">
+									<div class="cell-main">#{u.name}</div>
+									<h:panelGroup rendered="#{not empty u.username}">
+										<div class="cell-sub">@#{u.username}</div>
+									</h:panelGroup>
+								</p:column>
+
+								<p:column headerText="Email" sortBy="#{u.email}"
+									filterBy="#{u.email}" filterMatchMode="contains">#{u.email}</p:column>
+
+								<p:column headerText="Instituição"
+									sortBy="#{userAccountBean.getInstitutionName(u.institution_id)}"
+									filterBy="#{userAccountBean.getInstitutionName(u.institution_id)}"
+									filterMatchMode="contains">
+									<h:panelGroup
+										rendered="#{not empty userAccountBean.getInstitutionName(u.institution_id)}">
+										<span class="unit-badge">#{userAccountBean.getInstitutionCode(u.institution_id)}</span>
+										<div class="cell-sub">#{userAccountBean.getInstitutionName(u.institution_id)}</div>
+									</h:panelGroup>
+									<h:panelGroup
+										rendered="#{empty userAccountBean.getInstitutionName(u.institution_id)}">
+										<span class="muted-text">Sem instituição</span>
+									</h:panelGroup>
+								</p:column>
+
+								<p:column headerText="Perfil"
+									sortBy="#{userAccountBean.getRoleName(u.role_id)}"
+									filterBy="#{userAccountBean.getRoleName(u.role_id)}"
+									filterMatchMode="contains" style="width:170px">
+					#{userAccountBean.getRoleName(u.role_id)}
+				</p:column>
+
+								<p:column headerText="Estado" sortBy="#{u.status}"
+									style="width:120px">
+									<span
+										class="status #{u.status eq 'ACTIVE' ? '' : 'status-muted'}">#{u.status
+										eq 'ACTIVE' ? 'Activo' : (u.status eq 'INACTIVE' ? 'Inactivo'
+										: u.status)}</span>
+								</p:column>
+
+								<p:column headerText="Acções" exportable="false"
+									style="width:110px;text-align:center">
+									<div class="row-actions">
+										<p:commandButton icon="pi pi-pencil" title="Editar"
+											styleClass="ui-button-flat action-edit" process="@this"
+											action="#{userAccountBean.prepareEdit(u)}" />
+										<p:commandButton icon="pi pi-trash" title="Eliminar"
+											styleClass="ui-button-danger ui-button-flat" process="@this"
+											action="#{userAccountBean.delete(u)}" update="tbl growl">
+											<p:confirm header="Confirmação" message="Eliminar #{u.name}?"
+												icon="pi pi-exclamation-triangle" />
+										</p:commandButton>
+									</div>
+								</p:column>
+							</p:dataTable>
+						</div>
+
+					</div>
+				</div>
+
+				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+					<p:commandButton value="Sim" type="button"
+						styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+					<p:commandButton value="Não" type="button"
+						styleClass="ui-confirmdialog-no ui-button-secondary"
+						icon="pi pi-times" />
+				</p:confirmDialog>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

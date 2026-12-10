@@ -16,21 +16,31 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.model.enums.ActionTypeEnum;
 
 @Entity
-@Table(name = "actions")
+@Table(name = "actions", uniqueConstraints = @UniqueConstraint(name = "UK_actions_code_ugb", columnNames =
+{ "code", "ugb_id" }))
 @NamedQueries(
-{ @NamedQuery(name = "ActionEntity.findAll", query = "SELECT a FROM ActionEntity a ORDER BY a.code"),
-		@NamedQuery(name = "ActionEntity.findAllOrdered", query = "SELECT a FROM ActionEntity a ORDER BY a.code ASC"),
-		@NamedQuery(name = "ActionEntity.findOnlyActive", query = "SELECT a FROM ActionEntity a WHERE a.active = true ORDER BY a.code"),
-		@NamedQuery(name = "ActionEntity.findByCode", query = "SELECT a FROM ActionEntity a WHERE a.code = :code"),
-		@NamedQuery(name = "ActionEntity.findBySubprogramId", query = "SELECT a FROM ActionEntity a WHERE a.subprogram.id = :subprogramId ORDER BY a.code"),
-		@NamedQuery(name = "ActionEntity.findByUgbId", query = "SELECT a FROM ActionEntity a WHERE a.ugb.id = :ugbId ORDER BY a.code"),
-		@NamedQuery(name = "ActionEntity.findByInstitutionId", query = "SELECT a FROM ActionEntity a WHERE a.ugb.id = :institutionId ORDER BY a.code"),
+{ @NamedQuery(name = "ActionEntity.findAll", query = "SELECT a FROM ActionEntity a " + "LEFT JOIN FETCH a.ugb " + "LEFT JOIN FETCH a.subprogram "
+		+ "LEFT JOIN FETCH a.productIndicator " + "ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.findAllOrdered", query = "SELECT a FROM ActionEntity a " + "LEFT JOIN FETCH a.ugb " + "LEFT JOIN FETCH a.subprogram "
+				+ "LEFT JOIN FETCH a.productIndicator " + "ORDER BY a.code ASC"),
+		@NamedQuery(name = "ActionEntity.findOnlyActive", query = "SELECT a FROM ActionEntity a " + "LEFT JOIN FETCH a.ugb " + "LEFT JOIN FETCH a.subprogram "
+				+ "LEFT JOIN FETCH a.productIndicator " + "WHERE a.active = true ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.findById", query = "SELECT a FROM ActionEntity a " + "LEFT JOIN FETCH a.ugb " + "LEFT JOIN FETCH a.subprogram "
+				+ "LEFT JOIN FETCH a.productIndicator " + "WHERE a.id = :id"),
+		@NamedQuery(name = "ActionEntity.findByCode", query = "SELECT a FROM ActionEntity a " + "LEFT JOIN FETCH a.ugb " + "LEFT JOIN FETCH a.subprogram "
+				+ "LEFT JOIN FETCH a.productIndicator " + "WHERE a.code = :code"),
+		@NamedQuery(name = "ActionEntity.findBySubprogramId", query = "SELECT a FROM ActionEntity a " + "LEFT JOIN FETCH a.ugb "
+				+ "LEFT JOIN FETCH a.subprogram " + "LEFT JOIN FETCH a.productIndicator " + "WHERE a.subprogram.id = :subprogramId ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.findByUgbId", query = "SELECT a FROM ActionEntity a " + "LEFT JOIN FETCH a.ugb " + "LEFT JOIN FETCH a.subprogram "
+				+ "LEFT JOIN FETCH a.productIndicator " + "WHERE a.ugb.id = :ugbId ORDER BY a.code"),
+		@NamedQuery(name = "ActionEntity.findByInstitutionId", query = "SELECT a FROM ActionEntity a " + "LEFT JOIN FETCH a.ugb "
+				+ "LEFT JOIN FETCH a.subprogram " + "LEFT JOIN FETCH a.productIndicator " + "WHERE a.ugb.id = :institutionId ORDER BY a.code"),
 		@NamedQuery(name = "ActionEntity.countAll", query = "SELECT COUNT(a) FROM ActionEntity a") })
-
 public class ActionEntity extends AbstractAuditableEntity
 {
 	private static final long serialVersionUID = 1L;
@@ -40,7 +50,7 @@ public class ActionEntity extends AbstractAuditableEntity
 	@Column(name = "id")
 	private Long id;
 
-	@Column(name = "code", nullable = false, unique = true, length = 50)
+	@Column(name = "code", nullable = false, unique = false, length = 50)
 	private String code;
 
 	@Enumerated(EnumType.STRING)
