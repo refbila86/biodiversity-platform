@@ -41,6 +41,10 @@ public class ActionExecutionBean implements Serializable
 		{
 			items = service.findAll();
 		}
+		if (items == null)
+		{
+			items = new java.util.ArrayList<>();
+		}
 		return items;
 	}
 
@@ -59,16 +63,39 @@ public class ActionExecutionBean implements Serializable
 
 	public String save()
 	{
-		service.save(selected);
-		items = null;
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Execução gravada com sucesso."));
-		return "/pages/monitoring/action-execution?faces-redirect=true";
+		try
+		{
+			if (selected == null)
+			{
+				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Nenhuma execução para gravar."));
+				FacesContext.getCurrentInstance().validationFailed();
+				return null;
+			}
+			service.save(selected);
+			items = null;
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Execução gravada com sucesso."));
+			return "/pages/monitoring/action-execution?faces-redirect=true";
+		} catch (Exception e)
+		{
+			// Isto é o que estava a fazer "ficar girando" sem mostrar o erro
+			e.printStackTrace();
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro ao gravar", e.getMessage()));
+			FacesContext.getCurrentInstance().validationFailed();
+			return null;
+		}
 	}
 
 	public void delete(Long id)
 	{
-		service.deleteById(id);
-		items = null;
+		try
+		{
+			service.deleteById(id);
+			items = null;
+		} catch (Exception e)
+		{
+			e.printStackTrace();
+			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro ao apagar", e.getMessage()));
+		}
 	}
 
 	public ActionExecutionEntity getSelected()

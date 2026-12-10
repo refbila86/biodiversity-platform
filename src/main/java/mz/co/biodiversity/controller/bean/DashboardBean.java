@@ -51,6 +51,9 @@ public class DashboardBean implements Serializable
 	@Autowired
 	private transient IActionExecutionService actionExecutionService;
 
+	@Autowired
+	private IStrategicInstrumentService strategicInstrumentService;
+
 	private int year = LocalDate.now().getYear();
 	private long totalInstitutions, activeInstitutions, totalSectors, activeSectors;
 	private long totalProjects, totalActions, totalIndicators, totalTargets, totalActionTargets, totalInstruments;
@@ -148,6 +151,114 @@ public class DashboardBean implements Serializable
 				}
 			}
 		}
+	}
+
+	// ===== GRÁFICO — METAS POR INSTRUMENTO =====
+
+	public String getTargetsByInstrumentLabelsJson()
+	{
+		Map<String, Long> data = getTargetsByInstrument();
+		StringBuilder sb = new StringBuilder("[");
+		boolean first = true;
+		for (String name : data.keySet())
+		{
+			if (!first)
+			{
+				sb.append(",");
+			}
+			first = false;
+			sb.append("\"").append(escapeJson(name)).append("\"");
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public String getTargetsByInstrumentDataJson()
+	{
+		Map<String, Long> data = getTargetsByInstrument();
+		StringBuilder sb = new StringBuilder("[");
+		boolean first = true;
+		for (Long count : data.values())
+		{
+			if (!first)
+			{
+				sb.append(",");
+			}
+			first = false;
+			sb.append(count == null ? 0 : count);
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	private Map<String, Long> getTargetsByInstrument()
+	{
+		Map<String, Long> byInstrument = new LinkedHashMap<>();
+
+		// 1. id do instrumento -> nome do instrumento
+		Map<Long, String> instrumentNames = new HashMap<>();
+		try
+		{
+			List<StrategicInstrumentEntity> instruments = strategicInstrumentService.findAll();
+			if (instruments != null)
+			{
+				for (StrategicInstrumentEntity inst : instruments)
+				{
+					if (inst == null || inst.getId() == null)
+					{
+						continue;
+					}
+					String name = inst.getName();
+					if (name == null || name.trim().isEmpty())
+					{
+						name = inst.getDescription();
+					}
+					if (name == null || name.trim().isEmpty())
+					{
+						name = "Instrumento " + inst.getId();
+					}
+					instrumentNames.put(inst.getId(), name.trim());
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+
+		// 2. Conta as metas por instrumento
+		try
+		{
+			List<TargetEntity> targets = targetService.findAll();
+			if (targets != null)
+			{
+				for (TargetEntity target : targets)
+				{
+					if (target == null)
+					{
+						continue;
+					}
+					Long instrumentId = target.getStrategic_instrument_id().getId();
+					String name = instrumentId != null ? instrumentNames.get(instrumentId) : null;
+					if (name == null || name.trim().isEmpty())
+					{
+						name = "Sem Instrumento";
+					}
+					byInstrument.put(name, byInstrument.getOrDefault(name, 0L) + 1L);
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+
+		return byInstrument;
+	}
+
+	private String escapeJson(String value)
+	{
+		if (value == null)
+		{
+			return "";
+		}
+		return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").replace("\r", " ");
 	}
 
 	private static long size(Collection<?> c)
