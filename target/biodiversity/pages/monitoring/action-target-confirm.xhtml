@@ -7,7 +7,7 @@
 	<ui:define name="metadata">
 		<f:metadata>
 			<f:viewParam name="actionId" value="#{actionTargetBean.actionId}" />
-			<f:viewAction action="#{actionTargetBean.load}" />
+			<f:viewAction action="#{actionTargetBean.load}" onPostback="false" />
 		</f:metadata>
 	</ui:define>
 	<ui:define name="title">Confirmar Metas da Acção</ui:define>

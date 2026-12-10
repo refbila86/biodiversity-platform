@@ -218,6 +218,19 @@
 	background: #f0fdf4;
 }
 
+.inst-page .ui-datatable tfoot td {
+	background: #f0fdf4 !important;
+	font-weight: 700;
+	font-size: 13px;
+	color: #0b3d2e;
+	border-top: 2px solid #047857 !important;
+}
+
+.inst-page .num {
+	text-align: right !important;
+	font-variant-numeric: tabular-nums;
+}
+
 .inst-page .code-badge {
 	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 	letter-spacing: .3px;
@@ -401,6 +414,38 @@
 							</h:outputText>
 						</p:column>
 
+
+
+						<!-- META (MZN) — soma da Meta Financeira das metas da acção -->
+						<p:column headerText="Meta (MZN)"
+							sortBy="#{actionBean.metaValue(item)}"
+							style="width:160px; text-align:right">
+							<h:outputText value="#{actionBean.metaValue(item)}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+
+						<!-- PLANIFICADO (MZN) — igual ao action.xhtml -->
+						<p:column headerText="Planificado (MZN)"
+							sortBy="#{actionBean.plannedValue(item)}"
+							style="width:160px; text-align:right">
+							<h:outputText value="#{actionBean.plannedValue(item)}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+
+						<!-- ORÇADO (MZN) — igual ao action.xhtml -->
+						<p:column headerText="Orçamentado (MZN)"
+							sortBy="#{actionBean.budgetedValue(item)}"
+							style="width:160px; text-align:right">
+							<h:outputText value="#{actionBean.budgetedValue(item)}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+
 						<!-- ESTADO — FIXO, SÓ LEITURA -->
 						<p:column headerText="Estado" sortBy="#{item.estado}"
 							filterBy="#{item.estado.label}" filterMatchMode="contains"
@@ -422,6 +467,43 @@
 									ajax="false" />
 							</div>
 						</p:column>
+
+						<!-- TOTAIS NO FIM DA TABELA — igual ao action.xhtml -->
+						<p:columnGroup type="footer">
+							<p:row>
+								<p:column footerText="Total" style="text-align:right;" />
+								<p:column />
+								<p:column />
+								<p:column />
+								<p:column />
+								<p:column styleClass="num">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.metaTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column styleClass="num">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.plannedTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column styleClass="num">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.budgetedTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column />
+								<p:column />
+							</p:row>
+						</p:columnGroup>
 
 					</p:dataTable>
 				</div>

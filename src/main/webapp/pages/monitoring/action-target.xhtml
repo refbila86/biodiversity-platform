@@ -7,7 +7,7 @@
 	<ui:define name="metadata">
 		<f:metadata>
 			<f:viewParam name="actionId" value="#{actionTargetBean.actionId}" />
-			<f:viewAction action="#{actionTargetBean.load}" />
+			<f:viewAction action="#{actionTargetBean.load}" onPostback="false" />
 		</f:metadata>
 	</ui:define>
 	<ui:define name="title">Metas da Acção</ui:define>
@@ -140,6 +140,17 @@
 	margin-left: 8px;
 }
 
+.si-editing {
+	display: inline-block;
+	background: #b45309;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: 999px;
+	margin-left: 8px;
+}
+
 /* LINHA ADICIONAR - SEM COMPRESSÃO */
 .si-add-row {
 	display: grid;
@@ -193,6 +204,12 @@
 	color: #fff !important;
 	font-weight: 700;
 	border-radius: 10px !important;
+}
+
+.si-cancel-btn {
+	height: 40px;
+	padding: 0 18px;
+	white-space: nowrap;
 }
 
 /* TABELA - SEM COMPRESSÃO */
@@ -268,19 +285,26 @@
 
 				<div class="si-card si-card-first">
 					<h3 class="si-section-title">
-						<i class="pi pi-plus" /> Adicionar Meta <span class="si-step">NOVA
-							ASSOCIAÇÃO</span>
+						<i class="pi pi-plus" />
+						<h:outputText value="Editar Meta"
+							rendered="#{actionTargetBean.editing}" />
+						<h:outputText value="Adicionar Meta"
+							rendered="#{!actionTargetBean.editing}" />
+						<span class="si-step"
+							style="display:#{actionTargetBean.editing ? 'none' : 'inline-block'}">NOVA
+							ASSOCIAÇÃO</span> <span class="si-editing"
+							style="display:#{actionTargetBean.editing ? 'inline-block' : 'none'}">A
+							EDITAR</span>
 					</h3>
 					<p class="si-section-sub">Selecciona uma meta do sistema e
 						escreve a meta financeira desta acção. Clica Adicionar para a
 						colocar na grelha.</p>
 
-					<div class="si-add-row">   
+					<div class="si-add-row">
 						<div class="si-field">
 							<p:outputLabel for="f_target" value="Meta (do sistema) *" />
 							<p:selectOneMenu id="f_target"
-								value="#{actionTargetBean.selectedTargetId}" required="true"
-								requiredMessage="Selecione a Meta." filter="true"
+								value="#{actionTargetBean.selectedTargetId}" filter="true"
 								filterMatchMode="contains" style="width:100%">
 								<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
 									noSelectionOption="true" />
@@ -295,7 +319,6 @@
 								value="#{actionTargetBean.selected.financialTarget}"
 								symbol=" MT" symbolPosition="s" decimalSeparator=","
 								thousandSeparator="." decimalPlaces="2" minValue="0"
-								required="true" requiredMessage="Escreva a meta financeira."
 								placeholder="0,00" inputStyle="text-align:right" />
 						</div>
 
@@ -303,15 +326,19 @@
 							<p:outputLabel for="f_contrib" value="Contribuição Esperada *" />
 							<p:inputText id="f_contrib"
 								value="#{actionTargetBean.selected.expected_contribution}"
-								required="true"
-								requiredMessage="Escreva a contribuição esperada."
 								placeholder="Ex.: Esta acção contribui para..." />
 						</div>
 
-						<div>
-							<p:commandButton value="Adicionar" icon="pi pi-plus"
-								styleClass="si-add-btn" action="#{actionTargetBean.save}"
-								process="@form" update="msgs table" />
+						<div style="display: flex; gap: 8px">
+							<p:commandButton
+								value="#{actionTargetBean.editing ? 'Guardar alteração' : 'Adicionar'}"
+								icon="pi pi-plus" styleClass="si-add-btn"
+								action="#{actionTargetBean.save}" process="@form"
+								update="msgs table @form" />
+							<p:commandButton value="Cancelar" icon="pi pi-times"
+								styleClass="ui-button-secondary ui-button-outlined si-cancel-btn"
+								action="#{actionTargetBean.cancelEdit}" process="@this"
+								update="@form" rendered="#{actionTargetBean.editing}" />
 						</div>
 					</div>
 					<div class="si-hint">Selecciona uma meta por vez. Lista de
