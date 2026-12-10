@@ -3,16 +3,12 @@ package mz.co.biodiversity.controller.bean;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -22,52 +18,17 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.annotation.PostConstruct;
-import mz.co.biodiversity.model.entity.ActionEntity;
-import mz.co.biodiversity.model.entity.ActionPlannedEntity;
-import mz.co.biodiversity.model.entity.InstitutionEntity;
-import mz.co.biodiversity.model.entity.RoleEntity;
-import mz.co.biodiversity.model.entity.SectorEntity;
+import mz.co.biodiversity.model.entity.*;
+import mz.co.biodiversity.model.enums.ActionEstadoEnum;
 import mz.co.biodiversity.repository.RoleRepository;
-import mz.co.biodiversity.service.IActionPlannedService;
-import mz.co.biodiversity.service.IActionService;
-import mz.co.biodiversity.service.IActionTargetService;
-import mz.co.biodiversity.service.IInstitutionService;
-import mz.co.biodiversity.service.IProgramService;
-import mz.co.biodiversity.service.ISectorService;
-import mz.co.biodiversity.service.IStrategicInstrumentService;
-import mz.co.biodiversity.service.ITargetService;
+import mz.co.biodiversity.service.*;
 
 @Component("dashboardBean")
 @RequestScope
 public class DashboardBean implements Serializable
 {
 	private static final long serialVersionUID = 1L;
-
 	private static final ObjectMapper MAPPER = new ObjectMapper();
-	private static final int MAX_SECTORS_IN_CHART = 8;
-
-	private int year = LocalDate.now().getYear();
-
-	private long totalInstitutions;
-	private long activeInstitutions;
-	private long totalSectors;
-	private long activeSectors;
-	private long totalProjects;
-	private long totalActions;
-	private long totalIndicators;
-	private long totalTargets;
-	private long totalActionTargets;
-	private long totalInstruments;
-
-	private BigDecimal budgetTotal = BigDecimal.ZERO;
-	private BigDecimal executedTotal = BigDecimal.ZERO;
-	private int executionRate;
-
-	private String budgetChartModel;
-	private String statusChartModel;
-	private String sectorChartModel = "{}";
-
-	private List<RecentActivity> recentActivities = new ArrayList<>();
 
 	@Autowired
 	private transient RoleRepository roleRepository;
@@ -75,8 +36,6 @@ public class DashboardBean implements Serializable
 	private transient IInstitutionService institutionService;
 	@Autowired
 	private transient ISectorService sectorService;
-	@Autowired
-	private transient IProgramService programService;
 	@Autowired
 	private transient IActionService actionService;
 	@Autowired
@@ -87,34 +46,52 @@ public class DashboardBean implements Serializable
 	private transient IActionTargetService actionTargetService;
 	@Autowired
 	private transient IActionPlannedService actionPlannedService;
+	@Autowired
+	private transient IActionBudgetService actionBudgetService;
+	@Autowired
+	private transient IActionExecutionService actionExecutionService;
 
-	private String userName = "";
-	private String userInitials = "?";
-	private String perfilLabel = "Sem perfil atribuído";
-	private String perfilFuncao = "";
+	@Autowired
+	private IStrategicInstrumentService strategicInstrumentService;
+
+	private int year = LocalDate.now().getYear();
+	private long totalInstitutions, activeInstitutions, totalSectors, activeSectors;
+	private long totalProjects, totalActions, totalIndicators, totalTargets, totalActionTargets, totalInstruments;
+	private BigDecimal budgetTotal = BigDecimal.ZERO;
+	private BigDecimal executedTotal = BigDecimal.ZERO;
+	private int executionRate;
+	private String budgetChartModel, statusChartModel;
+	private String userName = "", userInitials = "?";
+	private String perfilLabel = "Sem perfil atribuído", perfilFuncao = "";
+	private List<IndicatorBreakdown> indicatorBreakdown = new ArrayList<>();
+	private List<RecentActivity> recentActivities = new ArrayList<>();
+	private transient List<ActionEntity> actions;
 
 	@PostConstruct
 	public void init()
 	{
+		actions = Objects.requireNonNullElse(actionService.findAll(), List.of());
 		loadUser();
 		loadCounters();
-		loadInstitutionsAndSectors();
+		loadInstitutionCounts();
 		loadRecentActivities();
+		loadYear();
+	}
+
+	public void onYearChange()
+	{
 		loadYear();
 	}
 
 	private void loadUser()
 	{
-		org.springframework.security.core.Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken))
 		{
 			userName = auth.getName();
-
 			Collection<String> codes = auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).filter(a -> a.startsWith("ROLE_"))
 					.map(a -> a.substring(5)).collect(Collectors.toList());
-
 			List<RoleEntity> roles = roleRepository.findByCodeIn(codes).stream().filter(r -> Boolean.TRUE.equals(r.getActive())).collect(Collectors.toList());
-
 			if (!roles.isEmpty())
 			{
 				perfilLabel = roles.stream().map(RoleEntity::getName).collect(Collectors.joining(", "));
@@ -124,192 +101,245 @@ public class DashboardBean implements Serializable
 		userInitials = userName.isBlank() ? "?" : userName.substring(0, Math.min(2, userName.length())).toUpperCase();
 	}
 
-	public void onYearChange()
-	{
-		loadYear();
-	}
-
-	// ---------- DADOS REAIS: projectos, acções, metas, instrumentos, indicadores
-	// ----------
 	private void loadCounters()
 	{
-//		// PROJECTOS = PROGRAMAS
-//		var programs = programService.findAll(year);
-//		totalProjects = programs == null ? 0 : programs.size();
-
-		// ACÇÕES
-		var actions = actionService.findAll();
-		totalActions = actions == null ? 0 : actions.size();
-
-		// METAS
-		var targets = targetService.findAll();
-		totalTargets = targets == null ? 0 : targets.size();
-
-		// METAS POR ACÇÃO = associações Acção <-> Meta (action_target)
-		var actionTargets = actionTargetService.findAll();
-		totalActionTargets = actionTargets == null ? 0 : actionTargets.size();
-
-		// INSTRUMENTOS ESTRATÉGICOS
-		var instruments = instrumentService.findAll();
-		totalInstruments = instruments == null ? 0 : instruments.size();
-
-		// INDICADORES = Metas + Instrumentos
+		totalActions = actions.size();
+		totalTargets = size(targetService.findAll());
+		totalActionTargets = size(actionTargetService.findAll());
+		totalInstruments = size(instrumentService.findAll());
 		totalIndicators = totalTargets + totalInstruments;
+
+		// Indicadores utilizados — cada tipo no seu bloco
+		indicatorBreakdown = new ArrayList<>();
+		indicatorBreakdown
+				.add(new IndicatorBreakdown(1, "Metas", totalTargets, "Metas registadas no sistema. É o que se quer alcançar.", "pi pi-flag", "#15803d"));
+		indicatorBreakdown.add(new IndicatorBreakdown(2, "Instrumentos Estratégicos", totalInstruments, "Documentos / instrumentos que orientam as acções.",
+				"pi pi-file", "#1d4ed8"));
+		indicatorBreakdown.add(new IndicatorBreakdown(3, "Metas por Acção", totalActionTargets,
+				"Metas que já foram ligadas a uma acção. É aqui que se mede a execução.", "pi pi-link", "#b45309"));
 	}
 
-	private void loadInstitutionsAndSectors()
+	// ===== AQUI ESTAVA O ERRO: este método faltava, por isso Instituições ficava a
+	// 0 =====
+	private void loadInstitutionCounts()
 	{
-		List<SectorEntity> sectors = sectorService.findAll();
 		List<InstitutionEntity> institutions = institutionService.findAll();
+		List<SectorEntity> sectors = sectorService.findAll();
 
-		totalSectors = sectors.size();
-		activeSectors = sectors.stream().filter(s -> Boolean.TRUE.equals(s.getActive())).count();
-
-		Map<Long, String> labels = new LinkedHashMap<>();
-		for (SectorEntity s : sectors)
+		totalInstitutions = institutions == null ? 0 : institutions.size();
+		activeInstitutions = 0;
+		if (institutions != null)
 		{
-			labels.put(s.getId(), sectorLabel(s));
+			for (InstitutionEntity i : institutions)
+			{
+				if (i != null && i.getStatus() != null && ("ACTIVE".equalsIgnoreCase(i.getStatus()) || "ACTIVO".equalsIgnoreCase(i.getStatus())))
+				{
+					activeInstitutions++;
+				}
+			}
 		}
 
-		totalInstitutions = institutions.size();
-		activeInstitutions = institutions.stream().filter(i -> isActiveStatus(i.getStatus())).count();
-
-		Map<String, Long> bySector = new LinkedHashMap<>();
-		for (InstitutionEntity i : institutions)
+		totalSectors = sectors == null ? 0 : sectors.size();
+		activeSectors = 0;
+		if (sectors != null)
 		{
-			String label = labels.getOrDefault(i.getSector_id(), "Sem sector");
-			bySector.merge(label, 1L, Long::sum);
+			for (SectorEntity s : sectors)
+			{
+				if (s != null && Boolean.TRUE.equals(s.getActive()))
+				{
+					activeSectors++;
+				}
+			}
 		}
-
-		List<Map.Entry<String, Long>> top = bySector.entrySet().stream().sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-				.limit(MAX_SECTORS_IN_CHART).collect(Collectors.toList());
-
-		sectorChartModel = buildSectorChart(top);
 	}
 
-	private static String sectorLabel(SectorEntity s)
+	// ===== GRÁFICO — METAS POR INSTRUMENTO =====
+
+	public String getTargetsByInstrumentLabelsJson()
 	{
-		if (s.getName() != null && !s.getName().isBlank())
-			return s.getName().trim();
-		if (s.getDescription() != null && !s.getDescription().isBlank())
-			return s.getDescription().trim();
-		return s.getCode();
+		Map<String, Long> data = getTargetsByInstrument();
+		StringBuilder sb = new StringBuilder("[");
+		boolean first = true;
+		for (String name : data.keySet())
+		{
+			if (!first)
+			{
+				sb.append(",");
+			}
+			first = false;
+			sb.append("\"").append(escapeJson(name)).append("\"");
+		}
+		sb.append("]");
+		return sb.toString();
 	}
 
-	private static boolean isActiveStatus(String status)
+	public String getTargetsByInstrumentDataJson()
 	{
-		return status != null && ("ACTIVE".equalsIgnoreCase(status) || "ACTIVO".equalsIgnoreCase(status));
+		Map<String, Long> data = getTargetsByInstrument();
+		StringBuilder sb = new StringBuilder("[");
+		boolean first = true;
+		for (Long count : data.values())
+		{
+			if (!first)
+			{
+				sb.append(",");
+			}
+			first = false;
+			sb.append(count == null ? 0 : count);
+		}
+		sb.append("]");
+		return sb.toString();
 	}
 
-	private String buildSectorChart(List<Map.Entry<String, Long>> top)
+	private Map<String, Long> getTargetsByInstrument()
 	{
-		List<String> labels = top.stream().map(Map.Entry::getKey).collect(Collectors.toList());
-		List<Long> values = top.stream().map(Map.Entry::getValue).collect(Collectors.toList());
+		Map<String, Long> byInstrument = new LinkedHashMap<>();
 
-		Map<String, Object> dataset = new LinkedHashMap<>();
-		dataset.put("label", "Instituições");
-		dataset.put("data", values);
-		dataset.put("backgroundColor", "#15803d");
-		dataset.put("borderRadius", 6);
-
-		Map<String, Object> data = new LinkedHashMap<>();
-		data.put("labels", labels);
-		data.put("datasets", List.of(dataset));
-
-		Map<String, Object> options = new LinkedHashMap<>();
-		options.put("indexAxis", "y");
-		options.put("maintainAspectRatio", false);
-		options.put("plugins", Map.of("legend", Map.of("display", false)));
-		options.put("scales", Map.of("x", Map.of("beginAtZero", true, "ticks", Map.of("precision", 0))));
-
-		Map<String, Object> root = new LinkedHashMap<>();
-		root.put("type", "bar");
-		root.put("data", data);
-		root.put("options", options);
-
+		// 1. id do instrumento -> nome do instrumento
+		Map<Long, String> instrumentNames = new HashMap<>();
 		try
 		{
-			return MAPPER.writeValueAsString(root);
-		} catch (JsonProcessingException e)
+			List<StrategicInstrumentEntity> instruments = strategicInstrumentService.findAll();
+			if (instruments != null)
+			{
+				for (StrategicInstrumentEntity inst : instruments)
+				{
+					if (inst == null || inst.getId() == null)
+					{
+						continue;
+					}
+					String name = inst.getName();
+					if (name == null || name.trim().isEmpty())
+					{
+						name = inst.getDescription();
+					}
+					if (name == null || name.trim().isEmpty())
+					{
+						name = "Instrumento " + inst.getId();
+					}
+					instrumentNames.put(inst.getId(), name.trim());
+				}
+			}
+		} catch (Exception ignored)
 		{
-			return "{}";
 		}
+
+		// 2. Conta as metas por instrumento
+		try
+		{
+			List<TargetEntity> targets = targetService.findAll();
+			if (targets != null)
+			{
+				for (TargetEntity target : targets)
+				{
+					if (target == null)
+					{
+						continue;
+					}
+					Long instrumentId = target.getStrategic_instrument_id().getId();
+					String name = instrumentId != null ? instrumentNames.get(instrumentId) : null;
+					if (name == null || name.trim().isEmpty())
+					{
+						name = "Sem Instrumento";
+					}
+					byInstrument.put(name, byInstrument.getOrDefault(name, 0L) + 1L);
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+
+		return byInstrument;
 	}
 
-	// ---------- ACTIVIDADES RECENTES REAIS: últimas Acções ----------
+	private String escapeJson(String value)
+	{
+		if (value == null)
+		{
+			return "";
+		}
+		return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").replace("\r", " ");
+	}
+
+	private static long size(Collection<?> c)
+	{
+		return c == null ? 0 : c.size();
+	}
+
 	private void loadRecentActivities()
 	{
 		recentActivities = new ArrayList<>();
-		List<ActionEntity> actions = actionService.findAll();
-		if (actions == null)
-		{
-			return;
-		}
-		actions.stream().sorted((a, b) -> Long.compare(b.getId() == null ? 0 : b.getId(), a.getId() == null ? 0 : a.getId())).limit(7)
-				.forEach(a -> recentActivities
-						.add(new RecentActivity((a.getCode() != null ? a.getCode() + " - " : "") + (a.getDescription() != null ? a.getDescription() : ""),
-								a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-",
-								a.getStartDate() != null ? a.getStartDate().toString() : "-", a.getStatus() != null ? a.getStatus() : "-")));
+		actions.stream().sorted(Comparator.comparingLong((ActionEntity a) -> a.getId() == null ? 0 : a.getId()).reversed()).limit(7).forEach(
+				a -> recentActivities.add(new RecentActivity((a.getCode() != null ? a.getCode() + " - " : "") + Objects.toString(a.getDescription(), ""),
+						a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-",
+						a.getStartDate() != null ? a.getStartDate().toString() : "-", a.getEstado() != null ? a.getEstado().getLabel() : "-")));
 	}
 
-	// ---------- ORÇAMENTO + STATUS REAIS ----------
 	private void loadYear()
 	{
-		double[] planned =
-		{ 0, 0, 0, 0 };
-		double[] executed =
-		{ 0, 0, 0, 0 };
-		long completed = 0, ongoing = 0, planning = 0, delayed = 0;
-
-		// ORÇAMENTO PLANIFICADO: soma dos valores planificados (action_planned)
-		// do ano seleccionado, apenas registos activos
-		BigDecimal total = BigDecimal.ZERO;
+		BigDecimal totalPlanned = BigDecimal.ZERO;
 		List<ActionPlannedEntity> plannedList = actionPlannedService.findAll();
 		if (plannedList != null)
 		{
 			for (ActionPlannedEntity p : plannedList)
 			{
 				if (p.getPlannedValue() != null && Boolean.TRUE.equals(p.getActive()) && p.getYear() != null && p.getYear() == year)
-				{
-					total = total.add(p.getPlannedValue());
-				}
+					totalPlanned = totalPlanned.add(p.getPlannedValue());
 			}
 		}
-		double totalDouble = total.doubleValue();
-		for (int i = 0; i < 4; i++)
+		double[] planned = new double[4];
+		Arrays.fill(planned, totalPlanned.doubleValue() / 4);
+
+		double[] executed = new double[4];
+		BigDecimal totalExecuted = BigDecimal.ZERO;
+		List<ActionExecutionEntity> executions;
+		try
 		{
-			planned[i] = totalDouble / 4.0;
-			executed[i] = 0;
+			executions = actionExecutionService.findAll();
+		} catch (Exception ignored)
+		{
+			executions = null;
 		}
 
-		// STATUS: conta as Acções reais
-		List<ActionEntity> actions = actionService.findAll();
-		if (actions != null)
+		if (executions != null && !executions.isEmpty())
+		{
+			for (ActionExecutionEntity e : executions)
+			{
+				if (e == null || e.getExecuted_amount() == null)
+					continue;
+				LocalDate date = e.getPeriod_start() != null ? e.getPeriod_start() : e.getPeriod_end();
+				Integer execYear = null;
+				if (e.getFiscal_year() != null && e.getFiscal_year().getYear() != null)
+					execYear = e.getFiscal_year().getYear();
+				else if (date != null)
+					execYear = date.getYear();
+				if (execYear != null && execYear != year)
+					continue;
+				totalExecuted = totalExecuted.add(e.getExecuted_amount());
+				executed[quarter(date)] += e.getExecuted_amount().doubleValue();
+			}
+		} else
 		{
 			for (ActionEntity a : actions)
 			{
-				String s = a.getStatus() == null ? "" : a.getStatus().toUpperCase();
-				if ("ACTIVE".equals(s) || "ACTIVO".equals(s))
+				if (a.getId() == null || (a.getEstado() != ActionEstadoEnum.EXECUTADA && a.getEstado() != ActionEstadoEnum.CONCLUIDO))
+					continue;
+				List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(a.getId());
+				if (budgets == null)
+					continue;
+				for (ActionBudgetEntity b : budgets)
 				{
-					ongoing++;
-				} else if ("COMPLETED".equals(s) || "CONCLUIDO".equals(s) || "CONCLUÍDO".equals(s))
-				{
-					completed++;
-				} else if ("PLANNED".equals(s) || "PLANIFICADO".equals(s))
-				{
-					planning++;
-				} else
-				{
-					delayed++;
+					if (b == null || b.getApproved_amount() == null)
+						continue;
+					totalExecuted = totalExecuted.add(b.getApproved_amount());
+					executed[quarter(a.getEndDate() != null ? a.getEndDate() : a.getStartDate())] += b.getApproved_amount().doubleValue();
 				}
 			}
 		}
 
-		double plannedSum = Arrays.stream(planned).sum();
-		double executedSum = Arrays.stream(executed).sum();
-		budgetTotal = total;
-		executedTotal = BigDecimal.valueOf(executedSum);
-		executionRate = plannedSum > 0 ? (int) Math.min(100, Math.round(executedSum * 100 / plannedSum)) : 0;
+		budgetTotal = totalPlanned;
+		executedTotal = totalExecuted;
+		executionRate = totalPlanned.signum() > 0 ? (int) Math.round(totalExecuted.doubleValue() * 100 / totalPlanned.doubleValue()) : 0;
 
 		budgetChartModel = """
 				{"type":"bar",
@@ -322,15 +352,45 @@ public class DashboardBean implements Serializable
 				   "scales":{"y":{"beginAtZero":true}}}}
 				""".formatted(Arrays.toString(planned), Arrays.toString(executed));
 
+		Map<ActionEstadoEnum, Long> count = actions.stream().filter(a -> a.getEstado() != null)
+				.collect(Collectors.groupingBy(ActionEntity::getEstado, Collectors.counting()));
+
 		statusChartModel = """
 				{"type":"doughnut",
-				 "data":{"labels":["Concluídas","Em curso","Planificadas","Atrasadas"],
-				   "datasets":[{"data":[%d,%d,%d,%d],
-				     "backgroundColor":["#15803d","#2d6a9f","#e8b13a","#b8452f"],
+				 "data":{"labels":["Criada","Em curso","Planificada","Atrasada","Concluído","Orçamentada","Executado"],
+				   "datasets":[{"data":[%d,%d,%d,%d,%d,%d,%d],
+				     "backgroundColor":["#9ca3af","#2d6a9f","#e8b13a","#b8452f","#15803d","#6366f1","#0f766e"],
 				     "borderWidth":2}]},
 				 "options":{"maintainAspectRatio":false,"cutout":"62%%",
 				   "plugins":{"legend":{"position":"bottom"}}}}
-				""".formatted(completed, ongoing, planning, delayed);
+				""".formatted(count.getOrDefault(ActionEstadoEnum.CRIADA, 0L), count.getOrDefault(ActionEstadoEnum.EM_CURSO, 0L),
+				count.getOrDefault(ActionEstadoEnum.PLANIFICADA, 0L), count.getOrDefault(ActionEstadoEnum.ATRASADA, 0L),
+				count.getOrDefault(ActionEstadoEnum.CONCLUIDO, 0L), count.getOrDefault(ActionEstadoEnum.ORÇAMENTADA, 0L),
+				count.getOrDefault(ActionEstadoEnum.EXECUTADA, 0L));
+	}
+
+	private static int quarter(LocalDate date)
+	{
+		return date == null ? 0 : (date.getMonthValue() - 1) / 3;
+	}
+
+	public int getYearElapsed()
+	{
+		LocalDate today = LocalDate.now();
+		if (year != today.getYear())
+			return year < today.getYear() ? 100 : 0;
+		return today.getDayOfYear() * 100 / today.lengthOfYear();
+	}
+
+	public String getPaceText()
+	{
+		if (budgetTotal.signum() == 0)
+			return "Sem orçamento planificado para " + year + ".";
+		int gap = executionRate - getYearElapsed();
+		String base = "Decorreu " + getYearElapsed() + "% do ano. A execução está ";
+		if (gap == 0)
+			return base + "em linha com o calendário.";
+		return base + Math.abs(gap) + " pontos " + (gap > 0 ? "acima" : "abaixo") + " do calendário.";
 	}
 
 	public List<Integer> getAvailableYears()
@@ -339,14 +399,14 @@ public class DashboardBean implements Serializable
 		return List.of(current - 2, current - 1, current);
 	}
 
-	public int getYear()
-	{
-		return year;
-	}
-
 	public void setYear(int year)
 	{
 		this.year = year;
+	}
+
+	public int getYear()
+	{
+		return year;
 	}
 
 	public long getTotalInstitutions()
@@ -424,14 +484,14 @@ public class DashboardBean implements Serializable
 		return statusChartModel;
 	}
 
-	public String getSectorChartModel()
-	{
-		return sectorChartModel;
-	}
-
 	public List<RecentActivity> getRecentActivities()
 	{
 		return recentActivities;
+	}
+
+	public List<IndicatorBreakdown> getIndicatorBreakdown()
+	{
+		return indicatorBreakdown;
 	}
 
 	public String getUserName()
@@ -452,5 +512,56 @@ public class DashboardBean implements Serializable
 	public String getPerfilFuncao()
 	{
 		return perfilFuncao;
+	}
+
+	public static class IndicatorBreakdown implements Serializable
+	{
+		private static final long serialVersionUID = 1L;
+		private final int rank;
+		private final String name;
+		private final long count;
+		private final String description;
+		private final String icon;
+		private final String color;
+
+		public IndicatorBreakdown(int rank, String name, long count, String description, String icon, String color)
+		{
+			this.rank = rank;
+			this.name = name;
+			this.count = count;
+			this.description = description;
+			this.icon = icon;
+			this.color = color;
+		}
+
+		public int getRank()
+		{
+			return rank;
+		}
+
+		public String getName()
+		{
+			return name;
+		}
+
+		public long getCount()
+		{
+			return count;
+		}
+
+		public String getDescription()
+		{
+			return description;
+		}
+
+		public String getIcon()
+		{
+			return icon;
+		}
+
+		public String getColor()
+		{
+			return color;
+		}
 	}
 }

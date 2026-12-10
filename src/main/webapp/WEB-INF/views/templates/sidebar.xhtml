@@ -388,8 +388,8 @@ to {
 					<h:link outcome="/pages/administration/institutions"
 						value="Instituições"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/institutions') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/users" value="Utilizadores"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/users') ? 'active' : ''}" />
+					<h:link outcome="/pages/administration/user-account" value="Utilizadores"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/user-account') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/roles"
 						value="Papéis e Permissões"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/roles') ? 'active' : ''}" />
@@ -512,14 +512,13 @@ to {
 				</summary>
 				<div class="sb-sub-list">
 					<h:link outcome="/pages/monitoring/action" value="Ação"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/action') ? 'active' : ''}" />
-					<h:link outcome="/pages/monitoring/budgets" value="Orçamentos"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/budgets') ? 'active' : ''}" />
-					<h:link outcome="/pages/monitoring/executions" value="Execuções"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/executions') ? 'active' : ''}" />
+						styleClass="sb-link sb-sub #{view.viewId eq '/pages/monitoring/action.xhtml' ? 'active' : ''}" />
+
+					<h:link outcome="/pages/monitoring/action-execution"
+						value="Execuções"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/action-execution') ? 'active' : ''}" />
 				</div>
 			</details>
-
 			<span class="sb-label">Outros</span>
 
 			<h:link outcome="/pages/evidence/evidence"

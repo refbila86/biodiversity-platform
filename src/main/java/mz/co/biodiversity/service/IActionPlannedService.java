@@ -8,6 +8,8 @@ import mz.co.biodiversity.model.entity.ActionPlannedEntity;
 public interface IActionPlannedService
 {
 	List<ActionPlannedEntity> findAll();
+	
+	List<ActionPlannedEntity> findByActionId(Long actionId);
 
 	Optional<ActionPlannedEntity> findById(Long id);
 

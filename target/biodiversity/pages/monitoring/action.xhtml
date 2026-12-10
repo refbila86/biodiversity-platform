@@ -7,6 +7,12 @@
 
 	<ui:define name="title">Acções</ui:define>
 
+	<ui:define name="metadata">
+		<f:metadata>
+			<f:viewAction action="#{actionBean.load}" />
+		</f:metadata>
+	</ui:define>
+
 	<ui:define name="head">
 		<style type="text/css">
 .inst-page .statistics-grid {
@@ -216,6 +222,19 @@
 	color: #0b3d2e;
 }
 
+.inst-page .locked-banner {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 14px;
+	background: #e8f5ee;
+	border: 1px solid #c8e6d5;
+	border-radius: 10px;
+	padding: 10px 12px;
+	font-size: 13px;
+	color: #0b3d2e;
+}
+
 @media ( max-width : 640px) {
 	.inst-page .table-search {
 		width: 100%;
@@ -226,7 +245,6 @@
 
 	<ui:define name="content">
 		<div class="inst-page">
-			<!-- CABEÇALHO -->
 			<div class="page-heading">
 				<div>
 					<h1>Acções</h1>
@@ -239,7 +257,13 @@
 				</h:form>
 			</div>
 
-			<!-- INDICADORES — TOTAIS, PROJECTOS, ACTIVIDADES, PLANIFICADO E ORÇAMENTADAS -->
+			<h:panelGroup rendered="#{!actionBean.loggedAdmin}" layout="block">
+				<div class="locked-banner">
+					<i class="pi pi-lock"></i> <span>A mostrar apenas as acções
+						da tua UGB.</span>
+				</div>
+			</h:panelGroup>
+
 			<h:panelGroup id="stats" layout="block">
 				<div class="statistics-grid">
 					<div class="stat-card is-blue">
@@ -299,12 +323,9 @@
 							<small>MZN · ano #{actionBean.currentYear}</small>
 						</div>
 					</div>
-
-
 				</div>
 			</h:panelGroup>
 
-			<!-- LISTAGEM -->
 			<h:form id="listForm">
 				<div class="content-card table-card">
 					<p:dataTable id="table" widgetVar="actionTable" var="item"
@@ -379,7 +400,6 @@
 								<p:commandButton icon="pi pi-eye" title="Visualizar"
 									styleClass="ui-button-flat action-view" process="@this"
 									action="#{actionBean.goToView(item)}" ajax="false" />
-								<!-- CORRIGIDO: sem diálogo, navega para a Include com o id -->
 								<p:commandButton icon="pi pi-pencil" title="Editar"
 									styleClass="ui-button-flat action-edit" process="@this"
 									action="#{actionBean.prepareEdit(item)}" ajax="false" />
@@ -404,7 +424,6 @@
 						</p:column>
 					</p:dataTable>
 
-					<!-- HINT — FORA DA TABELA, APARECE SEMPRE -->
 					<h:panelGroup id="selectedHint" layout="block">
 						<div class="selected-hint">
 							<h:outputText
@@ -416,7 +435,6 @@
 						</div>
 					</h:panelGroup>
 
-					<!-- RODAPÉ — 3 BOTÕES EMBAIXO, ALINHADOS À ESQUERDA -->
 					<h:panelGroup id="footerActions" layout="block">
 						<div class="table-footer-actions">
 							<p:commandButton value="Adicionar Acção Meta" icon="pi pi-plus"

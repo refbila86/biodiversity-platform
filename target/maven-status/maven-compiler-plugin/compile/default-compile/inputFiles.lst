@@ -160,6 +160,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/FundingSourceRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/FundingSourceRepositoryCustom.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IActionBudgetRepository.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IActionExecutionRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IActionPlannedRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IActionRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IActionTargetRepository.java
@@ -177,10 +178,12 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IProgramResultIndicatorRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IProgramSpecificObjectiveRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IResultIndicatorRepository.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IRoleRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/ISubprogramProductIndicatorRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/ISubprogramRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/ISubprogramSpecificObjectiveRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/ISubprogramUnitRepository.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IUserAccountRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/ImportBatchRepository.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/ImportBatchRepositoryCustom.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/IndicatorRepository.java

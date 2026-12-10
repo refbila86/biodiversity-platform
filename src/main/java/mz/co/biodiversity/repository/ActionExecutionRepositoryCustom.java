@@ -4,7 +4,7 @@ import java.util.List;
 import mz.co.biodiversity.model.entity.ActionExecutionEntity;
 
 public interface ActionExecutionRepositoryCustom {
-    List<ActionExecutionEntity> findAllOrdered();
+  //  List<ActionExecutionEntity> findAllOrdered();
     long countAll();
     List<ActionExecutionEntity> findByActionId(Long actionId);
     List<ActionExecutionEntity> findByFundingSourceId(Long fundingSourceId);

@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 		@NamedQuery(name = "UserAccountEntity.countAll", query = "SELECT COUNT(e) FROM UserAccountEntity e"),
 		@NamedQuery(name = "UserAccountEntity.findByEmail", query = "SELECT e FROM UserAccountEntity e WHERE e.email = :email"),
 		@NamedQuery(name = "UserAccountEntity.findByUsername", query = "SELECT e FROM UserAccountEntity e WHERE e.username = :username"),
+		@NamedQuery(name = "UserAccountEntity.findByNuit", query = "SELECT e FROM UserAccountEntity e WHERE e.nuit = :nuit"),
 		@NamedQuery(name = "UserAccountEntity.findByInstitutionId", query = "SELECT e FROM UserAccountEntity e WHERE e.institution_id = :institutionId ORDER BY e.id DESC"),
 		@NamedQuery(name = "UserAccountEntity.findByRoleId", query = "SELECT e FROM UserAccountEntity e WHERE e.role_id = :roleId ORDER BY e.id DESC") })
 @Entity
@@ -33,6 +34,9 @@ public class UserAccountEntity implements Serializable
 	@Column(name = "NAME", nullable = true)
 	private String name;
 
+	@Column(name = "NUIT", nullable = true, length = 9)
+	private String nuit;
+
 	@Column(name = "EMAIL", nullable = true)
 	private String email;
 
@@ -45,7 +49,7 @@ public class UserAccountEntity implements Serializable
 	@Column(name = "STATUS", nullable = true)
 	private String status;
 
-	@Column(name = "LAST_LOGIN_AT", nullable = false)
+	@Column(name = "LAST_LOGIN_AT", nullable = true)
 	private java.time.OffsetDateTime last_login_at;
 
 	@Column(name = "CREATED_AT", nullable = true)
@@ -53,6 +57,28 @@ public class UserAccountEntity implements Serializable
 
 	@Column(name = "UPDATED_AT", nullable = true)
 	private java.time.OffsetDateTime updated_at;
+
+	@PrePersist
+	protected void onCreate()
+	{
+		java.time.OffsetDateTime now = java.time.OffsetDateTime.now();
+		if (created_at == null)
+		{
+			created_at = now;
+		}
+		if (updated_at == null)
+		{
+			updated_at = now;
+		}
+		// Utilizador novo nunca fez login, por isso deixa ficar null.
+		// Não preenche com now, senão parece que ele já fez login.
+	}
+
+	@PreUpdate
+	protected void onUpdate()
+	{
+		updated_at = java.time.OffsetDateTime.now();
+	}
 
 	public Long getId()
 	{
@@ -162,5 +188,15 @@ public class UserAccountEntity implements Serializable
 	public void setUpdated_at(java.time.OffsetDateTime updated_at)
 	{
 		this.updated_at = updated_at;
+	}
+
+	public String getNuit()
+	{
+		return nuit;
+	}
+
+	public void setNuit(String nuit)
+	{
+		this.nuit = nuit;
 	}
 }

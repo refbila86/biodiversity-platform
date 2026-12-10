@@ -7,7 +7,7 @@ import mz.co.biodiversity.model.entity.RoleEntity;
 
 public interface RoleRepositoryCustom
 {
-	List<RoleEntity> findAllOrdered();
+	//List<RoleEntity> findAllOrdered();
 
 	long countAll();
 
