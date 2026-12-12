@@ -218,6 +218,19 @@
 	background: #f0fdf4;
 }
 
+.inst-page .ui-datatable tfoot td {
+	background: #f0fdf4 !important;
+	font-weight: 700;
+	font-size: 13px;
+	color: #0b3d2e;
+	border-top: 2px solid #047857 !important;
+}
+
+.inst-page .num {
+	text-align: right !important;
+	font-variant-numeric: tabular-nums;
+}
+
 .inst-page .code-badge {
 	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 	letter-spacing: .3px;
@@ -408,20 +421,68 @@
 							<span class="estado #{item.estado.name()}">#{item.estado.label}</span>
 						</p:column>
 
-						<!-- ACÇÕES — ALTERAR + VER DETALHES -->
+						<!-- PLANIFICADO (MZN) — igual ao action.xhtml -->
+						<p:column headerText="Planificado (MZN)"
+							sortBy="#{actionBean.plannedValue(item)}"
+							style="width:160px; text-align:right">
+							<h:outputText value="#{actionBean.plannedValue(item)}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+
+						<!-- ORÇADO (MZN) — igual ao action.xhtml -->
+						<p:column headerText="Orçado (MZN)"
+							sortBy="#{actionBean.budgetedValue(item)}"
+							style="width:160px; text-align:right">
+							<h:outputText value="#{actionBean.budgetedValue(item)}">
+								<f:convertNumber groupingUsed="true" minFractionDigits="2"
+									maxFractionDigits="2" />
+							</h:outputText>
+						</p:column>
+
+						<!-- ACÇÕES — SÓ ÍCONES: OLHO + CANETA -->
 						<p:column headerText="Acções" exportable="false"
-							style="width:220px; text-align:center">
+							style="width:120px; text-align:center">
 							<div class="row-actions">
-								<p:commandButton value="Alterar" icon="pi pi-pencil"
-									styleClass="ui-button-success" process="@this"
+								<p:commandButton icon="pi pi-eye" title="Ver detalhes"
+									styleClass="ui-button-flat action-view" process="@this"
+									action="#{actionBean.goToView(item)}" ajax="false" />
+								<p:commandButton icon="pi pi-pencil" title="Alterar"
+									styleClass="ui-button-flat action-edit" process="@this"
 									update=":estadoForm" oncomplete="PF('dlgEstado').show()"
 									action="#{actionBean.openChangeEstado(item)}" />
-								<p:commandButton value="Ver detalhes" icon="pi pi-eye"
-									styleClass="ui-button-secondary ui-button-outlined"
-									process="@this" action="#{actionBean.goToView(item)}"
-									ajax="false" />
 							</div>
 						</p:column>
+
+						<!-- TOTAIS NO FIM DA TABELA — igual ao action.xhtml -->
+						<p:columnGroup type="footer">
+							<p:row>
+								<p:column footerText="Total" style="text-align:right;" />
+								<p:column />
+								<p:column />
+								<p:column />
+								<p:column />
+								<p:column />
+								<p:column styleClass="num">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.plannedTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column styleClass="num">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.budgetedTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column />
+							</p:row>
+						</p:columnGroup>
 
 					</p:dataTable>
 				</div>

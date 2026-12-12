@@ -186,8 +186,6 @@ public class ActionBean implements Serializable
 	}
 
 	// ===== HELPER: id do instrumento a partir do TargetEntity =====
-	// No teu TargetEntity, getStrategic_instrument_id() devolve a ENTIDADE, não o
-	// Long
 	private Long getInstrumentId(TargetEntity target)
 	{
 		if (target == null)
@@ -214,6 +212,29 @@ public class ActionBean implements Serializable
 		{
 			return null;
 		}
+	}
+
+	// ===== HELPER: Sigla do instrumento (para os gráficos) =====
+	// Prioridade: Acronym (Sigla) > Name > Description > "Instrumento {id}"
+	private String resolveInstrumentLabel(StrategicInstrumentEntity inst)
+	{
+		if (inst == null)
+		{
+			return "Sem Instrumento";
+		}
+		if (inst.getAcronym() != null && !inst.getAcronym().trim().isEmpty())
+		{
+			return inst.getAcronym().trim();
+		}
+		if (inst.getName() != null && !inst.getName().trim().isEmpty())
+		{
+			return inst.getName().trim();
+		}
+		if (inst.getDescription() != null && !inst.getDescription().trim().isEmpty())
+		{
+			return inst.getDescription().trim();
+		}
+		return "Instrumento " + inst.getId();
 	}
 
 	private String escapeJson(String value)
@@ -271,16 +292,8 @@ public class ActionBean implements Serializable
 			{
 				if (inst != null && inst.getId() != null)
 				{
-					String name = inst.getName();
-					if (name == null || name.trim().isEmpty())
-					{
-						name = inst.getDescription();
-					}
-					if (name == null || name.trim().isEmpty())
-					{
-						name = "Instrumento " + inst.getId();
-					}
-					instrumentNames.put(inst.getId(), name.trim());
+					// USA SIGLA (ACRONYM)
+					instrumentNames.put(inst.getId(), resolveInstrumentLabel(inst));
 				}
 			}
 		} catch (Exception ignored)
@@ -425,16 +438,8 @@ public class ActionBean implements Serializable
 				{
 					continue;
 				}
-				String name = inst.getName();
-				if (name == null || name.trim().isEmpty())
-				{
-					name = inst.getDescription();
-				}
-				if (name == null || name.trim().isEmpty())
-				{
-					name = "Instrumento " + inst.getId();
-				}
-				instrumentNames.put(inst.getId(), name.trim());
+				// USA SIGLA (ACRONYM)
+				instrumentNames.put(inst.getId(), resolveInstrumentLabel(inst));
 			}
 		} catch (Exception ignored)
 		{
@@ -688,6 +693,191 @@ public class ActionBean implements Serializable
 					}
 					total = total.add(p.getPlannedValue());
 				}
+			}
+		}
+		return total;
+	}
+
+	public BigDecimal plannedValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionPlannedEntity> list = actionPlannedService.findByActionId(item.getId());
+			if (list != null)
+			{
+				for (ActionPlannedEntity p : list)
+				{
+					if (p == null || p.getPlannedValue() == null || !Boolean.TRUE.equals(p.getActive()))
+					{
+						continue;
+					}
+					if (p.getYear() != null && p.getYear() != currentYear)
+					{
+						continue;
+					}
+					total = total.add(p.getPlannedValue());
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal budgetedValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(item.getId());
+			if (budgets != null)
+			{
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b != null && b.getApproved_amount() != null)
+					{
+						total = total.add(b.getApproved_amount());
+					}
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal metaValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionTargetEntity> list = actionTargetService.findAll();
+			if (list != null)
+			{
+				for (ActionTargetEntity at : list)
+				{
+					if (at == null || at.getAction() == null || at.getAction().getId() == null || !at.getAction().getId().equals(item.getId()))
+					{
+						continue;
+					}
+					if (at.getFinancialTarget() != null)
+					{
+						total = total.add(at.getFinancialTarget());
+					}
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal getMetaTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			if (items != null)
+			{
+				for (ActionEntity item : items)
+				{
+					total = total.add(metaValue(item));
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal targetValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionTargetEntity> list = actionTargetService.findByActionId(item.getId());
+			if (list != null)
+			{
+				for (ActionTargetEntity t : list)
+				{
+					if (t != null && t.getFinancialTarget() != null)
+					{
+						total = total.add(t.getFinancialTarget());
+					}
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal revisedBudgetValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(item.getId());
+			if (budgets != null)
+			{
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b != null && b.getRevised_amount() != null)
+					{
+						total = total.add(b.getRevised_amount());
+					}
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal getTargetTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionEntity> list = getItems();
+		if (list != null)
+		{
+			for (ActionEntity item : list)
+			{
+				total = total.add(targetValue(item));
+			}
+		}
+		return total;
+	}
+
+	public BigDecimal getRevisedBudgetTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionEntity> list = getItems();
+		if (list != null)
+		{
+			for (ActionEntity item : list)
+			{
+				total = total.add(revisedBudgetValue(item));
 			}
 		}
 		return total;

@@ -235,6 +235,40 @@
 	color: #0b3d2e;
 }
 
+.inst-page .money {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Cards de valores maiores: Total de metas e Planificado ocupam o dobro
+   da largura e o número fica maior, para se lerem à distância. */
+.inst-page .stat-card.is-big {
+	grid-column: span 2;
+	padding: 20px;
+}
+
+.inst-page .stat-card.is-big h2 {
+	font-size: 34px;
+}
+
+.inst-page .stat-card.is-big small {
+	font-size: 12px;
+}
+
+/* Linha de total no fim da tabela: fundo verde claro, números a negrito. */
+.inst-page .ui-datatable .ui-datatable-tfoot td {
+	font-weight: 700;
+	background: #f0fdf4;
+	border-top: 2px solid var(--green-600);
+}
+
+.inst-page .ui-datatable .ui-datatable-tfoot td.total-label {
+	text-align: right;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	font-size: 12px;
+}
+
 @media ( max-width : 640px) {
 	.inst-page .table-search {
 		width: 100%;
@@ -293,7 +327,7 @@
 							<h2>#{actionBean.activityCount}</h2>
 						</div>
 					</div>
-					<div class="stat-card is-purple">
+					<div class="stat-card is-purple is-big">
 						<div class="stat-icon purple">
 							<i class="pi pi-wallet"></i>
 						</div>
@@ -308,7 +342,7 @@
 							<small>MZN</small>
 						</div>
 					</div>
-					<div class="stat-card">
+					<div class="stat-card is-big">
 						<div class="stat-icon green">
 							<i class="pi pi-calendar"></i>
 						</div>
@@ -377,6 +411,37 @@
 								style="color:#9ca3af" />
 						</p:column>
 
+						<!-- Meta: soma do financialTarget das metas (ActionTarget) da acção. -->
+						<p:column headerText="Meta (MZN)"
+							sortBy="#{actionBean.targetValue(item)}"
+							style="width:160px; text-align:right">
+							<span class="money"><h:outputText
+									value="#{actionBean.targetValue(item)}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</p:column>
+						<p:column headerText="Planificado (MZN)"
+							sortBy="#{actionBean.plannedValue(item)}"
+							style="width:160px; text-align:right">
+							<span class="money"><h:outputText
+									value="#{actionBean.plannedValue(item)}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</p:column>
+						<!-- Orçado: soma do revised_amount do ActionBudget da acção. -->
+						<p:column headerText="Orçado (MZN)"
+							sortBy="#{actionBean.revisedBudgetValue(item)}"
+							style="width:160px; text-align:right">
+							<span class="money"><h:outputText
+									value="#{actionBean.revisedBudgetValue(item)}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</p:column>
+
+						<!-- Estado no fim, antes dos botões de acção. -->
 						<p:column headerText="Estado" sortBy="#{item.estado}"
 							filterBy="#{item.estado}" filterMatchMode="contains"
 							style="width:140px">
@@ -384,16 +449,7 @@
 								class="estado #{item.estado == 'EM_CURSO' ? 'em-curso' : item.estado == 'PLANIFICADA' ? 'planificada' : item.estado == 'ATRASADA' ? 'atrasada' : item.estado == 'CONCLUIDO' ? 'concluido' : ''}">
 								#{item.estado.label} </span>
 						</p:column>
-						<p:column headerText="Período" style="width:180px">
-							#{item.startDate} - #{item.endDate}
-						</p:column>
 
-						<p:column headerText="Estado" sortBy="#{item.status}"
-							style="width:120px">
-							<span
-								class="status #{item.status == 'ACTIVE' ? '' : 'status-muted'}">#{item.status
-								== 'ACTIVE' ? 'Activo' : 'Inactivo'}</span>
-						</p:column>
 						<p:column headerText="Acções" exportable="false"
 							style="width:160px; text-align:center">
 							<div class="row-actions">
@@ -422,6 +478,49 @@
 								</p:commandButton>
 							</div>
 						</p:column>
+						<p:columnGroup type="footer">
+							<p:row>
+								<p:column colspan="4" styleClass="total-label">
+									<f:facet name="footer">
+										<h:outputText value="Total" />
+									</f:facet>
+								</p:column>
+								<p:column style="text-align:right">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.targetTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column style="text-align:right">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.plannedTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column style="text-align:right">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.revisedBudgetTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column>
+									<f:facet name="footer">
+										<h:outputText value="" />
+									</f:facet>
+								</p:column>
+								<p:column>
+									<f:facet name="footer">
+										<h:outputText value="" />
+									</f:facet>
+								</p:column>
+							</p:row>
+						</p:columnGroup>
 					</p:dataTable>
 
 					<h:panelGroup id="selectedHint" layout="block">

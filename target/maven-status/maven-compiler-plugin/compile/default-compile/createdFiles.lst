@@ -169,6 +169,7 @@ mz\co\biodiversity\repository\TerritoryRepository.class
 mz\co\biodiversity\controller\bean\RecentActivity.class
 mz\co\biodiversity\service\impl\FiscalYearServiceImpl.class
 mz\co\biodiversity\repository\IActionExecutionRepository.class
+mz\co\biodiversity\controller\bean\DashboardBean$UgbActions.class
 mz\co\biodiversity\model\entity\MainUnitEntity.class
 mz\co\biodiversity\service\impl\SubprogramProductIndicatorServiceImpl.class
 mz\co\biodiversity\model\entity\EvidenceEntity.class
@@ -210,6 +211,7 @@ mz\co\biodiversity\repository\UserAccountRepositoryCustom.class
 mz\co\biodiversity\service\IUserAccountService.class
 mz\co\biodiversity\repository\impl\ActionExecutionRepositoryImpl.class
 mz\co\biodiversity\controller\bean\ActionTargetBean.class
+mz\co\biodiversity\controller\bean\DashboardBean$UgbActionRow.class
 mz\co\biodiversity\model\entity\ProgramSpecificObjectiveEntity.class
 mz\co\biodiversity\repository\ICurrencyRepository.class
 mz\co\biodiversity\service\IPillarSpecificObjectiveService.class
@@ -354,6 +356,7 @@ mz\co\biodiversity\repository\UserAccountRepository.class
 mz\co\biodiversity\repository\impl\SubprogramProductIndicatorRepositoryImpl.class
 mz\co\biodiversity\controller\bean\ValidationStatusBean.class
 mz\co\biodiversity\controller\converter\PillarConverter.class
+mz\co\biodiversity\controller\bean\DashboardBean$RecentActivity.class
 mz\co\biodiversity\controller\bean\MeasurementUnitBean.class
 mz\co\biodiversity\controller\bean\LoggedUserBean.class
 mz\co\biodiversity\controller\bean\SectorBean.class

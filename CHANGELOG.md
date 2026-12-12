@@ -18,6 +18,78 @@ e o versionamento segue o [Semantic Versioning](https://semver.org/lang/pt-BR/):
 
 ---
 
+## [1.5.1] - 2026-12-10
+### Adicionado
+
+#### Utilizadores e Perfis (`UserAccount` / `Role`)
+- Entidade `RoleEntity` com código, nome, descrição, estado e auditoria
+- Perfis disponíveis:
+  Administrador, Editor Institucional, Validador, Visualizador Técnico, Decisor
+- Entidade `UserAccountEntity` com instituição, perfil, nome, email, username, palavra-passe, NUIT, estado, último login e auditoria
+- Campo **NUIT** com 9 caracteres no cadastro do utilizador
+- Tela `users.xhtml` (lista) + `user-account-include.xhtml` (formulário) no padrão `institutions.xhtml` / `institution-include.xhtml`
+- Tela de utilizadores com cards, como as outras telas
+- CRUD completo: criar, listar, editar, eliminar, activar / inactivar
+- Listagem de utilizadores **filtrada pela instituição logada**
+- Na tela de utilizadores, primeiro lista as instituições, depois o utilizador preenche os dados cadastrais
+- `UserAccountBean` com Spring `@Component` + `@Scope("session")`, sem Lombok
+- Repositórios e serviços `Role` e `UserAccount` no padrão Repository
+- Pesquisa de utilizador por email, username e NUIT
+
+#### Segurança — Palavra-passe
+- Palavra-passe gravada com **BCrypt** (`BCryptPasswordEncoder`)
+- Palavra-passe nunca gravada em texto simples
+- Campo `last_login_at` com `nullable = true`
+
+#### Header — Utilizador Logado
+- Dados do utilizador logado alinhados à **esquerda** no header / topbar
+- Lado direito só com idioma, notificações e logout
+- Exibição da instituição logada com **nome completo, sem corte**
+- Exibição do **nome do perfil**, não do código
+- Exibição do **nome completo** e do **NUIT** do utilizador logado
+- `LoggedUserBean` com instituição, perfil, nome e NUIT do utilizador logado
+
+#### Acções — Visibilidade por UGB
+- Listagem de acções filtrada pela UGB logada
+- Regra da super-UGB **35A000141**: vê **todas** as acções, de **todas** as UGBs, incluindo `35A004241`
+- Outra UGB só vê as suas próprias acções
+- Lista de UGBs no formulário da Acção filtrada pela mesma regra
+- Na criação, a UGB é preenchida automaticamente com a UGB logada, quando não é a super-UGB
+- Totais, contadores por estado e totais planificado / orçamentado a respeitar a visibilidade da UGB logada
+
+#### Acções — Código Único por UGB
+- Código da Acção **único por UGB**
+- A mesma sequência pode existir em UGBs diferentes
+  Ex: `35A000141` e `35A004241` podem ter ambas `ACTI. AGR20260001` / `PROJ. AGR2026OF01`
+- Sequência da Acção calculada **só dentro da UGB** que está a gravar
+- Constraint `UNIQUE(code, ugb_id)` na tabela da Acção
+- `ActionEntity` com `JOIN FETCH` para `ugb`, `subprogram` e `productIndicator`
+
+#### Execução da Acção (`action-execution.xhtml`)
+- Contadores por estado na tela de execução: Criada, Em Curso, Planificada, Atrasada, Concluído, Orçamentada, Executada
+- Diálogo **Mudar Estado** na linha da tabela
+- Lista de estados no diálogo a partir de `ActionEstadoEnum`
+- Fonte de financiamento por acção na lista, a partir de `ActionBudget`
+- Botão Guardar do diálogo de estado com fecho e actualização da lista
+
+#### Dashboard
+- Painel 1 — 2 gráficos:
+  Orçamento vs. Execução por Trimestre + Acções por Estado
+- Painel 2 — 2 gráficos:
+  Acções por UGB x Instrumento + Metas por Instrumento
+- Gráfico **Acções por UGB x Instrumento** em linha, com uma linha por instrumento estratégico
+- Gráfico **Metas por Instrumento** em linha, com total de metas por instrumento estratégico
+- Painel 3 — **Mapa + Indicadores no mesmo painel**:
+  Mapa de Moçambique + Indicadores Utilizados
+- Mapa de Moçambique com as 11 províncias numeradas e legenda clicável
+- Secção Indicadores Utilizados com Metas, Instrumentos e Metas por Acção
+- Gráficos com controlos: tipo (linha / barras / donut / circular / polar / empilhado), mostrar valores e mostrar legenda
+- Filtro por ano no dashboard com actualização dos gráficos
+- Contadores animados nos cards do dashboard
+- Filtro de Actividades Recentes por estado ao clicar num segmento do gráfico
+
+---
+
 ## [1.5.0] - 2026-12-08
 ### Adicionado
 
