@@ -260,6 +260,9 @@
 										itemValue="#{null}" noSelectionOption="true" />
 									<f:selectItems value="#{fiscalYearBean.items}" var="fy"
 										itemLabel="#{fy.year} - #{fy.description}" itemValue="#{fy}" />
+									<p:ajax event="change" process="@this"
+										update=":form:year"
+										listener="#{actionBudgetBean.onFiscalYearChange}" />
 								</p:selectOneMenu>
 								<p:message for="fiscalYear" display="text" />
 								<span class="hint">Ex.: 2026 - Ano Fiscal 2026</span>
@@ -272,7 +275,7 @@
 									maxValue="2100" decimalPlaces="0" thousandSeparator=""
 									placeholder="Ex.: 2026" />
 								<p:message for="year" display="text" />
-								<span class="hint">Ano de execução do orçamento (1900–2100).</span>
+								<span class="hint">Preenchido automaticamente a partir do Ano Fiscal.</span>
 							</div>
 						</div>
 					</div>
