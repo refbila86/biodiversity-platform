@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<ui:define name="title">Programas</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+}
+
+.inst-page .stat-card.is-gray {
+	border-left-color: #9ca3af;
+}
+
+.inst-page .stat-card.is-blue {
+	border-left-color: #3b82f6;
+}
+
+.inst-page .stat-card span {
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+}
+
+.inst-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280;
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600;
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%;
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.action-eye {
+	color: #0f7a4d !important;
+}
+
+.action-eye:hover {
+	background: #e8f5ee !important;
+	color: #0b3d2e !important;
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4;
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr.ui-state-highlight td {
+	background: #dcfce7 !important;
+}
+
+.inst-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: 2px;
+	font-weight: 700;
+	color: #0b3d2e;
+	background: #e8f5ee;
+	padding: 3px 8px;
+	border-radius: 6px;
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-power {
+	color: #b45309;
+}
+
+.inst-page .row-actions .ui-button.action-power:hover {
+	background: #fef3c7 !important;
+}
+
+.inst-page .date-cell {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 500;
+}
+
+.inst-page .date-cell i {
+	color: #0f7a4d;
+	font-size: 13px;
+}
+
+.inst-page .table-footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	flex-wrap: wrap;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0;
+}
+
+.inst-page .selected-hint {
+	margin-top: 12px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.inst-page .selected-hint b {
+	color: #0b3d2e;
+}
+
+.inst-page .objective-cell {
+	display: block;
+	max-width: 260px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+			<div class="page-heading">
+				<div>
+					<h1>Programas</h1>
+					<p>Gestão dos programas, com o respectivo pilar e instituição
+						responsável. Clica numa linha para selecionar.</p>
+				</div>
+				<h:form id="headerForm">
+					<p:button value="Novo programa" icon="pi pi-plus"
+						styleClass="primary-button"
+						outcome="/pages/planning/programs-include" />
+				</h:form>
+			</div>
+
+			<h:panelGroup id="stats" layout="block">
+				<div class="statistics-grid">
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue">
+							<i class="pi pi-briefcase"></i>
+						</div>
+						<div>
+							<span>Total</span>
+							<h2>#{programBean.totalCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-icon green">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span>Activos</span>
+							<h2>#{programBean.activeCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card is-gray">
+						<div class="stat-icon gray">
+							<i class="pi pi-pause-circle"></i>
+						</div>
+						<div>
+							<span>Inactivos</span>
+							<h2>#{programBean.inactiveCount}</h2>
+						</div>
+					</div>
+				</div>
+			</h:panelGroup>
+
+			<h:form id="listForm">
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="programTable" var="item"
+						value="#{programBean.items}" rowKey="#{item.id}"
+						selectionMode="single" selection="#{programBean.selected}"
+						globalFilterOnly="true" paginator="true" rows="10"
+						rowsPerPageTemplate="10,25,50" paginatorPosition="bottom"
+						emptyMessage="Sem registos." reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<p:ajax event="rowSelect"
+							update=":listForm:footerActions :listForm:selectedHint" />
+						<p:ajax event="rowUnselect"
+							update=":listForm:footerActions :listForm:selectedHint" />
+						<p:ajax event="rowDblselect"
+							listener="#{programBean.onRowDblSelect}" />
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de programas</span> <span
+										class="table-count">#{programBean.totalCount} registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i> <p:inputText
+										id="globalFilter" placeholder="Pesquisar programa..."
+										onkeyup="PF('programTable').filter()" /> </span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Código" sortBy="#{item.code}"
+							filterBy="#{item.code}" filterMatchMode="contains"
+							style="width:120px">
+							<span class="code-badge">#{item.code}</span>
+						</p:column>
+						<p:column headerText="Nome" sortBy="#{item.name}"
+							filterBy="#{item.name}" filterMatchMode="contains">
+							<div class="cell-main">#{item.name}</div>
+							<h:panelGroup rendered="#{not empty item.description}">
+								<div class="cell-sub">#{item.description}</div>
+							</h:panelGroup>
+						</p:column>
+
+						<p:column headerText="Instituição Responsável"
+							sortBy="#{item.responsibleInstitution.name}"
+							filterBy="#{item.responsibleInstitution.name}"
+							filterMatchMode="contains" style="width:220px">
+							<h:outputText
+								value="#{item.responsibleInstitution.code} - #{item.responsibleInstitution.name}"
+								rendered="#{item.responsibleInstitution != null}" />
+							<h:outputText value="—"
+								rendered="#{item.responsibleInstitution == null}"
+								style="color:#999" />
+						</p:column>
+						<p:column headerText="Início" sortBy="#{item.start_date}"
+							style="width:150px">
+							<span class="date-cell"><i class="pi pi-calendar" /> <h:outputText
+									value="#{programBean.formatDate(item.start_date)}" /> </span>
+						</p:column>
+						<p:column headerText="Fim" sortBy="#{item.end_date}"
+							style="width:150px">
+							<span class="date-cell"><i class="pi pi-calendar-times" />
+								<h:outputText value="#{programBean.formatDate(item.end_date)}" />
+							</span>
+						</p:column>
+						<p:column headerText="Estado" sortBy="#{item.status}"
+							style="width:110px">
+							<span
+								class="status #{item.status eq 'ACTIVE' ? '' : 'status-muted'}">#{item.status
+								== 'ACTIVE' ? 'Activo' : 'Inactivo'}</span>
+						</p:column>
+						<p:column headerText="Acções" exportable="false"
+							style="width:160px; text-align:center">
+							<div class="row-actions">
+								<!-- 👁️ VISUALIZAR - abre a tela só de leitura -->
+								<p:button icon="pi pi-eye" title="Visualizar"
+									styleClass="ui-button-flat action-eye"
+									outcome="/pages/planning/programs-view">
+									<f:param name="programId" value="#{item.id}" />
+								</p:button>
+
+								<p:button icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit"
+									outcome="/pages/planning/programs-include">
+									<f:param name="id" value="#{item.id}" />
+								</p:button>
+								<p:commandButton
+									icon="#{item.status == 'ACTIVE' ? 'pi pi-ban' : 'pi pi-check-circle'}"
+									title="#{item.status == 'ACTIVE' ? 'Inativar programa' : 'Ativar programa'}"
+									styleClass="ui-button-flat action-power" process="@this"
+									update=":stats table :growl"
+									action="#{programBean.toggleStatus(item)}">
+									<p:confirm header="Confirmação"
+										message="#{item.status == 'ACTIVE' ? 'Inativar este programa?' : 'Ativar este programa?'}"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									update=":stats table :growl"
+									action="#{programBean.delete(item.id)}">
+									<p:confirm header="Confirmação"
+										message="Eliminar este programa?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
+
+					<h:panelGroup id="selectedHint" layout="block">
+						<div class="selected-hint">
+							<h:outputText
+								value="Selecionado: #{programBean.selected.code} - #{programBean.selected.name}"
+								rendered="#{programBean.selected != null and programBean.selected.id != null}" />
+							<h:outputText
+								value="👆 Clica numa linha para selecionar um programa e associar indicador ou incluir objectivos."
+								rendered="#{programBean.selected == null or programBean.selected.id == null}" />
+						</div>
+					</h:panelGroup>
+
+					<h:panelGroup id="footerActions" layout="block">
+						<div class="table-footer-actions">
+							<p:commandButton value="1 - Associar Indicador de Resultado"
+								icon="pi pi-chart-line" styleClass="ui-button-success"
+								ajax="false"
+								disabled="#{programBean.selected == null or programBean.selected.id == null}"
+								action="#{programBean.goToIndicators}" update=":growl" />
+							<p:commandButton value="2 - Incluir Objectivos"
+								icon="pi pi-bullseye" styleClass="ui-button-warning"
+								ajax="false"
+								disabled="#{programBean.selected == null or programBean.selected.id == null}"
+								action="#{programBean.goToObjectives}" update=":growl" />
+						</div>
+					</h:panelGroup>
+
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

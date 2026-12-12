@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="pillarId"
+			value="#{pillarImpactIndicatorBean.pillarId}" />
+		<f:viewAction action="#{pillarImpactIndicatorBean.init}" />
+	</f:metadata>
+
+	<ui:define name="content">
+		<style type="text/css">
+/*<![CDATA[*/
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.page-header h1 {
+	margin: 0;
+	font-size: 1.5rem;
+}
+
+.page-header p {
+	margin: 4px 0 0;
+	color: #6b7280;
+}
+
+.pillar-banner {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	border-radius: 10px;
+	padding: 16px 20px;
+	margin-bottom: 16px;
+}
+
+.pillar-banner h2 {
+	margin: 0 0 6px;
+	font-size: 1.2rem;
+	color: #14532d;
+}
+
+.pillar-banner p {
+	margin: 0;
+	color: #374151;
+	line-height: 1.5;
+}
+
+.pillar-banner-warning {
+	background: #fef2f2;
+	border-color: #fecaca;
+}
+
+.pillar-banner-warning p {
+	color: #991b1b;
+}
+
+.footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	align-items: center;
+	flex-wrap: wrap;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0;
+}
+
+.footer-actions .ui-button {
+	height: 38px;
+	padding: 0 16px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.status {
+	font-size: .8rem;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #dcfce7;
+	color: #166534;
+	white-space: nowrap;
+}
+
+.status-muted {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.stats-row {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.stat-card {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	padding: 14px 18px;
+	min-width: 160px;
+}
+
+.stat-card span {
+	display: block;
+	font-size: .85rem;
+	color: #6b7280;
+}
+
+.stat-card strong {
+	font-size: 1.4rem;
+}
+
+/* ✅ CORRIGIDO: coluna do meio era 90px e esmagava os botões. Agora 170px */
+.dual-list {
+	display: grid;
+	grid-template-columns: 1fr 170px 1fr;
+	gap: 12px;
+	align-items: start;
+}
+
+.dual-list .panel {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	overflow: hidden;
+}
+
+.dual-list .panel-title {
+	padding: 12px 16px;
+	border-bottom: 1px solid #e5e7eb;
+	font-weight: 600;
+	display: flex;
+	justify-content: space-between;
+}
+
+.dual-list .panel-title small {
+	color: #6b7280;
+	font-weight: 400;
+}
+
+/* ✅ CORRIGIDO: botões a 100%, sem quebra, ícone alinhado */
+.transfer-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	justify-content: center;
+	padding-top: 70px;
+}
+
+.transfer-actions .ui-button {
+	width: 100% !important;
+	white-space: nowrap !important;
+	justify-content: center !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 6px;
+	padding: 0.6rem 0.5rem !important;
+	box-sizing: border-box;
+}
+
+.transfer-actions .ui-button .ui-button-text {
+	white-space: nowrap;
+}
+
+.footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	align-items: center;
+}
+
+.hint {
+	color: #6b7280;
+	font-size: .9rem;
+	margin: 0;
+}
+
+@media ( max-width : 900px) {
+	.dual-list {
+		grid-template-columns: 1fr;
+	}
+	.transfer-actions {
+		flex-direction: row;
+		padding-top: 0;
+		justify-content: center;
+	}
+	.transfer-actions .ui-button {
+		width: auto !important;
+		flex: 1;
+	}
+	.page-header {
+		flex-direction: column;
+	}
+	.stats-row {
+		flex-wrap: wrap;
+	}
+}
+/*]]>*/
+</style>
+
+		<!-- ✅ CORRIGIDO: form abria DEPOIS do cabeçalho, por isso o botão Voltar ficava fora do form.
+		     Agora o form envolve TUDO: cabeçalho + growl + banner + listas + rodapé -->
+		<h:form id="form">
+
+			<!-- ================= CABEÇALHO ================= -->
+			<div class="page-header">
+				<div>
+					<h1>Associar Indicador de Impacto</h1>
+					<p>Seleciona os indicadores de impacto que pertencem a este
+						pilar.</p>
+				</div>
+				<p:commandButton value="Voltar aos Pilares" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat"
+					action="#{pillarImpactIndicatorBean.closeForm}" ajax="false" />
+			</div>
+
+			<p:growl id="msgs" showDetail="true" life="4000" />
+
+			<!-- ================= PILAR SELECIONADO ================= -->
+			<h:panelGroup id="pillarBanner" layout="block">
+				<div
+					class="pillar-banner #{pillarImpactIndicatorBean.pillar == null ? 'pillar-banner-warning' : ''}">
+					<div>
+						<h:panelGroup
+							rendered="#{pillarImpactIndicatorBean.pillar != null}">
+							<h2>#{pillarImpactIndicatorBean.pillar.code} -
+								#{pillarImpactIndicatorBean.pillar.description}</h2>
+							<p>
+								<h:outputText
+									value="#{pillarImpactIndicatorBean.pillar.generalObjective}"
+									rendered="#{not empty pillarImpactIndicatorBean.pillar.generalObjective}" />
+								<h:outputText value="Sem objectivo geral definido."
+									rendered="#{empty pillarImpactIndicatorBean.pillar.generalObjective}"
+									style="font-style: italic;" />
+							</p>
+						</h:panelGroup>
+						<h:panelGroup
+							rendered="#{pillarImpactIndicatorBean.pillar == null}">
+							<h2>Nenhum pilar selecionado</h2>
+							<p>Volta aos Pilares, clica numa linha e depois em "Associar
+								Indicador de Impacto".</p>
+						</h:panelGroup>
+					</div>
+					<h:panelGroup
+						rendered="#{pillarImpactIndicatorBean.pillar != null}">
+						<span
+							class="status #{pillarImpactIndicatorBean.pillar.status == 'ACTIVE' ? '' : 'status-muted'}">
+							#{pillarImpactIndicatorBean.pillar.status == 'ACTIVE' ? 'Activo'
+							: 'Inactivo'} </span>
+					</h:panelGroup>
+				</div>
+			</h:panelGroup>
+
+			<!-- ================= CONTADORES ================= -->
+			<h:panelGroup id="stats" layout="block">
+				<div class="stats-row">
+					<div class="stat-card">
+						<span>Disponíveis</span> <strong>#{pillarImpactIndicatorBean.availableCount}</strong>
+					</div>
+					<div class="stat-card">
+						<span>Associados a este pilar</span> <strong>#{pillarImpactIndicatorBean.associatedCount}</strong>
+					</div>
+					<div class="stat-card">
+						<span>Total de indicadores</span> <strong>#{pillarImpactIndicatorBean.totalCount}</strong>
+					</div>
+				</div>
+			</h:panelGroup>
+
+			<!-- ================= LISTAS ================= -->
+			<h:panelGroup id="lists" layout="block"
+				rendered="#{pillarImpactIndicatorBean.pillar != null}">
+				<div class="dual-list">
+
+					<!-- DISPONÍVEIS -->
+					<div class="panel">
+						<div class="panel-title">
+							<span>Indicadores de Impacto Cadastrados</span> <small>#{pillarImpactIndicatorBean.availableCount}</small>
+						</div>
+						<p:dataTable id="availableTable"
+							value="#{pillarImpactIndicatorBean.availableIndicators}"
+							var="ind" selectionMode="single"
+							selection="#{pillarImpactIndicatorBean.selectedAvailable}"
+							rowKey="#{ind.id}" paginator="true" rows="10"
+							emptyMessage="Nenhum indicador disponível. Todos já estão associados ou ainda não há indicadores cadastrados.">
+							<p:ajax event="rowSelect" update=":form:transferActions" />
+							<p:ajax event="rowUnselect" update=":form:transferActions" />
+
+							<p:column headerText="Nome" style="width:35%">
+                                #{ind.name}
+                            </p:column>
+							<p:column headerText="Descrição">
+                                #{ind.description}
+                            </p:column>
+							<p:column headerText="Unidade" style="width:15%">
+                                #{ind.measureUnit != null ? ind.measureUnit.name : '-'}
+                            </p:column>
+							<p:column headerText="Ano" style="width:10%">
+                                #{ind.year}
+                            </p:column>
+						</p:dataTable>
+					</div>
+
+					<!-- BOTÕES DE TRANSFERÊNCIA -->
+					<h:panelGroup id="transferActions" layout="block">
+						<div class="transfer-actions">
+							<!-- ✅ CORRIGIDO: faltava atualizar stats + footerActions, por isso o Próximo ficava desabilitado -->
+							<p:commandButton value="Associar" icon="pi pi-arrow-right"
+								styleClass="ui-button-success"
+								disabled="#{pillarImpactIndicatorBean.selectedAvailable == null}"
+								action="#{pillarImpactIndicatorBean.associate}"
+								update=":form:availableTable :form:associatedTable :form:stats :form:transferActions :form:footerActions" />
+
+							<p:commandButton value="Remover" icon="pi pi-arrow-left"
+								styleClass="ui-button-flat"
+								disabled="#{pillarImpactIndicatorBean.selectedAssociated == null}"
+								action="#{pillarImpactIndicatorBean.removeAssociation}"
+								update=":form:availableTable :form:associatedTable :form:stats :form:transferActions :form:footerActions" />
+						</div>
+					</h:panelGroup>
+
+					<!-- ASSOCIADOS -->
+					<div class="panel">
+						<div class="panel-title">
+							<span>Indicadores Associados a este Pilar</span> <small>#{pillarImpactIndicatorBean.associatedCount}</small>
+						</div>
+						<p:dataTable id="associatedTable"
+							value="#{pillarImpactIndicatorBean.associatedIndicators}"
+							var="ind" selectionMode="single"
+							selection="#{pillarImpactIndicatorBean.selectedAssociated}"
+							rowKey="#{ind.id}" paginator="true" rows="10"
+							emptyMessage="Nenhum indicador associado a este pilar ainda.">
+							<p:ajax event="rowSelect" update=":form:transferActions" />
+							<p:ajax event="rowUnselect" update=":form:transferActions" />
+
+							<p:column headerText="Nome" style="width:35%">
+                                #{ind.name}
+                            </p:column>
+							<p:column headerText="Descrição">
+                                #{ind.description}
+                            </p:column>
+							<p:column headerText="Unidade" style="width:15%">
+                                #{ind.measureUnit != null ? ind.measureUnit.name : '-'}
+                            </p:column>
+							<p:column headerText="Ano" style="width:10%">
+                                #{ind.year}
+                            </p:column>
+						</p:dataTable>
+					</div>
+
+				</div>
+			</h:panelGroup>
+
+			<!-- ================= RODAPÉ ================= -->
+			<h:panelGroup id="footerActions" layout="block">
+				<div class="footer-actions">
+					<p:commandButton value="Voltar aos Pilares" icon="pi pi-arrow-left"
+						styleClass="ui-button-flat"
+						action="#{pillarImpactIndicatorBean.closeForm}" ajax="false" />
+
+					<p class="hint">Clica numa linha à esquerda para associar, ou à
+						direita para remover.</p>
+
+					<div style="margin-left: auto;">
+						<p:commandButton value="Próximo" icon="pi pi-arrow-right"
+							iconPos="right" styleClass="ui-button-success"
+							disabled="#{pillarImpactIndicatorBean.associatedCount == 0}"
+							action="#{pillarImpactIndicatorBean.goToConfirm}" ajax="false" />
+					</div>
+				</div>
+			</h:panelGroup>
+
+		</h:form>
+	</ui:define>
+</ui:composition>

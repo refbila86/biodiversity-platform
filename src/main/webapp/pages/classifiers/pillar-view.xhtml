@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="pillarId" value="#{pillarBean.viewPillarId}" />
+		<f:viewAction action="#{pillarBean.initView}" />
+	</f:metadata>
+
+	<ui:define name="content">
+		<style type="text/css">
+/*<![CDATA[*/
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.page-header h1 {
+	margin: 0;
+	font-size: 1.5rem;
+}
+
+.page-header p {
+	margin: 4px 0 0;
+	color: #6b7280;
+}
+
+.view-card {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 16px;
+}
+
+.view-card-title {
+	padding: 12px 16px;
+	border-bottom: 1px solid #e5e7eb;
+	font-weight: 600;
+	display: flex;
+	justify-content: space-between;
+}
+
+.view-card-title small {
+	color: #6b7280;
+	font-weight: 400;
+}
+
+.view-grid {
+	display: grid;
+	grid-template-columns: 180px 1fr;
+}
+
+.view-grid>div {
+	padding: 12px 16px;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.view-grid>div:nth-child(odd) {
+	color: #6b7280;
+	font-weight: 600;
+	background: #f9fafb;
+}
+
+.view-grid>div:last-child, .view-grid>div:nth-last-child(2) {
+	border-bottom: none;
+}
+
+.pillar-banner {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	border-radius: 10px;
+	padding: 16px 20px;
+	margin-bottom: 16px;
+}
+
+.pillar-banner h2 {
+	margin: 0 0 6px;
+	font-size: 1.2rem;
+	color: #14532d;
+}
+
+.pillar-banner p {
+	margin: 0;
+	color: #374151;
+	line-height: 1.5;
+}
+
+.status {
+	font-size: .8rem;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #dcfce7;
+	color: #166534;
+	white-space: nowrap;
+}
+
+.status-muted {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	align-items: center;
+	flex-wrap: wrap;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0;
+}
+
+.footer-actions .ui-button {
+	height: 38px;
+	padding: 0 16px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.empty {
+	padding: 16px;
+	color: #6b7280;
+	font-style: italic;
+}
+
+.objective-item {
+	padding: 10px 16px;
+	border-bottom: 1px solid #f3f4f6;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.objective-item:last-child {
+	border-bottom: none;
+}
+
+.objective-item .obj-desc {
+	flex: 1;
+}
+
+.objective-item .obj-meta {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.obj-year {
+	font-size: .8rem;
+	color: #6b7280;
+}
+/*]]>*/
+</style>
+
+		<h:form id="form">
+			<div class="page-header">
+				<div>
+					<h1>Visualizar Pilar</h1>
+				</div>
+				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat" action="#{pillarBean.backFromView}"
+					ajax="false" />
+			</div>
+
+			<!-- ================= DADOS DO PILAR ================= -->
+ 
+
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Dados do Pilar</span>
+				</div>
+				<div class="view-grid">
+					<div>Código</div>
+					<div>#{pillarBean.selectedPillar.code}</div>
+					<div>Descrição</div>
+					<div>#{pillarBean.selectedPillar.description}</div>
+					<div>Objectivo Geral</div>
+					<div>
+						<h:outputText
+							value="#{pillarBean.selectedPillar.generalObjective}"
+							rendered="#{not empty pillarBean.selectedPillar.generalObjective}" />
+						<h:outputText value="—"
+							rendered="#{empty pillarBean.selectedPillar.generalObjective}" />
+					</div>
+					<div>Estado</div>
+					<div>#{pillarBean.selectedPillar.status == 'ACTIVE' ?
+						'Activo' : 'Inactivo'}</div>
+				</div>
+			</div>
+
+			<!-- ================= INDICADORES ASSOCIADOS ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Indicadores de Impacto Associados</span> <small>#{pillarBean.viewImpactIndicators.size()}</small>
+				</div>
+				<h:panelGroup rendered="#{empty pillarBean.viewImpactIndicators}">
+					<div class="empty">Nenhum indicador de impacto associado a
+						este pilar.</div>
+				</h:panelGroup>
+				<p:dataTable value="#{pillarBean.viewImpactIndicators}" var="ind"
+					rendered="#{not empty pillarBean.viewImpactIndicators}"
+					rowKey="#{ind.id}" paginator="true" rows="10">
+					<p:column headerText="Nome" style="width:35%">#{ind.name}</p:column>
+					<p:column headerText="Descrição">#{ind.description}</p:column>
+					<p:column headerText="Unidade" style="width:15%">
+                        #{ind.measureUnit != null ? ind.measureUnit.name : '-'}
+                    </p:column>
+					 
+				</p:dataTable>
+			</div>
+
+			<!-- ================= OBJECTIVOS ESPECÍFICOS ================= -->
+			<!-- CORRIGIDO: usa viewSpecificObjectiveItems (entidade completa) -->
+			<!-- em vez de viewSpecificObjectives (só a descrição) -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Objectivos Específicos</span> <small>#{pillarBean.viewSpecificObjectiveItems.size()}</small>
+				</div>
+				<h:panelGroup
+					rendered="#{empty pillarBean.viewSpecificObjectiveItems}">
+					<div class="empty">Nenhum objectivo específico registado para
+						este pilar.</div>
+				</h:panelGroup>
+				<ui:repeat value="#{pillarBean.viewSpecificObjectiveItems}"
+					var="obj"
+					rendered="#{not empty pillarBean.viewSpecificObjectiveItems}">
+					<div class="objective-item">
+						<span class="obj-desc">#{obj.description}</span> <span
+							class="obj-meta">  
+							<span
+							class="status #{obj.status == 'ACTIVE' ? '' : 'status-muted'}">
+								#{obj.status == 'ACTIVE' ? 'Activo' : 'Inactivo'} </span>
+						</span>
+					</div>
+				</ui:repeat>
+			</div>
+
+			<div class="footer-actions">
+				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat" action="#{pillarBean.backFromView}"
+					ajax="false" />
+			</div>
+		</h:form>
+	</ui:define>
+</ui:composition>

@@ -414,16 +414,11 @@
 							</h:outputText>
 						</p:column>
 
-
-
-						<!-- META (MZN) — soma da Meta Financeira das metas da acção -->
-						<p:column headerText="Meta (MZN)"
-							sortBy="#{actionBean.metaValue(item)}"
-							style="width:160px; text-align:right">
-							<h:outputText value="#{actionBean.metaValue(item)}">
-								<f:convertNumber groupingUsed="true" minFractionDigits="2"
-									maxFractionDigits="2" />
-							</h:outputText>
+						<!-- ESTADO — FIXO, SÓ LEITURA -->
+						<p:column headerText="Estado" sortBy="#{item.estado}"
+							filterBy="#{item.estado.label}" filterMatchMode="contains"
+							style="width:160px; text-align:center">
+							<span class="estado #{item.estado.name()}">#{item.estado.label}</span>
 						</p:column>
 
 						<!-- PLANIFICADO (MZN) — igual ao action.xhtml -->
@@ -437,7 +432,7 @@
 						</p:column>
 
 						<!-- ORÇADO (MZN) — igual ao action.xhtml -->
-						<p:column headerText="Orçamentado (MZN)"
+						<p:column headerText="Orçado (MZN)"
 							sortBy="#{actionBean.budgetedValue(item)}"
 							style="width:160px; text-align:right">
 							<h:outputText value="#{actionBean.budgetedValue(item)}">
@@ -446,25 +441,17 @@
 							</h:outputText>
 						</p:column>
 
-						<!-- ESTADO — FIXO, SÓ LEITURA -->
-						<p:column headerText="Estado" sortBy="#{item.estado}"
-							filterBy="#{item.estado.label}" filterMatchMode="contains"
-							style="width:160px; text-align:center">
-							<span class="estado #{item.estado.name()}">#{item.estado.label}</span>
-						</p:column>
-
-						<!-- ACÇÕES — ALTERAR + VER DETALHES -->
+						<!-- ACÇÕES — SÓ ÍCONES: OLHO + CANETA -->
 						<p:column headerText="Acções" exportable="false"
-							style="width:220px; text-align:center">
+							style="width:120px; text-align:center">
 							<div class="row-actions">
-								<p:commandButton value="Alterar" icon="pi pi-pencil"
-									styleClass="ui-button-success" process="@this"
+								<p:commandButton icon="pi pi-eye" title="Ver detalhes"
+									styleClass="ui-button-flat action-view" process="@this"
+									action="#{actionBean.goToView(item)}" ajax="false" />
+								<p:commandButton icon="pi pi-pencil" title="Alterar"
+									styleClass="ui-button-flat action-edit" process="@this"
 									update=":estadoForm" oncomplete="PF('dlgEstado').show()"
 									action="#{actionBean.openChangeEstado(item)}" />
-								<p:commandButton value="Ver detalhes" icon="pi pi-eye"
-									styleClass="ui-button-secondary ui-button-outlined"
-									process="@this" action="#{actionBean.goToView(item)}"
-									ajax="false" />
 							</div>
 						</p:column>
 
@@ -476,14 +463,7 @@
 								<p:column />
 								<p:column />
 								<p:column />
-								<p:column styleClass="num">
-									<f:facet name="footer">
-										<h:outputText value="#{actionBean.metaTotal}">
-											<f:convertNumber groupingUsed="true" minFractionDigits="2"
-												maxFractionDigits="2" />
-										</h:outputText>
-									</f:facet>
-								</p:column>
+								<p:column />
 								<p:column styleClass="num">
 									<f:facet name="footer">
 										<h:outputText value="#{actionBean.plannedTotal}">
@@ -500,7 +480,6 @@
 										</h:outputText>
 									</f:facet>
 								</p:column>
-								<p:column />
 								<p:column />
 							</p:row>
 						</p:columnGroup>

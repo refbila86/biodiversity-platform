@@ -388,7 +388,8 @@ to {
 					<h:link outcome="/pages/administration/institutions"
 						value="Instituições"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/institutions') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/user-account" value="Utilizadores"
+					<h:link outcome="/pages/administration/user-account"
+						value="Utilizadores"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/user-account') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/roles"
 						value="Papéis e Permissões"
@@ -417,6 +418,23 @@ to {
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
+					<!-- SUBMENU CLASSIFICADORES PROGRAMÁTICOS -->
+					<details class="sb-group sb-nested">
+						<summary class="sb-summary sb-sub-summary">
+							<span>Classificadores Programáticos</span> <i
+								class="pi pi-chevron-down sb-chev"></i>
+						</summary>
+						<div class="sb-sub-list sb-sub-list-nested">
+							<h:link outcome="/pages/planning/pillars" value="Pilares"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/pillars') ? 'active' : ''}" />
+							<h:link outcome="/pages/planning/programs" value="Programas"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/programs') ? 'active' : ''}" />
+							<h:link outcome="/pages/planning/subprograms"
+								value="Subprogramas"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" />
+						</div>
+					</details>
+
 					<!-- SUBMENU CLASSIFICADORES ORÇAMENTAIS -->
 					<details class="sb-group sb-nested">
 						<summary class="sb-summary sb-sub-summary">
@@ -447,22 +465,6 @@ to {
 						styleClass="sb-link sb-sub #{view.viewId.contains('/biodiversity/tagging') ? 'active' : ''}" />
 					<h:link outcome="/pages/location/locations" value="Localizações"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/location/locations') ? 'active' : ''}" />
-				</div>
-			</details>
-
-			<!-- Planeamento -->
-			<details class="sb-group">
-				<summary class="sb-summary">
-					<span class="sb-ico t-sky"><i class="pi pi-calendar"></i></span> <span>Planeamento</span>
-					<i class="pi pi-chevron-down sb-chev"></i>
-				</summary>
-				<div class="sb-sub-list">
-					<h:link outcome="/pages/planning/pillars" value="Pilares"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/pillars') ? 'active' : ''}" />
-					<h:link outcome="/pages/planning/programs" value="Programas"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/programs') ? 'active' : ''}" />
-					<h:link outcome="/pages/planning/subprograms" value="Subprogramas"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" />
 				</div>
 			</details>
 

@@ -326,6 +326,7 @@ mz/co/biodiversity/model/entity/FundingSourceEntity.class
 mz/co/biodiversity/service/IBiodiversityIndicatorService.class
 mz/co/biodiversity/model/entity/PriorityIndicatorEntity.class
 mz/co/biodiversity/repository/ICurrencyRepository.class
+mz/co/biodiversity/controller/bean/DashboardBean$BiodiversityByUgbRow.class
 mz/co/biodiversity/repository/impl/TargetRepositoryImpl.class
 mz/co/biodiversity/controller/bean/ActionBean.class
 mz/co/biodiversity/controller/bean/ProgramBean$CentralUnitOption.class
@@ -388,4 +389,5 @@ mz/co/biodiversity/repository/ActionBudgetRepository.class
 mz/co/biodiversity/repository/impl/PillarImpactIndicatorRepositoryImpl.class
 mz/co/biodiversity/controller/converter/FiscalYearConverter.class
 mz/co/biodiversity/service/IMeasurementUnitService.class
+mz/co/biodiversity/controller/bean/DashboardBean$IndicatorRelationRow.class
 mz/co/biodiversity/service/IActionTargetService.class

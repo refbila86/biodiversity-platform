@@ -1,6 +1,6 @@
-<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
-	xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets"
-	xmlns:p="http://primefaces.org/ui"
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
 	<ui:define name="title">Dashboard</ui:define>
 	<ui:define name="head">
@@ -60,34 +60,23 @@
 .mz-detail{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 14px;margin-top:12px;font-size:13px}.mz-detail strong{color:#15803d}
 .scope-badge{display:inline-flex;align-items:center;gap:8px;background:#dcfce7;border:1px solid #bbf7d0;color:#14532d;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;margin-top:8px}
 .scope-badge.admin{background:#dbeafe;border-color:#bfdbfe;color:#1e3a8a}
-.dash-hero .hero-year .ui-selectonebutton,
-.dash-hero .hero-year .ui-selectonebutton .ui-button,
-.dash-hero .hero-year .ui-selectonebutton .ui-button.ui-state-default,
-.dash-hero .hero-year .ui-selectonebutton .ui-button.ui-widget {
-  background:#ffffff !important; background-image:none !important;
-  color:#14532d !important; border:2px solid #ffffff !important;
-  font-weight:800 !important; text-shadow:none !important; opacity:1 !important; }
-.dash-hero .hero-year .ui-selectonebutton .ui-button:hover {
-  background:#dcfce7 !important; color:#14532d !important; border-color:#ffffff !important; }
-.dash-hero .hero-year .ui-selectonebutton .ui-button.ui-state-active,
-.dash-hero .hero-year .ui-selectonebutton .ui-button.ui-state-active:hover {
-  background:#15803d !important; background-image:none !important;
-  color:#ffffff !important; border:2px solid #ffffff !important; }
-.dash-hero .hero-year .ui-selectonebutton .ui-button-text { color:inherit !important; text-shadow:none !important; }
-.dash-hero .hero-year-label { color:#ffffff !important; font-weight:800 !important; text-shadow:0 1px 2px rgba(0,0,0,.4); }
-.dash-hero .scope-badge { background:#ffffff !important; color:#14532d !important; border:2px solid #ffffff !important; }
-.dash-hero .scope-badge.admin { background:#ffffff !important; color:#1e3a8a !important; }
-.dash-hero .pace { background:rgba(0,0,0,.30) !important; border:2px solid #ffffff !important; }
-.dash-hero .pace-fill { background:#15803d !important; }
-.dash-hero .pace-today { background:#052e16 !important; border:2px solid #ffffff !important; }
-.dash-hero .pace-today-label { background:#052e16 !important; color:#ffffff !important; border:2px solid #ffffff !important; }
-.dash-hero .pace-legend span { background:#ffffff !important; color:#111827 !important; border:1px solid #111827 !important; }
-.dash-hero .pace-dot.green { background:#15803d !important; border:1px solid #14532d !important; }
-.dash-hero .pace-dot.darkgreen { background:#052e16 !important; }
-.dash-hero .pace-dot.white { background:#ffffff !important; border:2px solid #111827 !important; }
+.dash-hero .hero-year .ui-selectonebutton,.dash-hero .hero-year .ui-selectonebutton .ui-button,.dash-hero .hero-year .ui-selectonebutton .ui-button.ui-state-default,.dash-hero .hero-year .ui-selectonebutton .ui-button.ui-widget{background:#ffffff!important;background-image:none!important;color:#14532d!important;border:2px solid #ffffff!important;font-weight:800!important;text-shadow:none!important;opacity:1!important}
+.dash-hero .hero-year .ui-selectonebutton .ui-button:hover{background:#dcfce7!important;color:#14532d!important;border-color:#ffffff!important}
+.dash-hero .hero-year .ui-selectonebutton .ui-button.ui-state-active,.dash-hero .hero-year .ui-selectonebutton .ui-button.ui-state-active:hover{background:#15803d!important;background-image:none!important;color:#ffffff!important;border:2px solid #ffffff!important}
+.dash-hero .hero-year .ui-selectonebutton .ui-button-text{color:inherit!important;text-shadow:none!important}
+.dash-hero .hero-year-label{color:#ffffff!important;font-weight:800!important;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.dash-hero .scope-badge{background:#ffffff!important;color:#14532d!important;border:2px solid #ffffff!important}
+.dash-hero .scope-badge.admin{background:#ffffff!important;color:#1e3a8a!important}
+.dash-hero .pace{background:rgba(0,0,0,.30)!important;border:2px solid #ffffff!important}
+.dash-hero .pace-fill{background:#15803d!important}
+.dash-hero .pace-today{background:#052e16!important;border:2px solid #ffffff!important}
+.dash-hero .pace-today-label{background:#052e16!important;color:#ffffff!important;border:2px solid #ffffff!important}
+.dash-hero .pace-legend span{background:#ffffff!important;color:#111827!important;border:1px solid #111827!important}
+.dash-hero .pace-dot.green{background:#15803d!important;border:1px solid #14532d!important}
+.dash-hero .pace-dot.darkgreen{background:#052e16!important}
+.dash-hero .pace-dot.white{background:#ffffff!important;border:2px solid #111827!important}
 </style>
 	</ui:define>
-
 	<ui:define name="content">
 		<script type="text/javascript">
 //<![CDATA[
@@ -100,8 +89,6 @@
 	var targetsInstrumentView = 'line';
 	var targetsInstrumentShowValues = false;
 	function $id(id) { return document.getElementById(id); }
-	// CORRECÇÃO 1 — ler JSON a partir dos <h:outputText> escondidos, nunca EL directo no <script>.
-	// O EL directo era escapado para &quot; e rebentava o script todo (todos os gráficos sumiam).
 	function safeJson(id, fallback) {
 		try {
 			var el = $id(id);
@@ -109,72 +96,35 @@
 			var txt = (el.textContent || '').trim();
 			if (!txt) { return fallback; }
 			return JSON.parse(txt);
-		} catch (err) {
-			console.warn('Dashboard', id, err);
-			return fallback;
-		}
+		} catch (err) { console.warn('Dashboard', id, err); return fallback; }
 	}
 	function countUp() {
 		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
 		document.querySelectorAll('.kpi-value[data-count]').forEach(function (el) {
 			var target = parseInt(el.getAttribute('data-count'), 10), start = null;
 			if (!target) { return; }
-			function step(ts) {
-				start = start === null ? ts : start;
-				var t = Math.min((ts - start) / 900, 1);
-				el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
-				if (t < 1) { requestAnimationFrame(step); }
-			}
+			function step(ts) { start = start === null ? ts : start; var t = Math.min((ts - start) / 900, 1); el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3))); if (t < 1) { requestAnimationFrame(step); } }
 			requestAnimationFrame(step);
 		});
 	}
 	function classifyStatus() {
 		var rules = [['is-done', /complet|conclu|execut/], ['is-ongoing', /andamento|curso/], ['is-planned', /plan|pendente/], ['is-late', /atras|cancel/]];
-		document.querySelectorAll('.status-pill').forEach(function (el) {
-			var s = el.textContent.toLowerCase();
-			var rule = rules.find(function (r) { return r[1].test(s); });
-			if (rule) { el.classList.add(rule[0]); }
-		});
+		document.querySelectorAll('.status-pill').forEach(function (el) { var s = el.textContent.toLowerCase(); var rule = rules.find(function (r) { return r[1].test(s); }); if (rule) { el.classList.add(rule[0]); } });
 	}
 	function applyFilter(text) {
 		var input = document.querySelector('input.dash-search');
 		if (!input || !window.PF) { return; }
-		input.value = text;
-		PF('activitiesTable').filter();
-		document.querySelectorAll('.status-chips .chip').forEach(function (c) {
-			c.classList.toggle('is-active', c.getAttribute('data-filter') === text);
-		});
+		input.value = text; PF('activitiesTable').filter();
+		document.querySelectorAll('.status-chips .chip').forEach(function (c) { c.classList.toggle('is-active', c.getAttribute('data-filter') === text); });
 	}
-	document.addEventListener('click', function (e) {
-		var chip = e.target.closest('.status-chips .chip');
-		if (chip) { applyFilter(chip.getAttribute('data-filter')); }
-	});
-	function currentView(key) {
-		var active = document.querySelector('[data-chart="' + key + '"] .chart-type-group .is-active');
-		return active ? active.getAttribute('data-view') : 'default';
-	}
+	document.addEventListener('click', function (e) { var chip = e.target.closest('.status-chips .chip'); if (chip) { applyFilter(chip.getAttribute('data-filter')); } });
+	function currentView(key) { var active = document.querySelector('[data-chart="' + key + '"] .chart-type-group .is-active'); return active ? active.getAttribute('data-view') : 'default'; }
 	function build(key, view) {
-		var c = JSON.parse(JSON.stringify(configs[key]));
-		var o = c.options = c.options || {};
-		o.plugins = o.plugins || {};
-		o.plugins.legend = o.plugins.legend || {};
-		o.plugins.legend.display = legend[key];
-		var labelled = values[key] && window.ChartDataLabels;
-		o.plugins.datalabels = labelled ? { display: true, color: '#111827', formatter: function (v) { return Number(v).toLocaleString('pt-MZ'); } } : { display: false };
-		c.plugins = labelled ? [ChartDataLabels] : [];
-		if (view === 'line') {
-			c.type = 'line';
-			c.data.datasets.forEach(function (d) { d.tension = 0.35; d.borderWidth = 3; d.pointRadius = 5; d.borderColor = d.backgroundColor; });
-		}
-		if (key === 'budget') {
-			o.scales.x = { stacked: view === 'stacked' };
-			o.scales.y = { stacked: view === 'stacked', beginAtZero: true };
-		} else {
-			c.type = view === 'pie' ? 'pie' : view === 'bar' ? 'bar' : view === 'polar' ? 'polarArea' : 'doughnut';
-			if (c.type !== 'doughnut') { delete o.cutout; }
-			if (view === 'bar') { o.indexAxis = 'y'; o.plugins.legend.display = false; o.scales = { x: { beginAtZero: true, ticks: { precision: 0 } } }; }
-			o.onClick = function (e, els, chart) { if (els.length) { applyFilter(chart.data.labels[els[0].index]); } };
-		}
+		var c = JSON.parse(JSON.stringify(configs[key])); var o = c.options = c.options || {}; o.plugins = o.plugins || {}; o.plugins.legend = o.plugins.legend || {}; o.plugins.legend.display = legend[key];
+		var labelled = values[key] && window.ChartDataLabels; o.plugins.datalabels = labelled ? { display: true, color: '#111827', formatter: function (v) { return Number(v).toLocaleString('pt-MZ'); } } : { display: false }; c.plugins = labelled ? [ChartDataLabels] : [];
+		if (view === 'line') { c.type = 'line'; c.data.datasets.forEach(function (d) { d.tension = 0.35; d.borderWidth = 3; d.pointRadius = 5; d.borderColor = d.backgroundColor; }); }
+		if (key === 'budget') { o.scales.x = { stacked: view === 'stacked' }; o.scales.y = { stacked: view === 'stacked', beginAtZero: true }; }
+		else { c.type = view === 'pie' ? 'pie' : view === 'bar' ? 'bar' : view === 'polar' ? 'polarArea' : 'doughnut'; if (c.type !== 'doughnut') { delete o.cutout; } if (view === 'bar') { o.indexAxis = 'y'; o.plugins.legend.display = false; o.scales = { x: { beginAtZero: true, ticks: { precision: 0 } } }; } o.onClick = function (e, els, chart) { if (els.length) { applyFilter(chart.data.labels[els[0].index]); } }; }
 		return c;
 	}
 	function render(key) {
@@ -186,42 +136,29 @@
 		if (has) { charts[key] = new Chart(canvas, build(key, currentView(key))); }
 	}
 	function renderInstitutionChart() {
-		var canvas = $id('institutionChart'), empty = $id('institutionEmpty');
-		if (!canvas) { return; }
-		var labels = safeJson('institutionLabelsJson', []);
-		var datasets = safeJson('institutionDatasetsJson', []);
+		var canvas = $id('institutionChart'), empty = $id('institutionEmpty'); if (!canvas) { return; }
+		var labels = safeJson('institutionLabelsJson', []); var datasets = safeJson('institutionDatasetsJson', []);
 		var has = datasets && datasets.some(function (d) { return d.data.some(function (v) { return v > 0; }); });
 		if (empty) { empty.classList.toggle('is-visible', !has); }
 		if (charts['institution']) { charts['institution'].destroy(); charts['institution'] = null; }
 		if (!has) { return; }
-		charts['institution'] = new Chart(canvas, {
-			type: institutionView, data: { labels: labels, datasets: datasets },
-			options: { responsive: true, maintainAspectRatio: false,
-				plugins: { legend: { display: legend['institution'] }, datalabels: institutionShowValues && window.ChartDataLabels ? { display: true, color: '#111827', formatter: function (v) { return Number(v).toLocaleString('pt-MZ'); } } : { display: false } },
-				scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'MZN' } }, x: { title: { display: true, text: 'Acção' }, ticks: { maxRotation: 45, minRotation: 45 } } } },
-			plugins: (institutionShowValues && window.ChartDataLabels) ? [ChartDataLabels] : []
-		});
+		charts['institution'] = new Chart(canvas, { type: institutionView, data: { labels: labels, datasets: datasets },
+			options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: legend['institution'] }, datalabels: institutionShowValues && window.ChartDataLabels ? { display: true, color: '#111827', formatter: function (v) { return Number(v).toLocaleString('pt-MZ'); } } : { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'MZN' } }, x: { title: { display: true, text: 'Acção' }, ticks: { maxRotation: 45, minRotation: 45 } } } },
+			plugins: (institutionShowValues && window.ChartDataLabels) ? [ChartDataLabels] : [] });
 	}
 	window.dashSetInstitutionView = function (btn, view) { btn.parentNode.querySelectorAll('.chart-view-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); }); institutionView = view; renderInstitutionChart(); };
 	window.dashToggleInstitutionValues = function (on) { institutionShowValues = on; renderInstitutionChart(); };
 	window.dashToggleInstitutionLegend = function (on) { legend['institution'] = on; renderInstitutionChart(); };
 	function renderTargetsInstrumentChart() {
-		var canvas = $id('targetsInstrumentChart'), empty = $id('targetsInstrumentEmpty');
-		if (!canvas) { return; }
-		var labels = safeJson('targetsInstrumentLabelsJson', []);
-		var dataValues = safeJson('targetsInstrumentDataJson', []);
+		var canvas = $id('targetsInstrumentChart'), empty = $id('targetsInstrumentEmpty'); if (!canvas) { return; }
+		var labels = safeJson('targetsInstrumentLabelsJson', []); var dataValues = safeJson('targetsInstrumentDataJson', []);
 		var has = dataValues && dataValues.some(function (v) { return v > 0; });
 		if (empty) { empty.classList.toggle('is-visible', !has); }
 		if (charts['targetsInstrument']) { charts['targetsInstrument'].destroy(); charts['targetsInstrument'] = null; }
 		if (!has) { return; }
-		charts['targetsInstrument'] = new Chart(canvas, {
-			type: targetsInstrumentView,
-			data: { labels: labels, datasets: [{ label: 'Nº de Metas', data: dataValues, fill: false, borderColor: 'rgb(234, 88, 12)', backgroundColor: 'rgba(234, 88, 12, 0.15)', borderWidth: 3, pointBackgroundColor: 'rgb(234, 88, 12)', pointBorderColor: '#fff', pointRadius: 5, tension: 0.35 }] },
-			options: { responsive: true, maintainAspectRatio: false,
-				plugins: { legend: { display: legend['targetsInstrument'] }, datalabels: targetsInstrumentShowValues && window.ChartDataLabels ? { display: true, color: '#111827', formatter: function (v) { return Number(v).toLocaleString('pt-MZ'); } } : { display: false } },
-				scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Nº de Metas' } }, x: { title: { display: true, text: 'Instrumento Estratégico' } } } },
-			plugins: (targetsInstrumentShowValues && window.ChartDataLabels) ? [ChartDataLabels] : []
-		});
+		charts['targetsInstrument'] = new Chart(canvas, { type: targetsInstrumentView, data: { labels: labels, datasets: [{ label: 'Nº de Metas', data: dataValues, fill: false, borderColor: 'rgb(234, 88, 12)', backgroundColor: 'rgba(234, 88, 12, 0.15)', borderWidth: 3, pointBackgroundColor: 'rgb(234, 88, 12)', pointBorderColor: '#fff', pointRadius: 5, tension: 0.35 }] },
+			options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: legend['targetsInstrument'] }, datalabels: targetsInstrumentShowValues && window.ChartDataLabels ? { display: true, color: '#111827', formatter: function (v) { return Number(v).toLocaleString('pt-MZ'); } } : { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Nº de Metas' } }, x: { title: { display: true, text: 'Instrumento Estratégico' } } } },
+			plugins: (targetsInstrumentShowValues && window.ChartDataLabels) ? [ChartDataLabels] : [] });
 	}
 	window.dashSetTargetsInstrumentView = function (btn, view) { btn.parentNode.querySelectorAll('.chart-view-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); }); targetsInstrumentView = view; renderTargetsInstrumentChart(); };
 	window.dashToggleTargetsInstrumentValues = function (on) { targetsInstrumentShowValues = on; renderTargetsInstrumentChart(); };
@@ -234,47 +171,32 @@
 	}
 	var executionRateView = 'bar';
 	function renderExecutionRateChart() {
-		var canvas = $id('executionRateChart'), empty = $id('executionRateEmpty');
-		if (!canvas) { return; }
-		var labels = safeJson('executionRateLabelsJson', []);
-		var datasets = safeJson('executionRateDatasetsJson', []);
-		var details = safeJson('executionRateDetailsJson', []);
+		var canvas = $id('executionRateChart'), empty = $id('executionRateEmpty'); if (!canvas) { return; }
+		var labels = safeJson('executionRateLabelsJson', []); var datasets = safeJson('executionRateDatasetsJson', []); var details = safeJson('executionRateDetailsJson', []);
 		var has = datasets && datasets.some(function (d) { return d.data.some(function (v) { return v > 0; }); });
 		if (empty) { empty.classList.toggle('is-visible', !has); }
 		if (charts['executionRate']) { charts['executionRate'].destroy(); charts['executionRate'] = null; }
 		if (!has) { return; }
-		charts['executionRate'] = new Chart(canvas, {
-			type: executionRateView, data: { labels: labels, datasets: datasets },
-			options: { responsive: true, maintainAspectRatio: false,
-				plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { var d = details[ctx.dataIndex] || {}; return ctx.parsed.y + '% — Executado ' + Number(d.executed || 0).toLocaleString('pt-MZ') + ' MZN de ' + Number(d.planned || 0).toLocaleString('pt-MZ') + ' MZN planificado'; } } }, datalabels: { display: false } },
+		charts['executionRate'] = new Chart(canvas, { type: executionRateView, data: { labels: labels, datasets: datasets },
+			options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (ctx) { var d = details[ctx.dataIndex] || {}; return ctx.parsed.y + '% — Executado ' + Number(d.executed || 0).toLocaleString('pt-MZ') + ' MZN de ' + Number(d.planned || 0).toLocaleString('pt-MZ') + ' MZN planificado'; } } }, datalabels: { display: false } },
 				scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + '%'; } }, title: { display: true, text: 'Taxa de execução (%)' } }, x: { title: { display: true, text: 'UGB' }, ticks: { maxRotation: 45, minRotation: 45 } } } },
-			plugins: []
-		});
+			plugins: [] });
 	}
 	window.dashSetExecutionRateView = function (btn, view) { btn.parentNode.querySelectorAll('.chart-view-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); }); executionRateView = view; renderExecutionRateChart(); };
 	window.dashSetChartView = function (key, btn) { btn.parentNode.querySelectorAll('.chart-view-btn').forEach(function (b) { b.classList.toggle('is-active', b === btn); }); render(key); };
 	window.dashToggleValues = function (key, on) { values[key] = on; render(key); };
 	window.dashToggleLegend = function (key, on) { legend[key] = on; render(key); };
 	var mzInfo = { '1': '1 — Niassa — norte-oeste, maior província em área.', '2': '2 — Cabo Delgado — norte, fronteira com a Tanzânia.', '3': '3 — Nampula — norte, a província mais populosa.', '4': '4 — Zambézia — centro, vale do Zambeze e agricultura.', '5': '5 — Tete — centro-oeste, bacia do Zambeze.', '6': '6 — Manica — centro-oeste, fronteira com o Zimbabwe.', '7': '7 — Sofala — centro, cidade da Beira.', '8': '8 — Inhambane — sul, costa com praias e turismo.', '9': '9 — Gaza — sul, fronteira com a África do Sul e Zimbabwe.', '10': '10 — Província de Maputo — sul, à volta da capital.', '11': '11 — Cidade de Maputo — capital do país.' };
-	window.mzSelect = function (num, el) {
-		document.querySelectorAll('.mz-province-btn').forEach(function (b) { b.classList.remove('is-active'); });
-		if (el && el.classList) { el.classList.add('is-active'); }
-		var detail = $id('mzDetail');
-		if (detail) { detail.innerHTML = '<strong>' + (mzInfo[num] || '') + '</strong><br/><span>Vê o número no mapa ao lado.</span>'; }
-	};
-
-	// CORRECÇÃO 2 — fechar o listener do afterprint. Antes faltava o "});" aqui,
-	// o DOMContentLoaded ficava dentro do afterprint e o renderAll() nunca corria ao abrir a página.
-
+	window.mzSelect = function (num, el) { document.querySelectorAll('.mz-province-btn').forEach(function (b) { b.classList.remove('is-active'); }); if (el && el.classList) { el.classList.add('is-active'); } var detail = $id('mzDetail'); if (detail) { detail.innerHTML = '<strong>' + (mzInfo[num] || '') + '</strong><br/><span>Vê o número no mapa ao lado.</span>'; } };
 	document.addEventListener('DOMContentLoaded', function () { countUp(); classifyStatus(); renderAll(); var table = document.querySelector('.dash-table.activities'); if (table) { new MutationObserver(classifyStatus).observe(table, { childList: true, subtree: true }); } });
 	if (window.PrimeFaces) { $(document).on('pfAjaxComplete', function (e, xhr, settings) { if (String(settings.source && (settings.source.id || settings.source)).indexOf('yearForm') === 0) { renderAll(); } classifyStatus(); }); }
 })();
 //]]>
 </script>
-
 		<div class="dash">
-			<p:messages id="dashMessages" closable="true" />
-			<!-- ===== HERO — execução orçamental + ano ===== -->
+			<h:form id="dashMessagesForm">
+				<p:messages id="dashMessages" closable="true" />
+			</h:form>
 			<h:panelGroup id="heroPanel" layout="block">
 				<section class="dash-hero">
 					<div class="hero-ring" style="--pct:#{dashboardBean.executionRate}" role="img" aria-label="Execução orçamental de #{dashboardBean.executionRate} por cento">
@@ -282,7 +204,6 @@
 					</div>
 					<div class="hero-figures">
 						<h2>Execução orçamental em #{dashboardBean.year}</h2>
-						<!-- BADGE DE ÂMBITO: admin vê tudo, resto vê só a sua instituição -->
 						<h:panelGroup rendered="#{dashboardBean.admin}" styleClass="scope-badge admin"><i class="pi pi-eye"></i> A ver todas as instituições — Administrador (#{dashboardBean.loggedInstitutionName})</h:panelGroup>
 						<h:panelGroup rendered="#{not dashboardBean.admin}" styleClass="scope-badge"><i class="pi pi-building"></i> A ver apenas: #{dashboardBean.loggedInstitutionName} (#{dashboardBean.loggedInstitutionCode})</h:panelGroup>
 						<dl>
@@ -306,22 +227,18 @@
 						<span class="hero-year-label" id="yearLabel">Ano de referência</span>
 						<p:selectOneButton value="#{dashboardBean.year}" aria-labelledby="yearLabel" unselectable="false" styleClass="year-toggle">
 							<f:selectItems value="#{dashboardBean.availableYears}" />
-							<p:ajax listener="#{dashboardBean.onYearChange}" update=":heroPanel :chartsPanel" />
+							<p:ajax listener="#{dashboardBean.onYearChange}" update=":heroPanel :chartsPanel :biodiversityPanel" />
 						</p:selectOneButton>
 					</h:form>
 				</section>
 			</h:panelGroup>
-
-			<!-- ===== CARTÕES DE ESTATÍSTICAS ===== -->
 			<div class="statistics-grid">
-				<!-- SÓ ADMIN vê o card Instituições / total geral -->
 				<h:link outcome="/pages/administration/institutions" styleClass="stat-card c-green" rendered="#{dashboardBean.admin}">
 					<div class="stat-icon"><i class="pi pi-building"></i></div>
 					<span>Instituições</span>
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalInstitutions}">#{dashboardBean.totalInstitutions}</h2>
 					<small>#{dashboardBean.activeInstitutions} activas</small>
 				</h:link>
-				<!-- NÃO-ADMIN vê a sua instituição no lugar do card geral -->
 				<h:panelGroup layout="block" styleClass="stat-card c-green" rendered="#{not dashboardBean.admin}">
 					<div class="stat-icon"><i class="pi pi-building"></i></div>
 					<span>A minha instituição</span>
@@ -352,20 +269,62 @@
 					<h2 class="kpi-value" data-count="#{dashboardBean.totalInstruments}">#{dashboardBean.totalInstruments}</h2>
 					<small>Instrumentos estratégicos</small>
 				</h:link>
+				<h:panelGroup layout="block" styleClass="stat-card c-green">
+					<div class="stat-icon"><i class="pi pi-leaf"></i></div>
+					<span>Acções Biodiversidade</span>
+					<h2 class="kpi-value" data-count="#{dashboardBean.biodiversityActionCount}">#{dashboardBean.biodiversityActionCount}</h2>
+					<small><h:outputText value="#{dashboardBean.biodiversityActionPercentage}"><f:convertNumber maxFractionDigits="1" /></h:outputText>% das #{dashboardBean.totalActions} acções</small>
+				</h:panelGroup>
+				<h:panelGroup layout="block" styleClass="stat-card c-teal">
+					<div class="stat-icon"><i class="pi pi-wallet"></i></div>
+					<span>Valor Biodiversidade</span>
+					<h2 style="font-size:18px;margin:8px 0 2px"><h:outputText value="#{dashboardBean.biodiversityTotalValue}"><f:convertNumber maxFractionDigits="0" /></h:outputText> MZN</h2>
+					<small><h:outputText value="#{dashboardBean.biodiversityValuePercentage}"><f:convertNumber maxFractionDigits="1" /></h:outputText>% do orçamento planificado</small>
+				</h:panelGroup>
 			</div>
 
-			<!-- ===== PAINEL DE GRÁFICOS ===== -->
+			<h:panelGroup id="biodiversityPanel" layout="block">
+				<section class="content-card">
+					<h3><i class="pi pi-leaf"></i> Biodiversidade</h3>
+					<p class="card-hint">Acções marcadas como biodiversidade em #{dashboardBean.year}. <h:outputText value="#{dashboardBean.admin ? 'Todas as instituições.' : 'Apenas a tua instituição.'}" /></p>
+					<div class="charts-grid" style="margin-bottom:0">
+						<div>
+							<strong>Acções para biodiversidade</strong>
+							<h2 style="font-size:28px;margin:6px 0 2px;color:#15803d">#{dashboardBean.biodiversityActionCount} de #{dashboardBean.totalActions}</h2>
+							<p class="read-hint" style="margin:0"><h:outputText value="#{dashboardBean.biodiversityActionPercentage}"><f:convertNumber maxFractionDigits="1" /></h:outputText>% das acções são de biodiversidade</p>
+							<div class="pace" style="margin-top:14px"><div class="pace-fill" style="width:#{dashboardBean.biodiversityActionPercentage}%"></div></div>
+						</div>
+						<div>
+							<strong>Valor para biodiversidade</strong>
+							<h2 style="font-size:28px;margin:6px 0 2px;color:#0f766e"><h:outputText value="#{dashboardBean.biodiversityTotalValue}"><f:convertNumber maxFractionDigits="0" /></h:outputText> MZN</h2>
+							<p class="read-hint" style="margin:0"><h:outputText value="#{dashboardBean.biodiversityValuePercentage}"><f:convertNumber maxFractionDigits="1" /></h:outputText>% do orçamento planificado de <h:outputText value="#{dashboardBean.budgetTotal}"><f:convertNumber maxFractionDigits="0" /></h:outputText> MZN</p>
+							<div class="pace" style="margin-top:14px"><div class="pace-fill" style="width:#{dashboardBean.biodiversityValuePercentage}%;background:#0f766e"></div></div>
+						</div>
+					</div>
+					<h:form id="biodiversityForm">
+						<p:dataTable value="#{dashboardBean.biodiversityByUgb}" var="b" styleClass="dash-table" paginator="true" rows="5" emptyMessage="Ainda não há acções de biodiversidade neste ano.">
+							<p:column headerText="UGB" style="width:18%"><strong>#{b.ugbCode}</strong><br /><small>#{b.ugbName}</small></p:column>
+							<p:column headerText="Acções Biodiversidade" style="text-align:center;width:18%"><strong>#{b.actionCount}</strong> de #{b.totalActions}</p:column>
+							<p:column headerText="% Acções" style="text-align:right;width:14%"><h:outputText value="#{b.actionPercentage}"><f:convertNumber maxFractionDigits="1" /></h:outputText>%</p:column>
+							<p:column headerText="Valor Biodiversidade" style="text-align:right;width:20%"><h:outputText value="#{b.value}"><f:convertNumber maxFractionDigits="0" /></h:outputText> MZN</p:column>
+							<p:column headerText="% Valor" style="text-align:right;width:14%"><h:outputText value="#{b.valuePercentage}"><f:convertNumber maxFractionDigits="1" /></h:outputText>%</p:column>
+							<p:column headerText="Total UGB" style="text-align:right;width:16%"><h:outputText value="#{b.totalValue}"><f:convertNumber maxFractionDigits="0" /></h:outputText> MZN</p:column>
+						</p:dataTable>
+					</h:form>
+					<p class="read-hint" style="margin-top:8px">Total biodiversidade: <strong><h:outputText value="#{dashboardBean.biodiversityTotalValue}"><f:convertNumber maxFractionDigits="0" /></h:outputText> MZN</strong> — <strong><h:outputText value="#{dashboardBean.biodiversityValuePercentage}"><f:convertNumber maxFractionDigits="1" /></h:outputText>%</strong> do orçamento planificado.</p>
+				</section>
+			</h:panelGroup>
+
 			<h:panelGroup id="chartsPanel" layout="block">
 				<h:outputText id="budgetChartJson" value="#{dashboardBean.budgetChartModel}" style="display:none" />
 				<h:outputText id="statusChartJson" value="#{dashboardBean.statusChartModel}" style="display:none" />
 				<h:outputText id="institutionInstrumentChartJson" value="#{dashboardBean.institutionInstrumentChartModel}" style="display:none" />
-				<!-- CORRECÇÃO 1 (continuação) — os 4 JSONs que estavam metidos directo no <script> passam para aqui -->
 				<h:outputText id="institutionLabelsJson" value="#{dashboardBean.institutionValuesLabelsJson}" style="display:none" />
 				<h:outputText id="institutionDatasetsJson" value="#{dashboardBean.institutionValuesDatasetsJson}" style="display:none" />
 				<h:outputText id="executionRateLabelsJson" value="#{dashboardBean.executionRateLabelsJson}" style="display:none" />
-					<h:outputText id="executionRateDatasetsJson" value="#{dashboardBean.executionRateDatasetsJson}" style="display:none" />
-					<h:outputText id="executionRateDetailsJson" value="#{dashboardBean.executionRateDetailsJson}" style="display:none" />
-					<h:outputText id="targetsInstrumentLabelsJson" value="#{actionBean.targetsByInstrumentLabelsJson}" style="display:none" />
+				<h:outputText id="executionRateDatasetsJson" value="#{dashboardBean.executionRateDatasetsJson}" style="display:none" />
+				<h:outputText id="executionRateDetailsJson" value="#{dashboardBean.executionRateDetailsJson}" style="display:none" />
+				<h:outputText id="targetsInstrumentLabelsJson" value="#{actionBean.targetsByInstrumentLabelsJson}" style="display:none" />
 				<h:outputText id="targetsInstrumentDataJson" value="#{actionBean.targetsByInstrumentDataJson}" style="display:none" />
 				<div class="charts-grid">
 					<section class="content-card" data-chart="budget">
@@ -409,7 +368,7 @@
 						<div class="chart-toolbar">
 							<div class="chart-view-group chart-type-group" role="group" aria-label="Tipo de gráfico">
 								<button type="button" class="chart-view-btn is-active" data-view="bar" onclick="dashSetInstitutionView(this,'bar')">Barras</button>
-									<button type="button" class="chart-view-btn" data-view="line" onclick="dashSetInstitutionView(this,'line')">Linha</button>
+								<button type="button" class="chart-view-btn" data-view="line" onclick="dashSetInstitutionView(this,'line')">Linha</button>
 							</div>
 							<div class="chart-extra">
 								<label class="chart-toggle"><input type="checkbox" onchange="dashToggleInstitutionValues(this.checked)" /> Mostrar valores</label>
@@ -434,6 +393,47 @@
 						<div class="chart-wrap"><canvas id="targetsInstrumentChart"></canvas><div class="chart-empty" id="targetsInstrumentEmpty">Ainda não há metas registadas.</div></div>
 					</section>
 				</div>
+				<section class="content-card" id="indicatorRelations">
+					<h3>Indicadores por nível</h3>
+					<p class="card-hint">Como cada tipo de indicador está ligado ao trabalho. <h:outputText value="#{dashboardBean.admin ? 'Todas as instituições.' : 'Apenas a tua instituição.'}" /> Ano de #{dashboardBean.year}.</p>
+					<h:form id="indicatorForm">
+					<div class="charts-grid" style="margin-bottom:0">
+						<div>
+							<h4 style="margin:0 0 4px;font-size:15px;color:#14532d"><i class="pi pi-globe"></i> Impacto em Pilares + Acções</h4>
+							<p class="card-hint" style="margin:0 0 10px">Cada indicador de impacto, em quantos pilares está e em quantas acções desses pilares.</p>
+							<p:dataTable value="#{dashboardBean.impactIndicatorRelations}" var="row" styleClass="dash-table" paginator="true" rows="5" emptyMessage="Ainda não há indicadores de impacto ligados a pilares.">
+								<p:column headerText="Indicador de Impacto" style="width:45%"><strong>#{row.indicatorCode}</strong> — #{row.indicatorName}</p:column>
+								<p:column headerText="Pilares" style="text-align:center;width:15%"><strong>#{row.programCount}</strong></p:column>
+								<p:column headerText="Acções" style="text-align:center;width:15%"><strong>#{row.actionCount}</strong></p:column>
+								<p:column headerText="Ligado a" style="width:25%"><h:outputText value="#{row.linkedNames}" title="#{row.linkedNames}" /></p:column>
+							</p:dataTable>
+							<p class="read-hint" style="margin-top:8px">Total: <strong>#{dashboardBean.totalImpactIndicatorLinks}</strong> ligações impacto → pilar / acção.</p>
+						</div>
+						<div>
+							<h4 style="margin:0 0 4px;font-size:15px;color:#1d4ed8"><i class="pi pi-flag"></i> Resultado em Programas + Acções</h4>
+							<p class="card-hint" style="margin:0 0 10px">Cada indicador de resultado e onde está ligado: programa e/ou acção.</p>
+							<p:dataTable value="#{dashboardBean.resultIndicatorRelations}" var="row" styleClass="dash-table" paginator="true" rows="5" emptyMessage="Ainda não há indicadores de resultado ligados a programas ou acções.">
+								<p:column headerText="Indicador de Resultado" style="width:45%"><strong>#{row.indicatorCode}</strong> — #{row.indicatorName}</p:column>
+								<p:column headerText="Programas" style="text-align:center;width:15%"><strong>#{row.programCount}</strong></p:column>
+								<p:column headerText="Acções" style="text-align:center;width:15%"><strong>#{row.actionCount}</strong></p:column>
+								<p:column headerText="Ligado a" style="width:25%"><h:outputText value="#{row.linkedNames}" title="#{row.linkedNames}" /></p:column>
+							</p:dataTable>
+							<p class="read-hint" style="margin-top:8px">Total: <strong>#{dashboardBean.totalResultIndicatorLinks}</strong> ligações resultado → programa / acção.</p>
+						</div>
+					</div>
+					<div style="margin-top:16px">
+						<h4 style="margin:0 0 4px;font-size:15px;color:#7c3aed"><i class="pi pi-box"></i> Produto em Subprogramas + Acções</h4>
+						<p class="card-hint" style="margin:0 0 10px">Cada indicador de produto e onde está ligado: subprograma e/ou acção.</p>
+						<p:dataTable value="#{dashboardBean.productIndicatorRelations}" var="row" styleClass="dash-table" paginator="true" rows="5" emptyMessage="Ainda não há indicadores de produto ligados a subprogramas ou acções.">
+							<p:column headerText="Indicador de Produto" style="width:35%"><strong>#{row.indicatorCode}</strong> — #{row.indicatorName}</p:column>
+							<p:column headerText="Subprogramas" style="text-align:center;width:15%"><strong>#{row.subprogramCount}</strong></p:column>
+							<p:column headerText="Acções" style="text-align:center;width:15%"><strong>#{row.actionCount}</strong></p:column>
+							<p:column headerText="Ligado a" style="width:35%"><h:outputText value="#{row.linkedNames}" title="#{row.linkedNames}" /></p:column>
+						</p:dataTable>
+						<p class="read-hint" style="margin-top:8px">Total: <strong>#{dashboardBean.totalProductIndicatorLinks}</strong> ligações produto → subprograma / acção.</p>
+					</div>
+					</h:form>
+				</section>
 				<section class="content-card" data-chart="institutionInstrument">
 					<h3>Instituições x Instrumentos — por Estado</h3>
 					<p class="card-hint"><h:outputText value="#{dashboardBean.admin ? 'Todas as instituições.' : 'Apenas a tua instituição.'}" /> Só códigos nos rótulos: UGB — sigla do instrumento. Ex.: 35A000141 — PESOE. Cinzento = criadas, azul = em curso, amarelo = planificadas, roxo = orçamentadas, verde = executadas.</p>
@@ -450,10 +450,9 @@
 					</div>
 					<div class="chart-wrap"><canvas id="institutionInstrumentChart"></canvas><div class="chart-empty" id="institutionInstrumentEmpty">Ainda não há acções planificadas ou executadas.</div></div>
 				</section>
-
 				<section class="content-card" data-chart="executionRate">
 					<h3>Taxa de Execução por UGB (%)</h3>
-					<p class="card-hint"><h:outputText value="#{dashboardBean.admin ? 'Todas as instituições. Ranking da maior para a menor taxa.' : 'A tua instituição.'}" /> Taxa = Executado ÷ Planificado × 100, do ano seleccionado. <span class="legend-dot" style="background:#15803d"></span> 75% ou mais · <span class="legend-dot" style="background:#e8b13a"></span> 40% a 74% · <span class="legend-dot" style="background:#b8452f"></span> abaixo de 40%. Passa o rato por cima de uma barra para veres os valores em MZN.</p>
+					<p class="card-hint"><h:outputText value="#{dashboardBean.admin ? 'Todas as instituições. Ranking da maior para a menor taxa.' : 'A tua instituição.'}" /> Taxa = Executado ÷ Planificado × 100, do ano seleccionado. <span class="legend-dot" style="background:#15803d"></span> 75% ou mais · <span class="legend-dot" style="background:#e8b13a"></span> 40% a 74% · <span class="legend-dot" style="background:#b8452f"></span> Abaixo de 40%</p>
 					<div class="chart-toolbar">
 						<div class="chart-view-group chart-type-group" role="group" aria-label="Tipo de gráfico">
 							<button type="button" class="chart-view-btn is-active" data-view="bar" onclick="dashSetExecutionRateView(this,'bar')">Barras</button>
@@ -462,8 +461,7 @@
 					</div>
 					<div class="chart-wrap"><canvas id="executionRateChart"></canvas><div class="chart-empty" id="executionRateEmpty">Ainda não há valores planificados.</div></div>
 				</section>
-
-<section class="content-card" id="exportActionsByUgb">
+				<section class="content-card" id="exportActionsByUgb">
 					<h3>Acções por UGB — Exportar Excel</h3>
 					<p class="card-hint"><h:outputText value="#{dashboardBean.admin ? 'Todas as instituições. Exporta as acções em Excel, com planificado e executado em MZN, do ano seleccionado.' : 'Apenas a tua instituição. Exporta as tuas acções em Excel, com planificado e executado em MZN, do ano seleccionado.'}" /></p>
 					<h:form id="exportActionsForm">
@@ -478,8 +476,6 @@
 					<p class="read-hint">O ficheiro tem 1 folha, “Acções”, com as colunas: UGB, Código da Acção, Acção, Instrumento, Estado, Início, Planificado (MZN) e Executado (MZN), mais uma linha de total por UGB. Nome do ficheiro: accoes-&lt;UGB&gt;-&lt;ano&gt;.xlsx</p>
 				</section>
 			</h:panelGroup>
-
-			<!-- ===== MAPA + INDICADORES ===== -->
 			<div class="charts-grid map-indicators">
 				<section class="content-card">
 					<h3>Mapa de Moçambique</h3>
@@ -493,92 +489,112 @@
 								<area shape="rect" coords="250,170,380,280" href="javascript:void(0)" onclick="mzSelect('3',null)" alt="3 Nampula" />
 								<area shape="rect" coords="130,240,300,380" href="javascript:void(0)" onclick="mzSelect('4',null)" alt="4 Zambézia" />
 								<area shape="rect" coords="20,230,160,340" href="javascript:void(0)" onclick="mzSelect('5',null)" alt="5 Tete" />
-								<area shape="rect" coords="80,380,160,470" href="javascript:void(0)" onclick="mzSelect('6',null)" alt="6 Manica" />
-								<area shape="rect" coords="160,380,260,470" href="javascript:void(0)" onclick="mzSelect('7',null)" alt="7 Sofala" />
-								<area shape="rect" coords="170,520,300,640" href="javascript:void(0)" onclick="mzSelect('8',null)" alt="8 Inhambane" />
-								<area shape="rect" coords="60,520,170,640" href="javascript:void(0)" onclick="mzSelect('9',null)" alt="9 Gaza" />
-								<area shape="rect" coords="60,700,170,800" href="javascript:void(0)" onclick="mzSelect('10',null)" alt="10 Província de Maputo" />
-								<area shape="rect" coords="100,780,200,830" href="javascript:void(0)" onclick="mzSelect('11',null)" alt="11 Cidade de Maputo" />
+								<area shape="rect" coords="60,330,200,440" href="javascript:void(0)" onclick="mzSelect('6',null)" alt="6 Manica" />
+								<area shape="rect" coords="140,350,300,460" href="javascript:void(0)" onclick="mzSelect('7',null)" alt="7 Sofala" />
+								<area shape="rect" coords="180,460,320,560" href="javascript:void(0)" onclick="mzSelect('8',null)" alt="8 Inhambane" />
+								<area shape="rect" coords="180,560,320,650" href="javascript:void(0)" onclick="mzSelect('9',null)" alt="9 Gaza" />
+								<area shape="rect" coords="200,650,340,730" href="javascript:void(0)" onclick="mzSelect('10',null)" alt="10 Província de Maputo" />
+								<area shape="rect" coords="230,730,330,790" href="javascript:void(0)" onclick="mzSelect('11',null)" alt="11 Cidade de Maputo" />
 							</map>
 						</div>
 						<div class="mz-side">
-							<strong>Legenda — números do mapa</strong>
+							<strong>Provincias</strong>
 							<div class="mz-province-list">
-								<button type="button" class="mz-province-btn" onclick="mzSelect('1',this)"><span><span class="mz-num">1</span> Niassa</span><small>Norte</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('2',this)"><span><span class="mz-num">2</span> Cabo Delgado</span><small>Norte</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('3',this)"><span><span class="mz-num">3</span> Nampula</span><small>Norte</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('4',this)"><span><span class="mz-num">4</span> Zambézia</span><small>Centro</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('5',this)"><span><span class="mz-num">5</span> Tete</span><small>Centro</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('6',this)"><span><span class="mz-num">6</span> Manica</span><small>Centro</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('7',this)"><span><span class="mz-num">7</span> Sofala</span><small>Centro</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('8',this)"><span><span class="mz-num">8</span> Inhambane</span><small>Sul</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('9',this)"><span><span class="mz-num">9</span> Gaza</span><small>Sul</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('10',this)"><span><span class="mz-num">10</span> Província de Maputo</span><small>Sul</small></button>
-								<button type="button" class="mz-province-btn" onclick="mzSelect('11',this)"><span><span class="mz-num">11</span> Cidade de Maputo</span><small>Capital</small></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('1',this)"><span><span class="mz-num">1</span> Niassa</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('2',this)"><span><span class="mz-num">2</span> Cabo Delgado</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('3',this)"><span><span class="mz-num">3</span> Nampula</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('4',this)"><span><span class="mz-num">4</span> Zambézia</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('5',this)"><span><span class="mz-num">5</span> Tete</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('6',this)"><span><span class="mz-num">6</span> Manica</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('7',this)"><span><span class="mz-num">7</span> Sofala</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('8',this)"><span><span class="mz-num">8</span> Inhambane</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('9',this)"><span><span class="mz-num">9</span> Gaza</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('10',this)"><span><span class="mz-num">10</span> Província de Maputo</span><i class="pi pi-chevron-right"></i></button>
+								<button type="button" class="mz-province-btn" onclick="mzSelect('11',this)"><span><span class="mz-num">11</span> Cidade de Maputo</span><i class="pi pi-chevron-right"></i></button>
 							</div>
-							<div class="mz-detail" id="mzDetail"><strong>Carrega numa província</strong><br /><span>Carrega num número na lista ou no mapa para ver aqui.</span></div>
+							<div class="mz-detail" id="mzDetail"><strong>Escolhe uma província na lista.</strong><br /><span>Vê o número no mapa ao lado.</span></div>
 						</div>
 					</div>
 				</section>
 				<section class="content-card">
-					<h3>Indicadores utilizados</h3>
-					<p class="card-hint">Estes são os indicadores que o sistema já está a usar para medir o trabalho. Total: <strong>#{dashboardBean.totalIndicators} indicadores</strong> (Metas + Instrumentos).</p>
-					<h:form id="indicatorForm">
-						<div class="indicator-list">
-							<ui:repeat value="#{dashboardBean.indicatorBreakdown}" var="ind">
-								<div class="indicator-block">
-									<div class="indicator-icon" style="background:#{ind.color}"><i class="#{ind.icon}"></i></div>
-									<div class="indicator-block-body">
-										<div class="indicator-block-head"><strong class="indicator-name">#{ind.rank}. #{ind.name}</strong><span class="indicator-count" style="color:#{ind.color}">#{ind.count}</span></div>
-										<div class="indicator-desc">#{ind.description}</div>
+					<h3>O que estamos a medir</h3>
+					<p class="card-hint"><h:outputText value="#{dashboardBean.admin ? 'Visão global do sistema.' : 'Visão da tua instituição.'}" /></p>
+					<div class="indicator-list">
+						<ui:repeat value="#{dashboardBean.indicatorBreakdown}" var="ind">
+							<div class="indicator-block">
+								<div class="indicator-icon" style="background:#{ind.color}"><i class="#{ind.icon}"></i></div>
+								<div class="indicator-block-body">
+									<div class="indicator-block-head">
+										<strong class="indicator-name">#{ind.rank}. #{ind.name}</strong>
+										<span class="indicator-count" style="color:#{ind.color}">#{ind.count}</span>
 									</div>
+									<div class="indicator-desc">#{ind.description}</div>
 								</div>
-							</ui:repeat>
-						</div>
-					</h:form>
-					<p class="read-hint">Como ler: <strong>Metas</strong> é o que se quer alcançar. <strong>Instrumentos</strong> são os documentos que orientam. <strong>Metas por Acção</strong> é o que já está ligado a uma acção e a ser executado.</p>
-				</section>
-			</div>
-
-			<!-- ===== ACTIVIDADES RECENTES + ACESSO RÁPIDO ===== -->
-			<div class="dashboard-grid">
-				<section class="content-card">
-					<div class="card-head">
-						<h3>Actividades Recentes</h3>
-						<div class="status-chips" role="group" aria-label="Filtrar por estado">
-							<button type="button" class="chip is-active" data-filter="">Todas</button>
-							<button type="button" class="chip" data-filter="Concluído">Concluídas</button>
-							<button type="button" class="chip" data-filter="Em curso">Em curso</button>
-							<button type="button" class="chip" data-filter="Planificada">Planificadas</button>
-							<button type="button" class="chip" data-filter="Atrasada">Atrasadas</button>
-							<button type="button" class="chip" data-filter="Executado">Executado</button>
-						</div>
+							</div>
+						</ui:repeat>
 					</div>
-					<h:form id="activitiesForm">
-						<span class="dash-search-wrap"><i class="pi pi-search"></i>
-						<p:inputText id="globalFilter" styleClass="dash-search" placeholder="Pesquisar actividade, instituição ou estado" onkeyup="PF('activitiesTable').filter()" /></span>
-						<p:dataTable widgetVar="activitiesTable" value="#{dashboardBean.recentActivities}" var="activity" globalFilterOnly="true" paginator="true" rows="5" styleClass="dash-table activities" emptyMessage="Nenhuma actividade encontrada. Limpe a pesquisa ou escolha Todas.">
-							<p:column headerText="Actividade" filterBy="#{activity.title}" filterMatchMode="contains"><h:outputText value="#{activity.title}" styleClass="cell-title" /></p:column>
-							<p:column headerText="Instituição" filterBy="#{activity.institution}" filterMatchMode="contains" rendered="#{dashboardBean.admin}">#{activity.institution}</p:column>
-							<p:column headerText="Data" filterBy="#{activity.date}" filterMatchMode="contains">#{activity.date}</p:column>
-							<p:column headerText="Estado" filterBy="#{activity.status}" filterMatchMode="contains"><h:outputText value="#{activity.status}" styleClass="status-pill" /></p:column>
-						</p:dataTable>
-					</h:form>
-				</section>
-				<section class="content-card">
-					<h3>Acesso rápido</h3>
-					<p class="card-hint">Aceda directamente aos registos que mais actualiza.</p>
-					<nav class="shortcuts" aria-label="Acesso rápido">
-						<!-- SÓ ADMIN vê Instituições / Sectores no acesso rápido -->
-						<h:link outcome="/pages/administration/institutions" styleClass="shortcut" rendered="#{dashboardBean.admin}"><i class="pi pi-building"></i><span>Instituições</span></h:link>
-						<h:link outcome="/pages/administration/sectors" styleClass="shortcut" rendered="#{dashboardBean.admin}"><i class="pi pi-th-large"></i><span>Sectores</span></h:link>
-						<h:link outcome="/pages/monitoring/action" styleClass="shortcut"><i class="pi pi-list-check"></i><span>Acções</span></h:link>
-						<h:link outcome="/pages/strategy/targets" styleClass="shortcut"><i class="pi pi-flag"></i><span>Metas</span></h:link>
-						<h:link outcome="/pages/strategy/strategic-instruments" styleClass="shortcut"><i class="pi pi-file"></i><span>Instrumentos</span></h:link>
-						<h:link outcome="/pages/monitoring/budgets" styleClass="shortcut"><i class="pi pi-wallet"></i><span>Orçamentos</span></h:link>
-					</nav>
+					<p class="read-hint">Perfil: <strong>#{dashboardBean.perfilLabel}</strong><br />#{dashboardBean.perfilFuncao}</p>
 				</section>
 			</div>
+			<section class="content-card">
+				<h3>Actividades recentes</h3>
+				<p class="card-hint">Últimas acções registadas. <h:outputText value="#{dashboardBean.admin ? 'Todas as instituições.' : 'Apenas a tua instituição.'}" /></p>
+				<div class="status-chips">
+					<button type="button" class="chip is-active" data-filter="">Todas</button>
+					<button type="button" class="chip" data-filter="Criada">Criadas</button>
+					<button type="button" class="chip" data-filter="Em curso">Em curso</button>
+					<button type="button" class="chip" data-filter="Planificada">Planificadas</button>
+					<button type="button" class="chip" data-filter="Orçamentada">Orçamentadas</button>
+					<button type="button" class="chip" data-filter="Executada">Executadas</button>
+					<button type="button" class="chip" data-filter="Concluído">Concluídas</button>
+				</div>
+				<h:form id="activitiesForm">
+					<p:inputText styleClass="dash-search" placeholder="Pesquisar nas actividades recentes..." />
+					<p:dataTable value="#{dashboardBean.recentActivities}" var="act" widgetVar="activitiesTable" styleClass="dash-table activities" paginator="true" rows="7" emptyMessage="Ainda não há actividades recentes.">
+						<p:column headerText="Actividade" style="width:50%" filterBy="#{act.title}" filterMatchMode="contains">#{act.title}</p:column>
+						<p:column headerText="UGB" style="width:15%" filterBy="#{act.institution}" filterMatchMode="contains">#{act.institution}</p:column>
+						<p:column headerText="Data" style="width:15%" filterBy="#{act.date}" filterMatchMode="contains">#{act.date}</p:column>
+						<p:column headerText="Estado" style="width:20%" filterBy="#{act.status}" filterMatchMode="contains"><span class="status-pill">#{act.status}</span></p:column>
+					</p:dataTable>
+				</h:form>
+			</section>
+			<section class="content-card">
+				<h3>Exportar em Excel</h3>
+				<p class="card-hint">Escolhe o que queres levar para o Excel. O ficheiro sai com uma folha por cada opção marcada.</p>
+				<h:form id="exportForm">
+					<div class="chart-toolbar">
+						<label class="chart-toggle" for="exportForm:exportUgb">UGB</label>
+						<p:selectOneMenu id="exportUgb" value="#{dashboardBean.exportUgb}" style="min-width:220px">
+							<f:selectItems value="#{dashboardBean.exportUgbOptions}" var="u" itemLabel="#{u eq 'ALL' ? 'Todas as UGBs' : u}" itemValue="#{u}" />
+						</p:selectOneMenu>
+						<label class="chart-toggle"><p:selectBooleanCheckbox value="#{dashboardBean.exportSummary}" /> Resumo por UGB</label>
+						<label class="chart-toggle"><p:selectBooleanCheckbox value="#{dashboardBean.exportPlanned}" /> Acções Planificadas</label>
+						<label class="chart-toggle"><p:selectBooleanCheckbox value="#{dashboardBean.exportTargets}" /> Metas por Acção</label>
+						<label class="chart-toggle"><p:selectBooleanCheckbox value="#{dashboardBean.exportBudgets}" /> Acções Orçamentais</label>
+						<p:commandButton value="Exportar Excel" icon="pi pi-file-excel" ajax="false" action="#{dashboardBean.exportXlsx}" styleClass="btn-primary" />
+					</div>
+				</h:form>
+				<p class="read-hint">Nome do ficheiro: accoes-&lt;UGB&gt;-&lt;ano&gt;.xlsx</p>
+			</section>
+			<section class="content-card">
+				<h3>Acções por UGB</h3>
+				<p class="card-hint">Detalhe por UGB, com planificado e executado em MZN, do ano seleccionado. Usa o olho para ver e o lápis para mudar o estado.</p>
+				<h:form id="actionsByUgbForm">
+				<ui:repeat value="#{dashboardBean.actionsByUgb}" var="g">
+					<h4 style="margin:18px 0 6px">#{g.ugbCode} <small style="color:#6b7280">#{g.ugbName}</small></h4>
+					<p:dataTable value="#{g.rows}" var="r" styleClass="dash-table" paginator="true" rows="5" emptyMessage="Sem acções nesta UGB.">
+						<p:column headerText="Código" style="width:14%"><strong>#{r.code}</strong></p:column>
+						<p:column headerText="Acção" style="width:28%">#{r.description}</p:column>
+						<p:column headerText="Instrumento" style="width:18%">#{r.instruments}</p:column>
+						<p:column headerText="Estado" style="width:12%"><span class="status-pill">#{r.estado}</span></p:column>
+						<p:column headerText="Início" style="width:10%">#{r.startDate}</p:column>
+						<p:column headerText="Planificado" style="text-align:right;width:9%"><h:outputText value="#{r.planned}"><f:convertNumber maxFractionDigits="0" /></h:outputText></p:column>
+						<p:column headerText="Executado" style="text-align:right;width:9%"><h:outputText value="#{r.executed}"><f:convertNumber maxFractionDigits="0" /></h:outputText></p:column>
+					</p:dataTable>
+					<p class="read-hint" style="margin:6px 0 14px">Total UGB #{g.ugbCode} — Planificado: <strong><h:outputText value="#{g.plannedTotal}"><f:convertNumber maxFractionDigits="0" /></h:outputText> MZN</strong> · Executado: <strong><h:outputText value="#{g.executedTotal}"><f:convertNumber maxFractionDigits="0" /></h:outputText> MZN</strong></p>
+				</ui:repeat>
+				</h:form>
+			</section>
 		</div>
 	</ui:define>
 </ui:composition>

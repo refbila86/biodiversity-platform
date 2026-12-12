@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="subprogramId"
+			value="#{subprogramBean.viewSubprogramId}" />
+		<f:event type="preRenderView" listener="#{subprogramBean.initView}" />
+	</f:metadata>
+
+	<ui:define name="content">
+		<style type="text/css">
+/*<![CDATA[*/
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.page-header h1 {
+	margin: 0;
+	font-size: 1.5rem;
+}
+
+.page-header p {
+	margin: 4px 0 0;
+	color: #6b7280;
+}
+
+.view-card {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 16px;
+}
+
+.view-card-title {
+	padding: 12px 16px;
+	border-bottom: 1px solid #e5e7eb;
+	font-weight: 600;
+	display: flex;
+	justify-content: space-between;
+}
+
+.view-card-title small {
+	color: #6b7280;
+	font-weight: 400;
+}
+
+.view-grid {
+	display: grid;
+	grid-template-columns: 180px 1fr;
+}
+
+.view-grid>div {
+	padding: 12px 16px;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.view-grid>div:nth-child(odd) {
+	color: #6b7280;
+	font-weight: 600;
+	background: #f9fafb;
+}
+
+.view-grid>div:last-child, .view-grid>div:nth-last-child(2) {
+	border-bottom: none;
+}
+
+.status {
+	font-size: .8rem;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #dcfce7;
+	color: #166534;
+	white-space: nowrap;
+}
+
+.status-muted {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	align-items: center;
+	flex-wrap: wrap;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0;
+}
+
+.footer-actions .ui-button {
+	height: 38px;
+	padding: 0 16px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.empty {
+	padding: 16px;
+	color: #6b7280;
+	font-style: italic;
+}
+
+.objective-item {
+	padding: 10px 16px;
+	border-bottom: 1px solid #f3f4f6;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.objective-item:last-child {
+	border-bottom: none;
+}
+
+.objective-item .obj-desc {
+	flex: 1;
+}
+
+.objective-item .obj-meta {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.obj-year {
+	font-size: .8rem;
+	color: #6b7280;
+}
+
+.indicator-item {
+	padding: 10px 16px;
+	border-bottom: 1px solid #f3f4f6;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.indicator-item:last-child {
+	border-bottom: none;
+}
+
+.indicator-item .ind-desc {
+	flex: 1;
+}
+
+.indicator-item .ind-name {
+	font-weight: 600;
+	display: block;
+}
+
+.indicator-item .ind-detail {
+	font-size: .85rem;
+	color: #6b7280;
+	display: block;
+	margin-top: 2px;
+}
+
+.indicator-item .ind-meta {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	white-space: nowrap;
+}
+/*]]>*/
+</style>
+
+		<h:form id="form">
+			<div class="page-header">
+				<div>
+					<h1>Visualizar Subprograma</h1>
+				</div>
+				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat"
+					action="#{subprogramBean.goBackFromView}" ajax="false" />
+			</div>
+
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Dados do Subprograma</span>
+				</div>
+				<div class="view-grid">
+					<div>Código do Subprograma</div>
+					<div>#{subprogramBean.selected.code}</div>
+					<div>Programa</div>
+					<div>#{subprogramBean.selected.program.code} -
+						#{subprogramBean.selected.program.name}</div>
+					<div>Tipo</div>
+					<div>#{subprogramBean.selected.subprogramType}</div>
+					<div>Data de Início</div>
+					<div>#{subprogramBean.formatDate(subprogramBean.selected.startDate)}</div>
+					<div>Data de Fim</div>
+					<div>#{subprogramBean.formatDate(subprogramBean.selected.endDate)}</div>
+					<div>Estado</div>
+					<div>#{subprogramBean.selected.status == 'ACTIVE' ? 'Activo'
+						: 'Inactivo'}</div>
+				</div>
+			</div>
+
+			<!-- ================= SUBPROGRAMA + INDICADORES ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Indicadores de Produto</span> <small>#{subprogramBean.viewProductIndicators.size()}</small>
+				</div>
+				<h:panelGroup
+					rendered="#{empty subprogramBean.viewProductIndicators}">
+					<div class="empty">Nenhum indicador de produto associado a
+						este subprograma.</div>
+				</h:panelGroup>
+				<ui:repeat value="#{subprogramBean.viewProductIndicators}"
+					var="assoc"
+					rendered="#{not empty subprogramBean.viewProductIndicators}">
+					<div class="indicator-item">
+						<span class="ind-desc"> <span class="ind-name">#{assoc.productIndicator.name}</span>
+							<span class="ind-detail"> <h:outputText
+									value="#{assoc.productIndicator.description}"
+									rendered="#{not empty assoc.productIndicator.description}" />
+								<h:outputText
+									value=" — Unidade: #{assoc.productIndicator.measureUnit != null ? assoc.productIndicator.measureUnit.name : '-'}"
+									rendered="#{not empty assoc.productIndicator.measureUnit}" />
+						</span>
+						</span> <span class="ind-meta"> <span class="obj-year">#{assoc.year}</span>
+							<span
+							class="status #{assoc.status == 'ACTIVE' ? '' : 'status-muted'}">
+								#{assoc.status == 'ACTIVE' ? 'Activo' : 'Inactivo'} </span>
+						</span>
+					</div>
+				</ui:repeat>
+			</div>
+
+			<!-- ================= SUBPROGRAMA + OBJECTIVOS ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Objectivos Específicos</span> <small>#{subprogramBean.viewSpecificObjectives.size()}</small>
+				</div>
+				<h:panelGroup
+					rendered="#{empty subprogramBean.viewSpecificObjectives}">
+					<div class="empty">Nenhum objectivo específico registado para
+						este subprograma.</div>
+				</h:panelGroup>
+				<ui:repeat value="#{subprogramBean.viewSpecificObjectives}"
+					var="obj"
+					rendered="#{not empty subprogramBean.viewSpecificObjectives}">
+					<div class="objective-item">
+						<span class="obj-desc">#{obj.description}</span> <span
+							class="obj-meta"> <span class="obj-year">#{obj.year}</span>
+							<span
+							class="status #{obj.status == 'ACTIVE' ? '' : 'status-muted'}">
+								#{obj.status == 'ACTIVE' ? 'Activo' : 'Inactivo'} </span>
+						</span>
+					</div>
+				</ui:repeat>
+			</div>
+
+			<div class="footer-actions">
+				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat"
+					action="#{subprogramBean.goBackFromView}" ajax="false" />
+			</div>
+		</h:form>
+	</ui:define>
+</ui:composition>

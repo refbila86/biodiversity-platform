@@ -291,6 +291,26 @@
 	background: #065f46 !important
 }
 
+.ap-page .ap-bio-badge {
+	background: #059669;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: 999px;
+	margin-left: 8px;
+}
+
+.ap-page .ap-bio-badge.off {
+	background: #e5e7eb;
+	color: #6b7280;
+}
+
+.ap-page .ap-pct {
+	font-weight: 700;
+	color: #047857;
+}
+
 @media ( max-width :640px) {
 	.ap-page .ap-hero .btn-voltar {
 		margin-left: 0
@@ -480,6 +500,17 @@
 						<div>
 							<span class="lbl">Moeda:</span> <span class="val">#{actionBudgetBean.selected.currency}</span>
 						</div>
+						<!-- FLAG - igual à tela anterior -->
+						<div>
+							<span class="lbl">É acção de biodiversidade?</span> <span
+								class="val">#{actionBudgetBean.biodiversity ? 'Sim' :
+								'Não'}</span>
+							<h:outputText value="BIODIVERSIDADE" styleClass="ap-bio-badge"
+								rendered="#{actionBudgetBean.biodiversity}" />
+							<h:outputText value="NÃO É BIODIVERSIDADE"
+								styleClass="ap-bio-badge off"
+								rendered="#{!actionBudgetBean.biodiversity}" />
+						</div>
 						<div>
 							<span class="lbl">Valor Aprovado:</span> <span class="val"><h:outputText
 									value="#{actionBudgetBean.selected.approved_amount}">
@@ -488,8 +519,23 @@
 								</h:outputText></span>
 						</div>
 						<div>
-							<span class="lbl">Valor Revisto:</span> <span class="val"><h:outputText
+							<span class="lbl">Valor destinado a biodiversidade:</span> <span class="val"><h:outputText
 									value="#{actionBudgetBean.selected.revised_amount}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</div>
+						<div>
+							<span class="lbl">% Biodiversidade:</span> <span
+								class="val ap-pct"><h:outputText
+									value="#{actionBudgetBean.biodiversityPercentage}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText> %</span>
+						</div>
+						<div>
+							<span class="lbl">Aprovado após Abate:</span> <span class="val"><h:outputText
+									value="#{actionBudgetBean.remainingApprovedValue}">
 									<f:convertNumber groupingUsed="true" minFractionDigits="2"
 										maxFractionDigits="2" />
 								</h:outputText></span>
@@ -507,10 +553,29 @@
 							</div>
 						</div>
 						<div class="ap-stat">
-							<div class="k">Valor Revisto</div>
+							<div class="k">Valor destinado a biodiversidade:</div>
 							<div class="v">
 								<h:outputText
 									value="#{actionBudgetBean.selected.revised_amount}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</div>
+						</div>
+						<div class="ap-stat">
+							<div class="k">% Biodiversidade</div>
+							<div class="v">
+								<h:outputText value="#{actionBudgetBean.biodiversityPercentage}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+								%
+							</div>
+						</div>
+						<div class="ap-stat">
+							<div class="k">Aprovado após Abate</div>
+							<div class="v">
+								<h:outputText value="#{actionBudgetBean.remainingApprovedValue}">
 									<f:convertNumber groupingUsed="true" minFractionDigits="2"
 										maxFractionDigits="2" />
 								</h:outputText>
