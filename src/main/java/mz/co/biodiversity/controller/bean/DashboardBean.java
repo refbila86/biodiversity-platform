@@ -301,10 +301,6 @@ public class DashboardBean implements Serializable
 	}
 
 	// ===== BIODIVERSIDADE - CÁLCULO =====
-	// Conta acções distintas que têm pelo menos um ActionBudget com biodiversity =
-	// true.
-	// Valor = soma de approved_amount desses budgets.
-	// Usa só visible actions (já filtradas por instituição em init).
 	private void loadBiodiversityStats()
 	{
 		biodiversityActionCount = 0;
@@ -400,14 +396,40 @@ public class DashboardBean implements Serializable
 		biodiversityByUgb.sort((x, y) -> y.getValue().compareTo(x.getValue()));
 	}
 
+	// ===== CORREÇÃO ADMIN 35A000141 — IGUAL AO ActionBean =====
+	// Antes: ADMIN_UGB_CODE.equals(code) — falhava com espaço / minúscula / sufixo
+	// Agora: normaliza (trim + upper) e usa contains(), como no ActionBean
+	private static String normalizeCode(String code)
+	{
+		return code == null ? "" : code.trim().toUpperCase();
+	}
+
+	private static boolean sameInstitutionCode(String a, String b)
+	{
+		String na = normalizeCode(a);
+		String nb = normalizeCode(b);
+		return !na.isEmpty() && na.equals(nb);
+	}
+
 	public boolean isAdmin()
 	{
-		return loggedInstitution != null && ADMIN_UGB_CODE.equals(loggedInstitution.getCode());
+		if (loggedInstitution == null || loggedInstitution.getCode() == null)
+		{
+			return false;
+		}
+		return normalizeCode(loggedInstitution.getCode()).contains(ADMIN_UGB_CODE);
 	}
 
 	public boolean getAdmin()
 	{
 		return isAdmin();
+	}
+
+	// Para debug na outra máquina: mete #{dashboardBean.loggedDebug} no dashboard
+	// temporariamente
+	public String getLoggedDebug()
+	{
+		return "login=" + userName + " | UGB=" + getLoggedInstitutionCode() + " | id=" + getLoggedInstitutionId() + " | isAdmin=" + isAdmin();
 	}
 
 	public String getLoggedInstitutionName()
@@ -467,7 +489,7 @@ public class DashboardBean implements Serializable
 		{
 			return true;
 		}
-		return a.getUgb().getCode() != null && a.getUgb().getCode().equals(getLoggedInstitutionCode());
+		return sameInstitutionCode(a.getUgb().getCode(), getLoggedInstitutionCode());
 	}
 
 	private List<ActionEntity> filterActionsByInstitution(List<ActionEntity> all)
@@ -507,13 +529,6 @@ public class DashboardBean implements Serializable
 	}
 
 	// ===== INDICADORES POR NÍVEL — COM JOIN ENTITIES =====
-	// Impacto: PillarImpactIndicatorEntity (pillar <-> impactIndicator) +
-	// Action.getPillar() directo
-	// Resultado: ProgramResultIndicatorEntity (program <-> resultIndicator)
-	// Produto: SubprogramProductIndicatorEntity (subprogram <-> productIndicator)
-	// Acção Resultado/Produto: via Action.getSubprogram() ->
-	// Subprogram.getProgram()
-
 	public void loadIndicatorRelations()
 	{
 		impactIndicatorRelations = new ArrayList<>();
@@ -803,7 +818,7 @@ public class DashboardBean implements Serializable
 			if (p.getInstitution().getId() != null && p.getInstitution().getId().equals(getLoggedInstitutionId()))
 			{
 				out.add(p);
-			} else if (p.getInstitution().getCode() != null && p.getInstitution().getCode().equals(getLoggedInstitutionCode()))
+			} else if (sameInstitutionCode(p.getInstitution().getCode(), getLoggedInstitutionCode()))
 			{
 				out.add(p);
 			}
