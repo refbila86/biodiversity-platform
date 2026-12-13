@@ -163,7 +163,6 @@
 .currency-dialog-form .ui-inputfield {
 	width: 100%;
 }
-
 .currency-dialog-footer {
 	display: flex;
 	justify-content: flex-end;
@@ -237,6 +236,17 @@
 							<div class="cell-main">#{item.symbol}</div>
 						</p:column>
 
+						<!-- NOVO: Câmbio na tabela -->
+						<p:column headerText="Câmbio" sortBy="#{item.exchangeRate}"
+							filterBy="#{item.exchangeRate}" filterMatchMode="contains"
+							style="width:160px; text-align:right">
+							<div class="cell-main">
+								<h:outputText value="#{item.exchangeRate}">
+									<f:convertNumber pattern="#,##0.0000" />
+								</h:outputText>
+							</div>
+						</p:column>
+
 						<p:column headerText="Acções" exportable="false"
 							style="width:110px; text-align:center">
 							<div class="row-actions">
@@ -281,6 +291,16 @@
 							<p:inputText id="symbol" value="#{currencyBean.selected.symbol}"
 								required="true" requiredMessage="O símbolo é obrigatório."
 								maxlength="10" placeholder="Ex: MT" />
+						</div>
+
+						<!-- NOVO: Câmbio ao gravar -->
+						<div>
+							<label for="exchangeRate">Câmbio *</label>
+							<p:inputNumber id="exchangeRate"
+								value="#{currencyBean.selected.exchangeRate}"
+								required="true" requiredMessage="O câmbio é obrigatório."
+								decimalPlaces="4" minValue="0.0001"
+								placeholder="Ex: 63.5000" />
 						</div>
 
 					</div>

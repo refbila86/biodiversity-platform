@@ -42,6 +42,7 @@ import mz.co.biodiversity.model.entity.ActionEntity;
 import mz.co.biodiversity.model.entity.ActionExecutionEntity;
 import mz.co.biodiversity.model.entity.ActionPlannedEntity;
 import mz.co.biodiversity.model.entity.ActionTargetEntity;
+import mz.co.biodiversity.model.entity.CurrencyEntity;
 import mz.co.biodiversity.model.entity.ImpactIndicatorEntity;
 import mz.co.biodiversity.model.entity.InstitutionEntity;
 import mz.co.biodiversity.model.entity.PillarEntity;
@@ -65,6 +66,7 @@ import mz.co.biodiversity.service.IActionExecutionService;
 import mz.co.biodiversity.service.IActionPlannedService;
 import mz.co.biodiversity.service.IActionService;
 import mz.co.biodiversity.service.IActionTargetService;
+import mz.co.biodiversity.service.ICurrencyService;
 import mz.co.biodiversity.service.IImpactIndicatorService;
 import mz.co.biodiversity.service.IInstitutionService;
 import mz.co.biodiversity.service.IPillarImpactIndicatorService;
@@ -128,6 +130,9 @@ public class DashboardBean implements Serializable
 	@Autowired
 	private transient IPillarImpactIndicatorService pillarImpactIndicatorService;
 
+	@Autowired
+	private ICurrencyService currencyService;
+
 	private int year = LocalDate.now().getYear();
 	private String exportUgb = "ALL";
 	private boolean exportPlanned = true;
@@ -183,6 +188,50 @@ public class DashboardBean implements Serializable
 	public List<BiodiversityByUgbRow> getBiodiversityByUgb()
 	{
 		return biodiversityByUgb;
+	}
+
+	// Câmbio USD — 1 USD = X MZN, vem da tabela de Moedas (símbolo USD)
+	public BigDecimal getUsdExchangeRate()
+	{
+		try
+		{
+			for (CurrencyEntity c : currencyService.findAllOrdered())
+			{
+				if (c != null && c.getSymbol() != null && "USD".equalsIgnoreCase(c.getSymbol().trim()) && c.getExchangeRate() != null
+						&& BigDecimal.ZERO.compareTo(c.getExchangeRate()) < 0)
+					return c.getExchangeRate();
+			}
+		} catch (Exception e)
+		{
+			// cai para 0 — a tela mostra o aviso
+		}
+		return BigDecimal.ZERO;
+	}
+
+	private BigDecimal toUsd(BigDecimal valueMzn)
+	{
+		BigDecimal rate = getUsdExchangeRate();
+		if (valueMzn == null || BigDecimal.ZERO.compareTo(rate) == 0)
+			return BigDecimal.ZERO;
+		return valueMzn.divide(rate, 2, RoundingMode.HALF_UP);
+	}
+
+	// Valores do hero convertidos para dólar
+	public BigDecimal getBudgetTotalUsd()
+	{
+		return toUsd(getBudgetTotal());
+	}
+
+	public BigDecimal getExecutedTotalUsd()
+	{
+		return toUsd(getExecutedTotal());
+	}
+
+	public BigDecimal getRemainingUsd()
+	{
+		BigDecimal budget = getBudgetTotal() != null ? getBudgetTotal() : BigDecimal.ZERO;
+		BigDecimal executed = getExecutedTotal() != null ? getExecutedTotal() : BigDecimal.ZERO;
+		return toUsd(budget.subtract(executed));
 	}
 
 	public static class BiodiversityByUgbRow implements Serializable

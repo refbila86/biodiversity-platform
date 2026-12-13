@@ -4,6 +4,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.List;
 import mz.co.biodiversity.model.entity.CurrencyEntity;
 import mz.co.biodiversity.service.ICurrencyService;
@@ -44,6 +45,8 @@ public class CurrencyBean implements Serializable
 	public void prepareNew()
 	{
 		selected = new CurrencyEntity();
+		// Começa com câmbio 1.00 para não gravar a null
+		selected.setExchangeRate(BigDecimal.ONE);
 	}
 
 	public void prepareEdit(CurrencyEntity entity)

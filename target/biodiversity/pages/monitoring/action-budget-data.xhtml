@@ -9,6 +9,7 @@
 
 	<ui:define name="head">
 		<style type="text/css">
+/* <![CDATA[ */
 .ap-page {
 	font-family: inherit;
 	width: 100%;
@@ -239,7 +240,6 @@
 	background: #065f46 !important
 }
 
-/* ===== GRUPOS E CAMPOS DE INSERÇÃO ===== */
 .ap-page .budget-group {
 	margin: 0 0 16px;
 	padding: 16px 18px 18px;
@@ -260,7 +260,7 @@
 	color: #0b3d2e
 }
 
-.ap-page .budget-group>p {
+.ap-page .budget-group p {
 	margin: 0 0 14px;
 	font-size: 12px;
 	color: #6b7280
@@ -286,7 +286,14 @@
 	min-width: 0
 }
 
-.ap-page .field>label, .ap-page .field>.ui-outputlabel {
+.ap-page .field label {
+	font-size: 13px;
+	font-weight: 600;
+	color: #374151;
+	margin-bottom: 6px
+}
+
+.ap-page .field .ui-outputlabel {
 	font-size: 13px;
 	font-weight: 600;
 	color: #374151;
@@ -305,8 +312,7 @@
 
 .ap-page .field .ui-inputfield, .ap-page .field .ui-selectonemenu {
 	border-radius: 8px !important;
-	min-height: 40px;
-	transition: border-color .15s, box-shadow .15s
+	min-height: 40px
 }
 
 .ap-page .field .ui-selectonemenu .ui-selectonemenu-label {
@@ -325,7 +331,6 @@
 	box-shadow: 0 0 0 3px rgba(4, 120, 87, .15) !important
 }
 
-/* campos de valor: números alinhados à direita */
 .ap-page .field .money .ui-inputfield {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
@@ -339,7 +344,6 @@
 	cursor: not-allowed
 }
 
-/* erros por campo */
 .ap-page .field .ui-state-error, .ap-page .field .ui-inputfield.ui-state-error
 	{
 	border-color: #dc2626 !important
@@ -408,7 +412,6 @@
 	color: #6b7280
 }
 
-/* flag de biodiversidade */
 .ap-page .ap-flag-row {
 	display: flex;
 	align-items: center;
@@ -450,13 +453,13 @@
 	color: #047857
 }
 
-@media ( max-width :900px) {
+@media ( max-width : 900px) {
 	.ap-page .budget-form.cols-3 {
 		grid-template-columns: 1fr 1fr
 	}
 }
 
-@media ( max-width :640px) {
+@media ( max-width : 640px) {
 	.ap-page .ap-hero .btn-voltar {
 		margin-left: 0
 	}
@@ -473,6 +476,7 @@
 		flex-wrap: wrap
 	}
 }
+/* ]]> */
 </style>
 	</ui:define>
 
@@ -486,7 +490,8 @@
 						<line x1="16" y1="2" x2="16" y2="6" />
 						<line x1="8" y1="2" x2="8" y2="6" />
 						<line x1="3" y1="10" x2="21" y2="10" />
-						<polyline points="9 16 11 18 15 14" /></svg>
+						<polyline points="9 16 11 18 15 14" />
+					</svg>
 				</div>
 				<div>
 					<h1>Acção Orçamental</h1>
@@ -521,7 +526,8 @@
 							<svg viewBox="0 0 24 24">
 								<circle cx="12" cy="12" r="10" />
 								<line x1="12" y1="16" x2="12" y2="12" />
-								<line x1="12" y1="8" x2="12.01" y2="8" /></svg>
+								<line x1="12" y1="8" x2="12.01" y2="8" />
+							</svg>
 						</div>
 						<h3>Dados da Acção</h3>
 						<span class="ap-pill">SECÇÃO 1</span>
@@ -553,7 +559,8 @@
 								<line x1="8" y1="18" x2="21" y2="18" />
 								<line x1="3" y1="6" x2="3.01" y2="6" />
 								<line x1="3" y1="12" x2="3.01" y2="12" />
-								<line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+								<line x1="3" y1="18" x2="3.01" y2="18" />
+							</svg>
 						</div>
 						<h3>Dados do Orçamento</h3>
 						<span class="ap-pill">SECÇÃO 2</span>
@@ -562,7 +569,6 @@
 						Os campos com <b>*</b> são obrigatórios.
 					</p>
 
-					<!-- FLAG BIODIVERSIDADE -->
 					<div class="ap-flag-row">
 						<span class="lbl">É acção de biodiversidade?</span>
 						<p:selectBooleanButton id="flagBio"
@@ -584,7 +590,6 @@
 						</h:panelGroup>
 					</div>
 
-					<!-- 1. IDENTIFICAÇÃO ORÇAMENTAL -->
 					<div class="budget-group">
 						<h4>Identificação orçamental</h4>
 						<p>Ano fiscal e ano a que o orçamento se refere.</p>
@@ -620,7 +625,6 @@
 						</div>
 					</div>
 
-					<!-- 2. FINANCIAMENTO -->
 					<div class="budget-group">
 						<h4>Financiamento</h4>
 						<p>De onde vem o dinheiro e em que instrumento se enquadra.</p>
@@ -644,22 +648,26 @@
 								<p:outputLabel for="planningInstrument"
 									value="Instrumento de Planeamento" />
 								<p:selectOneMenu id="planningInstrument"
-									value="#{actionBudgetBean.selected.planning_instrument}"
-									converter="strategicInstrumentConverter" required="true"
-									requiredMessage="O instrumento é obrigatório." filter="true"
-									filterMatchMode="contains">
+									value="#{actionBudgetBean.planningInstrumentId}"
+									required="true" requiredMessage="O instrumento é obrigatório."
+									filter="true" filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione o instrumento..."
 										itemValue="#{null}" noSelectionOption="true" />
-									<f:selectItems value="#{strategicInstrumentBean.items}"
-										var="si" itemLabel="#{si.acronym} - #{si.name}"
-										itemValue="#{si}" />
+									<f:selectItems
+										value="#{actionBudgetBean.instrumentsForUgbTargets}" var="si"
+										itemLabel="#{si.acronym} - #{si.name}" itemValue="#{si.id}" />
 								</p:selectOneMenu>
 								<p:message for="planningInstrument" display="text" />
+								<h:outputText styleClass="hint"
+									value="Só instrumentos com metas da UGB #{actionPlannedBean.selectedAction.ugb.acronym}."
+									rendered="#{not empty actionBudgetBean.instrumentsForUgbTargets}" />
+								<h:outputText styleClass="hint"
+									value="Esta UGB ainda não tem metas associadas a nenhum instrumento."
+									rendered="#{empty actionBudgetBean.instrumentsForUgbTargets}" />
 							</div>
 						</div>
 					</div>
 
-					<!-- 3. VALORES (moeda + aprovado + revisto na mesma linha) -->
 					<div class="budget-group">
 						<h4>Valores</h4>
 						<p>Escolhe a moeda primeiro: o símbolo aparece nos campos de
@@ -683,7 +691,6 @@
 								<p:message for="currency" display="text" />
 								<span class="hint">Guardada como símbolo (ex.: MZN).</span>
 							</div>
-
 							<div class="field">
 								<p:outputLabel for="approved" value="Valor Aprovado" />
 								<p:inputNumber id="approved" styleClass="money"
@@ -702,12 +709,13 @@
 								<p:message for="approved" display="text" />
 								<span class="hint">Valor total aprovado para a acção.</span>
 							</div>
-
 							<div class="field">
 								<p:outputLabel for="revised"
 									value="Valor destinado a biodiversidade:" />
 								<p:inputNumber id="revised" styleClass="money"
 									value="#{actionBudgetBean.selected.revised_amount}"
+									required="true"
+									requiredMessage="O valor destinado a biodiversidade é obrigatório."
 									disabled="#{!actionBudgetBean.biodiversity}" minValue="0"
 									decimalPlaces="2" thousandSeparator="." decimalSeparator=","
 									symbol=" #{actionBudgetBean.selected.currency}"
