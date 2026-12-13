@@ -239,11 +239,17 @@
 							value="#{userAccountBean.selected.role_id}">
 							<f:selectItem itemLabel="Selecione o perfil..."
 								itemValue="#{null}" noSelectionOption="true" />
-							<f:selectItems value="#{userAccountBean.roles}" var="r"
+							<!-- CORREÇÃO: antes era userAccountBean.roles (trazia Administrador para todos).
+							     Agora é availableRoles: não-admin nunca vê Administrador. -->
+							<f:selectItems value="#{userAccountBean.availableRoles}" var="r"
 								itemLabel="#{r.name}" itemValue="#{r.id}" />
 						</p:selectOneMenu>
-						<div class="user-hint">Administrador, Editor, Validador,
-							Visualizador Técnico ou Decisor.</div>
+						<div class="user-hint">
+							<h:outputText value="Administrador, Editor, Validador, Visualizador Técnico ou Decisor."
+								rendered="#{userAccountBean.loggedAdmin}" />
+							<h:outputText value="Editor, Validador, Visualizador Técnico ou Decisor. Só o administrador pode criar outro administrador."
+								rendered="#{not userAccountBean.loggedAdmin}" />
+						</div>
 					</div>
 					<div class="user-field full">
 						<h:panelGroup id="institutionPreview">

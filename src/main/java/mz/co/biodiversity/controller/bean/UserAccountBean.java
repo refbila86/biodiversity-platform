@@ -117,7 +117,6 @@ public class UserAccountBean implements Serializable
 
 			loggedInstitutionId = me.getInstitution_id();
 
-			// Descobre o código do perfil: ADMINISTRADOR / EDITOR_INSTITUCIONAL / etc
 			if (me.getRole_id() != null)
 			{
 				for (RoleEntity r : roles)
@@ -128,7 +127,6 @@ public class UserAccountBean implements Serializable
 						break;
 					}
 				}
-				// Se não achou na lista, vai à base
 				if (loggedRoleCode == null)
 				{
 					try
@@ -142,23 +140,59 @@ public class UserAccountBean implements Serializable
 				}
 			}
 
-			loggedAdmin = "ADMINISTRADOR".equalsIgnoreCase(loggedRoleCode) || "ADMIN".equalsIgnoreCase(loggedRoleCode);
+			loggedAdmin = isAdminRoleCode(loggedRoleCode);
 
-			// Se não é Admin, trava logo na instituição dele
 			if (!loggedAdmin && loggedInstitutionId != null)
 			{
 				searchInstitutionId = loggedInstitutionId;
 				selectedInstitution = institutions.stream().filter(i -> loggedInstitutionId.equals(i.getId())).findFirst().orElse(null);
-				// Só mostra a instituição dele na lista do filtro
 				institutions = institutions.stream().filter(i -> loggedInstitutionId.equals(i.getId())).collect(Collectors.toList());
 			}
 		} catch (Exception e)
 		{
-			// Se falhar, não trava — o Admin vê tudo
 		}
 	}
 
-	// O filtro nunca deixa um não-admin fugir da sua instituição
+	// ===== REGRA: SÓ O PRÓPRIO ADMINISTRADOR CRIA ADMINISTRADOR =====
+
+	private static boolean isAdminRoleCode(String code)
+	{
+		return code != null && ("ADMINISTRADOR".equalsIgnoreCase(code.trim()) || "ADMIN".equalsIgnoreCase(code.trim()));
+	}
+
+	private boolean isAdminRoleId(Long roleId)
+	{
+		if (roleId == null)
+			return false;
+		for (RoleEntity r : roles)
+		{
+			if (roleId.equals(r.getId()))
+				return isAdminRoleCode(r.getCode());
+		}
+		try
+		{
+			RoleEntity r = roleService.findById(roleId).orElse(null);
+			return r != null && isAdminRoleCode(r.getCode());
+		} catch (Exception e)
+		{
+			return false;
+		}
+	}
+
+	/** Perfis que o utilizador logado pode atribuir. Não-admin nunca vê Administrador. */
+	public List<RoleEntity> getAvailableRoles()
+	{
+		if (loggedAdmin)
+			return roles;
+		List<RoleEntity> out = new ArrayList<>();
+		for (RoleEntity r : roles)
+		{
+			if (!isAdminRoleCode(r.getCode()))
+				out.add(r);
+		}
+		return out;
+	}
+
 	private void enforceLoggedInstitution()
 	{
 		if (!loggedAdmin && loggedInstitutionId != null)
@@ -195,10 +229,6 @@ public class UserAccountBean implements Serializable
 		calcCounts();
 	}
 
-	/**
-	 * Uma única consulta alimenta os totais e as contagens por perfil e por
-	 * instituição.
-	 */
 	private void calcCounts()
 	{
 		activeCount = 0;
@@ -220,11 +250,9 @@ public class UserAccountBean implements Serializable
 			}
 		} catch (Exception e)
 		{
-			// mantém zeros
 		}
 	}
 
-	/** Escolher um perfil mantém a instituição filtrada; null = todos os perfis. */
 	public void filterByRole(Long roleId)
 	{
 		searchRoleId = roleId;
@@ -248,7 +276,7 @@ public class UserAccountBean implements Serializable
 		filter();
 		if (selectedInstitution == null && filterRoleId == null)
 		{
-			searchResultText = null; // sem filtros: nada a anunciar
+			searchResultText = null;
 			return;
 		}
 		String instName = selectedInstitution != null ? selectedInstitution.getName() : "todas as instituições";
@@ -266,7 +294,6 @@ public class UserAccountBean implements Serializable
 			searchInstitutionId = null;
 			selectedInstitution = null;
 		}
-		// Se não é Admin, o searchInstitutionId fica na instituição dele
 		filter();
 	}
 
@@ -300,10 +327,12 @@ public class UserAccountBean implements Serializable
 
 	public List<RoleEntity> getFilteredRoles()
 	{
+		// Base já é só o que o logado pode atribuir — não-admin nunca vê Administrador
+		List<RoleEntity> base = getAvailableRoles();
 		if (roleFilter == null || roleFilter.trim().isEmpty())
-			return roles;
+			return base;
 		String f = roleFilter.trim().toLowerCase();
-		return roles.stream().filter(r -> (nz(r.getCode()) + " " + nz(r.getName())).toLowerCase().contains(f)).collect(Collectors.toList());
+		return base.stream().filter(r -> (nz(r.getCode()) + " " + nz(r.getName())).toLowerCase().contains(f)).collect(Collectors.toList());
 	}
 
 	private static String nz(String s)
@@ -311,7 +340,7 @@ public class UserAccountBean implements Serializable
 		return s == null ? "" : s;
 	}
 
-	// ===== CONTAGENS (sem consultas por linha) =====
+	// ===== CONTAGENS =====
 
 	public long countUsersByInstitution(Long institutionId)
 	{
@@ -346,9 +375,12 @@ public class UserAccountBean implements Serializable
 	{
 		selected = new UserAccountEntity();
 		selected.setStatus("ACTIVE");
-		// pré-selecciona o que estiver filtrado, para poupar cliques
 		selected.setInstitution_id(searchInstitutionId);
-		selected.setRole_id(searchRoleId);
+		// Se o filtro estava em Administrador e quem está a criar não é admin, não pré-selecciona
+		if (!loggedAdmin && isAdminRoleId(searchRoleId))
+			selected.setRole_id(null);
+		else
+			selected.setRole_id(searchRoleId);
 		plainPassword = null;
 		confirmPassword = null;
 		return FORM_PAGE;
@@ -391,6 +423,15 @@ public class UserAccountBean implements Serializable
 			if (selected.getRole_id() == null)
 				return fail("O perfil é obrigatório.");
 
+			// --- TRAVA 1: só administrador cria / promove a administrador ---
+			// Vale para criar (id == null) e para editar / promover (id != null)
+			if (!loggedAdmin && isAdminRoleId(selected.getRole_id()))
+				return fail("Só o administrador pode criar ou atribuir o perfil Administrador.");
+
+			// --- TRAVA 2: não-admin só mexe na sua instituição ---
+			if (!loggedAdmin && loggedInstitutionId != null && !loggedInstitutionId.equals(selected.getInstitution_id()))
+				return fail("Só pode criar utilizadores da sua instituição.");
+
 			boolean typed = !isBlank(plainPassword);
 			if (selected.getId() == null)
 			{
@@ -411,7 +452,6 @@ public class UserAccountBean implements Serializable
 				userAccountService.update(selected);
 				info("Utilizador actualizado com sucesso.");
 			}
-			// mantém a mensagem depois do redirect para a lista
 			FacesContext.getCurrentInstance().getExternalContext().getFlash().setKeepMessages(true);
 			return backToList();
 		} catch (Exception e)
@@ -424,7 +464,6 @@ public class UserAccountBean implements Serializable
 	{
 		try
 		{
-			// Object: o serviço pode devolver a entidade, um Optional ou uma lista
 			Object found = userAccountService.findByUsername(username.trim());
 			if (found instanceof java.util.Optional)
 				return ((java.util.Optional<?>) found).isPresent();
@@ -441,6 +480,12 @@ public class UserAccountBean implements Serializable
 	{
 		try
 		{
+			// Não-admin nunca apaga um administrador — mesmo que o botão apareça
+			if (!loggedAdmin && entity != null && isAdminRoleId(entity.getRole_id()))
+			{
+				fail("Só o administrador pode eliminar um administrador.");
+				return;
+			}
 			userAccountService.delete(entity);
 			info("Utilizador eliminado com sucesso.");
 			filter();
@@ -468,10 +513,6 @@ public class UserAccountBean implements Serializable
 
 	// ===== GETTERS / SETTERS =====
 
-	/**
-	 * Parâmetro "id" da página de edição (f:viewParam): carrega o utilizador
-	 * pedido.
-	 */
 	public Long getId()
 	{
 		return selected != null ? selected.getId() : null;
