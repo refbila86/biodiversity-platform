@@ -2,6 +2,8 @@ package mz.co.biodiversity.controller.bean;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +50,12 @@ public class ActionBudgetBean implements Serializable
 	private ActionBudgetEntity selected;
 	private Long selectedActionId;
 	private long totalCount;
+	private ActionEntity selectedAction;
+
+	// Espelhos para a tela - o valor que grava vive no selected
+	private boolean biodiversity;
+	private BigDecimal biodiversityPercentage = BigDecimal.ZERO;
+	private BigDecimal remainingApprovedValue = BigDecimal.ZERO;
 
 	@PostConstruct
 	public void init()
@@ -71,20 +79,21 @@ public class ActionBudgetBean implements Serializable
 		}
 	}
 
-	// Chamado pelo botão "Adicionar Acção Orçamental" na tela da Acção
 	public String prepareForAction(Long actionId)
 	{
 		this.selectedActionId = actionId;
 		this.selected = new ActionBudgetEntity();
 		this.selected.setAction_id(actionId);
+		// NOVO: inicializa os campos que vão ser gravados
+		this.selected.setBiodiversity(Boolean.FALSE);
+		this.selected.setRevised_amount(BigDecimal.ZERO);
+		this.selected.setBiodiversity_percentage(BigDecimal.ZERO);
+		this.selected.setRemaining_approved_amount(BigDecimal.ZERO);
 
-		// Carrega meta + planificada DESTA acção, para consulta no 1º ecrã
 		ActionEntity action = actionService.findById(actionId).orElse(null);
 
 		if (action != null)
 		{
-			// Inicializa o proxy do UGB aqui, dentro da transacção,
-			// para a página não tentar ler um proxy já fechado
 			if (action.getUgb() != null)
 			{
 				action.getUgb().getName();
@@ -94,6 +103,12 @@ public class ActionBudgetBean implements Serializable
 			actionTargetBean.load();
 			actionPlannedBean.prepareNew(action);
 		}
+		this.selectedAction = action;
+
+		this.biodiversity = false;
+		this.biodiversityPercentage = BigDecimal.ZERO;
+		this.remainingApprovedValue = BigDecimal.ZERO;
+
 		load();
 		return "/pages/monitoring/action-budget?faces-redirect=true";
 	}
@@ -105,6 +120,8 @@ public class ActionBudgetBean implements Serializable
 			selected = new ActionBudgetEntity();
 			selected.setAction_id(selectedActionId);
 		}
+		syncBiodiversityToSelected();
+		recalculateBiodiversity();
 		return "/pages/monitoring/action-budget-data?faces-redirect=true";
 	}
 
@@ -114,6 +131,12 @@ public class ActionBudgetBean implements Serializable
 		{
 			selected.setAction_id(selectedActionId);
 		}
+		if (!biodiversity && selected != null)
+		{
+			selected.setRevised_amount(BigDecimal.ZERO);
+		}
+		syncBiodiversityToSelected();
+		recalculateBiodiversity();
 		return "/pages/monitoring/action-budget-data-confirm?faces-redirect=true";
 	}
 
@@ -136,12 +159,123 @@ public class ActionBudgetBean implements Serializable
 	{
 		selected = new ActionBudgetEntity();
 		selected.setAction_id(selectedActionId);
+		selected.setBiodiversity(Boolean.FALSE);
+		selected.setRevised_amount(BigDecimal.ZERO);
+		selected.setBiodiversity_percentage(BigDecimal.ZERO);
+		selected.setRemaining_approved_amount(BigDecimal.ZERO);
+		this.biodiversity = false;
+		this.biodiversityPercentage = BigDecimal.ZERO;
+		this.remainingApprovedValue = BigDecimal.ZERO;
 	}
 
 	public void prepareEdit(ActionBudgetEntity entity)
 	{
 		selected = entity;
 		selectedActionId = entity.getAction_id();
+		if (selectedActionId != null)
+		{
+			this.selectedAction = actionService.findById(selectedActionId).orElse(null);
+			if (this.selectedAction != null && this.selectedAction.getUgb() != null)
+			{
+				this.selectedAction.getUgb().getName();
+				this.selectedAction.getUgb().getAcronym();
+			}
+		}
+		// CORRIGIDO: lê a flag gravada, não deduz pelo revisto
+		this.biodiversity = selected.getBiodiversity() != null && selected.getBiodiversity();
+		this.biodiversityPercentage = selected.getBiodiversity_percentage() != null ? selected.getBiodiversity_percentage() : BigDecimal.ZERO;
+		this.remainingApprovedValue = selected.getRemaining_approved_amount() != null ? selected.getRemaining_approved_amount() : BigDecimal.ZERO;
+		recalculateBiodiversity();
+	}
+
+	// ---- FLAG BIODIVERSIDADE ----
+
+	public void onBiodiversityChange()
+	{
+		if (selected == null)
+		{
+			return;
+		}
+		if (!biodiversity)
+		{
+			selected.setRevised_amount(BigDecimal.ZERO);
+			this.biodiversityPercentage = BigDecimal.ZERO;
+			this.remainingApprovedValue = selected.getApproved_amount() != null ? selected.getApproved_amount() : BigDecimal.ZERO;
+		} else
+		{
+			recalculateBiodiversity();
+		}
+		syncBiodiversityToSelected();
+	}
+
+	public void onRevisedChange()
+	{
+		if (!biodiversity)
+		{
+			if (selected != null)
+			{
+				selected.setRevised_amount(BigDecimal.ZERO);
+				this.remainingApprovedValue = selected.getApproved_amount() != null ? selected.getApproved_amount() : BigDecimal.ZERO;
+			}
+			this.biodiversityPercentage = BigDecimal.ZERO;
+			syncBiodiversityToSelected();
+			return;
+		}
+		recalculateBiodiversity();
+	}
+
+	public void onApprovedChange()
+	{
+		recalculateBiodiversity();
+	}
+
+	private void recalculateBiodiversity()
+	{
+		if (selected == null)
+		{
+			this.biodiversityPercentage = BigDecimal.ZERO;
+			this.remainingApprovedValue = BigDecimal.ZERO;
+			return;
+		}
+		BigDecimal approved = selected.getApproved_amount() != null ? selected.getApproved_amount() : BigDecimal.ZERO;
+		BigDecimal revised = selected.getRevised_amount() != null ? selected.getRevised_amount() : BigDecimal.ZERO;
+
+		if (BigDecimal.ZERO.compareTo(revised) > 0)
+		{
+			revised = BigDecimal.ZERO;
+			selected.setRevised_amount(revised);
+		}
+
+		if (!biodiversity || BigDecimal.ZERO.compareTo(approved) == 0)
+		{
+			this.biodiversityPercentage = BigDecimal.ZERO;
+		} else
+		{
+			// % = (Revisto / Aprovado) * 100
+			this.biodiversityPercentage = revised.multiply(new BigDecimal("100")).divide(approved, 2, RoundingMode.HALF_UP);
+		}
+
+		if (biodiversity)
+		{
+			this.remainingApprovedValue = approved.subtract(revised);
+		} else
+		{
+			this.remainingApprovedValue = approved;
+		}
+		// CORRIGIDO: escreve o cálculo no selected, senão o save() não grava
+		syncBiodiversityToSelected();
+	}
+
+	// Escreve os 3 campos calculados no selected, para o save() gravar
+	private void syncBiodiversityToSelected()
+	{
+		if (selected == null)
+		{
+			return;
+		}
+		selected.setBiodiversity(Boolean.valueOf(biodiversity));
+		selected.setBiodiversity_percentage(biodiversityPercentage);
+		selected.setRemaining_approved_amount(remainingApprovedValue);
 	}
 
 	public String save()
@@ -150,8 +284,14 @@ public class ActionBudgetBean implements Serializable
 		{
 			selected.setAction_id(selectedActionId);
 		}
+		if (!biodiversity)
+		{
+			selected.setRevised_amount(BigDecimal.ZERO);
+		}
+		// CORRIGIDO: garante que está tudo no selected antes de gravar
+		recalculateBiodiversity();
+		syncBiodiversityToSelected();
 		service.save(selected);
-		// Ao gravar o orçamento, a acção passa automaticamente para ORÇAMENTADA
 		if (selectedActionId != null)
 		{
 			ActionEntity action = actionService.findById(selectedActionId).orElse(null);
@@ -185,12 +325,12 @@ public class ActionBudgetBean implements Serializable
 			return BigDecimal.ZERO;
 		}
 		BigDecimal total = BigDecimal.ZERO;
+		for (ActionPlannedEntity p : actionPlannedService.findByActionId(actionId))
 		{
-			for (ActionPlannedEntity p : actionPlannedService.findByActionId(actionId))
-				if (p != null && p.getPlannedValue() != null)
-				{
-					total = total.add(p.getPlannedValue());
-				}
+			if (p != null && p.getPlannedValue() != null)
+			{
+				total = total.add(p.getPlannedValue());
+			}
 		}
 		return total;
 	}
@@ -211,6 +351,8 @@ public class ActionBudgetBean implements Serializable
 		}
 		return total;
 	}
+
+	// ---- Getters / Setters ----
 
 	public List<ActionBudgetEntity> getItems()
 	{
@@ -245,5 +387,77 @@ public class ActionBudgetBean implements Serializable
 	public long getTotalCount()
 	{
 		return totalCount;
+	}
+
+	public ActionEntity getSelectedAction()
+	{
+		return selectedAction;
+	}
+
+	public void setSelectedAction(ActionEntity selectedAction)
+	{
+		this.selectedAction = selectedAction;
+	}
+
+	public List<?> getRows()
+	{
+		if (actionPlannedBean == null)
+		{
+			return Collections.emptyList();
+		}
+		return actionPlannedBean.getRows();
+	}
+
+	public BigDecimal getTotalFinancialTarget()
+	{
+		if (actionPlannedBean == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		return actionPlannedBean.getTotalFinancialTarget();
+	}
+
+	public BigDecimal getTotalPlannedValue()
+	{
+		if (actionPlannedBean == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		return actionPlannedBean.getTotalPlannedValue();
+	}
+
+	public boolean isBiodiversity()
+	{
+		return biodiversity;
+	}
+
+	public void setBiodiversity(boolean biodiversity)
+	{
+		this.biodiversity = biodiversity;
+	}
+
+	public boolean getBiodiversity()
+	{
+		return biodiversity;
+	}
+
+	public BigDecimal getBiodiversityPercentage()
+	{
+		return biodiversityPercentage;
+	}
+
+	public void setBiodiversityPercentage(BigDecimal biodiversityPercentage)
+	{
+		this.biodiversityPercentage = biodiversityPercentage;
+	}
+
+	public BigDecimal getRemainingApprovedValue()
+	{
+		return remainingApprovedValue;
+	}
+
+	public void setRemainingApprovedValue(BigDecimal remainingApprovedValue)
+	{
+		this.remainingApprovedValue = remainingApprovedValue;
 	}
 }

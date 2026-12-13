@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<f:viewParam name="subprogramId"
+			value="#{subprogramUnitBean.subprogramId}" />
+		<f:viewAction action="#{subprogramUnitBean.init}" />
+	</f:metadata>
+
+	<ui:define name="title">Unidades do Subprograma</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.obj-page .info-card {
+	padding: 18px;
+	background: #f0fdf4;
+	border: 1px solid #dcfce7;
+	border-radius: 12px;
+	margin-bottom: 20px;
+}
+
+.obj-page .info-item span {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: #6b7280;
+}
+
+.obj-page .info-item b {
+	display: block;
+	margin-top: 4px;
+	font-size: 15px;
+	color: #0b3d2e;
+}
+
+.obj-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: 2px;
+	font-weight: 700;
+	color: #0b3d2e;
+	background: #e8f5ee;
+	padding: 3px 8px;
+	border-radius: 6px;
+}
+
+.obj-page .stats-row {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+	margin-bottom: 20px;
+}
+
+.obj-page .stat-card {
+	padding: 16px 18px;
+	background: #ffffff;
+	border: 1px solid #e5e7eb;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+
+.obj-page .stat-card .stat-icon {
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 18px;
+	flex-shrink: 0;
+}
+
+.obj-page .stat-card.total .stat-icon {
+	background: #e0f2fe;
+	color: #0369a1;
+}
+
+.obj-page .stat-card.added {
+	border-color: #bbf7d0;
+	background: #f0fdf4;
+}
+
+.obj-page .stat-card.added .stat-icon {
+	background: #dcfce7;
+	color: #15803d;
+}
+
+.obj-page .stat-card.available .stat-icon {
+	background: #fef3c7;
+	color: #b45309;
+}
+
+.obj-page .stat-card .stat-label {
+	display: block;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: #6b7280;
+}
+
+.obj-page .stat-card .stat-value {
+	display: block;
+	margin-top: 2px;
+	font-size: 22px;
+	font-weight: 800;
+	color: #0b3d2e;
+	line-height: 1;
+}
+
+.obj-page .section-card {
+	padding: 18px;
+	margin-bottom: 20px;
+}
+
+.obj-page .section-title h2 {
+	margin: 0 0 4px;
+	font-size: 17px;
+	color: #0b3d2e;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.obj-page .section-title h2 i {
+	color: #0f7a4d;
+}
+
+.obj-page .section-sub {
+	margin: 0 0 14px;
+	font-size: 13px;
+	color: #6b7280;
+}
+
+.obj-page .bottom-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 8px;
+}
+
+@media ( max-width : 700px) {
+	.obj-page .stats-row {
+		grid-template-columns: 1fr;
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page obj-page">
+			<div class="page-heading">
+				<div>
+					<h1>Unidades do Subprograma</h1>
+				</div>
+			</div>
+
+			<h:form id="unitForm">
+
+				<!-- CARDS A CONTAR — Total / Adicionadas / Disponíveis -->
+				<h:panelGroup id="stats" layout="block">
+					<div class="stats-row">
+						<div class="stat-card total">
+							<div class="stat-icon">
+								<i class="pi pi-building"></i>
+							</div>
+							<div>
+								<span class="stat-label">Total de Unidades</span> <span
+									class="stat-value">#{subprogramUnitBean.totalInstitutions}</span>
+							</div>
+						</div>
+						<div class="stat-card added">
+							<div class="stat-icon">
+								<i class="pi pi-check-circle"></i>
+							</div>
+							<div>
+								<span class="stat-label">Adicionadas</span> <span
+									class="stat-value">#{subprogramUnitBean.addedCount}</span>
+							</div>
+						</div>
+						<div class="stat-card available">
+							<div class="stat-icon">
+								<i class="pi pi-clock"></i>
+							</div>
+							<div>
+								<span class="stat-label">Disponíveis</span> <span
+									class="stat-value">#{subprogramUnitBean.availableCount}</span>
+							</div>
+						</div>
+					</div>
+				</h:panelGroup>
+
+				<!-- SUBPROGRAMA SELECCIONADO -->
+				<div class="info-card">
+					<div class="info-item">
+						<span>Subprograma Seleccionado</span> <b>#{subprogramUnitBean.subprogram.description}</b>
+					</div>
+					<div class="info-item" style="margin-top: 12px">
+						<span>Código</span> <b><span class="code-badge">#{subprogramUnitBean.subprogram.code}</span></b>
+					</div>
+					<div class="info-item" style="margin-top: 12px">
+						<span>Programa</span> <b> <h:outputText
+								value="#{subprogramUnitBean.subprogram.program.code} - #{subprogramUnitBean.subprogram.program.description}"
+								rendered="#{subprogramUnitBean.subprogram.program != null}" />
+							<h:outputText value="—"
+								rendered="#{subprogramUnitBean.subprogram.program == null}" />
+						</b>
+					</div>
+					<div class="info-item" style="margin-top: 12px">
+						<span>Validade do Subprograma</span> <b>#{subprogramUnitBean.formatDate(subprogramUnitBean.subprogram.startDate)}
+							até
+							#{subprogramUnitBean.formatDate(subprogramUnitBean.subprogram.endDate)}</b>
+					</div>
+				</div>
+
+				<!-- UNIDADES / INSTITUIÇÕES -->
+				<div class="content-card section-card">
+					<div class="section-title">
+						<h2>
+							<i class="pi pi-building"></i> Instituições / Unidades
+						</h2>
+					</div>
+					<p class="section-sub">Marca os checks ou escolhe do lado
+						esquerdo e manda para o lado direito. Só grava ao confirmar em
+						Próximo.</p>
+
+					<p:pickList id="pickList" value="#{subprogramUnitBean.pickList}"
+						var="institutionId"
+						itemLabel="#{subprogramUnitBean.getInstitutionLabel(institutionId)}"
+						itemValue="#{institutionId}"
+						showSourceFilter="true" showTargetFilter="true"
+						filterMatchMode="contains"
+						sourceCaption="Instituições Disponíveis"
+						targetCaption="Instituições Seleccionadas"
+						showSourceControls="false" showTargetControls="false"
+						responsive="true">
+						<f:facet name="sourceCaption">Instituições Disponíveis</f:facet>
+						<f:facet name="targetCaption">Instituições Seleccionadas</f:facet>
+
+						<p:ajax event="transfer"
+							listener="#{subprogramUnitBean.onPickListTransfer}"
+							update=":unitForm:stats :unitForm:unitTable" />
+					</p:pickList>
+
+				</div>
+
+				<!-- EM BAIXO: VOLTAR + PRÓXIMO -->
+				<div class="bottom-actions">
+					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+						styleClass="ui-button-secondary"
+						action="#{subprogramUnitBean.goBack}" />
+					<p:commandButton value="Próximo" icon="pi pi-arrow-right"
+						iconPos="right" styleClass="ui-button-success"
+						action="#{subprogramUnitBean.goToConfirm}"
+						update=":growl" />
+				</div>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

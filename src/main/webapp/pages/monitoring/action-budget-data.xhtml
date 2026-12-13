@@ -9,352 +9,129 @@
 
 	<ui:define name="head">
 		<style type="text/css">
-.ap-page {
-	font-family: inherit;
-	width: 100%;
-	margin: 0
-}
+.ap-page { font-family: inherit; width: 100%; margin: 0 }
 
 .ap-page .ap-hero {
 	background: linear-gradient(90deg, #0b3d2e 0%, #047857 55%, #059669 100%);
-	color: #fff;
-	border-radius: 14px;
-	padding: 20px 24px;
-	margin-bottom: 14px;
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	flex-wrap: wrap;
+	color: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 14px;
+	display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
 	box-shadow: 0 4px 14px rgba(4, 120, 87, .25)
 }
+.ap-page .ap-hero-icon { width: 54px; height: 54px; min-width: 54px; background: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center }
+.ap-page .ap-hero-icon svg { width: 28px; height: 28px; stroke: #047857; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.ap-page .ap-hero h1 { margin: 0; font-size: 22px; font-weight: 700; color: #fff }
+.ap-page .ap-hero p { margin: 4px 0 8px; opacity: .9; font-size: 13px; color: #fff }
+.ap-page .ap-badge { display: inline-block; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); color: #d1fae5; font-size: 10px; font-weight: 700; letter-spacing: .05em; padding: 4px 10px; border-radius: 999px }
+.ap-page .ap-hero .btn-voltar { margin-left: auto; background: rgba(255, 255, 255, .12) !important; border: 1px solid rgba(255, 255, 255, .35) !important; color: #fff !important; border-radius: 8px !important; font-weight: 600 }
 
-.ap-page .ap-hero-icon {
-	width: 54px;
-	height: 54px;
-	min-width: 54px;
-	background: #fff;
-	border-radius: 12px;
-	display: flex;
-	align-items: center;
-	justify-content: center
-}
+.ap-page .ap-steps { display: flex; gap: 10px; margin-bottom: 16px; align-items: center }
+.ap-page .ap-step { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #9ca3af }
+.ap-page .ap-step .n { width: 26px; height: 26px; border-radius: 50%; background: #e5e7eb; color: #6b7280; display: flex; align-items: center; justify-content: center; font-size: 12px }
+.ap-page .ap-step.active { color: #047857 }
+.ap-page .ap-step.active .n { background: #047857; color: #fff }
+.ap-page .ap-step.done { color: #166534 }
+.ap-page .ap-step.done .n { background: #dcfce7; color: #166534 }
+.ap-page .ap-step-line { flex: 0 0 40px; height: 2px; background: #d1d5db }
 
-.ap-page .ap-hero-icon svg {
-	width: 28px;
-	height: 28px;
-	stroke: #047857;
-	fill: none;
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round
-}
+.ap-page .ap-card { background: #fff; border: 1px solid #dcfce7; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, .05) }
+.ap-page .ap-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px }
+.ap-page .ap-sec-icon { width: 32px; height: 32px; min-width: 32px; background: #f0fdf4; border-radius: 8px; display: flex; align-items: center; justify-content: center }
+.ap-page .ap-sec-icon svg { width: 16px; height: 16px; stroke: #15803d; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.ap-page .ap-card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #111827 }
+.ap-page .ap-pill { background: #166534; color: #fff; font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px }
+.ap-page .ap-card-sub { font-size: 12px; color: #6b7280; margin: 0 0 14px 42px }
 
-.ap-page .ap-hero h1 {
-	margin: 0;
-	font-size: 22px;
-	font-weight: 700;
-	color: #fff
-}
+.ap-page .ap-read-block { font-size: 15px; line-height: 2.0 }
+.ap-page .ap-read-block .lbl { display: inline-block; width: 90px; font-weight: 700; color: #0b3d2e }
+.ap-page .ap-read-block .val { font-weight: 600; color: #111827 }
 
-.ap-page .ap-hero p {
-	margin: 4px 0 8px;
-	opacity: .9;
-	font-size: 13px;
-	color: #fff
-}
+.ap-page .ap-actions { display: flex; justify-content: flex-end; gap: 16px; margin-top: 18px; align-items: center }
+.ap-page .btn-cancelar { color: #047857 !important; font-weight: 600; background: transparent !important }
+.ap-page .btn-proximo { background: #047857 !important; border-color: #047857 !important; color: #fff !important; border-radius: 8px !important; padding: 11px 18px !important; font-weight: 600 !important }
+.ap-page .btn-proximo:hover { background: #065f46 !important }
 
-.ap-page .ap-badge {
-	display: inline-block;
-	background: rgba(255, 255, 255, .18);
-	border: 1px solid rgba(255, 255, 255, .35);
-	color: #d1fae5;
-	font-size: 10px;
-	font-weight: 700;
-	letter-spacing: .05em;
-	padding: 4px 10px;
-	border-radius: 999px
-}
-
-.ap-page .ap-hero .btn-voltar {
-	margin-left: auto;
-	background: rgba(255, 255, 255, .12) !important;
-	border: 1px solid rgba(255, 255, 255, .35) !important;
-	color: #fff !important;
-	border-radius: 8px !important;
-	font-weight: 600
-}
-
-.ap-page .ap-steps {
-	display: flex;
-	gap: 10px;
-	margin-bottom: 16px;
-	align-items: center
-}
-
-.ap-page .ap-step {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 13px;
-	font-weight: 600;
-	color: #9ca3af
-}
-
-.ap-page .ap-step .n {
-	width: 26px;
-	height: 26px;
-	border-radius: 50%;
-	background: #e5e7eb;
-	color: #6b7280;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 12px
-}
-
-.ap-page .ap-step.active {
-	color: #047857
-}
-
-.ap-page .ap-step.active .n {
-	background: #047857;
-	color: #fff
-}
-
-.ap-page .ap-step.done {
-	color: #166534
-}
-
-.ap-page .ap-step.done .n {
-	background: #dcfce7;
-	color: #166534
-}
-
-.ap-page .ap-step-line {
-	flex: 0 0 40px;
-	height: 2px;
-	background: #d1d5db
-}
-
-.ap-page .ap-card {
-	background: #fff;
-	border: 1px solid #dcfce7;
-	border-radius: 12px;
-	padding: 18px 20px;
-	margin-bottom: 16px;
-	box-shadow: 0 1px 4px rgba(0, 0, 0, .05)
-}
-
-.ap-page .ap-card-head {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	margin-bottom: 4px
-}
-
-.ap-page .ap-sec-icon {
-	width: 32px;
-	height: 32px;
-	min-width: 32px;
-	background: #f0fdf4;
-	border-radius: 8px;
-	display: flex;
-	align-items: center;
-	justify-content: center
-}
-
-.ap-page .ap-sec-icon svg {
-	width: 16px;
-	height: 16px;
-	stroke: #15803d;
-	fill: none;
-	stroke-width: 2;
-	stroke-linecap: round;
-	stroke-linejoin: round
-}
-
-.ap-page .ap-card-head h3 {
-	margin: 0;
-	font-size: 14px;
-	font-weight: 700;
-	color: #111827
-}
-
-.ap-page .ap-pill {
-	background: #166534;
-	color: #fff;
-	font-size: 10px;
-	font-weight: 700;
-	padding: 3px 9px;
-	border-radius: 999px
-}
-
-.ap-page .ap-card-sub {
-	font-size: 12px;
-	color: #6b7280;
-	margin: 0 0 14px 42px
-}
-
-.ap-page .ap-read-block {
-	font-size: 15px;
-	line-height: 2.0
-}
-
-.ap-page .ap-read-block .lbl {
-	display: inline-block;
-	width: 90px;
-	font-weight: 700;
-	color: #0b3d2e
-}
-
-.ap-page .ap-read-block .val {
-	font-weight: 600;
-	color: #111827
-}
-
-.ap-page .ap-actions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 16px;
-	margin-top: 18px;
-	align-items: center
-}
-
-.ap-page .btn-cancelar {
-	color: #047857 !important;
-	font-weight: 600;
-	background: transparent !important
-}
-
-.ap-page .btn-proximo {
-	background: #047857 !important;
-	border-color: #047857 !important;
-	color: #fff !important;
-	border-radius: 8px !important;
-	padding: 11px 18px !important;
-	font-weight: 600 !important
-}
-
-.ap-page .btn-proximo:hover {
-	background: #065f46 !important
-}
-
+/* ===== GRUPOS E CAMPOS DE INSERÇÃO ===== */
 .ap-page .budget-group {
-	margin: 0 0 18px
+	margin: 0 0 16px;
+	padding: 16px 18px 18px;
+	border: 1px solid #e5e7eb;
+	border-left: 4px solid #047857;
+	border-radius: 10px;
+	background: #fcfffd
 }
+.ap-page .budget-group:last-of-type { margin-bottom: 0 }
+.ap-page .budget-group h4 { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: #0b3d2e }
+.ap-page .budget-group > p { margin: 0 0 14px; font-size: 12px; color: #6b7280 }
 
-.ap-page .budget-group:last-child {
-	margin-bottom: 0
+.ap-page .budget-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px }
+.ap-page .budget-form.cols-3 { grid-template-columns: minmax(200px, .9fr) 1fr 1fr }
+.ap-page .budget-form .full { grid-column: 1/-1 }
+
+.ap-page .field { display: flex; flex-direction: column; min-width: 0 }
+.ap-page .field > label,
+.ap-page .field > .ui-outputlabel {
+	font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px
 }
+.ap-page .field .ui-outputlabel-rfi { color: #dc2626; margin-left: 2px }
 
-.ap-page .budget-group h4 {
-	margin: 0 0 4px;
-	font-size: 13px;
-	font-weight: 700;
-	color: #0b3d2e
+.ap-page .field .ui-inputfield,
+.ap-page .field .ui-selectonemenu,
+.ap-page .field .ui-inputnumber { width: 100% }
+.ap-page .field .ui-inputfield,
+.ap-page .field .ui-selectonemenu {
+	border-radius: 8px !important;
+	min-height: 40px;
+	transition: border-color .15s, box-shadow .15s
 }
-
-.ap-page .budget-group p {
-	margin: 0 0 12px;
-	font-size: 12px;
-	color: #6b7280
-}
-
-.ap-page .budget-form {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 16px
-}
-
-.ap-page .budget-form .full {
-	grid-column: 1/-1
-}
-
-.ap-page .budget-form label {
-	display: block;
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: .05em;
-	color: #374151;
-	margin-bottom: 6px
-}
-
-.ap-page .budget-form label .req {
-	color: #dc2626
-}
-
-.ap-page .budget-form .hint {
-	display: block;
-	font-size: 11px;
-	color: #9ca3af;
-	margin-top: 5px
-}
-
-.ap-page .budget-form .ui-inputfield, .ap-page .budget-form .ui-selectonemenu
-	{
-	width: 100%;
-	border-radius: 8px !important
-}
-
-.ap-page .budget-form .ui-inputfield:focus, .ap-page .budget-form .ui-selectonemenu.ui-state-focus
-	{
+.ap-page .field .ui-selectonemenu .ui-selectonemenu-label { padding-top: 9px; padding-bottom: 9px }
+.ap-page .field .ui-inputfield:hover,
+.ap-page .field .ui-selectonemenu:hover { border-color: #6ee7b7 !important }
+.ap-page .field .ui-inputfield:focus,
+.ap-page .field .ui-selectonemenu.ui-state-focus {
 	border-color: #047857 !important;
-	box-shadow: 0 0 0 2px rgba(4, 120, 87, .15) !important
+	box-shadow: 0 0 0 3px rgba(4, 120, 87, .15) !important
 }
 
-.ap-page .ap-summary {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-	gap: 12px;
-	margin-top: 16px
-}
+/* campos de valor: números alinhados à direita */
+.ap-page .field .money .ui-inputfield { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600 }
+.ap-page .field .ui-inputfield.ui-state-disabled,
+.ap-page .field .ui-inputfield:disabled { background: #f3f4f6; color: #9ca3af; cursor: not-allowed }
 
-.ap-page .ap-stat {
-	background: #f0fdf4;
-	border: 1px solid #bbf7d0;
-	border-radius: 12px;
-	padding: 12px 16px
-}
+/* erros por campo */
+.ap-page .field .ui-state-error,
+.ap-page .field .ui-inputfield.ui-state-error { border-color: #dc2626 !important }
+.ap-page .field .ui-message { margin-top: 4px }
+.ap-page .field .ui-message-error-detail,
+.ap-page .field .ui-message-error { font-size: 12px; color: #dc2626; background: transparent; border: 0; padding: 0 }
 
-.ap-page .ap-stat .k {
-	font-size: 11px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: .04em;
-	color: #166534
-}
+.ap-page .field .hint { display: block; font-size: 11px; color: #9ca3af; margin-top: 5px }
+.ap-page .field .hint.on { color: #166534 }
 
-.ap-page .ap-stat .v {
-	font-size: 20px;
-	font-weight: 700;
-	color: #0b3d2e;
-	margin-top: 4px;
-	font-variant-numeric: tabular-nums
-}
+.ap-page .ap-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px }
+.ap-page .ap-stat { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 12px 16px }
+.ap-page .ap-stat .k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #166534 }
+.ap-page .ap-stat .v { font-size: 20px; font-weight: 700; color: #0b3d2e; margin-top: 4px; font-variant-numeric: tabular-nums }
+.ap-page .ap-stat.muted { background: #f9fafb; border-color: #e5e7eb }
+.ap-page .ap-stat.muted .k { color: #6b7280 }
 
-.ap-page .ap-stat.muted {
-	background: #f9fafb;
-	border-color: #e5e7eb
-}
+/* flag de biodiversidade */
+.ap-page .ap-flag-row { display: flex; align-items: center; gap: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px }
+.ap-page .ap-flag-row .lbl { font-weight: 700; color: #0b3d2e; font-size: 14px }
+.ap-page .ap-flag-hint { font-size: 12px; color: #166534 }
+.ap-page .ap-bio-badge { background: #059669; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px }
+.ap-page .ap-bio-badge.off { background: #e5e7eb; color: #6b7280 }
+.ap-page .ap-pct { font-weight: 700; color: #047857 }
 
-.ap-page .ap-stat.muted .k {
-	color: #6b7280
+@media ( max-width :900px) {
+	.ap-page .budget-form.cols-3 { grid-template-columns: 1fr 1fr }
 }
-
 @media ( max-width :640px) {
-	.ap-page .ap-hero .btn-voltar {
-		margin-left: 0
-	}
-	.ap-page .ap-card-sub {
-		margin-left: 0
-	}
-	.ap-page .ap-steps {
-		flex-wrap: wrap
-	}
-	.ap-page .budget-form {
-		grid-template-columns: 1fr
-	}
+	.ap-page .ap-hero .btn-voltar { margin-left: 0 }
+	.ap-page .ap-card-sub { margin-left: 0 }
+	.ap-page .ap-steps { flex-wrap: wrap }
+	.ap-page .budget-form,
+	.ap-page .budget-form.cols-3 { grid-template-columns: 1fr }
+	.ap-page .ap-flag-row { flex-wrap: wrap }
 }
 </style>
 	</ui:define>
@@ -445,108 +222,161 @@
 						Os campos com <b>*</b> são obrigatórios.
 					</p>
 
+					<!-- FLAG BIODIVERSIDADE -->
+					<div class="ap-flag-row">
+						<span class="lbl">É acção de biodiversidade?</span>
+						<p:selectBooleanButton id="flagBio"
+							value="#{actionBudgetBean.biodiversity}" onLabel="Sim"
+							offLabel="Não" onIcon="pi pi-check" offIcon="pi pi-times">
+							<p:ajax event="change"
+								update=":form:revised :form:revisedHint :form:revisedMsg :form:totals :form:flagHint :form:bioBadge"
+								listener="#{actionBudgetBean.onBiodiversityChange}" />
+						</p:selectBooleanButton>
+						<h:outputText id="flagHint"
+							value="#{actionBudgetBean.biodiversity ? 'Sim — Valor Revisto habilitado. O valor revisto abate no Valor Aprovado.' : 'Não — Valor Revisto bloqueado.'}"
+							styleClass="ap-flag-hint" />
+						<h:panelGroup id="bioBadge">
+							<h:outputText value="BIODIVERSIDADE" styleClass="ap-bio-badge"
+								rendered="#{actionBudgetBean.biodiversity}" />
+							<h:outputText value="NÃO É BIODIVERSIDADE"
+								styleClass="ap-bio-badge off"
+								rendered="#{!actionBudgetBean.biodiversity}" />
+						</h:panelGroup>
+					</div>
+
+					<!-- 1. IDENTIFICAÇÃO ORÇAMENTAL -->
 					<div class="budget-group">
 						<h4>Identificação orçamental</h4>
 						<p>Ano fiscal e ano a que o orçamento se refere.</p>
 						<div class="budget-form">
-							<div>
-								<label for="fiscalYear">Ano Fiscal <span class="req">*</span></label>
+							<div class="field">
+								<p:outputLabel for="fiscalYear" value="Ano Fiscal" />
 								<p:selectOneMenu id="fiscalYear"
 									value="#{actionBudgetBean.selected.fiscal_year}"
 									converter="fiscalYearConverter" required="true"
-									requiredMessage="O ano fiscal é obrigatório.">
+									requiredMessage="O ano fiscal é obrigatório." filter="true"
+									filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione o ano fiscal..."
 										itemValue="#{null}" noSelectionOption="true" />
 									<f:selectItems value="#{fiscalYearBean.items}" var="fy"
 										itemLabel="#{fy.year} - #{fy.description}" itemValue="#{fy}" />
 								</p:selectOneMenu>
+								<p:message for="fiscalYear" display="text" />
 								<span class="hint">Ex.: 2026 - Ano Fiscal 2026</span>
 							</div>
-							<div>
-								<label for="year">Ano <span class="req">*</span></label>
+							<div class="field">
+								<p:outputLabel for="year" value="Ano" />
 								<p:inputNumber id="year"
 									value="#{actionBudgetBean.selected.year}" required="true"
 									requiredMessage="O ano é obrigatório." minValue="1900"
 									maxValue="2100" decimalPlaces="0" thousandSeparator=""
 									placeholder="Ex.: 2026" />
-								<span class="hint">Ano de execução do orçamento.</span>
+								<p:message for="year" display="text" />
+								<span class="hint">Ano de execução do orçamento (1900–2100).</span>
 							</div>
 						</div>
 					</div>
 
+					<!-- 2. FINANCIAMENTO -->
 					<div class="budget-group">
 						<h4>Financiamento</h4>
 						<p>De onde vem o dinheiro e em que instrumento se enquadra.</p>
 						<div class="budget-form">
-							<div>
-								<label for="fundingSource">Fonte de Financiamento <span
-									class="req">*</span></label>
+							<div class="field">
+								<p:outputLabel for="fundingSource" value="Fonte de Financiamento" />
 								<p:selectOneMenu id="fundingSource"
 									value="#{actionBudgetBean.selected.funding_source}"
 									converter="fundingSourceConverter" required="true"
-									requiredMessage="A fonte de financiamento é obrigatória.">
+									requiredMessage="A fonte de financiamento é obrigatória."
+									filter="true" filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione a fonte..."
 										itemValue="#{null}" noSelectionOption="true" />
 									<f:selectItems value="#{fundingSourceBean.items}" var="fs"
 										itemLabel="#{fs.name}" itemValue="#{fs}" />
 								</p:selectOneMenu>
+								<p:message for="fundingSource" display="text" />
 							</div>
-							<div>
-								<label for="planningInstrument">Instrumento de
-									Planeamento <span class="req">*</span>
-								</label>
+							<div class="field">
+								<p:outputLabel for="planningInstrument"
+									value="Instrumento de Planeamento" />
 								<p:selectOneMenu id="planningInstrument"
 									value="#{actionBudgetBean.selected.planning_instrument}"
 									converter="strategicInstrumentConverter" required="true"
-									requiredMessage="O instrumento é obrigatório.">
+									requiredMessage="O instrumento é obrigatório." filter="true"
+									filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione o instrumento..."
 										itemValue="#{null}" noSelectionOption="true" />
 									<f:selectItems value="#{strategicInstrumentBean.items}"
-										var="si" itemLabel="#{si.acronym} - #{si.name}" itemValue="#{si}" />
+										var="si" itemLabel="#{si.acronym} - #{si.name}"
+										itemValue="#{si}" />
 								</p:selectOneMenu>
+								<p:message for="planningInstrument" display="text" />
 							</div>
-							<div>
-								<label for="currency">Moeda <span class="req">*</span></label>
+						</div>
+					</div>
+
+					<!-- 3. VALORES (moeda + aprovado + revisto na mesma linha) -->
+					<div class="budget-group">
+						<h4>Valores</h4>
+						<p>Escolhe a moeda primeiro: o símbolo aparece nos campos de
+							valor. O valor revisto só está disponível em acções de
+							biodiversidade.</p>
+						<div class="budget-form cols-3">
+							<div class="field">
+								<p:outputLabel for="currency" value="Moeda" />
 								<p:selectOneMenu id="currency"
 									value="#{actionBudgetBean.selected.currency}" required="true"
-									requiredMessage="A moeda é obrigatória.">
+									requiredMessage="A moeda é obrigatória." filter="true"
+									filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione a moeda..."
 										itemValue="#{null}" noSelectionOption="true" />
 									<f:selectItems value="#{currencyBean.items}" var="cur"
 										itemLabel="#{cur.country} (#{cur.symbol})"
 										itemValue="#{cur.symbol}" />
+									<p:ajax event="change" process="@this"
+										update=":form:approved :form:revised :form:totals" />
 								</p:selectOneMenu>
-								<span class="hint">A moeda fica guardada como símbolo
-									(ex.: MZN).</span>
+								<p:message for="currency" display="text" />
+								<span class="hint">Guardada como símbolo (ex.: MZN).</span>
 							</div>
-						</div>
-					</div>
 
-					<div class="budget-group">
-						<h4>Valores</h4>
-						<p>Valor aprovado é obrigatório. Valor revisto só se houver
-							revisão.</p>
-						<div class="budget-form">
-							<div>
-								<label for="approved">Valor Aprovado <span class="req">*</span></label>
-								<p:inputNumber id="approved"
+							<div class="field">
+								<p:outputLabel for="approved" value="Valor Aprovado" />
+								<p:inputNumber id="approved" styleClass="money"
 									value="#{actionBudgetBean.selected.approved_amount}"
 									required="true"
 									requiredMessage="O valor aprovado é obrigatório." minValue="0"
 									decimalPlaces="2" thousandSeparator="." decimalSeparator=","
-									placeholder="0,00">
-									<p:ajax event="change" process="@this" update=":form:totals" />
+									symbol=" #{actionBudgetBean.selected.currency}"
+									symbolPosition="s" placeholder="0,00">
+									<p:ajax event="change" process="@this" update=":form:totals"
+										listener="#{actionBudgetBean.onApprovedChange}" />
+									<p:ajax event="keyup" process="@this" delay="300"
+										update=":form:totals"
+										listener="#{actionBudgetBean.onApprovedChange}" />
 								</p:inputNumber>
+								<p:message for="approved" display="text" />
+								<span class="hint">Valor total aprovado para a acção.</span>
 							</div>
-							<div>
-								<label for="revised">Valor Revisto</label>
-								<p:inputNumber id="revised"
+
+							<div class="field">
+								<p:outputLabel for="revised" value="Valor destinado a biodiversidade:" />
+								<p:inputNumber id="revised" styleClass="money"
 									value="#{actionBudgetBean.selected.revised_amount}"
-									minValue="0" decimalPlaces="2" thousandSeparator="."
-									decimalSeparator="," placeholder="0,00">
-									<p:ajax event="change" process="@this" update=":form:totals" />
+									disabled="#{!actionBudgetBean.biodiversity}" minValue="0"
+									decimalPlaces="2" thousandSeparator="." decimalSeparator=","
+									symbol=" #{actionBudgetBean.selected.currency}"
+									symbolPosition="s" placeholder="0,00">
+									<p:ajax event="change" process="@this" update=":form:totals"
+										listener="#{actionBudgetBean.onRevisedChange}" />
+									<p:ajax event="keyup" process="@this" delay="300"
+										update=":form:totals"
+										listener="#{actionBudgetBean.onRevisedChange}" />
 								</p:inputNumber>
-								<span class="hint">Deixa em branco se não houve revisão.</span>
+								<p:message id="revisedMsg" for="revised" display="text" />
+								<h:outputText id="revisedHint"
+									styleClass="hint #{actionBudgetBean.biodiversity ? 'on' : ''}"
+									value="#{actionBudgetBean.biodiversity ? 'Abate automaticamente no valor aprovado.' : 'Ligue a flag de biodiversidade para habilitar.'}" />
 							</div>
 						</div>
 					</div>
@@ -563,10 +393,29 @@
 							</div>
 						</div>
 						<div class="ap-stat muted">
-							<div class="k">Valor Revisto</div>
+							<div class="k">Valor destinado a biodiversidade:</div>
 							<div class="v">
 								<h:outputText
 									value="#{actionBudgetBean.selected.revised_amount}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</div>
+						</div>
+						<div class="ap-stat">
+							<div class="k">% Biodiversidade</div>
+							<div class="v">
+								<h:outputText value="#{actionBudgetBean.biodiversityPercentage}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+								%
+							</div>
+						</div>
+						<div class="ap-stat">
+							<div class="k">Aprovado após Abate</div>
+							<div class="v">
+								<h:outputText value="#{actionBudgetBean.remainingApprovedValue}">
 									<f:convertNumber groupingUsed="true" minFractionDigits="2"
 										maxFractionDigits="2" />
 								</h:outputText>

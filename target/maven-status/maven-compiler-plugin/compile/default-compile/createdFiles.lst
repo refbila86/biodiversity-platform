@@ -15,6 +15,7 @@ mz\co\biodiversity\service\ITerritoryService.class
 mz\co\biodiversity\service\IBiodiversityClassificationService.class
 mz\co\biodiversity\controller\bean\ResultIndicatorBean.class
 mz\co\biodiversity\service\IActionExecutionService.class
+mz\co\biodiversity\controller\bean\DashboardBean$BiodiversityByUgbRow.class
 mz\co\biodiversity\controller\bean\CurrencyBean.class
 mz\co\biodiversity\model\entity\InterventionTypeEntity.class
 mz\co\biodiversity\service\IIndicatorValueService.class
@@ -185,6 +186,7 @@ mz\co\biodiversity\controller\bean\ActionLocationBean.class
 mz\co\biodiversity\repository\ActionExecutionRepository.class
 mz\co\biodiversity\repository\impl\SectorRepositoryImpl.class
 mz\co\biodiversity\service\IActionLocationService.class
+mz\co\biodiversity\controller\bean\DashboardBean$IndicatorRelationRow.class
 mz\co\biodiversity\service\impl\ValidationStatusServiceImpl.class
 mz\co\biodiversity\repository\ActionTargetRepositoryCustom.class
 mz\co\biodiversity\controller\bean\SubprogramBean.class

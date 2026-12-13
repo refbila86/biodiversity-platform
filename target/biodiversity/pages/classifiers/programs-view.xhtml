@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
+	template="/WEB-INF/views/templates/main-template.xhtml">
+
+	<f:metadata>
+		<!-- DADOS DO PROGRAMA -> programBean -->
+		<f:viewParam name="programId" value="#{programBean.viewProgramId}" />
+		<!-- ASSOCIACOES OBJECTIVOS -> programSpecificObjectiveBean -->
+		<f:viewParam name="programId"
+			value="#{programSpecificObjectiveBean.programId}" />
+		<!-- ASSOCIACOES INDICADORES -> programResultIndicatorBean -->
+		<f:viewParam name="programId"
+			value="#{programResultIndicatorBean.programId}" />
+		<f:event type="preRenderView" listener="#{programBean.initView}" />
+		<f:event type="preRenderView"
+			listener="#{programSpecificObjectiveBean.initByProgram}" />
+		<f:event type="preRenderView"
+			listener="#{programResultIndicatorBean.initByProgram}" />
+	</f:metadata>
+
+	<ui:define name="content">
+		<style type="text/css">
+/*<![CDATA[*/
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.page-header h1 {
+	margin: 0;
+	font-size: 1.5rem;
+}
+
+.page-header p {
+	margin: 4px 0 0;
+	color: #6b7280;
+}
+
+.view-card {
+	background: #fff;
+	border: 1px solid #e5e7eb;
+	border-radius: 10px;
+	overflow: hidden;
+	margin-bottom: 16px;
+}
+
+.view-card-title {
+	padding: 12px 16px;
+	border-bottom: 1px solid #e5e7eb;
+	font-weight: 600;
+	display: flex;
+	justify-content: space-between;
+}
+
+.view-card-title small {
+	color: #6b7280;
+	font-weight: 400;
+}
+
+.view-grid {
+	display: grid;
+	grid-template-columns: 180px 1fr;
+}
+
+.view-grid>div {
+	padding: 12px 16px;
+	border-bottom: 1px solid #f3f4f6;
+}
+
+.view-grid>div:nth-child(odd) {
+	color: #6b7280;
+	font-weight: 600;
+	background: #f9fafb;
+}
+
+.view-grid>div:last-child, .view-grid>div:nth-last-child(2) {
+	border-bottom: none;
+}
+
+.pillar-banner {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 16px;
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	border-radius: 10px;
+	padding: 16px 20px;
+	margin-bottom: 16px;
+}
+
+.pillar-banner h2 {
+	margin: 0 0 6px;
+	font-size: 1.2rem;
+	color: #14532d;
+}
+
+.pillar-banner p {
+	margin: 0;
+	color: #374151;
+	line-height: 1.5;
+}
+
+.status {
+	font-size: .8rem;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: #dcfce7;
+	color: #166534;
+	white-space: nowrap;
+}
+
+.status-muted {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
+.footer-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 16px;
+	align-items: center;
+	flex-wrap: wrap;
+	padding-top: 16px;
+	border-top: 1px solid #eef2f0;
+}
+
+.footer-actions .ui-button {
+	height: 38px;
+	padding: 0 16px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.empty {
+	padding: 16px;
+	color: #6b7280;
+	font-style: italic;
+}
+
+.objective-item {
+	padding: 10px 16px;
+	border-bottom: 1px solid #f3f4f6;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.objective-item:last-child {
+	border-bottom: none;
+}
+
+.objective-item .obj-desc {
+	flex: 1;
+}
+
+.objective-item .obj-meta {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.obj-year {
+	font-size: .8rem;
+	color: #6b7280;
+}
+
+.indicator-item {
+	padding: 10px 16px;
+	border-bottom: 1px solid #f3f4f6;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.indicator-item:last-child {
+	border-bottom: none;
+}
+
+.indicator-item .ind-desc {
+	flex: 1;
+}
+
+.indicator-item .ind-name {
+	font-weight: 600;
+	display: block;
+}
+
+.indicator-item .ind-detail {
+	font-size: .85rem;
+	color: #6b7280;
+	display: block;
+	margin-top: 2px;
+}
+
+.indicator-item .ind-meta {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	white-space: nowrap;
+}
+/*]]>*/
+</style>
+
+		<h:form id="form">
+			<div class="page-header">
+				<div>
+					<h1>Visualizar Programa</h1>
+				</div>
+				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat" action="#{programBean.goBackFromView}"
+					ajax="false" />
+			</div>
+
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Dados do Programa</span>
+				</div>
+				<div class="view-grid">
+					<div>Código do Programa</div>
+					<div>#{programBean.selected.code}</div>
+					<div>Designação</div>
+					<div>#{programBean.selected.name}</div>
+					<div>Pilar</div>
+					<div>#{programBean.selectedPillarLabel}</div>
+					<div>Unidade Responsável</div>
+					<div>#{programBean.selectedInstitutionLabel}</div>
+					<div>Objectivo Geral</div>
+					<div>
+						<h:outputText value="#{programBean.selected.generalObjective}"
+							rendered="#{not empty programBean.selected.generalObjective}" />
+						<h:outputText value="—"
+							rendered="#{empty programBean.selected.generalObjective}" />
+					</div>
+					<div>Estado</div>
+					<div>#{programBean.selected.status == 'ACTIVE' ? 'Activo' :
+						'Inactivo'}</div>
+				</div>
+			</div>
+
+			<!-- ================= PROGRAMA + INDICADORES -> programResultIndicatorBean ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Indicadores de Resultado</span> <small>#{programResultIndicatorBean.displayItems.size()}</small>
+				</div>
+				<h:panelGroup
+					rendered="#{empty programResultIndicatorBean.displayItems}">
+					<div class="empty">Nenhum indicador de resultado associado a
+						este programa.</div>
+				</h:panelGroup>
+				<ui:repeat value="#{programResultIndicatorBean.displayItems}"
+					var="assoc"
+					rendered="#{not empty programResultIndicatorBean.displayItems}">
+					<div class="indicator-item">
+						<span class="ind-desc"> <span class="ind-name">#{assoc.resultIndicator.name}</span>
+							<span class="ind-detail"> <h:outputText
+									value="#{assoc.resultIndicator.description}"
+									rendered="#{not empty assoc.resultIndicator.description}" /> <h:outputText
+									value=" — Unidade: #{assoc.resultIndicator.measureUnit != null ? assoc.resultIndicator.measureUnit.name : '-'}"
+									rendered="#{not empty assoc.resultIndicator.measureUnit}" />
+						</span>
+						</span> <span class="ind-meta"> <span class="obj-year">#{assoc.year}</span>
+							<span
+							class="status #{assoc.status == 'ACTIVE' ? '' : 'status-muted'}">
+								#{assoc.status == 'ACTIVE' ? 'Activo' : 'Inactivo'} </span>
+						</span>
+					</div>
+				</ui:repeat>
+			</div>
+
+			<!-- ================= PROGRAMA + OBJECTIVOS -> programSpecificObjectiveBean ================= -->
+			<div class="view-card">
+				<div class="view-card-title">
+					<span>Objectivos Específicos</span> <small>#{programSpecificObjectiveBean.displayItems.size()}</small>
+				</div>
+				<h:panelGroup
+					rendered="#{empty programSpecificObjectiveBean.displayItems}">
+					<div class="empty">Nenhum objectivo específico registado para
+						este programa.</div>
+				</h:panelGroup>
+				<ui:repeat value="#{programSpecificObjectiveBean.displayItems}"
+					var="obj"
+					rendered="#{not empty programSpecificObjectiveBean.displayItems}">
+					<div class="objective-item">
+						<span class="obj-desc">#{obj.description}</span> <span
+							class="obj-meta"> <span class="obj-year">#{obj.year}</span>
+							<span
+							class="status #{obj.status == 'ACTIVE' ? '' : 'status-muted'}">
+								#{obj.status == 'ACTIVE' ? 'Activo' : 'Inactivo'} </span>
+						</span>
+					</div>
+				</ui:repeat>
+			</div>
+
+			<div class="footer-actions">
+				<p:commandButton value="Voltar" icon="pi pi-arrow-left"
+					styleClass="ui-button-flat" action="#{programBean.goBackFromView}"
+					ajax="false" />
+
+			</div>
+		</h:form>
+	</ui:define>
+</ui:composition>

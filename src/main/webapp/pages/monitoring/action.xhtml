@@ -523,17 +523,6 @@
 						</p:columnGroup>
 					</p:dataTable>
 
-					<h:panelGroup id="selectedHint" layout="block">
-						<div class="selected-hint">
-							<h:outputText
-								value="Selecionado: #{actionBean.selected.code} - #{actionBean.selected.description}"
-								rendered="#{actionBean.selected != null and actionBean.selected.id != null}" />
-							<h:outputText
-								value="👆 Clica numa linha para selecionar uma acção."
-								rendered="#{actionBean.selected == null or actionBean.selected.id == null}" />
-						</div>
-					</h:panelGroup>
-
 					<h:panelGroup id="footerActions" layout="block">
 						<div class="table-footer-actions">
 							<p:commandButton value="Adicionar Acção Meta" icon="pi pi-plus"

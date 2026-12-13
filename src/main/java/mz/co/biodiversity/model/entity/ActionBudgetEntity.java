@@ -1,5 +1,7 @@
 package mz.co.biodiversity.model.entity;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,10 +13,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
-
-import java.io.Serializable;
-import java.math.BigDecimal;
-
 
 @NamedQueries(
 { @NamedQuery(name = "ActionBudgetEntity.findAll", query = "SELECT e FROM ActionBudgetEntity e ORDER BY e.id DESC"),
@@ -60,6 +58,17 @@ public class ActionBudgetEntity extends AbstractAuditableEntity
 
 	@Column(name = "year", nullable = false)
 	private Integer year;
+
+	// ---- CAMPOS NOVOS: BIODIVERSIDADE ----
+
+	@Column(name = "BIODIVERSITY", nullable = true)
+	private Boolean biodiversity;
+
+	@Column(name = "BIODIVERSITY_PERCENTAGE", nullable = true)
+	private BigDecimal biodiversity_percentage;
+
+	@Column(name = "REMAINING_APPROVED_AMOUNT", nullable = true)
+	private BigDecimal remaining_approved_amount;
 
 	public Long getId()
 	{
@@ -149,5 +158,35 @@ public class ActionBudgetEntity extends AbstractAuditableEntity
 	public void setYear(Integer year)
 	{
 		this.year = year;
+	}
+
+	public Boolean getBiodiversity()
+	{
+		return biodiversity;
+	}
+
+	public void setBiodiversity(Boolean biodiversity)
+	{
+		this.biodiversity = biodiversity;
+	}
+
+	public BigDecimal getBiodiversity_percentage()
+	{
+		return biodiversity_percentage;
+	}
+
+	public void setBiodiversity_percentage(BigDecimal biodiversity_percentage)
+	{
+		this.biodiversity_percentage = biodiversity_percentage;
+	}
+
+	public BigDecimal getRemaining_approved_amount()
+	{
+		return remaining_approved_amount;
+	}
+
+	public void setRemaining_approved_amount(BigDecimal remaining_approved_amount)
+	{
+		this.remaining_approved_amount = remaining_approved_amount;
 	}
 }

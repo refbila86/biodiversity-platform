@@ -42,10 +42,19 @@ import mz.co.biodiversity.model.entity.ActionEntity;
 import mz.co.biodiversity.model.entity.ActionExecutionEntity;
 import mz.co.biodiversity.model.entity.ActionPlannedEntity;
 import mz.co.biodiversity.model.entity.ActionTargetEntity;
+import mz.co.biodiversity.model.entity.ImpactIndicatorEntity;
 import mz.co.biodiversity.model.entity.InstitutionEntity;
+import mz.co.biodiversity.model.entity.PillarEntity;
+import mz.co.biodiversity.model.entity.PillarImpactIndicatorEntity;
+import mz.co.biodiversity.model.entity.ProductIndicatorEntity;
+import mz.co.biodiversity.model.entity.ProgramEntity;
+import mz.co.biodiversity.model.entity.ProgramResultIndicatorEntity;
+import mz.co.biodiversity.model.entity.ResultIndicatorEntity;
 import mz.co.biodiversity.model.entity.RoleEntity;
 import mz.co.biodiversity.model.entity.SectorEntity;
 import mz.co.biodiversity.model.entity.StrategicInstrumentEntity;
+import mz.co.biodiversity.model.entity.SubprogramEntity;
+import mz.co.biodiversity.model.entity.SubprogramProductIndicatorEntity;
 import mz.co.biodiversity.model.entity.TargetEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.model.enums.ActionEstadoEnum;
@@ -56,9 +65,17 @@ import mz.co.biodiversity.service.IActionExecutionService;
 import mz.co.biodiversity.service.IActionPlannedService;
 import mz.co.biodiversity.service.IActionService;
 import mz.co.biodiversity.service.IActionTargetService;
+import mz.co.biodiversity.service.IImpactIndicatorService;
 import mz.co.biodiversity.service.IInstitutionService;
+import mz.co.biodiversity.service.IPillarImpactIndicatorService;
+import mz.co.biodiversity.service.IProductIndicatorService;
+import mz.co.biodiversity.service.IProgramResultIndicatorService;
+import mz.co.biodiversity.service.IProgramService;
+import mz.co.biodiversity.service.IResultIndicatorService;
 import mz.co.biodiversity.service.ISectorService;
 import mz.co.biodiversity.service.IStrategicInstrumentService;
+import mz.co.biodiversity.service.ISubprogramProductIndicatorService;
+import mz.co.biodiversity.service.ISubprogramService;
 import mz.co.biodiversity.service.ITargetService;
 import mz.co.biodiversity.service.IUserAccountService;
 
@@ -68,7 +85,6 @@ public class DashboardBean implements Serializable
 {
 	private static final long serialVersionUID = 1L;
 	private static final ObjectMapper MAPPER = new ObjectMapper();
-	// Admin = instituição logada com código UGB 35A000141 (super-UGB). Vê tudo.
 	private static final String ADMIN_UGB_CODE = "35A000141";
 
 	@Autowired
@@ -95,14 +111,29 @@ public class DashboardBean implements Serializable
 	private IStrategicInstrumentService strategicInstrumentService;
 	@Autowired
 	private transient IUserAccountService userAccountService;
+	@Autowired
+	private transient IImpactIndicatorService impactIndicatorService;
+	@Autowired
+	private transient IResultIndicatorService resultIndicatorService;
+	@Autowired
+	private transient IProductIndicatorService productIndicatorService;
+	@Autowired
+	private transient IProgramService programService;
+	@Autowired
+	private transient ISubprogramService subprogramService;
+	@Autowired
+	private transient IProgramResultIndicatorService programResultIndicatorService;
+	@Autowired
+	private transient ISubprogramProductIndicatorService subprogramProductIndicatorService;
+	@Autowired
+	private transient IPillarImpactIndicatorService pillarImpactIndicatorService;
 
 	private int year = LocalDate.now().getYear();
-	// ===== EXPORTAÇÃO XLSX — opções escolhidas no ecrã =====
-	private String exportUgb = "ALL"; // ALL = todas as UGBs visíveis; senão o código da UGB
-	private boolean exportPlanned = true; // folha Acções Planificadas
-	private boolean exportTargets = true; // folha Metas por Acção
-	private boolean exportBudgets = true; // folha Acções Orçamentais
-	private boolean exportSummary = true; // folha Resumo por UGB
+	private String exportUgb = "ALL";
+	private boolean exportPlanned = true;
+	private boolean exportTargets = true;
+	private boolean exportBudgets = true;
+	private boolean exportSummary = true;
 
 	private long totalInstitutions, activeInstitutions, totalSectors, activeSectors;
 	private long totalProjects, totalActions, totalIndicators, totalTargets, totalActionTargets, totalInstruments;
@@ -115,12 +146,138 @@ public class DashboardBean implements Serializable
 	private List<IndicatorBreakdown> indicatorBreakdown = new ArrayList<>();
 	private List<RecentActivity> recentActivities = new ArrayList<>();
 	private transient List<ActionEntity> actions;
-	// Instituição do utilizador logado, resolvida como no LoggedUserBean:
-	// UserAccountEntity.getInstitution_id() (Long) +
-	// institutionService.findById(id)
 	private transient InstitutionEntity loggedInstitution;
 	private transient Set<Long> visibleActionIds = new HashSet<>();
 	private transient Set<Long> visibleTargetIds = new HashSet<>();
+	private List<IndicatorRelationRow> impactIndicatorRelations = new ArrayList<>();
+	private List<IndicatorRelationRow> resultIndicatorRelations = new ArrayList<>();
+	private List<IndicatorRelationRow> productIndicatorRelations = new ArrayList<>();
+
+	// ===== BIODIVERSIDADE - CAMPOS NO NÍVEL DA CLASSE =====
+	private int biodiversityActionCount = 0;
+	private BigDecimal biodiversityTotalValue = BigDecimal.ZERO;
+	private double biodiversityActionPercentage = 0;
+	private double biodiversityValuePercentage = 0;
+	private List<BiodiversityByUgbRow> biodiversityByUgb = new ArrayList<>();
+
+	public int getBiodiversityActionCount()
+	{
+		return biodiversityActionCount;
+	}
+
+	public BigDecimal getBiodiversityTotalValue()
+	{
+		return biodiversityTotalValue;
+	}
+
+	public double getBiodiversityActionPercentage()
+	{
+		return biodiversityActionPercentage;
+	}
+
+	public double getBiodiversityValuePercentage()
+	{
+		return biodiversityValuePercentage;
+	}
+
+	public List<BiodiversityByUgbRow> getBiodiversityByUgb()
+	{
+		return biodiversityByUgb;
+	}
+
+	public static class BiodiversityByUgbRow implements Serializable
+	{
+		private static final long serialVersionUID = 1L;
+		private String ugbCode;
+		private String ugbName;
+		private int actionCount;
+		private int totalActions;
+		private double actionPercentage;
+		private BigDecimal value = BigDecimal.ZERO;
+		private double valuePercentage;
+		private BigDecimal totalValue = BigDecimal.ZERO;
+
+		public String getUgbCode()
+		{
+			return ugbCode;
+		}
+
+		public void setUgbCode(String v)
+		{
+			this.ugbCode = v;
+		}
+
+		public String getUgbName()
+		{
+			return ugbName;
+		}
+
+		public void setUgbName(String v)
+		{
+			this.ugbName = v;
+		}
+
+		public int getActionCount()
+		{
+			return actionCount;
+		}
+
+		public void setActionCount(int v)
+		{
+			this.actionCount = v;
+		}
+
+		public int getTotalActions()
+		{
+			return totalActions;
+		}
+
+		public void setTotalActions(int v)
+		{
+			this.totalActions = v;
+		}
+
+		public double getActionPercentage()
+		{
+			return actionPercentage;
+		}
+
+		public void setActionPercentage(double v)
+		{
+			this.actionPercentage = v;
+		}
+
+		public BigDecimal getValue()
+		{
+			return value;
+		}
+
+		public void setValue(BigDecimal v)
+		{
+			this.value = v;
+		}
+
+		public double getValuePercentage()
+		{
+			return valuePercentage;
+		}
+
+		public void setValuePercentage(double v)
+		{
+			this.valuePercentage = v;
+		}
+
+		public BigDecimal getTotalValue()
+		{
+			return totalValue;
+		}
+
+		public void setTotalValue(BigDecimal v)
+		{
+			this.totalValue = v;
+		}
+	}
+	// ===== BIODIVERSIDADE - FIM CAMPOS =====
 
 	@PostConstruct
 	public void init()
@@ -132,14 +289,116 @@ public class DashboardBean implements Serializable
 		loadInstitutionCounts();
 		loadRecentActivities();
 		loadYear();
+		loadIndicatorRelations();
+		loadBiodiversityStats();
 	}
 
 	public void onYearChange()
 	{
 		loadYear();
+		loadIndicatorRelations();
+		loadBiodiversityStats();
 	}
 
-	// ===== CONTROLO POR INSTITUIÇÃO — SÓ COM MÉTODOS QUE EXISTEM =====
+	// ===== BIODIVERSIDADE - CÁLCULO =====
+	// Conta acções distintas que têm pelo menos um ActionBudget com biodiversity =
+	// true.
+	// Valor = soma de approved_amount desses budgets.
+	// Usa só visible actions (já filtradas por instituição em init).
+	private void loadBiodiversityStats()
+	{
+		biodiversityActionCount = 0;
+		biodiversityTotalValue = BigDecimal.ZERO;
+		biodiversityActionPercentage = 0;
+		biodiversityValuePercentage = 0;
+		biodiversityByUgb = new ArrayList<>();
+
+		if (actions == null || actionBudgetService == null)
+		{
+			return;
+		}
+
+		Set<Long> biodiversityActionIds = new HashSet<>();
+		Map<String, BiodiversityByUgbRow> byUgb = new LinkedHashMap<>();
+		Map<String, Set<Long>> totalActionsByUgb = new HashMap<>();
+		Map<String, BigDecimal> totalValueByUgb = new HashMap<>();
+		Map<String, Set<Long>> biodiversityIdsByUgb = new HashMap<>();
+
+		for (ActionEntity a : actions)
+		{
+			if (a == null || a.getId() == null)
+			{
+				continue;
+			}
+			String ugbCode = a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-";
+			String ugbName = a.getUgb() != null && a.getUgb().getName() != null ? a.getUgb().getName() : "";
+			totalActionsByUgb.computeIfAbsent(ugbCode, k -> new HashSet<>()).add(a.getId());
+
+			List<ActionBudgetEntity> budgets = null;
+			try
+			{
+				budgets = actionBudgetService.findByActionId(a.getId());
+			} catch (Exception ignored)
+			{
+				continue;
+			}
+			if (budgets == null)
+			{
+				continue;
+			}
+			for (ActionBudgetEntity b : budgets)
+			{
+				if (b == null || b.getApproved_amount() == null)
+				{
+					continue;
+				}
+				totalValueByUgb.merge(ugbCode, b.getApproved_amount(), BigDecimal::add);
+				if (Boolean.TRUE.equals(b.getBiodiversity()))
+				{
+					biodiversityActionIds.add(a.getId());
+					biodiversityIdsByUgb.computeIfAbsent(ugbCode, k -> new HashSet<>()).add(a.getId());
+					biodiversityTotalValue = biodiversityTotalValue.add(b.getApproved_amount());
+					BiodiversityByUgbRow row = byUgb.computeIfAbsent(ugbCode, k ->
+					{
+						BiodiversityByUgbRow r = new BiodiversityByUgbRow();
+						r.setUgbCode(ugbCode);
+						r.setUgbName(ugbName);
+						return r;
+					});
+					row.setValue(row.getValue().add(b.getApproved_amount()));
+				}
+			}
+		}
+
+		biodiversityActionCount = biodiversityActionIds.size();
+
+		if (totalActions > 0)
+		{
+			biodiversityActionPercentage = (biodiversityActionCount * 100.0) / totalActions;
+		}
+
+		if (budgetTotal != null && budgetTotal.compareTo(BigDecimal.ZERO) > 0)
+		{
+			biodiversityValuePercentage = biodiversityTotalValue.multiply(BigDecimal.valueOf(100)).divide(budgetTotal, 1, RoundingMode.HALF_UP).doubleValue();
+		}
+
+		for (Map.Entry<String, BiodiversityByUgbRow> e : byUgb.entrySet())
+		{
+			BiodiversityByUgbRow row = e.getValue();
+			int total = totalActionsByUgb.getOrDefault(e.getKey(), Collections.emptySet()).size();
+			BigDecimal totVal = totalValueByUgb.getOrDefault(e.getKey(), BigDecimal.ZERO);
+			int bioCount = biodiversityIdsByUgb.getOrDefault(e.getKey(), Collections.emptySet()).size();
+			row.setActionCount(bioCount);
+			row.setTotalActions(total);
+			row.setTotalValue(totVal);
+			row.setActionPercentage(total > 0 ? (bioCount * 100.0) / total : 0);
+			row.setValuePercentage(totVal.compareTo(BigDecimal.ZERO) > 0
+					? row.getValue().multiply(BigDecimal.valueOf(100)).divide(totVal, 1, RoundingMode.HALF_UP).doubleValue()
+					: 0);
+		}
+		biodiversityByUgb = new ArrayList<>(byUgb.values());
+		biodiversityByUgb.sort((x, y) -> y.getValue().compareTo(x.getValue()));
+	}
 
 	public boolean isAdmin()
 	{
@@ -175,10 +434,6 @@ public class DashboardBean implements Serializable
 		}
 		try
 		{
-			// Igual ao LoggedUserBean.getLoggedUser(): tenta por email, depois por
-			// username.
-			// IUserAccountService.findByEmail / findByUsername devolvem
-			// Optional<UserAccountEntity>.
 			UserAccountEntity account = userAccountService.findByEmail(userName.trim()).orElse(null);
 			if (account == null)
 			{
@@ -188,8 +443,6 @@ public class DashboardBean implements Serializable
 			{
 				return;
 			}
-			// InstitutionEntity vem por id, como no LoggedUserBean.getInstitutionName().
-			// IInstitutionService.findById devolve Optional<InstitutionEntity>.
 			loggedInstitution = institutionService.findById(account.getInstitution_id()).orElse(null);
 		} catch (Exception ignored)
 		{
@@ -253,13 +506,460 @@ public class DashboardBean implements Serializable
 		userInitials = userName.isBlank() ? "?" : userName.substring(0, Math.min(2, userName.length())).toUpperCase();
 	}
 
+	// ===== INDICADORES POR NÍVEL — COM JOIN ENTITIES =====
+	// Impacto: PillarImpactIndicatorEntity (pillar <-> impactIndicator) +
+	// Action.getPillar() directo
+	// Resultado: ProgramResultIndicatorEntity (program <-> resultIndicator)
+	// Produto: SubprogramProductIndicatorEntity (subprogram <-> productIndicator)
+	// Acção Resultado/Produto: via Action.getSubprogram() ->
+	// Subprogram.getProgram()
+
+	public void loadIndicatorRelations()
+	{
+		impactIndicatorRelations = new ArrayList<>();
+		resultIndicatorRelations = new ArrayList<>();
+		productIndicatorRelations = new ArrayList<>();
+
+		List<ProgramEntity> programs = visiblePrograms();
+		Set<Long> visibleProgramIds = new HashSet<>();
+		for (ProgramEntity p : programs)
+		{
+			if (p != null && p.getId() != null)
+			{
+				visibleProgramIds.add(p.getId());
+			}
+		}
+		List<SubprogramEntity> subprograms = visibleSubprograms(programs);
+		Set<Long> visibleSubprogramIds = new HashSet<>();
+		for (SubprogramEntity s : subprograms)
+		{
+			if (s != null && s.getId() != null)
+			{
+				visibleSubprogramIds.add(s.getId());
+			}
+		}
+
+		// ---- IMPACTO -> PILARES + ACÇÕES via PillarImpactIndicatorEntity ----
+		try
+		{
+			List<PillarImpactIndicatorEntity> links = pillarImpactIndicatorService.findAll();
+			Map<Long, List<PillarEntity>> pillarsByIndicator = new LinkedHashMap<>();
+			Map<Long, ImpactIndicatorEntity> indicatorById = new LinkedHashMap<>();
+			if (links != null)
+			{
+				for (PillarImpactIndicatorEntity link : links)
+				{
+					if (link == null || link.getPillar() == null || link.getPillar().getId() == null)
+					{
+						continue;
+					}
+					if (link.getImpactIndicator() == null || link.getImpactIndicator().getId() == null)
+					{
+						continue;
+					}
+					if (link.getYear() != null && link.getYear() != year)
+					{
+						continue;
+					}
+					indicatorById.putIfAbsent(link.getImpactIndicator().getId(), link.getImpactIndicator());
+					pillarsByIndicator.computeIfAbsent(link.getImpactIndicator().getId(), k -> new ArrayList<>()).add(link.getPillar());
+				}
+			}
+			for (Map.Entry<Long, List<PillarEntity>> entry : pillarsByIndicator.entrySet())
+			{
+				ImpactIndicatorEntity ind = indicatorById.get(entry.getKey());
+				if (ind == null)
+				{
+					continue;
+				}
+				List<PillarEntity> linkedPillars = entry.getValue();
+				Set<Long> linkedPillarIds = new HashSet<>();
+				List<String> pillarCodes = new ArrayList<>();
+				for (PillarEntity p : linkedPillars)
+				{
+					linkedPillarIds.add(p.getId());
+					String label = p.getCode() != null ? p.getCode() : p.getDescription();
+					pillarCodes.add(label != null ? label : "Pilar " + p.getId());
+				}
+				List<String> actionCodes = new ArrayList<>();
+				for (ActionEntity a : actions)
+				{
+					if (a == null)
+					{
+						continue;
+					}
+					if (a.getSubprogram() == null)
+					{
+						continue;
+					}
+					if (a.getSubprogram().getProgram() == null)
+					{
+						continue;
+					}
+					if (a.getSubprogram().getProgram().getPillar() == null)
+					{
+						continue;
+					}
+					if (a.getSubprogram().getProgram().getPillar().getId() == null)
+					{
+						continue;
+					}
+					if (!linkedPillarIds.contains(a.getSubprogram().getProgram().getPillar().getId()))
+					{
+						continue;
+					}
+					actionCodes.add(a.getCode() != null ? a.getCode() : "Acção " + a.getId());
+				}
+				IndicatorRelationRow row = new IndicatorRelationRow();
+				row.setIndicatorCode(ind.getCode());
+				row.setIndicatorName(ind.getName());
+				row.setProgramCount(pillarCodes.size());
+				row.setActionCount(actionCodes.size());
+				List<String> all = new ArrayList<>();
+				if (!pillarCodes.isEmpty())
+				{
+					all.add("Pilares: " + String.join(", ", pillarCodes));
+				}
+				if (!actionCodes.isEmpty())
+				{
+					all.add("Acções: " + String.join(", ", actionCodes));
+				}
+				row.setLinkedNames(String.join(" | ", all));
+				impactIndicatorRelations.add(row);
+			}
+			impactIndicatorRelations.sort(Comparator.comparing(r -> r.getIndicatorCode() != null ? r.getIndicatorCode() : "", String.CASE_INSENSITIVE_ORDER));
+		} catch (Exception ignored)
+		{
+		}
+
+		// ---- RESULTADO -> PROGRAMAS + ACÇÕES via ProgramResultIndicatorEntity ----
+		try
+		{
+			List<ProgramResultIndicatorEntity> links = programResultIndicatorService.findAll();
+			Map<Long, List<ProgramEntity>> programsByIndicator = new LinkedHashMap<>();
+			Map<Long, ResultIndicatorEntity> indicatorById = new LinkedHashMap<>();
+			if (links != null)
+			{
+				for (ProgramResultIndicatorEntity link : links)
+				{
+					if (link == null || link.getProgram() == null || link.getProgram().getId() == null)
+					{
+						continue;
+					}
+					if (link.getResultIndicator() == null || link.getResultIndicator().getId() == null)
+					{
+						continue;
+					}
+					if (!visibleProgramIds.contains(link.getProgram().getId()))
+					{
+						continue;
+					}
+					indicatorById.putIfAbsent(link.getResultIndicator().getId(), link.getResultIndicator());
+					programsByIndicator.computeIfAbsent(link.getResultIndicator().getId(), k -> new ArrayList<>()).add(link.getProgram());
+				}
+			}
+			for (Map.Entry<Long, List<ProgramEntity>> entry : programsByIndicator.entrySet())
+			{
+				ResultIndicatorEntity ind = indicatorById.get(entry.getKey());
+				if (ind == null)
+				{
+					continue;
+				}
+				List<ProgramEntity> linkedPrograms = entry.getValue();
+				Set<Long> linkedProgramIds = new HashSet<>();
+				List<String> programCodes = new ArrayList<>();
+				for (ProgramEntity p : linkedPrograms)
+				{
+					linkedProgramIds.add(p.getId());
+					programCodes.add(p.getCode() != null ? p.getCode() : "Programa " + p.getId());
+				}
+				List<String> actionCodes = new ArrayList<>();
+				for (ActionEntity a : actions)
+				{
+					if (a == null || a.getSubprogram() == null || a.getSubprogram().getProgram() == null || a.getSubprogram().getProgram().getId() == null)
+					{
+						continue;
+					}
+					if (!linkedProgramIds.contains(a.getSubprogram().getProgram().getId()))
+					{
+						continue;
+					}
+					actionCodes.add(a.getCode() != null ? a.getCode() : "Acção " + a.getId());
+				}
+				IndicatorRelationRow row = new IndicatorRelationRow();
+				row.setIndicatorCode(ind.getCode());
+				row.setIndicatorName(ind.getName());
+				row.setProgramCount(programCodes.size());
+				row.setActionCount(actionCodes.size());
+				List<String> all = new ArrayList<>();
+				if (!programCodes.isEmpty())
+				{
+					all.add("Programas: " + String.join(", ", programCodes));
+				}
+				if (!actionCodes.isEmpty())
+				{
+					all.add("Acções: " + String.join(", ", actionCodes));
+				}
+				row.setLinkedNames(String.join(" | ", all));
+				resultIndicatorRelations.add(row);
+			}
+			resultIndicatorRelations.sort(Comparator.comparing(r -> r.getIndicatorCode() != null ? r.getIndicatorCode() : "", String.CASE_INSENSITIVE_ORDER));
+		} catch (Exception ignored)
+		{
+		}
+
+		// ---- PRODUTO -> SUBPROGRAMAS + ACÇÕES via SubprogramProductIndicatorEntity
+		// ----
+		try
+		{
+			List<SubprogramProductIndicatorEntity> links = subprogramProductIndicatorService.findAll();
+			Map<Long, List<SubprogramEntity>> subprogramsByIndicator = new LinkedHashMap<>();
+			Map<Long, ProductIndicatorEntity> indicatorById = new LinkedHashMap<>();
+			if (links != null)
+			{
+				for (SubprogramProductIndicatorEntity link : links)
+				{
+					if (link == null || link.getSubprogram() == null || link.getSubprogram().getId() == null)
+					{
+						continue;
+					}
+					if (link.getProductIndicator() == null || link.getProductIndicator().getId() == null)
+					{
+						continue;
+					}
+					if (!visibleSubprogramIds.contains(link.getSubprogram().getId()))
+					{
+						continue;
+					}
+					indicatorById.putIfAbsent(link.getProductIndicator().getId(), link.getProductIndicator());
+					subprogramsByIndicator.computeIfAbsent(link.getProductIndicator().getId(), k -> new ArrayList<>()).add(link.getSubprogram());
+				}
+			}
+			for (Map.Entry<Long, List<SubprogramEntity>> entry : subprogramsByIndicator.entrySet())
+			{
+				ProductIndicatorEntity ind = indicatorById.get(entry.getKey());
+				if (ind == null)
+				{
+					continue;
+				}
+				List<SubprogramEntity> linkedSubs = entry.getValue();
+				Set<Long> linkedSubIds = new HashSet<>();
+				List<String> subCodes = new ArrayList<>();
+				for (SubprogramEntity s : linkedSubs)
+				{
+					linkedSubIds.add(s.getId());
+					subCodes.add(s.getCode() != null ? s.getCode() : "Subprograma " + s.getId());
+				}
+				List<String> actionCodes = new ArrayList<>();
+				for (ActionEntity a : actions)
+				{
+					if (a == null || a.getSubprogram() == null || a.getSubprogram().getId() == null)
+					{
+						continue;
+					}
+					if (!linkedSubIds.contains(a.getSubprogram().getId()))
+					{
+						continue;
+					}
+					actionCodes.add(a.getCode() != null ? a.getCode() : "Acção " + a.getId());
+				}
+				IndicatorRelationRow row = new IndicatorRelationRow();
+				row.setIndicatorCode(ind.getCode());
+				row.setIndicatorName(ind.getName());
+				row.setSubprogramCount(subCodes.size());
+				row.setActionCount(actionCodes.size());
+				List<String> all = new ArrayList<>();
+				if (!subCodes.isEmpty())
+				{
+					all.add("Subprogramas: " + String.join(", ", subCodes));
+				}
+				if (!actionCodes.isEmpty())
+				{
+					all.add("Acções: " + String.join(", ", actionCodes));
+				}
+				row.setLinkedNames(String.join(" | ", all));
+				productIndicatorRelations.add(row);
+			}
+			productIndicatorRelations.sort(Comparator.comparing(r -> r.getIndicatorCode() != null ? r.getIndicatorCode() : "", String.CASE_INSENSITIVE_ORDER));
+		} catch (Exception ignored)
+		{
+		}
+	}
+
+	private List<ProgramEntity> visiblePrograms()
+	{
+		List<ProgramEntity> all = Objects.requireNonNullElse(programService.findAll(), List.of());
+		if (isAdmin() || loggedInstitution == null)
+		{
+			return all;
+		}
+		List<ProgramEntity> out = new ArrayList<>();
+		for (ProgramEntity p : all)
+		{
+			if (p == null || p.getInstitution() == null)
+			{
+				continue;
+			}
+			if (p.getInstitution().getId() != null && p.getInstitution().getId().equals(getLoggedInstitutionId()))
+			{
+				out.add(p);
+			} else if (p.getInstitution().getCode() != null && p.getInstitution().getCode().equals(getLoggedInstitutionCode()))
+			{
+				out.add(p);
+			}
+		}
+		return out;
+	}
+
+	private List<SubprogramEntity> visibleSubprograms(List<ProgramEntity> programs)
+	{
+		List<SubprogramEntity> all = Objects.requireNonNullElse(subprogramService.findAll(year), List.of());
+		if (isAdmin() || loggedInstitution == null)
+		{
+			return all;
+		}
+		Set<Long> programIds = new HashSet<>();
+		for (ProgramEntity p : programs)
+		{
+			if (p != null && p.getId() != null)
+			{
+				programIds.add(p.getId());
+			}
+		}
+		List<SubprogramEntity> out = new ArrayList<>();
+		for (SubprogramEntity s : all)
+		{
+			if (s == null || s.getProgram() == null || s.getProgram().getId() == null)
+			{
+				continue;
+			}
+			if (programIds.contains(s.getProgram().getId()))
+			{
+				out.add(s);
+			}
+		}
+		return out;
+	}
+
+	public List<IndicatorRelationRow> getImpactIndicatorRelations()
+	{
+		return impactIndicatorRelations;
+	}
+
+	public List<IndicatorRelationRow> getResultIndicatorRelations()
+	{
+		return resultIndicatorRelations;
+	}
+
+	public List<IndicatorRelationRow> getProductIndicatorRelations()
+	{
+		return productIndicatorRelations;
+	}
+
+	public int getTotalImpactIndicatorLinks()
+	{
+		int t = 0;
+		for (IndicatorRelationRow r : impactIndicatorRelations)
+		{
+			t += r.getProgramCount() + r.getActionCount();
+		}
+		return t;
+	}
+
+	public int getTotalResultIndicatorLinks()
+	{
+		int t = 0;
+		for (IndicatorRelationRow r : resultIndicatorRelations)
+		{
+			t += r.getProgramCount() + r.getActionCount();
+		}
+		return t;
+	}
+
+	public int getTotalProductIndicatorLinks()
+	{
+		int t = 0;
+		for (IndicatorRelationRow r : productIndicatorRelations)
+		{
+			t += r.getSubprogramCount() + r.getActionCount();
+		}
+		return t;
+	}
+
+	public static class IndicatorRelationRow implements Serializable
+	{
+		private static final long serialVersionUID = 1L;
+		private String indicatorCode;
+		private String indicatorName;
+		private int programCount;
+		private int subprogramCount;
+		private int actionCount;
+		private String linkedNames;
+
+		public String getIndicatorCode()
+		{
+			return indicatorCode;
+		}
+
+		public void setIndicatorCode(String v)
+		{
+			this.indicatorCode = v;
+		}
+
+		public String getIndicatorName()
+		{
+			return indicatorName;
+		}
+
+		public void setIndicatorName(String v)
+		{
+			this.indicatorName = v;
+		}
+
+		public int getProgramCount()
+		{
+			return programCount;
+		}
+
+		public void setProgramCount(int v)
+		{
+			this.programCount = v;
+		}
+
+		public int getSubprogramCount()
+		{
+			return subprogramCount;
+		}
+
+		public void setSubprogramCount(int v)
+		{
+			this.subprogramCount = v;
+		}
+
+		public int getActionCount()
+		{
+			return actionCount;
+		}
+
+		public void setActionCount(int v)
+		{
+			this.actionCount = v;
+		}
+
+		public String getLinkedNames()
+		{
+			return linkedNames;
+		}
+
+		public void setLinkedNames(String v)
+		{
+			this.linkedNames = v;
+		}
+	}
+
 	private void loadCounters()
 	{
 		totalActions = actions.size();
-
-		// Metas / Metas por Acção: só contam o que está ligado às acções visíveis (se
-		// não-admin).
-		// ActionTargetEntity.getAction() e .getTarget() existem — ver ficheiro colado.
 		List<ActionTargetEntity> allActionTargets = Objects.requireNonNullElse(actionTargetService.findAll(), List.of());
 		List<ActionTargetEntity> visibleActionTargets = new ArrayList<>();
 		visibleTargetIds = new HashSet<>();
@@ -284,7 +984,6 @@ public class DashboardBean implements Serializable
 			}
 		}
 		totalActionTargets = visibleActionTargets.size();
-
 		if (isAdmin() || loggedInstitution == null)
 		{
 			totalTargets = size(targetService.findAll());
@@ -292,12 +991,8 @@ public class DashboardBean implements Serializable
 		{
 			totalTargets = visibleTargetIds.size();
 		}
-
-		// Instrumentos estratégicos são documentos de referência (globais).
-		// O gráfico "Metas por Instrumento" abaixo já é filtrado pelas metas visíveis.
 		totalInstruments = size(instrumentService.findAll());
 		totalIndicators = totalTargets + totalInstruments;
-
 		indicatorBreakdown = new ArrayList<>();
 		indicatorBreakdown.add(new IndicatorBreakdown(1, "Metas", totalTargets,
 				isAdmin() ? "Metas registadas no sistema. É o que se quer alcançar." : "Metas ligadas às acções da tua instituição. É o que se quer alcançar.",
@@ -347,8 +1042,6 @@ public class DashboardBean implements Serializable
 			activeSectors = 0;
 		}
 	}
-
-	// ===== GRÁFICO — METAS POR INSTRUMENTO =====
 
 	public String getTargetsByInstrumentLabelsJson()
 	{
@@ -448,164 +1141,6 @@ public class DashboardBean implements Serializable
 
 	public String getInstitutionInstrumentChartModel()
 	{
-		// 1) Acção -> instrumentos (via ActionTarget)
-		Map<Long, Set<String>> instrumentsByActionId = new HashMap<>();
-		Map<Long, String> instrumentNames = new HashMap<>();
-		try
-		{
-			List<StrategicInstrumentEntity> instruments = strategicInstrumentService.findAll();
-			if (instruments != null)
-			{
-				for (StrategicInstrumentEntity inst : instruments)
-				{
-					if (inst == null || inst.getId() == null)
-					{
-						continue;
-					}
-					String code = inst.getAcronym(); // SÓ CÓDIGOS: sigla, nunca nome/descrição. Ex.: PESOE.
-					if (code == null || code.trim().isEmpty())
-					{
-						code = "INST-" + inst.getId();
-					}
-					instrumentNames.put(inst.getId(), code.trim().toUpperCase());
-				}
-			}
-		} catch (Exception ignored)
-		{
-		}
-		try
-		{
-			List<ActionTargetEntity> actionTargets = actionTargetService.findAll();
-			if (actionTargets != null)
-			{
-				for (ActionTargetEntity at : actionTargets)
-				{
-					if (at == null || at.getAction() == null || at.getAction().getId() == null || at.getTarget() == null)
-					{
-						continue;
-					}
-					// Só instrumentos das acções visíveis (admin = todas, resto = só as suas)
-					if (!visibleActionIds.contains(at.getAction().getId()))
-					{
-						continue;
-					}
-					Long instrumentId = at.getTarget().getStrategic_instrument_id() != null ? at.getTarget().getStrategic_instrument_id().getId() : null;
-					String name = instrumentId != null ? instrumentNames.get(instrumentId) : null;
-					if (name == null || name.trim().isEmpty())
-					{
-						name = "SEM";
-					}
-					instrumentsByActionId.computeIfAbsent(at.getAction().getId(), k -> new HashSet<>()).add(name);
-				}
-			}
-		} catch (Exception ignored)
-		{
-		}
-
-		// 2) Agrupa por "UGB — SIGLA" (SÓ CÓDIGOS, sem nomes) e conta por estado da
-		// acção.
-		// actions já vem filtrado por instituição em init().
-		Map<String, long[]> grouped = new LinkedHashMap<>(); // label -> [criadas, em curso, planificadas, orçamentadas, executadas]
-		for (ActionEntity a : actions)
-		{
-			if (a == null)
-			{
-				continue;
-			}
-			String institutionCode = a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-";
-			Set<String> names = instrumentsByActionId.get(a.getId());
-			if (names == null || names.isEmpty())
-			{
-				names = Set.of("SEM");
-			}
-			for (String instrumentName : names)
-			{
-				// Rótulo SÓ com códigos: "UGB — SIGLA". Ex.: "35A000141 — PESOE".
-				String label = institutionCode + " — " + instrumentName;
-				long[] counts = grouped.computeIfAbsent(label, k -> new long[5]);
-				// 5 estados pedidos: Criada, Em curso, Planificada, Orçamentada, Executada.
-				// CONCLUIDO conta como Executada (como já fazia antes). ATRASADA não entra
-				// em nenhuma das 5 séries — não foi pedida.
-				if (a.getEstado() == ActionEstadoEnum.CRIADA)
-				{
-					counts[0]++;
-				}
-				if (a.getEstado() == ActionEstadoEnum.EM_CURSO)
-				{
-					counts[1]++;
-				}
-				if (a.getEstado() == ActionEstadoEnum.PLANIFICADA)
-				{
-					counts[2]++;
-				}
-				if (a.getEstado() == ActionEstadoEnum.ORÇAMENTADA)
-				{
-					counts[3]++;
-				}
-				if (a.getEstado() == ActionEstadoEnum.EXECUTADA || a.getEstado() == ActionEstadoEnum.CONCLUIDO)
-				{
-					counts[4]++;
-				}
-			}
-		}
-
-		// 3) JSON no mesmo formato dos outros gráficos do DashboardBean (budget/status)
-		List<String> labels = new ArrayList<>(grouped.keySet());
-		Collections.sort(labels);
-		List<Long> criadas = new ArrayList<>();
-		List<Long> emCurso = new ArrayList<>();
-		List<Long> planificadas = new ArrayList<>();
-		List<Long> orcamentadas = new ArrayList<>();
-		List<Long> executadas = new ArrayList<>();
-		for (String label : labels)
-		{
-			long[] counts = grouped.get(label);
-			criadas.add(counts[0]);
-			emCurso.add(counts[1]);
-			planificadas.add(counts[2]);
-			orcamentadas.add(counts[3]);
-			executadas.add(counts[4]);
-		}
-		StringBuilder labelsJson = new StringBuilder("[");
-		for (int i = 0; i < labels.size(); i++)
-		{
-			if (i > 0)
-			{
-				labelsJson.append(",");
-			}
-			labelsJson.append("\"").append(escapeJson(labels.get(i))).append("\"");
-		}
-		labelsJson.append("]");
-
-		return """
-				{"type":"bar",
-				 "data":{"labels":%s,
-				   "datasets":[
-				     {"label":"Criadas","data":%s,"backgroundColor":"#64748b","borderRadius":6},
-				     {"label":"Em curso","data":%s,"backgroundColor":"#1d4ed8","borderRadius":6},
-				     {"label":"Planificadas","data":%s,"backgroundColor":"#e8b13a","borderRadius":6},
-				     {"label":"Orçamentadas","data":%s,"backgroundColor":"#7c3aed","borderRadius":6},
-				     {"label":"Executadas","data":%s,"backgroundColor":"#15803d","borderRadius":6}]},
-				 "options":{"maintainAspectRatio":false,
-				   "plugins":{"legend":{"position":"bottom"}},
-				   "scales":{"y":{"beginAtZero":true,"ticks":{"precision":0}},
-				             "x":{"ticks":{"maxRotation":45,"minRotation":45}}}}}
-				""".formatted(labelsJson.toString(), criadas.toString(), emCurso.toString(), planificadas.toString(), orcamentadas.toString(),
-				executadas.toString());
-	}
-
-	// ===== GRÁFICO — OGIVA: ACÇÕES POR INSTRUMENTO (TIPOS) =====
-	// Ogiva = curva acumulada. Instrumentos ordenados do maior para o menor
-	// (pelo total de acções), e as 3 linhas sobem até ao total geral.
-	// Barras = quantas acções daquele tipo há em cada instrumento.
-	// Linhas = acumulado até aquele instrumento (ogiva).
-	// Admin: rótulo "UGB — SIGLA". Não-admin: só "SIGLA" (é só a sua instituição).
-	// Uma acção ligada a vários instrumentos conta 1x em cada um — mesma regra
-	// do gráfico Instituições x Instrumentos. Acção sem tipo não entra nas barras
-	// nem nas ogivas (o total acumulado é Actividades + Projectos).
-	public String getActionOgiveChartModel()
-	{
-		// 1) Acção -> instrumentos (via ActionTarget), igual ao gráfico anterior
 		Map<Long, Set<String>> instrumentsByActionId = new HashMap<>();
 		Map<Long, String> instrumentNames = new HashMap<>();
 		try
@@ -657,9 +1192,142 @@ public class DashboardBean implements Serializable
 		} catch (Exception ignored)
 		{
 		}
+		Map<String, long[]> grouped = new LinkedHashMap<>();
+		for (ActionEntity a : actions)
+		{
+			if (a == null)
+			{
+				continue;
+			}
+			String institutionCode = a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-";
+			Set<String> names = instrumentsByActionId.get(a.getId());
+			if (names == null || names.isEmpty())
+			{
+				names = Set.of("SEM");
+			}
+			for (String instrumentName : names)
+			{
+				String label = institutionCode + " — " + instrumentName;
+				long[] counts = grouped.computeIfAbsent(label, k -> new long[5]);
+				if (a.getEstado() == ActionEstadoEnum.CRIADA)
+				{
+					counts[0]++;
+				}
+				if (a.getEstado() == ActionEstadoEnum.EM_CURSO)
+				{
+					counts[1]++;
+				}
+				if (a.getEstado() == ActionEstadoEnum.PLANIFICADA)
+				{
+					counts[2]++;
+				}
+				if (a.getEstado() == ActionEstadoEnum.ORÇAMENTADA)
+				{
+					counts[3]++;
+				}
+				if (a.getEstado() == ActionEstadoEnum.EXECUTADA || a.getEstado() == ActionEstadoEnum.CONCLUIDO)
+				{
+					counts[4]++;
+				}
+			}
+		}
+		List<String> labels = new ArrayList<>(grouped.keySet());
+		Collections.sort(labels);
+		List<Long> criadas = new ArrayList<>();
+		List<Long> emCurso = new ArrayList<>();
+		List<Long> planificadas = new ArrayList<>();
+		List<Long> orcamentadas = new ArrayList<>();
+		List<Long> executadas = new ArrayList<>();
+		for (String label : labels)
+		{
+			long[] counts = grouped.get(label);
+			criadas.add(counts[0]);
+			emCurso.add(counts[1]);
+			planificadas.add(counts[2]);
+			orcamentadas.add(counts[3]);
+			executadas.add(counts[4]);
+		}
+		StringBuilder labelsJson = new StringBuilder("[");
+		for (int i = 0; i < labels.size(); i++)
+		{
+			if (i > 0)
+			{
+				labelsJson.append(",");
+			}
+			labelsJson.append("\"").append(escapeJson(labels.get(i))).append("\"");
+		}
+		labelsJson.append("]");
+		return """
+				{"type":"bar",
+				 "data":{"labels":%s,
+				   "datasets":[
+				     {"label":"Criadas","data":%s,"backgroundColor":"#64748b","borderRadius":6},
+				     {"label":"Em curso","data":%s,"backgroundColor":"#1d4ed8","borderRadius":6},
+				     {"label":"Planificadas","data":%s,"backgroundColor":"#e8b13a","borderRadius":6},
+				     {"label":"Orçamentadas","data":%s,"backgroundColor":"#7c3aed","borderRadius":6},
+				     {"label":"Executadas","data":%s,"backgroundColor":"#15803d","borderRadius":6}]},
+				 "options":{"maintainAspectRatio":false,
+				   "plugins":{"legend":{"position":"bottom"}},
+				   "scales":{"y":{"beginAtZero":true,"ticks":{"precision":0}},
+				             "x":{"ticks":{"maxRotation":45,"minRotation":45}}}}}
+				""".formatted(labelsJson.toString(), criadas.toString(), emCurso.toString(), planificadas.toString(), orcamentadas.toString(),
+				executadas.toString());
+	}
 
-		// 2) Agrupa por instrumento e conta por tipo da acção
-		Map<String, long[]> grouped = new LinkedHashMap<>(); // label -> [actividades, projectos]
+	public String getActionOgiveChartModel()
+	{
+		Map<Long, Set<String>> instrumentsByActionId = new HashMap<>();
+		Map<Long, String> instrumentNames = new HashMap<>();
+		try
+		{
+			List<StrategicInstrumentEntity> instruments = strategicInstrumentService.findAll();
+			if (instruments != null)
+			{
+				for (StrategicInstrumentEntity inst : instruments)
+				{
+					if (inst == null || inst.getId() == null)
+					{
+						continue;
+					}
+					String code = inst.getAcronym();
+					if (code == null || code.trim().isEmpty())
+					{
+						code = "INST-" + inst.getId();
+					}
+					instrumentNames.put(inst.getId(), code.trim().toUpperCase());
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			List<ActionTargetEntity> actionTargets = actionTargetService.findAll();
+			if (actionTargets != null)
+			{
+				for (ActionTargetEntity at : actionTargets)
+				{
+					if (at == null || at.getAction() == null || at.getAction().getId() == null || at.getTarget() == null)
+					{
+						continue;
+					}
+					if (!visibleActionIds.contains(at.getAction().getId()))
+					{
+						continue;
+					}
+					Long instrumentId = at.getTarget().getStrategic_instrument_id() != null ? at.getTarget().getStrategic_instrument_id().getId() : null;
+					String name = instrumentId != null ? instrumentNames.get(instrumentId) : null;
+					if (name == null || name.trim().isEmpty())
+					{
+						name = "SEM";
+					}
+					instrumentsByActionId.computeIfAbsent(at.getAction().getId(), k -> new HashSet<>()).add(name);
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		Map<String, long[]> grouped = new LinkedHashMap<>();
 		for (ActionEntity a : actions)
 		{
 			if (a == null)
@@ -686,8 +1354,6 @@ public class DashboardBean implements Serializable
 				}
 			}
 		}
-
-		// 3) Ordena do maior para o menor total — é assim que a ogiva se lê
 		List<String> labels = new ArrayList<>(grouped.keySet());
 		labels.sort((l1, l2) -> Long.compare(grouped.get(l2)[0] + grouped.get(l2)[1], grouped.get(l1)[0] + grouped.get(l1)[1]));
 		List<Long> actividades = new ArrayList<>();
@@ -717,7 +1383,6 @@ public class DashboardBean implements Serializable
 			labelsJson.append("\"").append(escapeJson(labels.get(i))).append("\"");
 		}
 		labelsJson.append("]");
-
 		return """
 				{"type":"bar",
 				 "data":{"labels":%s,
@@ -735,17 +1400,6 @@ public class DashboardBean implements Serializable
 				.formatted(labelsJson.toString(), actividades.toString(), projectos.toString(), cumActividades.toString(), cumProjectos.toString(),
 						cumTotal.toString());
 	}
-
-	// ===== GRÁFICO — VALORES POR UGB x INSTRUMENTO (MZN) =====
-	// Labels = códigos UGB. Datasets = um par por instrumento:
-	// "<Instrumento> — Planificado" e "<Instrumento> — Executado".
-	// Planificado = ActionPlannedEntity.getPlannedValue() (só activos, só do ano
-	// seleccionado, só das acções visíveis) via p.getAction().
-	// Executado = ActionBudgetEntity.getApproved_amount() via
-	// actionBudgetService.findByActionId(acção) — a mesma fonte que o
-	// loadYear() já usava como executado quando não havia execuções.
-	// Se uma acção tem mais de um instrumento, o valor inteiro conta em cada
-	// instrumento ligado (não há repartição por instrumento no modelo).
 
 	private Map<Long, Set<String>> getInstrumentsByActionId()
 	{
@@ -807,7 +1461,6 @@ public class DashboardBean implements Serializable
 		return byAction;
 	}
 
-	// UGB -> instrumento -> [planificado, executado]
 	private Map<String, Map<String, BigDecimal[]>> getValuesByUgbAndInstrument()
 	{
 		Map<String, Map<String, BigDecimal[]>> result = new TreeMap<>();
@@ -822,7 +1475,6 @@ public class DashboardBean implements Serializable
 			String ugbCode = a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-";
 			ugbByActionId.put(a.getId(), ugbCode);
 		}
-		// --- Planificado ---
 		try
 		{
 			List<ActionPlannedEntity> plannedList = actionPlannedService.findAll();
@@ -867,7 +1519,6 @@ public class DashboardBean implements Serializable
 		} catch (Exception ignored)
 		{
 		}
-		// --- Executado (via orçamentos aprovados da acção) ---
 		for (ActionEntity a : actions)
 		{
 			if (a == null || a.getId() == null)
@@ -915,16 +1566,6 @@ public class DashboardBean implements Serializable
 		return result;
 	}
 
-	// ===== GRÁFICO — ACÇÕES POR VALORES PLANIFICADOS E EXECUTADOS (MZN) =====
-	// NOVO: X = acções, Y = valores em MZN. Duas séries: Planificado e Executado.
-	// Antes era X = UGBs e uma série por instrumento. Agora o instrumento deixa
-	// de ser eixo do gráfico (continua na tabela Imprimir e no gráfico por Estado).
-	// Admin: rótulo "UGB — CÓDIGO" (o código é único por UGB, pode repetir-se
-	// noutra UGB). Não-admin: só "CÓDIGO" (é só a sua instituição).
-	// Planificado = ActionPlanned do ano seleccionado (plannedByAction).
-	// Executado = ActionBudget aprovado (executedByAction).
-	// Acções sem planificado nem executado ficam fora (não ocupam o eixo X).
-	// Ordenação: código da acção ascendente — ordem estável e fácil de procurar.
 	public String getInstitutionValuesLabelsJson()
 	{
 		List<ActionEntity> list = visibleActionsWithValues();
@@ -966,8 +1607,6 @@ public class DashboardBean implements Serializable
 				+ ",\"borderColor\":\"#15803d\",\"backgroundColor\":\"#15803d\",\"borderWidth\":3,\"pointRadius\":5,\"tension\":0.35}]";
 	}
 
-	// Acções visíveis (admin = todas, resto = só as suas — actions já vem filtrado
-	// em init()) que têm pelo menos um valor planificado ou executado.
 	private List<ActionEntity> visibleActionsWithValues()
 	{
 		List<ActionEntity> list = new ArrayList<>();
@@ -997,10 +1636,6 @@ public class DashboardBean implements Serializable
 		String ugb = a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-";
 		return ugb + " — " + code;
 	}
-
-	// ===== IMPRESSÃO — ACÇÕES POR UGB =====
-	// Admin vê todos os UGBs; resto vê só o seu. Totais com a mesma fonte do
-	// gráfico: planificado = ActionPlanned, executado = ActionBudget aprovado.
 
 	public List<UgbActions> getActionsByUgb()
 	{
@@ -1133,9 +1768,9 @@ public class DashboardBean implements Serializable
 			return plannedTotal;
 		}
 
-		public void setPlannedTotal(BigDecimal plannedTotal)
+		public void setPlannedTotal(BigDecimal v)
 		{
-			this.plannedTotal = plannedTotal;
+			this.plannedTotal = v;
 		}
 
 		public BigDecimal getExecutedTotal()
@@ -1143,9 +1778,9 @@ public class DashboardBean implements Serializable
 			return executedTotal;
 		}
 
-		public void setExecutedTotal(BigDecimal executedTotal)
+		public void setExecutedTotal(BigDecimal v)
 		{
-			this.executedTotal = executedTotal;
+			this.executedTotal = v;
 		}
 	}
 
@@ -1207,21 +1842,14 @@ public class DashboardBean implements Serializable
 		}
 	}
 
-	// ===== EXPORTAÇÃO XLSX (sem POI — OOXML puro com java.util.zip) =====
-	// Botão no ecrã: <p:commandButton ajax="false"
-	// action="#{dashboardBean.exportXlsx}" />
-	// Respeita: exportUgb (ALL ou código) + as 4 checkboxes. Admin vê todas as
-	// UGBs; resto só a sua, porque tudo parte de actions / actionsByUgb já
-	// filtrados.
-
 	public String getExportUgb()
 	{
 		return exportUgb;
 	}
 
-	public void setExportUgb(String exportUgb)
+	public void setExportUgb(String v)
 	{
-		this.exportUgb = exportUgb;
+		this.exportUgb = v;
 	}
 
 	public boolean isExportPlanned()
@@ -1229,9 +1857,9 @@ public class DashboardBean implements Serializable
 		return exportPlanned;
 	}
 
-	public void setExportPlanned(boolean exportPlanned)
+	public void setExportPlanned(boolean v)
 	{
-		this.exportPlanned = exportPlanned;
+		this.exportPlanned = v;
 	}
 
 	public boolean isExportTargets()
@@ -1239,9 +1867,9 @@ public class DashboardBean implements Serializable
 		return exportTargets;
 	}
 
-	public void setExportTargets(boolean exportTargets)
+	public void setExportTargets(boolean v)
 	{
-		this.exportTargets = exportTargets;
+		this.exportTargets = v;
 	}
 
 	public boolean isExportBudgets()
@@ -1249,9 +1877,9 @@ public class DashboardBean implements Serializable
 		return exportBudgets;
 	}
 
-	public void setExportBudgets(boolean exportBudgets)
+	public void setExportBudgets(boolean v)
 	{
-		this.exportBudgets = exportBudgets;
+		this.exportBudgets = v;
 	}
 
 	public boolean isExportSummary()
@@ -1259,12 +1887,11 @@ public class DashboardBean implements Serializable
 		return exportSummary;
 	}
 
-	public void setExportSummary(boolean exportSummary)
+	public void setExportSummary(boolean v)
 	{
-		this.exportSummary = exportSummary;
+		this.exportSummary = v;
 	}
 
-	// Opções da UGB para o selectOneMenu do ecrã: ALL + códigos visíveis.
 	public List<String> getExportUgbOptions()
 	{
 		List<String> options = new ArrayList<>();
@@ -1284,13 +1911,6 @@ public class DashboardBean implements Serializable
 		return exportUgb == null || "ALL".equals(exportUgb) || exportUgb.equals(ugbCode);
 	}
 
-	// ===== GRÁFICO NOVO — TAXA DE EXECUÇÃO POR UGB (%) =====
-	// Taxa = executado / planificado * 100, do ano seleccionado, por UGB.
-	// Fonte: getActionsByUgb() — os mesmos totais do resto do dashboard
-	// (planificado = ActionPlanned, executado = ActionBudget aprovado).
-	// UGBs sem planificado ficam fora (taxa sem sentido). Ordem: taxa
-	// decrescente — quem está a executar melhor fica primeiro.
-	// Cores por barra: verde >= 75%, amarelo 40-74%, vermelho < 40%.
 	public String getExecutionRateLabelsJson()
 	{
 		List<UgbActions> list = executionRateGroups();
@@ -1327,8 +1947,6 @@ public class DashboardBean implements Serializable
 		return "[{\"label\":\"Taxa de execução (%)\",\"data\":" + data + ",\"backgroundColor\":" + colors + ",\"borderWidth\":0,\"borderRadius\":6}]";
 	}
 
-	// Detalhes por UGB, na mesma ordem dos rótulos — só para o tooltip
-	// mostrar "Executado X MZN de Y MZN planificado".
 	public String getExecutionRateDetailsJson()
 	{
 		List<UgbActions> list = executionRateGroups();
@@ -1385,14 +2003,6 @@ public class DashboardBean implements Serializable
 		return "#b8452f";
 	}
 
-	// ===== EXPORTAR SÓ ACÇÕES EM EXCEL (secção Acções por UGB) =====
-	// 1 folha "Acções", com as mesmas colunas que a tabela antiga da página
-	// (UGB, Código, Acção, Instrumento, Estado, Início, Planificado, Executado).
-	// Respeita o filtro exportUgb (ALL ou um código) e o âmbito do utilizador:
-	// admin vê todas as UGBs, resto vê só a sua — porque parte de
-	// getActionsByUgb(),
-	// que já vem filtrado. Sem impressão, sem tabelas na página, sem checkboxes:
-	// só escolher a UGB e exportar. Ano = year seleccionado no dashboard.
 	public void exportActionsXlsx() throws Exception
 	{
 		List<List<String>> rows = new ArrayList<>();
@@ -1425,16 +2035,13 @@ public class DashboardBean implements Serializable
 
 	public void exportXlsx() throws Exception
 	{
-		// Se nenhuma folha marcada, exporta tudo (não devolve ficheiro vazio).
 		boolean any = exportPlanned || exportTargets || exportBudgets || exportSummary;
 		boolean planned = any ? exportPlanned : true;
 		boolean targets = any ? exportTargets : true;
 		boolean budgets = any ? exportBudgets : true;
 		boolean summary = any ? exportSummary : true;
-
 		List<String> sheetNames = new ArrayList<>();
 		List<List<List<String>>> sheets = new ArrayList<>();
-
 		if (summary)
 		{
 			List<List<String>> rows = new ArrayList<>();
@@ -1615,7 +2222,6 @@ public class DashboardBean implements Serializable
 			sheetNames.add("Accoes Orçamentais");
 			sheets.add(rows);
 		}
-
 		byte[] xlsx = buildXlsx(sheetNames, sheets);
 		FacesContext context = FacesContext.getCurrentInstance();
 		ExternalContext external = context.getExternalContext();
@@ -1627,7 +2233,6 @@ public class DashboardBean implements Serializable
 		context.responseComplete();
 	}
 
-	// --- OOXML mínimo: workbook + 1 worksheet por folha, strings inline ---
 	private byte[] buildXlsx(List<String> sheetNames, List<List<List<String>>> sheets) throws Exception
 	{
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -1756,12 +2361,6 @@ public class DashboardBean implements Serializable
 
 	private void loadYear()
 	{
-		// ATENÇÃO — PARTE AINDA NÃO FILTRADA POR INSTITUIÇÃO:
-		// Para filtrar o orçamento/execução por instituição é preciso saber como
-		// ActionPlannedEntity e ActionExecutionEntity ligam à acção.
-		// Não adivinhei os getters. Cola esses 2 ficheiros e eu filtro aqui,
-		// sem reflection e sem inventar nada.
-		// Até lá, este método ficou EXACTAMENTE como estava no teu ficheiro.
 		BigDecimal totalPlanned = BigDecimal.ZERO;
 		List<ActionPlannedEntity> plannedList = actionPlannedService.findAll();
 		if (plannedList != null)
@@ -1770,8 +2369,6 @@ public class DashboardBean implements Serializable
 			{
 				if (p.getPlannedValue() != null && Boolean.TRUE.equals(p.getActive()) && p.getYear() != null && p.getYear() == year)
 				{
-					// Própria instituição: só soma o planificado das acções visíveis.
-					// Admin (35A000141) vê tudo — visibleActionIds tem todas as acções.
 					if (p.getAction() != null && p.getAction().getId() != null && !visibleActionIds.contains(p.getAction().getId()))
 						continue;
 					totalPlanned = totalPlanned.add(p.getPlannedValue());
@@ -1780,15 +2377,11 @@ public class DashboardBean implements Serializable
 		}
 		double[] planned = new double[4];
 		Arrays.fill(planned, totalPlanned.doubleValue() / 4);
-
 		double[] executed = new double[4];
 		BigDecimal totalExecuted = BigDecimal.ZERO;
 		List<ActionExecutionEntity> executions;
 		if (!isAdmin() && loggedInstitution != null)
 		{
-			// Não-admin: não usar a lista global de execuções — não dá para atribuir
-			// cada execução à instituição. Fica vazio e cai no fallback abaixo, que
-			// soma os valores aprovados só das acções visíveis (própria instituição).
 			executions = List.of();
 		} else
 		{
@@ -1800,7 +2393,6 @@ public class DashboardBean implements Serializable
 				executions = null;
 			}
 		}
-
 		if (executions != null && !executions.isEmpty())
 		{
 			for (ActionExecutionEntity e : executions)
@@ -1836,11 +2428,9 @@ public class DashboardBean implements Serializable
 				}
 			}
 		}
-
 		budgetTotal = totalPlanned;
 		executedTotal = totalExecuted;
 		executionRate = totalPlanned.signum() > 0 ? (int) Math.round(totalExecuted.doubleValue() * 100 / totalPlanned.doubleValue()) : 0;
-
 		budgetChartModel = """
 				{"type":"bar",
 				 "data":{"labels":["T1","T2","T3","T4"],
@@ -1851,10 +2441,8 @@ public class DashboardBean implements Serializable
 				   "plugins":{"legend":{"position":"bottom"}},
 				   "scales":{"y":{"beginAtZero":true}}}}
 				""".formatted(Arrays.toString(planned), Arrays.toString(executed));
-
 		Map<ActionEstadoEnum, Long> count = actions.stream().filter(a -> a.getEstado() != null)
 				.collect(Collectors.groupingBy(ActionEntity::getEstado, Collectors.counting()));
-
 		statusChartModel = """
 				{"type":"doughnut",
 				 "data":{"labels":["Criada","Em curso","Planificada","Atrasada","Concluído","Orçamentada","Executado"],
