@@ -15,16 +15,22 @@
 
 	<ui:define name="head">
 		<style type="text/css">
+/* ===== CARDS TODOS COM O MESMO TAMANHO ===== */
 .inst-page .statistics-grid {
-	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
 }
 
 .inst-page .stat-card {
 	display: flex;
 	align-items: center;
 	gap: 16px;
+	min-height: 110px;
+	padding: 18px;
 	border-left: 4px solid var(--green-600);
 	transition: box-shadow .15s, transform .15s;
+	box-sizing: border-box;
 }
 
 .inst-page .stat-card:hover {
@@ -59,6 +65,7 @@
 .inst-page .stat-card h2 {
 	margin: 2px 0 0;
 	line-height: 1.1;
+	font-size: 26px;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -240,21 +247,6 @@
 	white-space: nowrap;
 }
 
-/* Cards de valores maiores: Total de metas e Planificado ocupam o dobro
-   da largura e o número fica maior, para se lerem à distância. */
-.inst-page .stat-card.is-big {
-	grid-column: span 2;
-	padding: 20px;
-}
-
-.inst-page .stat-card.is-big h2 {
-	font-size: 34px;
-}
-
-.inst-page .stat-card.is-big small {
-	font-size: 12px;
-}
-
 /* Linha de total no fim da tabela: fundo verde claro, números a negrito. */
 .inst-page .ui-datatable .ui-datatable-tfoot td {
 	font-weight: 700;
@@ -269,7 +261,16 @@
 	font-size: 12px;
 }
 
+@media ( max-width : 1100px) {
+	.inst-page .statistics-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
 @media ( max-width : 640px) {
+	.inst-page .statistics-grid {
+		grid-template-columns: 1fr;
+	}
 	.inst-page .table-search {
 		width: 100%;
 	}
@@ -327,7 +328,7 @@
 							<h2>#{actionBean.activityCount}</h2>
 						</div>
 					</div>
-					<div class="stat-card is-purple is-big">
+					<div class="stat-card is-purple">
 						<div class="stat-icon purple">
 							<i class="pi pi-wallet"></i>
 						</div>
@@ -342,7 +343,7 @@
 							<small>MZN</small>
 						</div>
 					</div>
-					<div class="stat-card is-big">
+					<div class="stat-card">
 						<div class="stat-icon green">
 							<i class="pi pi-calendar"></i>
 						</div>
@@ -355,6 +356,21 @@
 								</h:outputText>
 							</h2>
 							<small>MZN · ano #{actionBean.currentYear}</small>
+						</div>
+					</div>
+					<div class="stat-card" style="border-left-color: #059669">
+						<div class="stat-icon green">
+							<i class="pi pi-leaf"></i>
+						</div>
+						<div>
+							<span>Biodiversidade</span>
+							<h2>
+								<h:outputText value="#{actionBean.biodiversityTotal}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</h2>
+							<small>MZN · só orçamentos marcados como biodiversidade</small>
 						</div>
 					</div>
 				</div>
@@ -440,6 +456,16 @@
 										maxFractionDigits="2" />
 								</h:outputText></span>
 						</p:column>
+						<!-- Biodiversidade: soma do revised_amount só dos orçamentos com flag biodiversidade = true -->
+						<p:column headerText="Biodiversidade (MZN)"
+							sortBy="#{actionBean.biodiversityValue(item)}"
+							style="width:160px; text-align:right">
+							<span class="money"><h:outputText
+									value="#{actionBean.biodiversityValue(item)}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</p:column>
 
 						<!-- Estado no fim, antes dos botões de acção. -->
 						<p:column headerText="Estado" sortBy="#{item.estado}"
@@ -504,6 +530,14 @@
 								<p:column style="text-align:right">
 									<f:facet name="footer">
 										<h:outputText value="#{actionBean.revisedBudgetTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column style="text-align:right">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.biodiversityTotal}">
 											<f:convertNumber groupingUsed="true" minFractionDigits="2"
 												maxFractionDigits="2" />
 										</h:outputText>

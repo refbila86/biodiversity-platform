@@ -394,9 +394,6 @@ to {
 					<h:link outcome="/pages/administration/roles"
 						value="Papéis e Permissões"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/roles') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/measure-unit"
-						value="Unidades de Medida"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/measure-unit') ? 'active' : ''}" />
 
 					<h:link outcome="/pages/administration/focal-points"
 						value="Pontos Focais"
@@ -405,9 +402,7 @@ to {
 					<h:link outcome="/pages/administration/fiscal-year"
 						value="Anos Fiscais"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/fiscal-year') ? 'active' : ''}" />
-
-					<h:link outcome="/pages/administration/currency" value="Moedas"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/currency') ? 'active' : ''}" />
+ 
 				</div>
 			</details>
 
@@ -445,6 +440,19 @@ to {
 							<h:link outcome="/pages/classifiers/funding-source"
 								value="Fontes de Financiamento"
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/classifiers/funding-source') ? 'active' : ''}" />
+						</div>
+					</details>
+					<details class="sb-group sb-nested">
+						<summary class="sb-summary sb-sub-summary">
+							<span>Classificadores Auxiliares</span> <i
+								class="pi pi-chevron-down sb-chev"></i>
+						</summary>
+						<div class="sb-sub-list sb-sub-list-nested">
+							<h:link outcome="/pages/administration/currency" value="Moeda"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/administration/currency') ? 'active' : ''}" />
+							<h:link outcome="/pages/administration/measure-unit"
+								value="Unidade de Medida"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/administration/measure-unit') ? 'active' : ''}" />
 						</div>
 					</details>
 				</div>

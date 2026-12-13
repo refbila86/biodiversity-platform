@@ -173,6 +173,42 @@ public class ActionBean implements Serializable
 		}
 	}
 
+	// ===== RESPONSÁVEL AUTOMÁTICO =====
+	// Não-admin: nome da instituição dele
+	// Admin: nome da UGB seleccionada
+
+	private void applyResponsibleFromUgb()
+	{
+		if (selected == null)
+		{
+			return;
+		}
+		loadLoggedUser();
+		if (!loggedAdmin)
+		{
+			if (loggedInstitutionId != null)
+			{
+				InstitutionEntity mine = institutionService.findById(loggedInstitutionId).orElse(null);
+				if (mine != null)
+				{
+					selected.setResponsible(mine.getName());
+				}
+			}
+			return;
+		}
+		if (selectedUgbId != null)
+		{
+			InstitutionEntity ugb = institutionService.findById(selectedUgbId).orElse(null);
+			if (ugb != null)
+			{
+				selected.setResponsible(ugb.getName());
+			}
+		} else
+		{
+			selected.setResponsible(null);
+		}
+	}
+
 	// ===== ESTADO — para action-execution.xhtml =====
 
 	public ActionEntity getEstadoItem()
@@ -292,7 +328,6 @@ public class ActionBean implements Serializable
 			{
 				if (inst != null && inst.getId() != null)
 				{
-					// USA SIGLA (ACRONYM)
 					instrumentNames.put(inst.getId(), resolveInstrumentLabel(inst));
 				}
 			}
@@ -438,7 +473,6 @@ public class ActionBean implements Serializable
 				{
 					continue;
 				}
-				// USA SIGLA (ACRONYM)
 				instrumentNames.put(inst.getId(), resolveInstrumentLabel(inst));
 			}
 		} catch (Exception ignored)
@@ -776,6 +810,32 @@ public class ActionBean implements Serializable
 					if (at.getFinancialTarget() != null)
 					{
 						total = total.add(at.getFinancialTarget());
+					}
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal definedBudgetValue(ActionEntity action)
+	{
+		if (action == null || action.getId() == null || actionBudgetService == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(action.getId());
+			if (budgets != null)
+			{
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b != null && b.getApproved_amount() != null)
+					{
+						total = total.add(b.getApproved_amount());
 					}
 				}
 			}
@@ -1268,6 +1328,7 @@ public class ActionBean implements Serializable
 				sectorAcronym = resolveSectorAcronym(ugb);
 			}
 		}
+		applyResponsibleFromUgb();
 	}
 
 	public String prepareNew()
@@ -1355,6 +1416,7 @@ public class ActionBean implements Serializable
 				sectorAcronym = resolveSectorAcronym(ugb);
 			}
 		}
+		applyResponsibleFromUgb();
 	}
 
 	public String goToConfirm()
@@ -1454,6 +1516,7 @@ public class ActionBean implements Serializable
 	private boolean doSave()
 	{
 		loadLoggedUser();
+		applyResponsibleFromUgb();
 		if (!loggedAdmin && loggedInstitutionId != null)
 		{
 			selectedUgbId = loggedInstitutionId;
@@ -1509,6 +1572,7 @@ public class ActionBean implements Serializable
 		{
 			selected.setUgb(null);
 		}
+		applyResponsibleFromUgb();
 		if (selected.getYear() == null)
 		{
 			selected.setYear(currentYear);
@@ -1576,6 +1640,7 @@ public class ActionBean implements Serializable
 				sectorAcronym = resolveSectorAcronym(ugb);
 			}
 		}
+		applyResponsibleFromUgb();
 		generateCode();
 	}
 
@@ -1718,6 +1783,52 @@ public class ActionBean implements Serializable
 		return "/pages/monitoring/action-budget?faces-redirect=true&actionId=" + selected.getId();
 	}
 
+	public BigDecimal biodiversityValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+		{
+			return BigDecimal.ZERO;
+		}
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(item.getId());
+			if (budgets != null)
+			{
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b == null || b.getRevised_amount() == null)
+					{
+						continue;
+					}
+					// Só conta se está marcado como biodiversidade
+					if (!Boolean.TRUE.equals(b.getBiodiversity()))
+					{
+						continue;
+					}
+					total = total.add(b.getRevised_amount());
+				}
+			}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal getBiodiversityTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionEntity> list = getItems();
+		if (list != null)
+		{
+			for (ActionEntity item : list)
+			{
+				total = total.add(biodiversityValue(item));
+			}
+		}
+		return total;
+	}
+
 	public String prepareActionBudget()
 	{
 		if (selected == null || selected.getId() == null)
@@ -1725,6 +1836,17 @@ public class ActionBean implements Serializable
 			return null;
 		}
 		return actionBudgetBean.prepareForAction(selected.getId());
+	}
+
+	// ===== CONTADORES POR ESTADO — UM ÚNICO countByEstado =====
+
+	private long countByEstado(ActionEstadoEnum estado)
+	{
+		if (estado == null)
+		{
+			return 0;
+		}
+		return getItems().stream().filter(a -> a != null && estado.equals(a.getEstado())).count();
 	}
 
 	public long getCriadaCount()
@@ -1752,28 +1874,25 @@ public class ActionBean implements Serializable
 		return countByEstado(ActionEstadoEnum.CONCLUIDO);
 	}
 
-	public long getOrcamentadaCount()
-	{
-		return countByEstado(ActionEstadoEnum.ORÇAMENTADA);
-	}
-
-	public long getExecutadoCount()
-	{
-		return countByEstado(ActionEstadoEnum.EXECUTADA);
-	}
-
 	public long getConcluidasCount()
 	{
 		return getConcluidoCount();
 	}
 
-	private long countByEstado(ActionEstadoEnum estado)
+	public long getOrcamentadaCount()
 	{
-		if (estado == null)
-		{
-			return 0;
-		}
-		return getItems().stream().filter(a -> a != null && estado.equals(a.getEstado())).count();
+		return countByEstado(ActionEstadoEnum.ORÇAMENTADA);
+	}
+
+	public long getExecutadaCount()
+	{
+		return countByEstado(ActionEstadoEnum.EXECUTADA);
+	}
+
+	// Alias para a página antiga que usa executadoCount
+	public long getExecutadoCount()
+	{
+		return getExecutadaCount();
 	}
 
 	public ActionEntity getSelected()

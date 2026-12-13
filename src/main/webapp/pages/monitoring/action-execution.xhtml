@@ -14,10 +14,11 @@
 
 	<ui:define name="head">
 		<style type="text/css">
+/* ===== CARDS TODOS COM O MESMO TAMANHO — igual ao action.xhtml ===== */
 .inst-page .statistics-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-	gap: 14px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
 	margin-bottom: 18px;
 }
 
@@ -25,13 +26,15 @@
 	display: flex;
 	align-items: center;
 	gap: 16px;
+	min-height: 110px;
+	padding: 18px;
 	background: #fff;
 	border: 1px solid #e5e7eb;
 	border-left: 4px solid var(--green-600);
 	border-radius: 12px;
-	padding: 16px 18px;
 	box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
 	transition: box-shadow .15s, transform .15s;
+	box-sizing: border-box;
 }
 
 .inst-page .stat-card:hover {
@@ -51,6 +54,10 @@
 	border-left-color: #ef4444;
 }
 
+.inst-page .stat-card.is-teal {
+	border-left-color: #0d9488;
+}
+
 .inst-page .stat-card span {
 	margin-top: 0;
 	font-size: 12px;
@@ -63,7 +70,7 @@
 .inst-page .stat-card h2 {
 	margin: 2px 0 0;
 	line-height: 1.1;
-	font-size: 28px;
+	font-size: 26px;
 	font-variant-numeric: tabular-nums;
 	color: #111827;
 }
@@ -104,6 +111,11 @@
 .inst-page .stat-icon.red {
 	background: #fee2e2;
 	color: #991b1b;
+}
+
+.inst-page .stat-icon.teal {
+	background: #ccfbf1;
+	color: #0f766e;
 }
 
 .inst-page .estado {
@@ -231,6 +243,11 @@
 	font-variant-numeric: tabular-nums;
 }
 
+.inst-page .money {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
 .inst-page .code-badge {
 	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 	letter-spacing: .3px;
@@ -260,6 +277,24 @@
 	padding: 5px 10px !important;
 }
 
+.inst-page .row-actions .ui-button.action-view {
+	color: #2563eb;
+}
+
+.inst-page .row-actions .ui-button.action-view:hover {
+	background: #dbeafe !important;
+	color: #1d4ed8;
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700);
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900);
+}
+
 .inst-page .dlg-info {
 	background: #f9fafb;
 	border: 1px solid #e5e7eb;
@@ -286,7 +321,16 @@
 	color: #6b7280;
 }
 
+@media ( max-width : 1100px) {
+	.inst-page .statistics-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
 @media ( max-width : 640px) {
+	.inst-page .statistics-grid {
+		grid-template-columns: 1fr;
+	}
 	.inst-page .table-search {
 		width: 100%;
 	}
@@ -306,29 +350,9 @@
 				</div>
 			</div>
 
-			<!-- INDICADORES — SÓ ESTADOS -->
+			<!-- CARDS — 4 ESTADOS, TODOS COM O MESMO TAMANHO -->
 			<h:panelGroup id="stats" layout="block">
 				<div class="statistics-grid">
-					<div class="stat-card">
-						<div class="stat-icon green">
-							<i class="pi pi-check-circle"></i>
-						</div>
-						<div>
-							<span>Concluídas</span>
-							<h2>#{actionBean.concluidoCount}</h2>
-							<small>Estado Concluído</small>
-						</div>
-					</div>
-					<div class="stat-card is-blue">
-						<div class="stat-icon blue">
-							<i class="pi pi-play"></i>
-						</div>
-						<div>
-							<span>Em curso</span>
-							<h2>#{actionBean.emCursoCount}</h2>
-							<small>Estado Em curso</small>
-						</div>
-					</div>
 					<div class="stat-card is-orange">
 						<div class="stat-icon orange">
 							<i class="pi pi-calendar"></i>
@@ -337,6 +361,26 @@
 							<span>Planificadas</span>
 							<h2>#{actionBean.planificadaCount}</h2>
 							<small>Estado Planificada</small>
+						</div>
+					</div>
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue">
+							<i class="pi pi-wallet"></i>
+						</div>
+						<div>
+							<span>Orçamentadas</span>
+							<h2>#{actionBean.orcamentadaCount}</h2>
+							<small>Estado Orçamentada</small>
+						</div>
+					</div>
+					<div class="stat-card is-teal">
+						<div class="stat-icon teal">
+							<i class="pi pi-check-circle"></i>
+						</div>
+						<div>
+							<span>Executadas</span>
+							<h2>#{actionBean.executadaCount}</h2>
+							<small>Estado Executada</small>
 						</div>
 					</div>
 					<div class="stat-card is-red">
@@ -414,31 +458,44 @@
 							</h:outputText>
 						</p:column>
 
-						<!-- ESTADO — FIXO, SÓ LEITURA -->
-						<p:column headerText="Estado" sortBy="#{item.estado}"
-							filterBy="#{item.estado.label}" filterMatchMode="contains"
-							style="width:160px; text-align:center">
-							<span class="estado #{item.estado.name()}">#{item.estado.label}</span>
-						</p:column>
-
 						<!-- PLANIFICADO (MZN) — igual ao action.xhtml -->
 						<p:column headerText="Planificado (MZN)"
 							sortBy="#{actionBean.plannedValue(item)}"
 							style="width:160px; text-align:right">
-							<h:outputText value="#{actionBean.plannedValue(item)}">
-								<f:convertNumber groupingUsed="true" minFractionDigits="2"
-									maxFractionDigits="2" />
-							</h:outputText>
+							<span class="money"><h:outputText
+									value="#{actionBean.plannedValue(item)}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
 						</p:column>
 
 						<!-- ORÇADO (MZN) — igual ao action.xhtml -->
 						<p:column headerText="Orçado (MZN)"
 							sortBy="#{actionBean.budgetedValue(item)}"
 							style="width:160px; text-align:right">
-							<h:outputText value="#{actionBean.budgetedValue(item)}">
-								<f:convertNumber groupingUsed="true" minFractionDigits="2"
-									maxFractionDigits="2" />
-							</h:outputText>
+							<span class="money"><h:outputText
+									value="#{actionBean.budgetedValue(item)}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</p:column>
+
+						<!-- BIODIVERSIDADE (MZN) — igual ao action.xhtml -->
+						<p:column headerText="Biodiversidade (MZN)"
+							sortBy="#{actionBean.biodiversityValue(item)}"
+							style="width:170px; text-align:right">
+							<span class="money"><h:outputText
+									value="#{actionBean.biodiversityValue(item)}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText></span>
+						</p:column>
+
+						<!-- ESTADO — FIXO, SÓ LEITURA -->
+						<p:column headerText="Estado" sortBy="#{item.estado}"
+							filterBy="#{item.estado.label}" filterMatchMode="contains"
+							style="width:160px; text-align:center">
+							<span class="estado #{item.estado.name()}">#{item.estado.label}</span>
 						</p:column>
 
 						<!-- ACÇÕES — SÓ ÍCONES: OLHO + CANETA -->
@@ -463,7 +520,6 @@
 								<p:column />
 								<p:column />
 								<p:column />
-								<p:column />
 								<p:column styleClass="num">
 									<f:facet name="footer">
 										<h:outputText value="#{actionBean.plannedTotal}">
@@ -480,6 +536,15 @@
 										</h:outputText>
 									</f:facet>
 								</p:column>
+								<p:column styleClass="num">
+									<f:facet name="footer">
+										<h:outputText value="#{actionBean.biodiversityTotal}">
+											<f:convertNumber groupingUsed="true" minFractionDigits="2"
+												maxFractionDigits="2" />
+										</h:outputText>
+									</f:facet>
+								</p:column>
+								<p:column />
 								<p:column />
 							</p:row>
 						</p:columnGroup>

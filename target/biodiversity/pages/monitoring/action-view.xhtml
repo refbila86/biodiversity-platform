@@ -289,28 +289,25 @@
 					<span>Meta</span> <strong><h:outputText
 							value="#{actionBean.targetValue(actionBean.selected)}">
 							<f:convertNumber type="currency" currencySymbol="MT " />
-						</h:outputText></strong> <small>Metas associadas</small>
+						</h:outputText></strong>
 				</div>
 				<div class="view-kpi">
 					<span>Planificado</span> <strong><h:outputText
 							value="#{actionBean.plannedValue(actionBean.selected)}">
 							<f:convertNumber type="currency" currencySymbol="MT " />
-						</h:outputText></strong> <small>Ano corrente</small>
+						</h:outputText></strong>
 				</div>
 				<div class="view-kpi">
-					<span>Orçamentado</span> <strong><h:outputText
+					<span>Valor Definido</span> <strong><h:outputText
+							value="#{actionBean.definedBudgetValue(actionBean.selected)}">
+							<f:convertNumber type="currency" currencySymbol="MT " />
+						</h:outputText></strong>
+				</div>
+				<div class="view-kpi">
+					<span>Orçamentado para biodiversidade</span> <strong><h:outputText
 							value="#{actionBean.revisedBudgetValue(actionBean.selected)}">
 							<f:convertNumber type="currency" currencySymbol="MT " />
-						</h:outputText></strong> <small>Valor revisto (ActionBudget)</small>
-				</div>
-				<div class="view-kpi">
-					<span>Estado</span> <strong> <h:outputText
-							value="#{actionBean.selected.estado.label}"
-							rendered="#{not empty actionBean.selected.estado}" /> <h:outputText
-							value="—" style="color:#9ca3af"
-							rendered="#{empty actionBean.selected.estado}" />
-					</strong> <small>#{actionBean.selected.active ? 'Activa' :
-						'Inactiva'}</small>
+						</h:outputText></strong>
 				</div>
 			</div>
 
@@ -418,8 +415,16 @@
 					</span>
 				</div>
 				<div class="view-row">
-					<span class="lbl">Orçamentado</span><span class="sep">:</span> <span
+					<span class="lbl">Valor Definido</span><span class="sep">:</span> <span
 						class="val money"> <h:outputText
+							value="#{actionBean.definedBudgetValue(actionBean.selected)}">
+							<f:convertNumber type="currency" currencySymbol="MT " />
+						</h:outputText>
+					</span>
+				</div>
+				<div class="view-row">
+					<span class="lbl">Orçamentado para biodiversidade</span><span
+						class="sep">:</span> <span class="val money"> <h:outputText
 							value="#{actionBean.revisedBudgetValue(actionBean.selected)}">
 							<f:convertNumber type="currency" currencySymbol="MT " />
 						</h:outputText>
