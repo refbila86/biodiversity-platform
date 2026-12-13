@@ -335,6 +335,21 @@ public class ActionBudgetBean implements Serializable
 		return total;
 	}
 
+	public void onFiscalYearChange()
+	{
+		if (selected == null)
+		{
+			return;
+		}
+		if (selected.getFiscal_year() == null)
+		{
+			selected.setYear(null);
+			return;
+		}
+		// FiscalYearEntity já tem o campo year (ex.: 2026)
+		selected.setYear(selected.getFiscal_year().getYear());
+	}
+
 	public BigDecimal budgetedTotalByAction(Long actionId)
 	{
 		if (actionId == null)
