@@ -103,7 +103,7 @@ public class ActionBudgetBean implements Serializable
 		this.selected = new ActionBudgetEntity();
 		this.selected.setAction_id(actionId);
 		this.selected.setBiodiversity(Boolean.FALSE);
-		this.selected.setRevised_amount(BigDecimal.ZERO);
+		this.selected.setBiodiversity_amount(biodiversityPercentage);
 		this.selected.setBiodiversity_percentage(BigDecimal.ZERO);
 		this.selected.setRemaining_approved_amount(BigDecimal.ZERO);
 
@@ -173,7 +173,7 @@ public class ActionBudgetBean implements Serializable
 		}
 		if (!biodiversity)
 		{
-			selected.setRevised_amount(BigDecimal.ZERO);
+			selected.setBiodiversity_amount(BigDecimal.ZERO);
 		}
 		syncBiodiversityToSelected();
 		recalculateBiodiversity();
@@ -200,7 +200,7 @@ public class ActionBudgetBean implements Serializable
 		selected = new ActionBudgetEntity();
 		selected.setAction_id(selectedActionId);
 		selected.setBiodiversity(Boolean.FALSE);
-		selected.setRevised_amount(BigDecimal.ZERO);
+		selected.setBiodiversity_amount(BigDecimal.ZERO);
 		selected.setBiodiversity_percentage(BigDecimal.ZERO);
 		selected.setRemaining_approved_amount(BigDecimal.ZERO);
 		// CORRIGIDO: limpa o instrumento
@@ -348,7 +348,7 @@ public class ActionBudgetBean implements Serializable
 		}
 		if (!biodiversity)
 		{
-			selected.setRevised_amount(BigDecimal.ZERO);
+			selected.setBiodiversity_amount(BigDecimal.ZERO);
 			this.biodiversityPercentage = BigDecimal.ZERO;
 			this.remainingApprovedValue = selected.getApproved_amount() != null ? selected.getApproved_amount() : BigDecimal.ZERO;
 		} else
@@ -364,7 +364,7 @@ public class ActionBudgetBean implements Serializable
 		{
 			if (selected != null)
 			{
-				selected.setRevised_amount(BigDecimal.ZERO);
+				selected.setBiodiversity_amount(BigDecimal.ZERO);
 				this.remainingApprovedValue = selected.getApproved_amount() != null ? selected.getApproved_amount() : BigDecimal.ZERO;
 			}
 			this.biodiversityPercentage = BigDecimal.ZERO;
@@ -388,12 +388,12 @@ public class ActionBudgetBean implements Serializable
 			return;
 		}
 		BigDecimal approved = selected.getApproved_amount() != null ? selected.getApproved_amount() : BigDecimal.ZERO;
-		BigDecimal revised = selected.getRevised_amount() != null ? selected.getRevised_amount() : BigDecimal.ZERO;
+		BigDecimal revised = selected.getBiodiversity_amount() != null ? selected.getBiodiversity_amount() : BigDecimal.ZERO;
 
 		if (BigDecimal.ZERO.compareTo(revised) > 0)
 		{
 			revised = BigDecimal.ZERO;
-			selected.setRevised_amount(revised);
+			selected.setBiodiversity_amount(revised);
 		}
 
 		if (!biodiversity || BigDecimal.ZERO.compareTo(approved) == 0)
@@ -437,7 +437,7 @@ public class ActionBudgetBean implements Serializable
 		resolvePlanningInstrument();
 		if (!biodiversity)
 		{
-			selected.setRevised_amount(BigDecimal.ZERO);
+			selected.setBiodiversity_amount(BigDecimal.ZERO);
 		}
 		recalculateBiodiversity();
 		syncBiodiversityToSelected();
@@ -508,9 +508,9 @@ public class ActionBudgetBean implements Serializable
 		BigDecimal total = BigDecimal.ZERO;
 		for (ActionBudgetEntity b : actionBudgetService.findByActionId(actionId))
 		{
-			if (b != null && b.getRevised_amount() != null)
+			if (b != null && b.getBiodiversity_amount() != null)
 			{
-				total = total.add(b.getRevised_amount());
+				total = total.add(b.getBiodiversity_amount());
 			}
 		}
 		return total;

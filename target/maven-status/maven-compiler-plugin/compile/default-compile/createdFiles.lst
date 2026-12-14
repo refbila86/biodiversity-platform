@@ -303,6 +303,7 @@ mz/co/biodiversity/controller/bean/ProgramResultIndicatorBean.class
 mz/co/biodiversity/model/entity/BiodiversityIndicatorEntity.class
 mz/co/biodiversity/repository/IndicatorRepository.class
 mz/co/biodiversity/service/IAuditHistoryService.class
+mz/co/biodiversity/controller/bean/DashboardBean$1.class
 mz/co/biodiversity/repository/IndicatorValueRepositoryCustom.class
 mz/co/biodiversity/service/IInterventionTypeService.class
 mz/co/biodiversity/controller/bean/IndicatorTargetPeriodBean.class
