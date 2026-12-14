@@ -132,6 +132,12 @@
 	opacity: .5
 }
 
+.inst-field.locked input {
+	background: #f2f5f3 !important;
+	color: #5a6a62;
+	cursor: not-allowed
+}
+
 .inst-hint {
 	font-size: 12px;
 	color: #8a9a92;
@@ -233,7 +239,6 @@
 						styleClass="inst-field #{institutionBean.selected.public_entity != true ? 'disabled' : ''}">
 						<p:outputLabel for="f_main_unit"
 							value="Unidade Central #{institutionBean.selected.public_entity == true ? '*' : ''}" />
-						<!-- CORRIGIDO: Long id, SEM converter -->
 						<p:selectOneMenu id="f_main_unit"
 							value="#{institutionBean.selectedMainUnitId}"
 							disabled="#{institutionBean.selected.public_entity != true}"
@@ -250,7 +255,7 @@
 						<div class="inst-hint">
 							<h:outputText value="Só para entidades públicas."
 								rendered="#{institutionBean.selected.public_entity != true}" />
-							<h:outputText value="Ex: 58A000141 - MINISTÉRIO DA SAÚDE"
+							<h:outputText value="Ex: 58A000141 - 【entity-MINISTÉRIO DA SAÚDE¦canonical_name=MINISTÉRIO DA SAÚDE】"
 								rendered="#{institutionBean.selected.public_entity == true}" />
 						</div>
 					</h:panelGroup>
@@ -271,7 +276,6 @@
 							rendered="#{institutionBean.selected.public_entity == true and institutionBean.selected.mainUnit != null}">
 							<p:outputLabel for="f_associated"
 								value="Instituições associadas a esta Unidade Central" />
-							<!-- CORRIGIDO: Long id, SEM converter -->
 							<p:selectOneMenu id="f_associated"
 								value="#{institutionBean.selectedAssociatedInstitutionId}"
 								filter="true" filterMatchMode="contains">
@@ -282,7 +286,7 @@
 									itemValue="#{assoc.id}" />
 								<p:ajax process="@this"
 									listener="#{institutionBean.onAssociatedInstitutionChange}"
-									update=":editForm:f_acronym" />
+									update=":editForm:f_acronym :editForm:f_code :editForm:f_name :editForm:fields" />
 							</p:selectOneMenu>
 						</h:panelGroup>
 					</h:panelGroup>
@@ -297,12 +301,17 @@
 				<p class="inst-section-sub">Identificação, contacto e
 					classificação.</p>
 				<h:panelGroup id="fields" layout="block" styleClass="inst-grid">
-					<div class="inst-field">
+					<div class="inst-field #{institutionBean.selectedAssociatedInstitutionId != null ? 'locked' : ''}">
 						<p:outputLabel for="f_code" value="Código *" />
 						<p:inputText id="f_code" required="true"
 							placeholder="Ex: MINAG-001"
 							requiredMessage="O código é obrigatório."
+							readonly="#{institutionBean.selectedAssociatedInstitutionId != null}"
 							value="#{institutionBean.selected.code}" />
+						<div class="inst-hint">
+							<h:outputText value="🔒 Preenchido automaticamente a partir da instituição associada."
+								rendered="#{institutionBean.selectedAssociatedInstitutionId != null}" />
+						</div>
 					</div>
 					<div class="inst-field">
 						<p:outputLabel for="f_acronym" value="Sigla" />
@@ -312,12 +321,17 @@
 						<div class="inst-hint">Sigla obtida automaticamente através
 							do código do sector.</div>
 					</div>
-					<div class="inst-field full">
+					<div class="inst-field full #{institutionBean.selectedAssociatedInstitutionId != null ? 'locked' : ''}">
 						<p:outputLabel for="f_name" value="Nome da instituição *" />
 						<p:inputText id="f_name" required="true"
 							placeholder="Ex: Ministério da Terra e Ambiente"
 							requiredMessage="O nome é obrigatório."
+							readonly="#{institutionBean.selectedAssociatedInstitutionId != null}"
 							value="#{institutionBean.selected.name}" />
+						<div class="inst-hint">
+							<h:outputText value="🔒 Preenchido automaticamente a partir da instituição associada."
+								rendered="#{institutionBean.selectedAssociatedInstitutionId != null}" />
+						</div>
 					</div>
 					<div class="inst-field full">
 						<p:outputLabel for="f_mandate" value="Mandato / Missão *" />

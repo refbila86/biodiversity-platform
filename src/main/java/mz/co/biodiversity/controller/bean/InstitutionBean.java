@@ -81,43 +81,33 @@ public class InstitutionBean implements Serializable
 		}
 	}
 
-	public void onAssociatedInstitutionsChange()
+	// ÚNICO método chamado pelo XHTML: f_associated
+	// Ao selecionar a associada, preenche automaticamente código + nome
+	public void onAssociatedInstitutionChange()
 	{
+		if (selected == null)
+		{
+			selected = new InstitutionEntity();
+		}
+
 		if (selectedAssociatedInstitutionId == null)
 		{
-			selected.setAcronym(null);
 			return;
 		}
 
+		// Vai buscar a instituição fresca para ter código/nome actualizados
 		InstitutionEntity fresh = institutionService.findById(selectedAssociatedInstitutionId).orElse(null);
 		if (fresh == null)
 		{
-			selected.setAcronym(null);
 			return;
 		}
 
-		MainUnitEntity mainUnit = fresh.getMainUnit();
-		if (mainUnit == null || mainUnit.getCode() == null)
-		{
-			selected.setAcronym(null);
-			return;
-		}
+		selected.setCode(fresh.getCode());
+		selected.setName(fresh.getName());
 
-		String mainUnitCode = mainUnit.getCode().trim();
-		if (mainUnitCode.isEmpty())
-		{
-			selected.setAcronym(null);
-			return;
-		}
-
-		String sectorAcronym = null;
-		if (mainUnit.getSector() != null)
-			sectorAcronym = mainUnit.getSector().getAcronym();
-
-		if (mainUnitCode.length() == 9 && sectorAcronym != null && !sectorAcronym.trim().isEmpty())
-		{
-			selected.setAcronym(sectorAcronym.trim().toUpperCase());
-		} else
+		// A sigla mantém-se a vir do sector da Unidade Central (onMainUnitChange).
+		// Só limpa se não houver associada nem central.
+		if (selected.getMainUnit() == null)
 		{
 			selected.setAcronym(null);
 		}
@@ -165,16 +155,6 @@ public class InstitutionBean implements Serializable
 		{
 			selected.setAcronym(selected.getMainUnit().getSector().getAcronym().trim().toUpperCase());
 		} else
-		{
-			selected.setAcronym(null);
-		}
-	}
-
-	public void onAssociatedInstitutionChange()
-	{
-		// A sigla já veio da Unidade Central (onMainUnitChange).
-		// Só limpa se não houver associada nem central.
-		if (selectedAssociatedInstitutionId == null && (selected == null || selected.getMainUnit() == null))
 		{
 			selected.setAcronym(null);
 		}
