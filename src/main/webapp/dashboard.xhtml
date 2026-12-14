@@ -203,7 +203,10 @@
 						<div class="hero-ring-inner"><strong>#{dashboardBean.executionRate}%</strong> <span>executado</span></div>
 					</div>
 					<div class="hero-figures">
-						<h2>Execução orçamental em #{dashboardBean.year}</h2>
+						<h2 class="titulo-dashboard">
+    Gestão Orçamental Orientada para a Conservação e Sustentabilidade da Biodiversidade #{dashboardBean.year}
+</h2>
+						
 						<dl>
 							<div><dt>Orçamento planificado</dt><dd><h:outputText value="#{dashboardBean.budgetTotal}"><f:convertNumber maxFractionDigits="0" /></h:outputText> <small>MZN</small></dd></div>
 							<div><dt>Executado</dt><dd><h:outputText value="#{dashboardBean.executedTotal}"><f:convertNumber maxFractionDigits="0" /></h:outputText> <small>MZN</small></dd></div>
