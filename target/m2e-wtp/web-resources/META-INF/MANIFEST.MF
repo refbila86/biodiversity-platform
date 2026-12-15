@@ -1,6 +1,15 @@
+<<<<<<< HEAD
 Manifest-Version: 1.0
 Build-Jdk-Spec: 27
 Implementation-Title: Biodiversity Platform
 Implementation-Version: 1.0.0-SNAPSHOT
 Created-By: Maven Integration for Eclipse
 
+=======
+Manifest-Version: 1.0
+Build-Jdk-Spec: 21
+Implementation-Title: Biodiversity Platform
+Implementation-Version: 1.0.0-SNAPSHOT
+Created-By: Maven Integration for Eclipse
+
+>>>>>>> eb13764e06cd1f2c6939c9f9f0eec45ab8c0ab38

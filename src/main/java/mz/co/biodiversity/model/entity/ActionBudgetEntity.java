@@ -46,8 +46,8 @@ public class ActionBudgetEntity extends AbstractAuditableEntity
 	@Column(name = "APPROVED_AMOUNT", nullable = true)
 	private BigDecimal approved_amount;
 
-	@Column(name = "REVISED_AMOUNT", nullable = true)
-	private BigDecimal revised_amount;
+	@Column(name = "BIODIVERSITY_AMOUNT", nullable = true)
+	private BigDecimal biodiversity_amount;
 
 	@Column(name = "CURRENCY", nullable = true)
 	private String currency;
@@ -120,14 +120,14 @@ public class ActionBudgetEntity extends AbstractAuditableEntity
 		this.approved_amount = approved_amount;
 	}
 
-	public BigDecimal getRevised_amount()
+	public BigDecimal getBiodiversity_amount()
 	{
-		return revised_amount;
+		return biodiversity_amount;
 	}
 
-	public void setRevised_amount(BigDecimal revised_amount)
+	public void setBiodiversity_amount(BigDecimal biodiversity_amount)
 	{
-		this.revised_amount = revised_amount;
+		this.biodiversity_amount = biodiversity_amount;
 	}
 
 	public String getCurrency()

@@ -62,9 +62,6 @@ public class ActionTargetBean implements Serializable
 
 	public void load()
 	{
-		// Nunca apagar o formulário num postback: os cliques (lápis,
-		// Adicionar, Próximo) não podem limpar o que está a ser editado.
-		// Isto vale mesmo que o onPostback="false" da página seja ignorado.
 		FacesContext context = FacesContext.getCurrentInstance();
 		if (context != null && context.isPostback())
 		{
@@ -180,42 +177,37 @@ public class ActionTargetBean implements Serializable
 		return targets;
 	}
 
-	// Metas que o combo pode mostrar: todas menos as dos instrumentos
-	// estratégicos já usados nesta acção. A linha em edição é excepção —
-	// as metas do seu próprio instrumento continuam a aparecer, senão
-	// ao editar o combo perdia a meta actual.
+	// Metas que o combo pode mostrar: todas menos as metas JÁ usadas nesta
+	// acção. Várias metas do MESMO instrumento são permitidas — só a mesma
+	// meta é que não pode repetir. A linha em edição é excepção: a sua
+	// própria meta continua a aparecer, senão ao editar o combo perdia
+	// a meta actual.
 	public List<TargetEntity> getAvailableTargets()
 	{
 		if (getTargets() == null)
 		{
 			return new ArrayList<>();
 		}
-		Set<Long> usedInstrumentIds = new HashSet<>();
+		Set<Long> usedTargetIds = new HashSet<>();
 		for (ActionTargetEntity item : getItems())
 		{
-			if (item == null || item.getTarget() == null)
+			if (item == null || item.getTarget() == null || item.getTarget().getId() == null)
 			{
 				continue;
 			}
-			Long instrumentId = instrumentIdOfTarget(item.getTarget());
-			if (instrumentId != null)
-			{
-				usedInstrumentIds.add(instrumentId);
-			}
+			usedTargetIds.add(item.getTarget().getId());
 		}
-		Long editingInstrumentId = editingItem != null ? instrumentIdOfTarget(editingItem.getTarget()) : null;
+		Long editingTargetId = editingItem != null && editingItem.getTarget() != null ? editingItem.getTarget().getId() : null;
 		List<TargetEntity> result = new ArrayList<>();
 		for (TargetEntity t : targets)
 		{
-			if (t == null)
+			if (t == null || t.getId() == null)
 			{
 				continue;
 			}
-			Long instrumentId = instrumentIdOfTarget(t);
-			if (instrumentId != null && usedInstrumentIds.contains(instrumentId)
-					&& !instrumentId.equals(editingInstrumentId))
+			if (usedTargetIds.contains(t.getId()) && !t.getId().equals(editingTargetId))
 			{
-				continue; // instrumento já usado noutra linha — não mostrar
+				continue; // esta meta já está noutra linha — não mostrar
 			}
 			result.add(t);
 		}
@@ -227,7 +219,8 @@ public class ActionTargetBean implements Serializable
 		saveInternal();
 	}
 
-	// Grava a edição ou a meta nova. Devolve false se houver erro,
+	// Grava a edição ou a meta nova na grelha (ainda NÃO grava na base —
+	// isso só acontece no Confirmar). Devolve false se houver erro,
 	// para o goToConfirm ficar na página e mostrar o erro.
 	private boolean saveInternal()
 	{
@@ -252,16 +245,14 @@ public class ActionTargetBean implements Serializable
 			addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a Meta.");
 			return editing;
 		}
-		Long newInstrumentId = instrumentIdOfTarget(target);
 
 		// 1) ESTÁ A EDITAR — o editingItem é a própria linha, NÃO é duplicado.
-		// Só bloqueia se a meta nova for de um instrumento que OUTRA linha já tem.
+		// Só bloqueia se a meta nova for a MESMA meta que OUTRA linha já tem.
 		if (editingItem != null)
 		{
-			if (duplicateFound(newInstrumentId, selectedTargetId, editingItem))
+			if (duplicateFound(selectedTargetId, editingItem))
 			{
-				addMessage(FacesMessage.SEVERITY_ERROR, "Erro",
-						"Este instrumento já foi adicionado a esta acção. Selecione uma meta de outro instrumento.");
+				addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Esta meta já foi adicionada a esta acção.");
 				return false;
 			}
 			editingItem.setAction(selectedAction);
@@ -278,12 +269,11 @@ public class ActionTargetBean implements Serializable
 			return true;
 		}
 
-		// 2) É NOVA — bloqueia se o instrumento já estiver na grelha,
-		// mesmo que a meta seja diferente da que já lá está.
-		if (duplicateFound(newInstrumentId, selectedTargetId, null))
+		// 2) É NOVA — bloqueia só se for a MESMA meta que já está na grelha.
+		// Outra meta do mesmo instrumento é permitida.
+		if (duplicateFound(selectedTargetId, null))
 		{
-			addMessage(FacesMessage.SEVERITY_ERROR, "Erro",
-					"Este instrumento já foi adicionado a esta acção. Selecione uma meta de outro instrumento.");
+			addMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Esta meta já foi adicionada a esta acção.");
 			return false;
 		}
 		ActionTargetEntity link = new ActionTargetEntity();
@@ -297,29 +287,17 @@ public class ActionTargetBean implements Serializable
 		return true;
 	}
 
-	// Há duplicado? Testa pelo INSTRUMENTO (uma meta por instrumento).
-	// Se a meta não tiver instrumento, volta ao teste pela própria meta.
-	private boolean duplicateFound(Long newInstrumentId, Long newTargetId, ActionTargetEntity skipItem)
+	// Há duplicado? Testa pela PRÓPRIA META (id da TargetEntity).
+	// Várias metas do mesmo instrumento estratégico são permitidas.
+	private boolean duplicateFound(Long newTargetId, ActionTargetEntity skipItem)
 	{
-		if (newInstrumentId != null)
+		if (newTargetId == null)
 		{
-			for (ActionTargetEntity existing : getItems())
-			{
-				if (existing == null || existing == skipItem || existing.getTarget() == null)
-				{
-					continue;
-				}
-				if (newInstrumentId.equals(instrumentIdOfTarget(existing.getTarget())))
-				{
-					return true;
-				}
-			}
 			return false;
 		}
 		for (ActionTargetEntity existing : getItems())
 		{
-			if (existing == null || existing == skipItem || existing.getTarget() == null
-					|| existing.getTarget().getId() == null)
+			if (existing == null || existing == skipItem || existing.getTarget() == null || existing.getTarget().getId() == null)
 			{
 				continue;
 			}
@@ -329,16 +307,6 @@ public class ActionTargetBean implements Serializable
 			}
 		}
 		return false;
-	}
-
-	// Id do instrumento estratégico a que a meta pertence.
-	private Long instrumentIdOfTarget(TargetEntity t)
-	{
-		if (t == null || t.getStrategic_instrument_id() == null)
-		{
-			return null;
-		}
-		return t.getStrategic_instrument_id().getId();
 	}
 
 	public void delete(ActionTargetEntity item)
@@ -401,7 +369,7 @@ public class ActionTargetBean implements Serializable
 	{
 		// Se há uma edição em curso ou uma meta nova a meio de preencher,
 		// grava primeiro para o valor alterado não se perder ao avançar.
-		// Se a gravação falhar (ex.: instrumento duplicado), fica na página.
+		// Se a gravação falhar (ex.: meta duplicada), fica na página.
 		if (editingItem != null || selectedTargetId != null)
 		{
 			if (!saveInternal())
