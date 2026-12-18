@@ -1,5 +1,8 @@
 package mz.co.biodiversity.model.entity;
 
+import java.io.Serializable;
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -8,7 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
-import java.io.Serializable;
 
 @Entity
 @Table(name = "currencies")
@@ -33,6 +35,9 @@ public class CurrencyEntity implements Serializable
 
 	@Column(name = "symbol", nullable = false, length = 10)
 	private String symbol;
+
+	@Column(name = "exchange_rate", precision = 19, scale = 4)
+	private BigDecimal exchangeRate;
 
 	public Long getId()
 	{
@@ -62,5 +67,15 @@ public class CurrencyEntity implements Serializable
 	public void setSymbol(String symbol)
 	{
 		this.symbol = symbol;
+	}
+
+	public BigDecimal getExchangeRate()
+	{
+		return exchangeRate;
+	}
+
+	public void setExchangeRate(BigDecimal exchangeRate)
+	{
+		this.exchangeRate = exchangeRate;
 	}
 }
