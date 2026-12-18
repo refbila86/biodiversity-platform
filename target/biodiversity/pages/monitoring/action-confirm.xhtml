@@ -266,6 +266,14 @@
 										styleClass="confirm-value" />
 								</div>
 
+								<!-- ABRANGÊNCIA -->
+								<div class="form-field span-2">
+									<label>Abrangência</label>
+									<h:outputText
+										value="#{empty actionBean.selected.abrangencia ? '—' : actionBean.selected.abrangencia eq 'CENTRAL' ? 'Central' : actionBean.selected.abrangencia eq 'PROVINCIAL' ? 'Provincial' : actionBean.selected.abrangencia eq 'DISTRITAL' ? 'Distrital' : actionBean.selected.abrangencia}"
+										styleClass="confirm-value" />
+								</div>
+
 								<div class="form-field">
 									<label>Data de início</label>
 									<h:outputText value="#{actionBean.selected.startDate}"

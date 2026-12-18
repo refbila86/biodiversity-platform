@@ -193,6 +193,7 @@ mz/co/biodiversity/model/enums/FundingSourceTypeEnum.class
 mz/co/biodiversity/controller/bean/DashboardBean$BiodiversityByTypeRow.class
 mz/co/biodiversity/controller/bean/EvidenceBean.class
 mz/co/biodiversity/service/IIndicatorValueService.class
+mz/co/biodiversity/controller/bean/LoggedUserBean$LoggedUserRow.class
 mz/co/biodiversity/repository/IActionPlannedRepository.class
 mz/co/biodiversity/service/IActionBudgetService.class
 mz/co/biodiversity/model/entity/InterventionTypeEntity.class

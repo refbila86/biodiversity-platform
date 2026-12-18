@@ -42,23 +42,20 @@ public class ProgramBean implements Serializable
 	private final IProgramResultIndicatorService programProductIndicatorService;
 
 	private List<ProgramEntity> items;
-
 	private ProgramEntity selected = new ProgramEntity();
 	private Long id;
-
 	private String newSpecificObjective;
 	private List<String> pendingSpecificObjectives = new ArrayList<>();
-
-	// Unidade Central (filtro das instituições)
 	private Long selectedCentralUnitId;
-
-	// VIEW
 	private Long viewProgramId;
 	private List<ProgramResultIndicatorEntity> viewProductIndicators = new ArrayList<>();
 	private List<ProgramSpecificObjectiveEntity> viewSpecificObjectives = new ArrayList<>();
 
 	@Autowired
 	private IUserAccountService userAccountService;
+
+	@Autowired
+	private LoggedUserBean loggedUserBean;
 
 	public ProgramBean(IProgramService service, IPillarService pillarService, IInstitutionService institutionService,
 			IProgramSpecificObjectiveService programSpecificObjectiveService, IProgramResultIndicatorService programProductIndicatorService)
@@ -76,11 +73,55 @@ public class ProgramBean implements Serializable
 		items = null;
 	}
 
-	// ------------------------------------------------------------------
-	// Unidade Central
-	// ------------------------------------------------------------------
+	// Administrador da 35A000141 vê tudo e de todos.
+	// Editor da 35A000141 e os demais vêem só deles. Regra no LoggedUserBean.
+	private boolean isAdmin()
+	{
+		return loggedUserBean != null && loggedUserBean.isLoggedAdmin();
+	}
 
-	/** Opção da combo de Unidade Central, montada a partir das instituições. */
+	public boolean getLoggedAdmin()
+	{
+		return isAdmin();
+	}
+
+	private Long getMyInstitutionId()
+	{
+		return loggedUserBean != null ? loggedUserBean.getInstitutionId() : null;
+	}
+
+	private Long getProgramInstitutionId(ProgramEntity p)
+	{
+		if (p == null)
+			return null;
+		InstitutionEntity inst = p.getResponsibleInstitution();
+		if (inst == null)
+			inst = p.getInstitution();
+		if (inst == null)
+			return null;
+		try
+		{
+			inst = (InstitutionEntity) org.hibernate.Hibernate.unproxy(inst);
+		} catch (Exception ignored)
+		{
+		}
+		return inst.getId();
+	}
+
+	private boolean belongsToMyInstitution(ProgramEntity p)
+	{
+		if (isAdmin())
+			return true;
+		Long myId = getMyInstitutionId();
+		return myId != null && myId.equals(getProgramInstitutionId(p));
+	}
+
+	private void addAccessDenied()
+	{
+		FacesContext.getCurrentInstance().addMessage(null,
+				new FacesMessage(FacesMessage.SEVERITY_ERROR, "Acesso negado", "Este programa não pertence à sua instituição."));
+	}
+
 	public static class CentralUnitOption implements Serializable
 	{
 		private static final long serialVersionUID = 1L;
@@ -95,20 +136,9 @@ public class ProgramBean implements Serializable
 			this.description = description;
 		}
 
-		public Long getId()
-		{
-			return id;
-		}
-
-		public String getCode()
-		{
-			return code;
-		}
-
-		public String getDescription()
-		{
-			return description;
-		}
+		public Long getId() { return id; }
+		public String getCode() { return code; }
+		public String getDescription() { return description; }
 	}
 
 	private Long getCurrentUserId()
@@ -116,15 +146,12 @@ public class ProgramBean implements Serializable
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
 			return null;
-
-		String login = auth.getName();
-		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
+		UserAccountEntity user = userAccountService.findByEmail(auth.getName()).orElse(null);
 		if (user == null)
-			user = userAccountService.findByUsername(login).orElse(null);
+			user = userAccountService.findByUsername(auth.getName()).orElse(null);
 		return user != null ? user.getId() : null;
 	}
 
-	/** Unidades Centrais distintas que existem nas instituições activas. */
 	public List<CentralUnitOption> getCentralUnits()
 	{
 		Map<Long, CentralUnitOption> map = new LinkedHashMap<>();
@@ -134,19 +161,14 @@ public class ProgramBean implements Serializable
 			if (central == null)
 				continue;
 			Long centralId = readLong(central, "getId");
-			if (centralId == null)
+			if (centralId == null || map.containsKey(centralId))
 				continue;
-			if (!map.containsKey(centralId))
-			{
-				String code = readString(central, "getCode");
-				String desc = firstNonBlank(readString(central, "getDescription"), readString(central, "getName"), readString(central, "getDesignation"));
-				map.put(centralId, new CentralUnitOption(centralId, code, desc));
-			}
+			map.put(centralId, new CentralUnitOption(centralId, readString(central, "getCode"),
+					firstNonBlank(readString(central, "getDescription"), readString(central, "getName"), readString(central, "getDesignation"))));
 		}
 		return new ArrayList<>(map.values());
 	}
 
-	/** Instituições activas que pertencem à Unidade Central seleccionada. */
 	public List<InstitutionEntity> getFilteredInstitutionss()
 	{
 		if (selectedCentralUnitId == null)
@@ -155,10 +177,7 @@ public class ProgramBean implements Serializable
 		for (InstitutionEntity inst : getActiveInstitutions())
 		{
 			Object central = getCentralUnitOf(inst);
-			if (central == null)
-				continue;
-			Long centralId = readLong(central, "getId");
-			if (selectedCentralUnitId.equals(centralId))
+			if (central != null && selectedCentralUnitId.equals(readLong(central, "getId")))
 				result.add(inst);
 		}
 		return result;
@@ -178,88 +197,59 @@ public class ProgramBean implements Serializable
 		}
 	}
 
-	/**
-	 * Vai buscar a Unidade Central da instituição, sem assumir o nome do getter.
-	 */
 	private Object getCentralUnitOf(InstitutionEntity inst)
 	{
 		if (inst == null)
 			return null;
-		Object central = getObject(inst, "getMainUnit");
-		if (central != null)
-			return central;
-		central = getObject(inst, "getCentralUnit");
-		if (central != null)
-			return central;
-		central = getObject(inst, "getMain_unit");
-		if (central != null)
-			return central;
+		Object c = getObject(inst, "getMainUnit");
+		if (c != null)
+			return c;
+		c = getObject(inst, "getCentralUnit");
+		if (c != null)
+			return c;
+		c = getObject(inst, "getMain_unit");
+		if (c != null)
+			return c;
 		return getObject(inst, "getUnidadeCentral");
 	}
 
-	private Object getObject(Object obj, String getter)
+	private Object getObject(Object o, String g)
 	{
-		try
-		{
-			return obj.getClass().getMethod(getter).invoke(obj);
-		} catch (Exception e)
-		{
-			return null;
-		}
+		try { return o.getClass().getMethod(g).invoke(o); } catch (Exception e) { return null; }
 	}
 
-	private Long readLong(Object obj, String getter)
+	private Long readLong(Object o, String g)
 	{
 		try
 		{
-			Object v = obj.getClass().getMethod(getter).invoke(obj);
-			if (v instanceof Number)
-				return ((Number) v).longValue();
-			return null;
-		} catch (Exception e)
-		{
-			return null;
-		}
+			Object v = o.getClass().getMethod(g).invoke(o);
+			return v instanceof Number ? ((Number) v).longValue() : null;
+		} catch (Exception e) { return null; }
 	}
 
-	private String readString(Object obj, String getter)
+	private String readString(Object o, String g)
 	{
 		try
 		{
-			Object v = obj.getClass().getMethod(getter).invoke(obj);
+			Object v = o.getClass().getMethod(g).invoke(o);
 			if (v == null)
 				return null;
 			String s = String.valueOf(v).trim();
 			return s.isEmpty() ? null : s;
-		} catch (Exception e)
-		{
-			return null;
-		}
+		} catch (Exception e) { return null; }
 	}
 
-	private String firstNonBlank(String... values)
+	private String firstNonBlank(String... vs)
 	{
-		for (String v : values)
-		{
+		for (String v : vs)
 			if (v != null && !v.isBlank())
 				return v;
-		}
 		return null;
 	}
 
-	public Long getSelectedCentralUnitId()
-	{
-		return selectedCentralUnitId;
-	}
+	public Long getSelectedCentralUnitId() { return selectedCentralUnitId; }
+	public void setSelectedCentralUnitId(Long v) { this.selectedCentralUnitId = v; }
 
-	public void setSelectedCentralUnitId(Long selectedCentralUnitId)
-	{
-		this.selectedCentralUnitId = selectedCentralUnitId;
-	}
-
-	// ------------------------------------------------------------------
-	// VIEW - carrega programa + indicadores + objectivos
-	// ------------------------------------------------------------------
 	public String initView()
 	{
 		if (viewProgramId == null)
@@ -269,34 +259,26 @@ public class ProgramBean implements Serializable
 				param = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap().get("id");
 			if (param != null && !param.isBlank())
 			{
-				try
-				{
-					viewProgramId = Long.valueOf(param);
-				} catch (NumberFormatException e)
-				{
-					viewProgramId = null;
-				}
+				try { viewProgramId = Long.valueOf(param); } catch (NumberFormatException e) { viewProgramId = null; }
 			}
 		}
 		if (viewProgramId == null)
 			return null;
-
 		selected = programService.findById(viewProgramId).orElse(new ProgramEntity());
-		if (selected == null || selected.getId() == null)
+		if (selected == null || selected.getId() == null || !belongsToMyInstitution(selected))
 		{
+			selected = new ProgramEntity();
 			viewProductIndicators = new ArrayList<>();
 			viewSpecificObjectives = new ArrayList<>();
+			addAccessDenied();
 			return null;
 		}
-
 		viewProductIndicators = programProductIndicatorService.findByProgramId(viewProgramId);
 		if (viewProductIndicators == null)
 			viewProductIndicators = new ArrayList<>();
-
 		viewSpecificObjectives = programSpecificObjectiveService.findByProgramId(viewProgramId);
 		if (viewSpecificObjectives == null)
 			viewSpecificObjectives = new ArrayList<>();
-
 		return null;
 	}
 
@@ -315,36 +297,24 @@ public class ProgramBean implements Serializable
 			return "—";
 		try
 		{
-			PillarEntity pillar = selected.getPillar();
-			pillar = (PillarEntity) org.hibernate.Hibernate.unproxy(pillar);
+			PillarEntity pillar = (PillarEntity) org.hibernate.Hibernate.unproxy(selected.getPillar());
 			if (pillar.getId() != null)
 			{
 				pillar = pillarService.findById(pillar.getId());
 				selected.setPillar(pillar);
 			}
 			String code = readString(pillar, "getCode");
-			String desc = firstNonBlank(readString(pillar, "getDescription"), readString(pillar, "getDesignation"), readString(pillar, "getTitle"),
-					readString(pillar, "getName"));
+			String desc = firstNonBlank(readString(pillar, "getDescription"), readString(pillar, "getDesignation"),
+					readString(pillar, "getTitle"), readString(pillar, "getName"));
 			if (code != null && desc != null)
 				return code + " - " + desc;
-			if (desc != null)
-				return desc;
-			if (code != null)
-				return code;
-			return "—";
-		} catch (Exception e)
-		{
-			return "—";
-		}
+			return desc != null ? desc : (code != null ? code : "—");
+		} catch (Exception e) { return "—"; }
 	}
 
 	public String formatDate(java.time.LocalDate date)
 	{
-		if (date == null)
-		{
-			return "";
-		}
-		return date.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		return date == null ? "" : date.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 	}
 
 	public String getSelectedInstitutionLabel()
@@ -367,51 +337,68 @@ public class ProgramBean implements Serializable
 				else
 					selected.setInstitution(inst);
 			}
-			String name = firstNonBlank(readString(inst, "getName"), readString(inst, "getDesignation"), readString(inst, "getDescription"),
-					readString(inst, "getCode"));
+			String name = firstNonBlank(readString(inst, "getName"), readString(inst, "getDesignation"),
+					readString(inst, "getDescription"), readString(inst, "getCode"));
 			return name != null ? name : "—";
-		} catch (Exception e)
-		{
-			return "—";
-		}
+		} catch (Exception e) { return "—"; }
 	}
 
 	public List<ProgramEntity> getItems()
 	{
-		if (items == null)
-		{
-			items = programService.findAll();
-		}
+		if (items != null)
+			return items;
+		List<ProgramEntity> all = programService.findAll();
+		if (all == null)
+			all = new ArrayList<>();
+		items = isAdmin() ? all : all.stream().filter(this::belongsToMyInstitution).toList();
 		return items;
 	}
 
 	public List<PillarEntity> getPillars()
 	{
-		// SEM CACHE - vai sempre buscar à BD, senão o pilar inactivado continua a
-		// aparecer até ao logout
 		return pillarService.findAll();
 	}
 
 	public List<InstitutionEntity> getInstitutions()
 	{
-		// SEM CACHE - mesmo motivo
-		return institutionService.findAll();
+		List<InstitutionEntity> all = institutionService.findAll();
+		if (all == null)
+			return new ArrayList<>();
+		if (isAdmin())
+			return all;
+		Long myId = getMyInstitutionId();
+		if (myId == null)
+			return new ArrayList<>();
+		return all.stream().filter(i -> myId.equals(i.getId())).toList();
 	}
 
 	public void load()
 	{
+		items = null;
 		if (id != null)
-		{
 			selected = programService.findById(id).orElse(new ProgramEntity());
-		} else
+		else
+			selected = new ProgramEntity();
+
+		if (selected.getId() != null && !belongsToMyInstitution(selected))
 		{
 			selected = new ProgramEntity();
+			id = null;
+			addAccessDenied();
+		}
+		if (selected.getId() == null && !isAdmin() && getMyInstitutionId() != null)
+		{
+			InstitutionEntity mine = institutionService.findById(getMyInstitutionId()).orElse(null);
+			if (mine != null)
+			{
+				selected.setInstitution(mine);
+				selected.setResponsibleInstitution(mine);
+			}
 		}
 
 		pendingSpecificObjectives = new ArrayList<>();
 		newSpecificObjective = null;
 		selectedCentralUnitId = null;
-
 		if (selected != null && selected.getId() != null)
 		{
 			InstitutionEntity inst = selected.getInstitution();
@@ -424,65 +411,70 @@ public class ProgramBean implements Serializable
 					inst = (InstitutionEntity) org.hibernate.Hibernate.unproxy(inst);
 					if (inst.getId() != null)
 						inst = institutionService.findById(inst.getId()).orElse(inst);
-				} catch (Exception e)
+				} catch (Exception ignored)
 				{
-					// mantém a instância que veio no programa
 				}
-				// pré-selecciona a Unidade Central da instituição
 				Object central = getCentralUnitOf(inst);
 				if (central != null)
 					selectedCentralUnitId = readLong(central, "getId");
-				// garante que a combo de instituição tem valor
 				if (selected.getInstitution() == null)
 					selected.setInstitution(inst);
 			}
 			for (ProgramSpecificObjectiveEntity e : programSpecificObjectiveService.findByProgramId(selected.getId()))
-			{
 				pendingSpecificObjectives.add(e.getDescription());
-			}
 		}
 	}
 
 	public void onRowDblSelect(org.primefaces.event.SelectEvent<ProgramEntity> event) throws java.io.IOException
 	{
 		ProgramEntity p = event.getObject();
-		if (p != null && p.getId() != null)
-		{
+		if (p != null && p.getId() != null && belongsToMyInstitution(p))
 			FacesContext.getCurrentInstance().getExternalContext().redirect("programs-include.xhtml?id=" + p.getId());
-		}
 	}
 
 	public String save()
 	{
+		// Editar programa de outra instituição: bloqueia antes de forçar a instituição
+		if (selected.getId() != null && !belongsToMyInstitution(selected))
+		{
+			addAccessDenied();
+			return null;
+		}
+		if (!isAdmin())
+		{
+			if (getMyInstitutionId() == null)
+			{
+				FacesContext.getCurrentInstance().addMessage(null,
+						new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Utilizador sem instituição associada."));
+				return null;
+			}
+			InstitutionEntity mine = institutionService.findById(getMyInstitutionId()).orElse(null);
+			selected.setInstitution(mine);
+			selected.setResponsibleInstitution(mine);
+		}
 		if (selected.getPillar() == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Cada programa deve estar associado a um pilar."));
 			return null;
 		}
-
 		if (selected.getInstitution() == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Cada programa deve estar associado a uma instituição."));
 			return null;
 		}
-		// mantém as duas colunas sincronizadas
 		selected.setResponsibleInstitution(selected.getInstitution());
-
 		if (selected.getCode() != null)
-		{
 			selected.setCode(selected.getCode().trim().toUpperCase());
-		}
 		if (selected.getCode() == null || !selected.getCode().matches("^[A-Z]{3}(0[1-9]|[1-9][0-9])$"))
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro",
 					"Código inválido. Use o formato ###NN: 3 letras maiúsculas + números de 01 a 99. Ex: ABC12"));
 			return null;
 		}
-
-		// Código tem de ser único (ignora o próprio registo ao editar)
-		boolean codigoDuplicado = programService.findAll().stream().anyMatch(p -> p.getCode() != null && p.getCode().trim().equalsIgnoreCase(selected.getCode())
+		boolean codigoDuplicado = programService.findAll().stream().anyMatch(p -> p.getCode() != null
+				&& p.getCode().trim().equalsIgnoreCase(selected.getCode())
 				&& (p.getId() == null || !p.getId().equals(selected.getId())));
 		if (codigoDuplicado)
 		{
@@ -490,27 +482,17 @@ public class ProgramBean implements Serializable
 					"Já existe um programa com o código " + selected.getCode() + ". Escolhe outro código."));
 			return null;
 		}
-
 		if (selected.getId() == null)
 		{
 			if (selected.getCreated_by_id() == null)
-			{
 				selected.setCreated_by_id(getCurrentUserId());
-			}
 			if (selected.getCreated_at() == null)
-			{
 				selected.setCreated_at(java.time.LocalDateTime.now());
-			}
 			if (selected.getStatus() == null)
-			{
 				selected.setStatus("ACTIVE");
-			}
 		} else
-		{
 			selected.setUpdatedAt(java.time.LocalDateTime.now());
-		}
 		selected.setYear(getCurrentYear());
-
 		try
 		{
 			programService.save(selected);
@@ -533,13 +515,9 @@ public class ProgramBean implements Serializable
 	private void saveSpecificObjectives()
 	{
 		if (selected == null || selected.getId() == null)
-		{
 			return;
-		}
 		for (ProgramSpecificObjectiveEntity old : programSpecificObjectiveService.findByProgramId(selected.getId()))
-		{
 			programSpecificObjectiveService.delete(old.getId());
-		}
 		for (String desc : pendingSpecificObjectives)
 		{
 			ProgramSpecificObjectiveEntity e = new ProgramSpecificObjectiveEntity();
@@ -556,20 +534,14 @@ public class ProgramBean implements Serializable
 
 	public String getStartDateFormatted()
 	{
-		if (selected == null || selected.getStart_date() == null)
-		{
-			return "";
-		}
-		return selected.getStart_date().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		return selected == null || selected.getStart_date() == null ? ""
+				: selected.getStart_date().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 	}
 
 	public String getEndDateFormatted()
 	{
-		if (selected == null || selected.getEnd_date() == null)
-		{
-			return "";
-		}
-		return selected.getEnd_date().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		return selected == null || selected.getEnd_date() == null ? ""
+				: selected.getEnd_date().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 	}
 
 	public void goToIndicators() throws java.io.IOException
@@ -578,6 +550,11 @@ public class ProgramBean implements Serializable
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um programa."));
+			return;
+		}
+		if (!belongsToMyInstitution(selected))
+		{
+			addAccessDenied();
 			return;
 		}
 		FacesContext.getCurrentInstance().getExternalContext().redirect("program-result-indicator.xhtml?programId=" + selected.getId());
@@ -591,18 +568,19 @@ public class ProgramBean implements Serializable
 					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um programa."));
 			return;
 		}
+		if (!belongsToMyInstitution(selected))
+		{
+			addAccessDenied();
+			return;
+		}
 		FacesContext.getCurrentInstance().getExternalContext().redirect("program-specific-objectives.xhtml?programId=" + selected.getId());
 	}
 
 	public void toggleStatus(ProgramEntity p)
 	{
-		if ("ACTIVE".equals(p.getStatus()))
-		{
-			p.setStatus("INACTIVE");
-		} else
-		{
-			p.setStatus("ACTIVE");
-		}
+		if (p == null || !belongsToMyInstitution(p))
+			return;
+		p.setStatus("ACTIVE".equals(p.getStatus()) ? "INACTIVE" : "ACTIVE");
 		p.setUpdatedAt(java.time.LocalDateTime.now());
 		programService.save(p);
 		items = null;
@@ -617,13 +595,16 @@ public class ProgramBean implements Serializable
 
 	public void delete(Long id)
 	{
-		if (id != null)
+		if (id == null)
+			return;
+		ProgramEntity p = programService.findById(id).orElse(null);
+		if (p != null && !belongsToMyInstitution(p))
 		{
-			for (ProgramSpecificObjectiveEntity e : programSpecificObjectiveService.findByProgramId(id))
-			{
-				programSpecificObjectiveService.delete(e.getId());
-			}
+			addAccessDenied();
+			return;
 		}
+		for (ProgramSpecificObjectiveEntity e : programSpecificObjectiveService.findByProgramId(id))
+			programSpecificObjectiveService.delete(e.getId());
 		programService.deleteById(id);
 		items = null;
 	}
@@ -640,9 +621,9 @@ public class ProgramBean implements Serializable
 		newSpecificObjective = null;
 	}
 
-	public void removeSpecificObjective(String objective)
+	public void removeSpecificObjective(String o)
 	{
-		pendingSpecificObjectives.remove(objective);
+		pendingSpecificObjectives.remove(o);
 	}
 
 	public long getActiveCount()
@@ -670,73 +651,18 @@ public class ProgramBean implements Serializable
 		return getItems().size();
 	}
 
-	public ProgramEntity getSelected()
-	{
-		return selected;
-	}
-
-	public void setSelected(ProgramEntity selected)
-	{
-		this.selected = selected;
-	}
-
-	public Long getId()
-	{
-		return id;
-	}
-
-	public void setId(Long id)
-	{
-		this.id = id;
-	}
-
-	public String getNewSpecificObjective()
-	{
-		return newSpecificObjective;
-	}
-
-	public void setNewSpecificObjective(String newSpecificObjective)
-	{
-		this.newSpecificObjective = newSpecificObjective;
-	}
-
-	public List<String> getPendingSpecificObjectives()
-	{
-		return pendingSpecificObjectives;
-	}
-
-	public void setPendingSpecificObjectives(List<String> pendingSpecificObjectives)
-	{
-		this.pendingSpecificObjectives = pendingSpecificObjectives;
-	}
-
-	public Long getViewProgramId()
-	{
-		return viewProgramId;
-	}
-
-	public void setViewProgramId(Long viewProgramId)
-	{
-		this.viewProgramId = viewProgramId;
-	}
-
-	public List<ProgramResultIndicatorEntity> getViewProductIndicators()
-	{
-		return viewProductIndicators;
-	}
-
-	public void setViewProductIndicators(List<ProgramResultIndicatorEntity> viewProductIndicators)
-	{
-		this.viewProductIndicators = viewProductIndicators;
-	}
-
-	public List<ProgramSpecificObjectiveEntity> getViewSpecificObjectives()
-	{
-		return viewSpecificObjectives;
-	}
-
-	public void setViewSpecificObjectives(List<ProgramSpecificObjectiveEntity> viewSpecificObjectives)
-	{
-		this.viewSpecificObjectives = viewSpecificObjectives;
-	}
+	public ProgramEntity getSelected() { return selected; }
+	public void setSelected(ProgramEntity s) { this.selected = s; }
+	public Long getId() { return id; }
+	public void setId(Long id) { this.id = id; }
+	public String getNewSpecificObjective() { return newSpecificObjective; }
+	public void setNewSpecificObjective(String v) { this.newSpecificObjective = v; }
+	public List<String> getPendingSpecificObjectives() { return pendingSpecificObjectives; }
+	public void setPendingSpecificObjectives(List<String> v) { this.pendingSpecificObjectives = v; }
+	public Long getViewProgramId() { return viewProgramId; }
+	public void setViewProgramId(Long v) { this.viewProgramId = v; }
+	public List<ProgramResultIndicatorEntity> getViewProductIndicators() { return viewProductIndicators; }
+	public void setViewProductIndicators(List<ProgramResultIndicatorEntity> v) { this.viewProductIndicators = v; }
+	public List<ProgramSpecificObjectiveEntity> getViewSpecificObjectives() { return viewSpecificObjectives; }
+	public void setViewSpecificObjectives(List<ProgramSpecificObjectiveEntity> v) { this.viewSpecificObjectives = v; }
 }

@@ -437,7 +437,7 @@
 									<f:selectItems value="#{actionBean.ugbs}" var="u"
 										itemLabel="#{u.code} - #{u.name}" itemValue="#{u.id}" />
 									<p:ajax event="change" listener="#{actionBean.onUgbChange}"
-										update="f_acronym f_code f_type f_productIndicator f_subprogramDisplay msgs" />
+										update="f_acronym f_code f_type f_productIndicator f_subprogramDisplay f_responsible msgs" />
 								</p:selectOneMenu>
 								<p:message for="f_ugb" />
 							</div>
@@ -559,7 +559,7 @@
 							<h3>Execução</h3>
 							<span class="ap-pill">SECÇÃO 3</span>
 						</div>
-						<p class="ap-card-sub">Local, responsável, período e estado.</p>
+						<p class="ap-card-sub">Local, abrangência, responsável, período e estado.</p>
 
 						<div class="ap-grid">
 
@@ -570,11 +570,29 @@
 									placeholder="Ex: Reserva Nacional de Maputo" />
 							</div>
 
+							<!-- ABRANGÊNCIA -->
+							<div class="ap-field span-2">
+								<p:outputLabel for="f_abrangencia" value="Abrangência *" />
+								<p:selectOneMenu id="f_abrangencia"
+									value="#{actionBean.selected.abrangencia}"
+									required="true" requiredMessage="Selecione a abrangência.">
+									<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
+										noSelectionOption="true" />
+									<f:selectItem itemLabel="Central" itemValue="CENTRAL" />
+									<f:selectItem itemLabel="Provincial" itemValue="PROVINCIAL" />
+									<f:selectItem itemLabel="Distrital" itemValue="DISTRITAL" />
+								</p:selectOneMenu>
+								<p:message for="f_abrangencia" />
+							</div>
+
 							<div class="ap-field span-2">
 								<p:outputLabel for="f_responsible" value="Responsável" />
 								<p:inputText id="f_responsible"
 									value="#{actionBean.selected.responsible}"
-									placeholder="Ex: Direcção Nacional de Biodiversidade" />
+									readonly="#{not actionBean.loggedAdmin}"
+									styleClass="#{not actionBean.loggedAdmin ? 'is-readonly' : ''}"
+									placeholder="#{actionBean.loggedAdmin ? 'Vem automaticamente da UGB seleccionada' : 'Nome da tua instituição'}" />
+								<span class="ap-hint">#{actionBean.loggedAdmin ? 'Preenchido automaticamente com o nome da UGB seleccionada.' : 'Preenchido automaticamente com o nome da tua instituição.'}</span>
 							</div>
 
 							<div class="ap-field">

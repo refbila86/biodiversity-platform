@@ -381,32 +381,31 @@ to {
 				</summary>
 				<div class="sb-sub-list">
 					<h:link outcome="/pages/administration/sectors" value="Sectores"
+						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/sectors') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/main-unit"
 						value="Unidades Principais"
+						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/main-unit') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/institutions"
-						value="Instituições"
+						value="Instituições" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/institutions') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/user-account" value="Utilizadores"
+					<h:link outcome="/pages/administration/user-account"
+						value="Utilizadores"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/user-account') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/roles"
 						value="Papéis e Permissões"
+						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/roles') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/measure-unit"
-						value="Unidades de Medida"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/measure-unit') ? 'active' : ''}" />
 
 					<h:link outcome="/pages/administration/focal-points"
-						value="Pontos Focais"
+						value="Pontos Focais" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/focal-points') ? 'active' : ''}" />
 
 					<h:link outcome="/pages/administration/fiscal-year"
-						value="Anos Fiscais"
+						value="Anos Fiscais" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/fiscal-year') ? 'active' : ''}" />
 
-					<h:link outcome="/pages/administration/currency" value="Moedas"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/currency') ? 'active' : ''}" />
 				</div>
 			</details>
 
@@ -417,6 +416,23 @@ to {
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
+					<!-- SUBMENU CLASSIFICADORES PROGRAMÁTICOS -->
+					<details class="sb-group sb-nested">
+						<summary class="sb-summary sb-sub-summary">
+							<span>Classificadores Programáticos</span> <i
+								class="pi pi-chevron-down sb-chev"></i>
+						</summary>
+						<div class="sb-sub-list sb-sub-list-nested">
+							<h:link outcome="/pages/planning/pillars" value="Pilares"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/pillars') ? 'active' : ''}" />
+							<h:link outcome="/pages/planning/programs" value="Programas"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/programs') ? 'active' : ''}" />
+							<h:link outcome="/pages/planning/subprograms"
+								value="Subprogramas"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" />
+						</div>
+					</details>
+
 					<!-- SUBMENU CLASSIFICADORES ORÇAMENTAIS -->
 					<details class="sb-group sb-nested">
 						<summary class="sb-summary sb-sub-summary">
@@ -429,43 +445,21 @@ to {
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/classifiers/funding-source') ? 'active' : ''}" />
 						</div>
 					</details>
+					<details class="sb-group sb-nested">
+						<summary class="sb-summary sb-sub-summary">
+							<span>Classificadores Auxiliares</span> <i
+								class="pi pi-chevron-down sb-chev"></i>
+						</summary>
+						<div class="sb-sub-list sb-sub-list-nested">
+							<h:link outcome="/pages/administration/currency" value="Moeda"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/administration/currency') ? 'active' : ''}" />
+							<h:link outcome="/pages/administration/measure-unit"
+								value="Unidade de Medida"
+								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/administration/measure-unit') ? 'active' : ''}" />
+						</div>
+					</details>
 				</div>
 			</details>
-
-			<!-- Biodiversidade -->
-			<details class="sb-group">
-				<summary class="sb-summary">
-					<span class="sb-ico t-green"><i class="pi pi-globe"></i></span> <span>Biodiversidade</span>
-					<i class="pi pi-chevron-down sb-chev"></i>
-				</summary>
-				<div class="sb-sub-list">
-					<h:link outcome="/pages/biodiversity/classifications"
-						value="Classificações"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/biodiversity/classifications') ? 'active' : ''}" />
-					<h:link outcome="/pages/biodiversity/tagging"
-						value="Etiquetagem de Biodiversidade"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/biodiversity/tagging') ? 'active' : ''}" />
-					<h:link outcome="/pages/location/locations" value="Localizações"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/location/locations') ? 'active' : ''}" />
-				</div>
-			</details>
-
-			<!-- Planeamento -->
-			<details class="sb-group">
-				<summary class="sb-summary">
-					<span class="sb-ico t-sky"><i class="pi pi-calendar"></i></span> <span>Planeamento</span>
-					<i class="pi pi-chevron-down sb-chev"></i>
-				</summary>
-				<div class="sb-sub-list">
-					<h:link outcome="/pages/planning/pillars" value="Pilares"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/pillars') ? 'active' : ''}" />
-					<h:link outcome="/pages/planning/programs" value="Programas"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/programs') ? 'active' : ''}" />
-					<h:link outcome="/pages/planning/subprograms" value="Subprogramas"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" />
-				</div>
-			</details>
-
 			<!-- Estratégia e Indicadores -->
 			<details class="sb-group">
 				<summary class="sb-summary">
@@ -519,26 +513,23 @@ to {
 						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/action-execution') ? 'active' : ''}" />
 				</div>
 			</details>
-			<span class="sb-label">Outros</span>
-
-			<h:link outcome="/pages/evidence/evidence"
-				styleClass="sb-link #{view.viewId.contains('/evidence/') ? 'active' : ''}">
-				<span class="sb-ico t-amber"><i class="pi pi-folder"></i></span>
-				<span>Evidências</span>
-			</h:link>
-
-			<h:link outcome="/pages/audit/audit-history"
-				styleClass="sb-link #{view.viewId.contains('/audit/') ? 'active' : ''}">
-				<span class="sb-ico t-sky"><i class="pi pi-history"></i></span>
-				<span>Histórico de Auditoria</span>
-			</h:link>
-
-			<h:link outcome="/pages/interoperability/imports"
-				styleClass="sb-link #{view.viewId.contains('/interoperability/') ? 'active' : ''}">
-				<span class="sb-ico t-teal"><i class="pi pi-sync"></i></span>
-				<span>Interoperabilidade</span>
-			</h:link>
-
+			<!-- Acessos -->
+			<details class="sb-group">
+				<summary class="sb-summary">
+					<span class="sb-ico t-sky"><i class="pi pi-users"></i></span> <span>Acessos</span>
+					<i class="pi pi-chevron-down sb-chev"></i>
+				</summary>
+				<div class="sb-sub-list">
+					<h:link outcome="/pages/administration/logged-users"
+						rendered="#{loggedUserBean.loggedAdmin}"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/logged-users') ? 'active' : ''}">
+						<span>Utilizadores Logados</span>
+						<span
+							style="margin-left: auto; min-width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 999px; background: #fff; color: #14532d; font-size: 12px; font-weight: 700;">
+							#{loggedUserBean.loggedUsersCount} </span>
+					</h:link>
+				</div>
+			</details>
 		</nav>
 
 		<!-- ===== Logout ===== -->

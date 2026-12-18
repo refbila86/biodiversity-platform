@@ -4,11 +4,10 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
-
 	<ui:define name="title">Acção Orçamental - Dados</ui:define>
-
 	<ui:define name="head">
 		<style type="text/css">
+/* <![CDATA[ */
 .ap-page {
 	font-family: inherit;
 	width: 100%;
@@ -240,22 +239,27 @@
 }
 
 .ap-page .budget-group {
-	margin: 0 0 18px
+	margin: 0 0 16px;
+	padding: 16px 18px 18px;
+	border: 1px solid #e5e7eb;
+	border-left: 4px solid #047857;
+	border-radius: 10px;
+	background: #fcfffd
 }
 
-.ap-page .budget-group:last-child {
+.ap-page .budget-group:last-of-type {
 	margin-bottom: 0
 }
 
 .ap-page .budget-group h4 {
-	margin: 0 0 4px;
-	font-size: 13px;
+	margin: 0 0 2px;
+	font-size: 14px;
 	font-weight: 700;
 	color: #0b3d2e
 }
 
 .ap-page .budget-group p {
-	margin: 0 0 12px;
+	margin: 0 0 14px;
 	font-size: 12px;
 	color: #6b7280
 }
@@ -263,44 +267,108 @@
 .ap-page .budget-form {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
-	gap: 16px
+	gap: 16px 20px
+}
+
+.ap-page .budget-form.cols-3 {
+	grid-template-columns: minmax(200px, .9fr) 1fr 1fr
 }
 
 .ap-page .budget-form .full {
 	grid-column: 1/-1
 }
 
-.ap-page .budget-form label {
-	display: block;
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: .05em;
+.ap-page .field {
+	display: flex;
+	flex-direction: column;
+	min-width: 0
+}
+
+.ap-page .field label {
+	font-size: 13px;
+	font-weight: 600;
 	color: #374151;
 	margin-bottom: 6px
 }
 
-.ap-page .budget-form label .req {
-	color: #dc2626
+.ap-page .field .ui-outputlabel {
+	font-size: 13px;
+	font-weight: 600;
+	color: #374151;
+	margin-bottom: 6px
 }
 
-.ap-page .budget-form .hint {
+.ap-page .field .ui-outputlabel-rfi {
+	color: #dc2626;
+	margin-left: 2px
+}
+
+.ap-page .field .ui-inputfield, .ap-page .field .ui-selectonemenu,
+	.ap-page .field .ui-inputnumber {
+	width: 100%
+}
+
+.ap-page .field .ui-inputfield, .ap-page .field .ui-selectonemenu {
+	border-radius: 8px !important;
+	min-height: 40px
+}
+
+.ap-page .field .ui-selectonemenu .ui-selectonemenu-label {
+	padding-top: 9px;
+	padding-bottom: 9px
+}
+
+.ap-page .field .ui-inputfield:hover, .ap-page .field .ui-selectonemenu:hover
+	{
+	border-color: #6ee7b7 !important
+}
+
+.ap-page .field .ui-inputfield:focus, .ap-page .field .ui-selectonemenu.ui-state-focus
+	{
+	border-color: #047857 !important;
+	box-shadow: 0 0 0 3px rgba(4, 120, 87, .15) !important
+}
+
+.ap-page .field .money .ui-inputfield {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600
+}
+
+.ap-page .field .ui-inputfield.ui-state-disabled, .ap-page .field .ui-inputfield:disabled
+	{
+	background: #f3f4f6;
+	color: #9ca3af;
+	cursor: not-allowed
+}
+
+.ap-page .field .ui-state-error, .ap-page .field .ui-inputfield.ui-state-error
+	{
+	border-color: #dc2626 !important
+}
+
+.ap-page .field .ui-message {
+	margin-top: 4px
+}
+
+.ap-page .field .ui-message-error-detail, .ap-page .field .ui-message-error
+	{
+	font-size: 12px;
+	color: #dc2626;
+	background: transparent;
+	border: 0;
+	padding: 0
+}
+
+.ap-page .field .hint {
 	display: block;
 	font-size: 11px;
 	color: #9ca3af;
 	margin-top: 5px
 }
 
-.ap-page .budget-form .ui-inputfield, .ap-page .budget-form .ui-selectonemenu
-	{
-	width: 100%;
-	border-radius: 8px !important
-}
-
-.ap-page .budget-form .ui-inputfield:focus, .ap-page .budget-form .ui-selectonemenu.ui-state-focus
-	{
-	border-color: #047857 !important;
-	box-shadow: 0 0 0 2px rgba(4, 120, 87, .15) !important
+.ap-page .field .hint.on {
+	color: #166534
 }
 
 .ap-page .ap-summary {
@@ -342,7 +410,54 @@
 	color: #6b7280
 }
 
-@media ( max-width :640px) {
+.ap-page .ap-flag-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	border-radius: 10px;
+	padding: 12px 14px;
+	margin-bottom: 16px
+}
+
+.ap-page .ap-flag-row .lbl {
+	font-weight: 700;
+	color: #0b3d2e;
+	font-size: 14px
+}
+
+.ap-page .ap-flag-hint {
+	font-size: 12px;
+	color: #166534
+}
+
+.ap-page .ap-bio-badge {
+	background: #059669;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: 999px
+}
+
+.ap-page .ap-bio-badge.off {
+	background: #e5e7eb;
+	color: #6b7280
+}
+
+.ap-page .ap-pct {
+	font-weight: 700;
+	color: #047857
+}
+
+@media ( max-width : 900px) {
+	.ap-page .budget-form.cols-3 {
+		grid-template-columns: 1fr 1fr
+	}
+}
+
+@media ( max-width : 640px) {
 	.ap-page .ap-hero .btn-voltar {
 		margin-left: 0
 	}
@@ -352,16 +467,18 @@
 	.ap-page .ap-steps {
 		flex-wrap: wrap
 	}
-	.ap-page .budget-form {
+	.ap-page .budget-form, .ap-page .budget-form.cols-3 {
 		grid-template-columns: 1fr
 	}
+	.ap-page .ap-flag-row {
+		flex-wrap: wrap
+	}
 }
+/* ]]> */
 </style>
 	</ui:define>
-
 	<ui:define name="content">
 		<div class="ap-page">
-
 			<div class="ap-hero">
 				<div class="ap-hero-icon">
 					<svg viewBox="0 0 24 24">
@@ -380,7 +497,6 @@
 				<p:button outcome="/pages/monitoring/action-budget" value="Voltar"
 					icon="pi pi-arrow-left" styleClass="btn-voltar" />
 			</div>
-
 			<div class="ap-steps">
 				<div class="ap-step done">
 					<span class="n">✓</span> Dados da Acção
@@ -394,10 +510,8 @@
 					<span class="n">3</span> Confirmar
 				</div>
 			</div>
-
 			<h:form id="form">
 				<p:messages id="msgs" closable="true" showDetail="true" />
-
 				<div class="ap-card">
 					<div class="ap-card-head">
 						<div class="ap-sec-icon">
@@ -426,7 +540,6 @@
 						</div>
 					</div>
 				</div>
-
 				<div class="ap-card">
 					<div class="ap-card-head">
 						<div class="ap-sec-icon">
@@ -444,113 +557,168 @@
 					<p class="ap-card-sub">
 						Os campos com <b>*</b> são obrigatórios.
 					</p>
-
+					<div class="ap-flag-row">
+						<span class="lbl">É acção de biodiversidade?</span>
+						<p:selectBooleanButton id="flagBio"
+							value="#{actionBudgetBean.biodiversity}" onLabel="Sim"
+							offLabel="Não" onIcon="pi pi-check" offIcon="pi pi-times">
+							<p:ajax event="change"
+								update=":form:biodiversityAmount :form:biodiversityAmountHint :form:biodiversityAmountMsg :form:totals :form:flagHint :form:bioBadge"
+								listener="#{actionBudgetBean.onBiodiversityChange}" />
+						</p:selectBooleanButton>
+						<h:outputText id="flagHint"
+							value="#{actionBudgetBean.biodiversity ? 'Sim — Valor destinado a biodiversidade habilitado. O valor destinado a biodiversidade abate no Valor Aprovado.' : 'Não — Valor destinado a biodiversidade bloqueado.'}"
+							styleClass="ap-flag-hint" />
+						<h:panelGroup id="bioBadge">
+							<h:outputText value="BIODIVERSIDADE" styleClass="ap-bio-badge"
+								rendered="#{actionBudgetBean.biodiversity}" />
+							<h:outputText value="NÃO É BIODIVERSIDADE"
+								styleClass="ap-bio-badge off"
+								rendered="#{!actionBudgetBean.biodiversity}" />
+						</h:panelGroup>
+					</div>
 					<div class="budget-group">
 						<h4>Identificação orçamental</h4>
 						<p>Ano fiscal e ano a que o orçamento se refere.</p>
 						<div class="budget-form">
-							<div>
-								<label for="fiscalYear">Ano Fiscal <span class="req">*</span></label>
+							<div class="field">
+								<p:outputLabel for="fiscalYear" value="Ano Fiscal" />
 								<p:selectOneMenu id="fiscalYear"
 									value="#{actionBudgetBean.selected.fiscal_year}"
 									converter="fiscalYearConverter" required="true"
-									requiredMessage="O ano fiscal é obrigatório.">
+									requiredMessage="O ano fiscal é obrigatório." filter="true"
+									filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione o ano fiscal..."
 										itemValue="#{null}" noSelectionOption="true" />
 									<f:selectItems value="#{fiscalYearBean.items}" var="fy"
 										itemLabel="#{fy.year} - #{fy.description}" itemValue="#{fy}" />
+									<p:ajax event="change" process="@this" update=":form:year"
+										listener="#{actionBudgetBean.onFiscalYearChange}" />
 								</p:selectOneMenu>
+								<p:message for="fiscalYear" display="text" />
 								<span class="hint">Ex.: 2026 - Ano Fiscal 2026</span>
 							</div>
-							<div>
-								<label for="year">Ano <span class="req">*</span></label>
+							<div class="field">
+								<p:outputLabel for="year" value="Ano" />
 								<p:inputNumber id="year"
 									value="#{actionBudgetBean.selected.year}" required="true"
 									requiredMessage="O ano é obrigatório." minValue="1900"
 									maxValue="2100" decimalPlaces="0" thousandSeparator=""
-									placeholder="Ex.: 2026" />
-								<span class="hint">Ano de execução do orçamento.</span>
+									placeholder="Ex.: 2026" disabled="true" />
+								<p:message for="year" display="text" />
+								<span class="hint">Preenchido automaticamente a partir do
+									Ano Fiscal.</span>
 							</div>
 						</div>
 					</div>
-
 					<div class="budget-group">
 						<h4>Financiamento</h4>
 						<p>De onde vem o dinheiro e em que instrumento se enquadra.</p>
 						<div class="budget-form">
-							<div>
-								<label for="fundingSource">Fonte de Financiamento <span
-									class="req">*</span></label>
+							<div class="field">
+								<p:outputLabel for="fundingSource"
+									value="Fonte de Financiamento" />
 								<p:selectOneMenu id="fundingSource"
 									value="#{actionBudgetBean.selected.funding_source}"
 									converter="fundingSourceConverter" required="true"
-									requiredMessage="A fonte de financiamento é obrigatória.">
+									requiredMessage="A fonte de financiamento é obrigatória."
+									filter="true" filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione a fonte..."
 										itemValue="#{null}" noSelectionOption="true" />
 									<f:selectItems value="#{fundingSourceBean.items}" var="fs"
 										itemLabel="#{fs.name}" itemValue="#{fs}" />
 								</p:selectOneMenu>
+								<p:message for="fundingSource" display="text" />
 							</div>
-							<div>
-								<label for="planningInstrument">Instrumento de
-									Planeamento <span class="req">*</span>
-								</label>
+							<div class="field">
+								<p:outputLabel for="planningInstrument"
+									value="Instrumento de Planeamento" />
 								<p:selectOneMenu id="planningInstrument"
-									value="#{actionBudgetBean.selected.planning_instrument}"
-									converter="strategicInstrumentConverter" required="true"
-									requiredMessage="O instrumento é obrigatório.">
+									value="#{actionBudgetBean.planningInstrumentId}"
+									required="true" requiredMessage="O instrumento é obrigatório."
+									filter="true" filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione o instrumento..."
 										itemValue="#{null}" noSelectionOption="true" />
-									<f:selectItems value="#{strategicInstrumentBean.items}"
-										var="si" itemLabel="#{si.acronym} - #{si.name}" itemValue="#{si}" />
+									<f:selectItems
+										value="#{actionBudgetBean.instrumentsForUgbTargets}" var="si"
+										itemLabel="#{si.acronym} - #{si.name}" itemValue="#{si.id}" />
 								</p:selectOneMenu>
+								<p:message for="planningInstrument" display="text" />
+								<h:outputText styleClass="hint"
+									value="Só instrumentos com metas da UGB #{actionPlannedBean.selectedAction.ugb.acronym}."
+									rendered="#{not empty actionBudgetBean.instrumentsForUgbTargets}" />
+								<h:outputText styleClass="hint"
+									value="Esta UGB ainda não tem metas associadas a nenhum instrumento."
+									rendered="#{empty actionBudgetBean.instrumentsForUgbTargets}" />
 							</div>
-							<div>
-								<label for="currency">Moeda <span class="req">*</span></label>
+						</div>
+					</div>
+					<div class="budget-group">
+						<h4>Valores</h4>
+						<p>Escolhe a moeda primeiro: o símbolo aparece nos campos de
+							valor. O valor destinado a biodiversidade só está disponível em
+							acções de biodiversidade.</p>
+						<div class="budget-form cols-3">
+							<div class="field">
+								<p:outputLabel for="currency" value="Moeda" />
 								<p:selectOneMenu id="currency"
 									value="#{actionBudgetBean.selected.currency}" required="true"
-									requiredMessage="A moeda é obrigatória.">
+									requiredMessage="A moeda é obrigatória." filter="true"
+									filterMatchMode="contains">
 									<f:selectItem itemLabel="Seleccione a moeda..."
 										itemValue="#{null}" noSelectionOption="true" />
 									<f:selectItems value="#{currencyBean.items}" var="cur"
 										itemLabel="#{cur.country} (#{cur.symbol})"
 										itemValue="#{cur.symbol}" />
+									<p:ajax event="change" process="@this"
+										update=":form:approved :form:biodiversityAmount :form:totals" />
 								</p:selectOneMenu>
-								<span class="hint">A moeda fica guardada como símbolo
-									(ex.: MZN).</span>
+								<p:message for="currency" display="text" />
+								<span class="hint">Guardada como símbolo (ex.: MZN).</span>
 							</div>
-						</div>
-					</div>
-
-					<div class="budget-group">
-						<h4>Valores</h4>
-						<p>Valor aprovado é obrigatório. Valor revisto só se houver
-							revisão.</p>
-						<div class="budget-form">
-							<div>
-								<label for="approved">Valor Aprovado <span class="req">*</span></label>
-								<p:inputNumber id="approved"
+							<div class="field">
+								<p:outputLabel for="approved" value="Valor Aprovado" />
+								<p:inputNumber id="approved" styleClass="money"
 									value="#{actionBudgetBean.selected.approved_amount}"
 									required="true"
 									requiredMessage="O valor aprovado é obrigatório." minValue="0"
 									decimalPlaces="2" thousandSeparator="." decimalSeparator=","
-									placeholder="0,00">
-									<p:ajax event="change" process="@this" update=":form:totals" />
+									symbol=" #{actionBudgetBean.selected.currency}"
+									symbolPosition="s" placeholder="0,00">
+									<p:ajax event="change" process="@this" update=":form:totals"
+										listener="#{actionBudgetBean.onApprovedChange}" />
+									<p:ajax event="keyup" process="@this" delay="300"
+										update=":form:totals"
+										listener="#{actionBudgetBean.onApprovedChange}" />
 								</p:inputNumber>
+								<p:message for="approved" display="text" />
+								<span class="hint">Valor total aprovado para a acção.</span>
 							</div>
-							<div>
-								<label for="revised">Valor Revisto</label>
-								<p:inputNumber id="revised"
-									value="#{actionBudgetBean.selected.revised_amount}"
-									minValue="0" decimalPlaces="2" thousandSeparator="."
-									decimalSeparator="," placeholder="0,00">
-									<p:ajax event="change" process="@this" update=":form:totals" />
+							<div class="field">
+								<p:outputLabel for="biodiversityAmount"
+									value="Valor destinado a biodiversidade:" />
+								<p:inputNumber id="biodiversityAmount" styleClass="money"
+									value="#{actionBudgetBean.selected.biodiversity_amount}"
+									required="true"
+									requiredMessage="O valor destinado a biodiversidade é obrigatório."
+									disabled="#{!actionBudgetBean.biodiversity}" minValue="0"
+									decimalPlaces="2" thousandSeparator="." decimalSeparator=","
+									symbol=" #{actionBudgetBean.selected.currency}"
+									symbolPosition="s" placeholder="0,00">
+									<p:ajax event="change" process="@this" update=":form:totals"
+										listener="#{actionBudgetBean.onRevisedChange}" />
+									<p:ajax event="keyup" process="@this" delay="300"
+										update=":form:totals"
+										listener="#{actionBudgetBean.onRevisedChange}" />
 								</p:inputNumber>
-								<span class="hint">Deixa em branco se não houve revisão.</span>
+								<p:message id="biodiversityAmountMsg" for="biodiversityAmount"
+									display="text" />
+								<h:outputText id="biodiversityAmountHint"
+									styleClass="hint #{actionBudgetBean.biodiversity ? 'on' : ''}"
+									value="#{actionBudgetBean.biodiversity ? 'Abate automaticamente no valor aprovado.' : 'Ligue a flag de biodiversidade para habilitar.'}" />
 							</div>
 						</div>
 					</div>
-
 					<h:panelGroup id="totals" layout="block" styleClass="ap-summary">
 						<div class="ap-stat">
 							<div class="k">Valor Aprovado</div>
@@ -563,10 +731,29 @@
 							</div>
 						</div>
 						<div class="ap-stat muted">
-							<div class="k">Valor Revisto</div>
+							<div class="k">Valor destinado a biodiversidade:</div>
 							<div class="v">
 								<h:outputText
-									value="#{actionBudgetBean.selected.revised_amount}">
+									value="#{actionBudgetBean.selected.biodiversity_amount}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+							</div>
+						</div>
+						<div class="ap-stat">
+							<div class="k">% Biodiversidade</div>
+							<div class="v">
+								<h:outputText value="#{actionBudgetBean.biodiversityPercentage}">
+									<f:convertNumber groupingUsed="true" minFractionDigits="2"
+										maxFractionDigits="2" />
+								</h:outputText>
+								%
+							</div>
+						</div>
+						<div class="ap-stat">
+							<div class="k">Aprovado após Abate</div>
+							<div class="v">
+								<h:outputText value="#{actionBudgetBean.remainingApprovedValue}">
 									<f:convertNumber groupingUsed="true" minFractionDigits="2"
 										maxFractionDigits="2" />
 								</h:outputText>
@@ -574,7 +761,6 @@
 						</div>
 					</h:panelGroup>
 				</div>
-
 				<div class="ap-actions">
 					<p:commandButton value="Voltar" icon="pi pi-arrow-left"
 						styleClass="btn-cancelar ui-button-flat"

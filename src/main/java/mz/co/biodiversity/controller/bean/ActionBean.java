@@ -49,13 +49,11 @@ import mz.co.biodiversity.service.IUserAccountService;
 public class ActionBean implements Serializable
 {
 	private static final long serialVersionUID = 1L;
-
 	private final IActionService actionService;
 	private final ISubprogramService subprogramService;
 	private final IInstitutionService institutionService;
 	private final ISubprogramProductIndicatorService subprogramProductIndicatorService;
 	private final ISubprogramUnitService subprogramUnitService;
-
 	private ActionEntity selected = new ActionEntity();
 	private Long id;
 	private String typeParam;
@@ -64,17 +62,12 @@ public class ActionBean implements Serializable
 	private List<SubprogramEntity> subprograms;
 	private List<InstitutionEntity> ugbs;
 	private boolean returningFromConfirm = false;
-
 	private Long selectedSubprogramId;
 	private Long selectedUgbId;
-
 	private String sectorAcronym;
 	private int currentYear = java.time.LocalDate.now().getYear();
-
 	private List<ProductIndicatorEntity> productIndicators;
 	private Long selectedProductIndicatorId;
-
-	// ===== INSTITUIÇÃO LOGADA =====
 	private Long loggedInstitutionId;
 	private String loggedInstitutionCode;
 	private String loggedRoleCode;
@@ -82,30 +75,21 @@ public class ActionBean implements Serializable
 	private boolean loggedInstitutionLoaded = false;
 	private ActionEntity estadoItem = new ActionEntity();
 	private ActionEstadoEnum novoEstado;
-
 	@Autowired
 	private transient ActionPlannedBean actionPlannedBean;
-
 	@Autowired
 	private transient IActionPlannedService actionPlannedService;
-
 	@Autowired
 	private transient IActionTargetService actionTargetService;
-
 	@Autowired
 	private transient IUserAccountService userAccountService;
-
 	private ActionEntity selectedAction;
-
 	@Autowired
 	private transient ActionBudgetBean actionBudgetBean;
-
 	@Autowired
 	private transient IActionBudgetService actionBudgetService;
-
 	@Autowired
 	private transient ITargetService targetService;
-
 	@Autowired
 	private transient IStrategicInstrumentService strategicInstrumentService;
 
@@ -119,8 +103,6 @@ public class ActionBean implements Serializable
 		this.subprogramUnitService = subprogramUnitService;
 	}
 
-	// ===== LÓGICA INSTITUIÇÃO LOGADA =====
-
 	private void loadLoggedUser()
 	{
 		if (loggedInstitutionLoaded)
@@ -130,50 +112,112 @@ public class ActionBean implements Serializable
 		{
 			Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 			if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
-			{
 				return;
-			}
 			String login = auth.getName();
 			UserAccountEntity me = userAccountService.findByEmail(login).orElse(null);
 			if (me == null)
-			{
 				me = userAccountService.findByUsername(login).orElse(null);
-			}
 			if (me == null)
 				return;
-
 			loggedInstitutionId = me.getInstitution_id();
-
 			if (loggedInstitutionId != null)
 			{
 				InstitutionEntity inst = institutionService.findById(loggedInstitutionId).orElse(null);
 				if (inst != null && inst.getCode() != null)
-				{
 					loggedInstitutionCode = inst.getCode().trim();
-				}
 			}
-
+			// Papel: prioriza EDITOR_INSTITUCIONAL / ADMIN se houver varias authorities
 			if (auth.getAuthorities() != null)
 			{
+				String first = null;
+				String editor = null;
 				for (GrantedAuthority ga : auth.getAuthorities())
 				{
 					String a = ga.getAuthority();
-					if (a != null && !a.trim().isEmpty())
-					{
-						loggedRoleCode = a.trim().toUpperCase().replace("ROLE_", "");
-						break;
-					}
+					if (a == null || a.trim().isEmpty())
+						continue;
+					String clean = a.trim().toUpperCase().replace("ROLE_", "");
+					if (first == null)
+						first = clean;
+					if ("EDITOR_INSTITUCIONAL".equals(clean))
+						editor = clean;
 				}
+				loggedRoleCode = editor != null ? editor : first;
 			}
-
-			// REGRA FINAL: 35A000141 vê TODAS as acções, de TODAS as UGBs
-			loggedAdmin = loggedInstitutionCode != null && loggedInstitutionCode.toUpperCase().contains("35A000141");
+			loggedAdmin = loggedInstitutionCode != null && loggedInstitutionCode.toUpperCase().contains("35A000141")
+					&& !"EDITOR_INSTITUCIONAL".equalsIgnoreCase(loggedRoleCode == null ? "" : loggedRoleCode.trim());
 		} catch (Exception e)
 		{
 		}
 	}
 
-	// ===== ESTADO — para action-execution.xhtml =====
+	// ===== EDITOR_INSTITUCIONAL — Regista e actualiza os dados da sua instituição
+	// =====
+	public boolean isEditorInstitucional()
+	{
+		loadLoggedUser();
+		return loggedRoleCode != null && "EDITOR_INSTITUCIONAL".equalsIgnoreCase(loggedRoleCode.trim());
+	}
+
+	public boolean getEditorInstitucional()
+	{
+		return isEditorInstitucional();
+	}
+
+	/**
+	 * Admin 35A000141 -> pode tudo. EDITOR_INSTITUCIONAL e resto -> só a sua UGB.
+	 */
+	public boolean canAccess(ActionEntity action)
+	{
+		loadLoggedUser();
+		if (loggedAdmin)
+			return true;
+		if (action == null)
+			return false;
+		if (loggedInstitutionId == null)
+			return false;
+		// UGB pode vir null em acções antigas — nesse caso bloqueia para não-admin
+		if (action.getUgb() == null || action.getUgb().getId() == null)
+			return false;
+		return loggedInstitutionId.equals(action.getUgb().getId());
+	}
+
+	private boolean canAccessById(Long actionId)
+	{
+		if (actionId == null)
+			return false;
+		return canAccess(actionService.findById(actionId).orElse(null));
+	}
+
+	private void addAccessDeniedMessage()
+	{
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Acesso negado",
+				"Esta acção pertence a outra instituição. Só podes registar e actualizar dados da tua instituição."));
+	}
+
+	private void applyResponsibleFromUgb()
+	{
+		if (selected == null)
+			return;
+		loadLoggedUser();
+		if (!loggedAdmin)
+		{
+			if (loggedInstitutionId != null)
+			{
+				InstitutionEntity mine = institutionService.findById(loggedInstitutionId).orElse(null);
+				if (mine != null)
+					selected.setResponsible(mine.getName());
+			}
+			return;
+		}
+		if (selectedUgbId != null)
+		{
+			InstitutionEntity ugb = institutionService.findById(selectedUgbId).orElse(null);
+			if (ugb != null)
+				selected.setResponsible(ugb.getName());
+		} else
+			selected.setResponsible(null);
+	}
 
 	public ActionEntity getEstadoItem()
 	{
@@ -185,30 +229,19 @@ public class ActionBean implements Serializable
 		this.estadoItem = estadoItem;
 	}
 
-	// ===== HELPER: id do instrumento a partir do TargetEntity =====
-	// No teu TargetEntity, getStrategic_instrument_id() devolve a ENTIDADE, não o
-	// Long
 	private Long getInstrumentId(TargetEntity target)
 	{
 		if (target == null)
-		{
 			return null;
-		}
 		try
 		{
 			Object ref = target.getStrategic_instrument_id();
 			if (ref == null)
-			{
 				return null;
-			}
 			if (ref instanceof Long)
-			{
 				return (Long) ref;
-			}
 			if (ref instanceof StrategicInstrumentEntity)
-			{
 				return ((StrategicInstrumentEntity) ref).getId();
-			}
 			return null;
 		} catch (Exception e)
 		{
@@ -216,16 +249,25 @@ public class ActionBean implements Serializable
 		}
 	}
 
+	private String resolveInstrumentLabel(StrategicInstrumentEntity inst)
+	{
+		if (inst == null)
+			return "Sem Instrumento";
+		if (inst.getAcronym() != null && !inst.getAcronym().trim().isEmpty())
+			return inst.getAcronym().trim();
+		if (inst.getName() != null && !inst.getName().trim().isEmpty())
+			return inst.getName().trim();
+		if (inst.getDescription() != null && !inst.getDescription().trim().isEmpty())
+			return inst.getDescription().trim();
+		return "Instrumento " + inst.getId();
+	}
+
 	private String escapeJson(String value)
 	{
 		if (value == null)
-		{
 			return "";
-		}
 		return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ").replace("\r", " ");
 	}
-
-	// ===== GRÁFICO — METAS POR INSTRUMENTO =====
 
 	public String getTargetsByInstrumentLabelsJson()
 	{
@@ -234,9 +276,7 @@ public class ActionBean implements Serializable
 		for (String name : getTargetsByInstrument().keySet())
 		{
 			if (!first)
-			{
 				sb.append(",");
-			}
 			first = false;
 			sb.append("\"").append(escapeJson(name)).append("\"");
 		}
@@ -251,9 +291,7 @@ public class ActionBean implements Serializable
 		for (Long count : getTargetsByInstrument().values())
 		{
 			if (!first)
-			{
 				sb.append(",");
-			}
 			first = false;
 			sb.append(count == null ? 0 : count);
 		}
@@ -270,18 +308,7 @@ public class ActionBean implements Serializable
 			for (StrategicInstrumentEntity inst : strategicInstrumentService.findAll())
 			{
 				if (inst != null && inst.getId() != null)
-				{
-					String name = inst.getName();
-					if (name == null || name.trim().isEmpty())
-					{
-						name = inst.getDescription();
-					}
-					if (name == null || name.trim().isEmpty())
-					{
-						name = "Instrumento " + inst.getId();
-					}
-					instrumentNames.put(inst.getId(), name.trim());
-				}
+					instrumentNames.put(inst.getId(), resolveInstrumentLabel(inst));
 			}
 		} catch (Exception ignored)
 		{
@@ -291,15 +318,11 @@ public class ActionBean implements Serializable
 			for (TargetEntity target : targetService.findAll())
 			{
 				if (target == null)
-				{
 					continue;
-				}
 				Long instrumentId = getInstrumentId(target);
 				String name = instrumentId != null ? instrumentNames.get(instrumentId) : null;
 				if (name == null || name.trim().isEmpty())
-				{
 					name = "Sem Instrumento";
-				}
 				byInstrument.put(name, byInstrument.getOrDefault(name, 0L) + 1L);
 			}
 		} catch (Exception ignored)
@@ -308,8 +331,6 @@ public class ActionBean implements Serializable
 		return byInstrument;
 	}
 
-	// ===== GRÁFICO — ACÇÕES POR UGB x INSTRUMENTO (ÚNICO, SEM DUPLICADO) =====
-
 	public String getChartLabelsJson()
 	{
 		StringBuilder sb = new StringBuilder("[");
@@ -317,9 +338,7 @@ public class ActionBean implements Serializable
 		for (String ugb : getUgbLabels())
 		{
 			if (!first)
-			{
 				sb.append(",");
-			}
 			first = false;
 			sb.append("\"").append(escapeJson(ugb)).append("\"");
 		}
@@ -339,9 +358,7 @@ public class ActionBean implements Serializable
 		for (Map.Entry<String, List<Long>> entry : byInstrument.entrySet())
 		{
 			if (!firstDataset)
-			{
 				sb.append(",");
-			}
 			firstDataset = false;
 			String color = colors[colorIndex % colors.length];
 			colorIndex++;
@@ -351,9 +368,7 @@ public class ActionBean implements Serializable
 			for (Long v : entry.getValue())
 			{
 				if (!firstValue)
-				{
 					sb.append(",");
-				}
 				firstValue = false;
 				sb.append(v == null ? 0 : v);
 			}
@@ -380,14 +395,10 @@ public class ActionBean implements Serializable
 		for (int i = 0; i < ugbs.size(); i++)
 		{
 			if (i > 0)
-			{
 				sb.append(",");
-			}
 			long total = 0;
 			for (List<Long> values : byInstrument.values())
-			{
 				total += values.get(i);
-			}
 			sb.append(total);
 		}
 		sb.append("]");
@@ -400,14 +411,10 @@ public class ActionBean implements Serializable
 		for (ActionEntity a : getItems())
 		{
 			if (a == null)
-			{
 				continue;
-			}
 			String ugb = a.getUgb() != null ? a.getUgb().getCode() : null;
 			if (ugb == null || ugb.trim().isEmpty())
-			{
 				ugb = "Sem UGB";
-			}
 			ugbs.add(ugb.trim());
 		}
 		return new ArrayList<>(ugbs);
@@ -422,19 +429,8 @@ public class ActionBean implements Serializable
 			for (StrategicInstrumentEntity inst : strategicInstrumentService.findAll())
 			{
 				if (inst == null || inst.getId() == null)
-				{
 					continue;
-				}
-				String name = inst.getName();
-				if (name == null || name.trim().isEmpty())
-				{
-					name = inst.getDescription();
-				}
-				if (name == null || name.trim().isEmpty())
-				{
-					name = "Instrumento " + inst.getId();
-				}
-				instrumentNames.put(inst.getId(), name.trim());
+				instrumentNames.put(inst.getId(), resolveInstrumentLabel(inst));
 			}
 		} catch (Exception ignored)
 		{
@@ -445,15 +441,11 @@ public class ActionBean implements Serializable
 			for (TargetEntity t : targetService.findAll())
 			{
 				if (t == null || t.getId() == null)
-				{
 					continue;
-				}
 				Long instrumentId = getInstrumentId(t);
 				String name = instrumentId != null ? instrumentNames.get(instrumentId) : null;
 				if (name == null || name.trim().isEmpty())
-				{
 					name = "Sem Instrumento";
-				}
 				targetInstrument.put(t.getId(), name);
 			}
 		} catch (Exception ignored)
@@ -465,13 +457,9 @@ public class ActionBean implements Serializable
 			for (ActionTargetEntity at : actionTargetService.findAll())
 			{
 				if (at == null || at.getAction() == null || at.getAction().getId() == null)
-				{
 					continue;
-				}
 				if (at.getTarget() == null || at.getTarget().getId() == null)
-				{
 					continue;
-				}
 				String name = targetInstrument.getOrDefault(at.getTarget().getId(), "Sem Instrumento");
 				actionInstruments.computeIfAbsent(at.getAction().getId(), k -> new java.util.HashSet<>()).add(name);
 			}
@@ -481,29 +469,21 @@ public class ActionBean implements Serializable
 		for (ActionEntity a : getItems())
 		{
 			if (a == null || a.getId() == null)
-			{
 				continue;
-			}
 			String ugb = a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode().trim() : "Sem UGB";
 			int ugbIndex = ugbs.indexOf(ugb);
 			if (ugbIndex < 0)
-			{
 				continue;
-			}
 			java.util.Set<String> instruments = actionInstruments.get(a.getId());
 			if (instruments == null || instruments.isEmpty())
-			{
 				instruments = java.util.Collections.singleton("Sem Instrumento");
-			}
 			for (String instrument : instruments)
 			{
 				List<Long> values = result.computeIfAbsent(instrument, k ->
 				{
 					List<Long> list = new ArrayList<>();
 					for (int i = 0; i < ugbs.size(); i++)
-					{
 						list.add(0L);
-					}
 					return list;
 				});
 				values.set(ugbIndex, values.get(ugbIndex) + 1);
@@ -514,6 +494,13 @@ public class ActionBean implements Serializable
 
 	public void prepareEstadoChange(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			this.estadoItem = new ActionEntity();
+			this.novoEstado = null;
+			return;
+		}
 		this.estadoItem = item;
 		this.novoEstado = item != null ? item.getEstado() : null;
 	}
@@ -527,10 +514,13 @@ public class ActionBean implements Serializable
 				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Nenhuma acção seleccionada."));
 				return null;
 			}
-			if (novoEstado != null)
+			if (!canAccess(estadoItem))
 			{
-				estadoItem.setEstado(novoEstado);
+				addAccessDeniedMessage();
+				return null;
 			}
+			if (novoEstado != null)
+				estadoItem.setEstado(novoEstado);
 			actionService.save(estadoItem);
 			items = null;
 			filteredItems = null;
@@ -546,6 +536,11 @@ public class ActionBean implements Serializable
 
 	public String openChangeEstado(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		this.estadoItem = item;
 		this.novoEstado = item != null ? item.getEstado() : null;
 		return null;
@@ -553,40 +548,20 @@ public class ActionBean implements Serializable
 
 	public String confirmChasngeEstado()
 	{
-		try
-		{
-			if (estadoItem == null || estadoItem.getId() == null)
-			{
-				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Nenhuma acção seleccionada."));
-				return null;
-			}
-			if (novoEstado != null)
-			{
-				estadoItem.setEstado(novoEstado);
-			}
-			actionService.save(estadoItem);
-			items = null;
-			filteredItems = null;
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso",
-					"Estado da acção " + estadoItem.getCode() + " alterado para " + estadoItem.getEstado()));
-			novoEstado = null;
-		} catch (Exception e)
-		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro ao gravar estado", e.getMessage()));
-		}
-		return null;
+		return confirmChangeEstado();
 	}
 
 	public void saveEstado()
 	{
 		if (estadoItem == null || estadoItem.getId() == null)
+			return;
+		if (!canAccess(estadoItem))
 		{
+			addAccessDeniedMessage();
 			return;
 		}
 		if (novoEstado != null)
-		{
 			estadoItem.setEstado(novoEstado);
-		}
 		actionService.save(estadoItem);
 		items = null;
 		filteredItems = null;
@@ -595,6 +570,12 @@ public class ActionBean implements Serializable
 
 	public void prepareEstadoChanges(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			this.estadoItem = new ActionEntity();
+			return;
+		}
 		this.estadoItem = item;
 	}
 
@@ -606,7 +587,10 @@ public class ActionBean implements Serializable
 	public void saveEstados()
 	{
 		if (estadoItem == null || estadoItem.getId() == null)
+			return;
+		if (!canAccess(estadoItem))
 		{
+			addAccessDeniedMessage();
 			return;
 		}
 		actionService.save(estadoItem);
@@ -663,7 +647,10 @@ public class ActionBean implements Serializable
 	public String prepareNewActionPlanned()
 	{
 		if (selected == null || selected.getId() == null)
+			return null;
+		if (!canAccess(selected))
 		{
+			addAccessDeniedMessage();
 			return null;
 		}
 		return actionPlannedBean.prepareNew(selected);
@@ -677,65 +664,260 @@ public class ActionBean implements Serializable
 		if (list != null)
 		{
 			Set<Long> visibleIds = getVisibleActionIds();
-			for (ActionPlannedEntity p : list)
+			for (ActionPlannedEntity pl : list)
 			{
-				if (p.getPlannedValue() != null && Boolean.TRUE.equals(p.getActive()) && p.getYear() != null && p.getYear() == year)
+				if (pl.getPlannedValue() != null && Boolean.TRUE.equals(pl.getActive()) && pl.getYear() != null && pl.getYear() == year)
 				{
 					if (!loggedAdmin && loggedInstitutionId != null)
 					{
-						if (p.getAction() == null || p.getAction().getId() == null || !visibleIds.contains(p.getAction().getId()))
+						if (pl.getAction() == null || pl.getAction().getId() == null || !visibleIds.contains(pl.getAction().getId()))
 							continue;
 					}
-					total = total.add(p.getPlannedValue());
+					total = total.add(pl.getPlannedValue());
 				}
 			}
 		}
 		return total;
 	}
 
+	public BigDecimal plannedValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+			return BigDecimal.ZERO;
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionPlannedEntity> list = actionPlannedService.findByActionId(item.getId());
+			if (list != null)
+				for (ActionPlannedEntity pl : list)
+				{
+					if (pl == null || pl.getPlannedValue() == null || !Boolean.TRUE.equals(pl.getActive()))
+						continue;
+					if (pl.getYear() != null && pl.getYear() != currentYear)
+						continue;
+					total = total.add(pl.getPlannedValue());
+				}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal budgetedValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+			return BigDecimal.ZERO;
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(item.getId());
+			if (budgets != null)
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b != null && b.getApproved_amount() != null)
+						total = total.add(b.getApproved_amount());
+				}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal approvedValue(ActionEntity item)
+	{
+		return budgetedValue(item);
+	}
+
+	public BigDecimal getApprovedTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionEntity> list = getItems();
+		if (list != null)
+			for (ActionEntity item : list)
+				total = total.add(approvedValue(item));
+		return total;
+	}
+
+	public BigDecimal getTotalApproved()
+	{
+		return getApprovedTotal();
+	}
+
+	public BigDecimal remainingApprovedValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+			return BigDecimal.ZERO;
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(item.getId());
+			if (budgets != null)
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b == null)
+						continue;
+					BigDecimal rem = null;
+					try
+					{
+						rem = b.getRemaining_approved_amount();
+					} catch (Exception ignored)
+					{
+						rem = null;
+					}
+					if (rem == null)
+						rem = b.getApproved_amount();
+					if (rem != null)
+						total = total.add(rem);
+				}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal getRemainingApprovedTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionEntity> list = getItems();
+		if (list != null)
+			for (ActionEntity item : list)
+				total = total.add(remainingApprovedValue(item));
+		return total;
+	}
+
+	public BigDecimal getRemainingTotal()
+	{
+		return getRemainingApprovedTotal();
+	}
+
+	public BigDecimal metaValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+			return BigDecimal.ZERO;
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionTargetEntity> list = actionTargetService.findAll();
+			if (list != null)
+				for (ActionTargetEntity at : list)
+				{
+					if (at == null || at.getAction() == null || at.getAction().getId() == null || !at.getAction().getId().equals(item.getId()))
+						continue;
+					if (at.getFinancialTarget() != null)
+						total = total.add(at.getFinancialTarget());
+				}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal definedBudgetValue(ActionEntity action)
+	{
+		return budgetedValue(action);
+	}
+
+	public BigDecimal getMetaTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			if (items != null)
+				for (ActionEntity item : items)
+					total = total.add(metaValue(item));
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal targetValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+			return BigDecimal.ZERO;
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionTargetEntity> list = actionTargetService.findByActionId(item.getId());
+			if (list != null)
+				for (ActionTargetEntity t : list)
+				{
+					if (t != null && t.getFinancialTarget() != null)
+						total = total.add(t.getFinancialTarget());
+				}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal revisedBudgetValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+			return BigDecimal.ZERO;
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(item.getId());
+			if (budgets != null)
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b != null && b.getBiodiversity_amount() != null)
+						total = total.add(b.getBiodiversity_amount());
+				}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal getTargetTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionEntity> list = getItems();
+		if (list != null)
+			for (ActionEntity item : list)
+				total = total.add(targetValue(item));
+		return total;
+	}
+
+	public BigDecimal getRevisedBudgetTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionEntity> list = getItems();
+		if (list != null)
+			for (ActionEntity item : list)
+				total = total.add(revisedBudgetValue(item));
+		return total;
+	}
+
 	public String fundingSourceByAction(Long actionId)
 	{
 		if (actionId == null || actionBudgetService == null)
-		{
 			return "-";
-		}
 		try
 		{
 			List<ActionBudgetEntity> budgets = actionBudgetService.findAll();
 			if (budgets == null || budgets.isEmpty())
-			{
 				return "-";
-			}
 			Set<String> names = new HashSet<>();
 			for (ActionBudgetEntity b : budgets)
 			{
 				if (b == null || b.getAction_id() == null)
-				{
 					continue;
-				}
 				if (!actionId.equals(b.getAction_id()))
-				{
 					continue;
-				}
 				FundingSourceEntity fundingSource = b.getFunding_source();
 				if (fundingSource == null)
-				{
 					continue;
-				}
 				String name = fundingSource.getName();
 				if (name == null || name.trim().isEmpty())
-				{
 					name = fundingSource.getDescription();
-				}
 				if (name != null && !name.trim().isEmpty())
-				{
 					names.add(name.trim());
-				}
 			}
 			if (names.isEmpty())
-			{
 				return "-";
-			}
 			return String.join(", ", names);
 		} catch (Exception e)
 		{
@@ -772,49 +954,35 @@ public class ActionBean implements Serializable
 		{
 			productIndicators = new ArrayList<>();
 			if (selectedUgbId == null)
-			{
 				return productIndicators;
-			}
 			List<SubprogramEntity> allSubprograms = subprogramService.findAll(currentYear);
 			if (allSubprograms == null)
-			{
 				return productIndicators;
-			}
 			for (SubprogramEntity sub : allSubprograms)
 			{
 				if (sub == null || sub.getId() == null)
-				{
 					continue;
-				}
 				if (!isUgbAssociated(sub.getId()))
-				{
 					continue;
-				}
 				List<SubprogramProductIndicatorEntity> assocList = subprogramProductIndicatorService.findBySubprogram(sub.getId());
 				if (assocList == null)
-				{
 					continue;
-				}
 				for (SubprogramProductIndicatorEntity assoc : assocList)
 				{
 					if (assoc == null || assoc.getProductIndicator() == null || assoc.getProductIndicator().getId() == null)
-					{
 						continue;
-					}
 					ProductIndicatorEntity pi = assoc.getProductIndicator();
 					boolean jaExiste = false;
-					for (ProductIndicatorEntity p : productIndicators)
+					for (ProductIndicatorEntity pp : productIndicators)
 					{
-						if (p != null && p.getId() != null && p.getId().equals(pi.getId()))
+						if (pp != null && pp.getId() != null && pp.getId().equals(pi.getId()))
 						{
 							jaExiste = true;
 							break;
 						}
 					}
 					if (!jaExiste)
-					{
 						productIndicators.add(pi);
-					}
 				}
 			}
 		}
@@ -824,24 +992,16 @@ public class ActionBean implements Serializable
 	private boolean isUgbAssociated(Long subprogramId)
 	{
 		if (selectedUgbId == null || subprogramId == null)
-		{
 			return false;
-		}
 		List<SubprogramUnitEntity> units = subprogramUnitService.findBySubprogramId(subprogramId);
 		if (units == null)
-		{
 			return false;
-		}
 		for (SubprogramUnitEntity u : units)
 		{
 			if (u == null || u.getInstitution() == null || u.getInstitution().getId() == null)
-			{
 				continue;
-			}
 			if (selectedUgbId.equals(u.getInstitution().getId()))
-			{
 				return true;
-			}
 		}
 		return false;
 	}
@@ -849,35 +1009,23 @@ public class ActionBean implements Serializable
 	private SubprogramEntity findSubprogramByIndicator(Long productIndicatorId)
 	{
 		if (productIndicatorId == null || selectedUgbId == null)
-		{
 			return null;
-		}
 		List<SubprogramEntity> allSubprograms = subprogramService.findAll(currentYear);
 		if (allSubprograms == null)
-		{
 			return null;
-		}
 		for (SubprogramEntity sub : allSubprograms)
 		{
 			if (sub == null || sub.getId() == null)
-			{
 				continue;
-			}
 			if (!isUgbAssociated(sub.getId()))
-			{
 				continue;
-			}
 			List<SubprogramProductIndicatorEntity> assocList = subprogramProductIndicatorService.findBySubprogram(sub.getId());
 			if (assocList == null)
-			{
 				continue;
-			}
 			for (SubprogramProductIndicatorEntity assoc : assocList)
 			{
 				if (assoc != null && assoc.getProductIndicator() != null && productIndicatorId.equals(assoc.getProductIndicator().getId()))
-				{
 					return sub;
-				}
 			}
 		}
 		return null;
@@ -886,15 +1034,11 @@ public class ActionBean implements Serializable
 	private ProductIndicatorEntity findProductIndicatorById(Long productIndicatorId)
 	{
 		if (productIndicatorId == null)
-		{
 			return null;
-		}
-		for (ProductIndicatorEntity p : getProductIndicators())
+		for (ProductIndicatorEntity pp : getProductIndicators())
 		{
-			if (p != null && productIndicatorId.equals(p.getId()))
-			{
-				return p;
-			}
+			if (pp != null && productIndicatorId.equals(pp.getId()))
+				return pp;
 		}
 		return null;
 	}
@@ -936,16 +1080,11 @@ public class ActionBean implements Serializable
 		{
 			loadLoggedUser();
 			if (loggedAdmin || loggedInstitutionId == null)
-			{
 				items = actionService.findAll();
-			} else
-			{
+			else
 				items = actionService.findByUgbId(loggedInstitutionId);
-			}
 			if (items == null)
-			{
 				items = new ArrayList<>();
-			}
 		}
 		return items;
 	}
@@ -963,9 +1102,7 @@ public class ActionBean implements Serializable
 	public List<SubprogramEntity> getSubprograms()
 	{
 		if (subprograms == null)
-		{
 			subprograms = subprogramService.findAll(currentYear);
-		}
 		return subprograms;
 	}
 
@@ -978,9 +1115,8 @@ public class ActionBean implements Serializable
 			if (all == null)
 				all = new ArrayList<>();
 			if (loggedAdmin || loggedInstitutionId == null)
-			{
 				ugbs = all;
-			} else
+			else
 			{
 				ugbs = new ArrayList<>();
 				for (InstitutionEntity i : all)
@@ -1044,22 +1180,28 @@ public class ActionBean implements Serializable
 		if (id != null)
 		{
 			selected = actionService.findById(id).orElse(new ActionEntity());
+			// Trava URL directa: EDITOR_INSTITUCIONAL não abre acção de outra UGB
+			if (selected.getId() != null && !canAccess(selected))
+			{
+				addAccessDeniedMessage();
+				selected = new ActionEntity();
+				id = null;
+				selectedUgbId = null;
+				selectedProductIndicatorId = null;
+				selectedSubprogramId = null;
+				return;
+			}
 		} else
 		{
 			if (selected == null)
-			{
 				selected = new ActionEntity();
-			}
 			if (selected.getId() == null && selected.getCode() == null && selected.getDescription() == null)
 			{
 				sectorAcronym = null;
 				if ("ACTIVIDADE".equalsIgnoreCase(typeParam))
-				{
 					selected.setType(ActionTypeEnum.ACTIVIDADE);
-				} else if ("PROJECTO".equalsIgnoreCase(typeParam))
-				{
+				else if ("PROJECTO".equalsIgnoreCase(typeParam))
 					selected.setType(ActionTypeEnum.PROJECTO);
-				}
 			}
 		}
 		selectedSubprogramId = selected.getSubprogram() != null ? selected.getSubprogram().getId() : null;
@@ -1074,10 +1216,9 @@ public class ActionBean implements Serializable
 		{
 			InstitutionEntity ugb = institutionService.findById(selectedUgbId).orElse(null);
 			if (ugb != null)
-			{
 				sectorAcronym = resolveSectorAcronym(ugb);
-			}
 		}
+		applyResponsibleFromUgb();
 	}
 
 	public String prepareNew()
@@ -1103,6 +1244,11 @@ public class ActionBean implements Serializable
 
 	public String prepareEdit(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		returningFromConfirm = false;
 		resetForNew(null);
 		this.id = item.getId();
@@ -1112,24 +1258,25 @@ public class ActionBean implements Serializable
 
 	public String goToView(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		return "/pages/monitoring/action-view?faces-redirect=true&id=" + item.getId();
 	}
 
 	public String getSubprogramLabel()
 	{
 		if (selected == null || selected.getSubprogram() == null)
-		{
 			return null;
-		}
 		return selected.getSubprogram().getCode() + " - " + selected.getSubprogram().getName();
 	}
 
 	public String getProgramLabel()
 	{
 		if (selected == null || selected.getSubprogram() == null || selected.getSubprogram().getProgram() == null)
-		{
 			return null;
-		}
 		return selected.getSubprogram().getProgram().getCode() + " - " + selected.getSubprogram().getProgram().getName();
 	}
 
@@ -1146,12 +1293,9 @@ public class ActionBean implements Serializable
 		this.subprograms = null;
 		this.ugbs = null;
 		if ("ACTIVIDADE".equalsIgnoreCase(type))
-		{
 			selected.setType(ActionTypeEnum.ACTIVIDADE);
-		} else if ("PROJECTO".equalsIgnoreCase(type))
-		{
+		else if ("PROJECTO".equalsIgnoreCase(type))
 			selected.setType(ActionTypeEnum.PROJECTO);
-		}
 		selected.setStatus("ACTIVE");
 		selected.setActive(true);
 		loadLoggedUser();
@@ -1165,10 +1309,15 @@ public class ActionBean implements Serializable
 				sectorAcronym = resolveSectorAcronym(ugb);
 			}
 		}
+		applyResponsibleFromUgb();
 	}
 
 	public String goToConfirm()
 	{
+		loadLoggedUser();
+		// EDITOR_INSTITUCIONAL: força sempre a sua UGB antes de confirmar
+		if (!loggedAdmin && loggedInstitutionId != null)
+			selectedUgbId = loggedInstitutionId;
 		if (selectedProductIndicatorId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione o indicador de produto."));
@@ -1209,22 +1358,16 @@ public class ActionBean implements Serializable
 	{
 		returningFromConfirm = true;
 		if (id != null)
-		{
 			return "/pages/monitoring/action-include?faces-redirect=true&id=" + id;
-		}
 		if (selected.getType() != null)
-		{
 			return "/pages/monitoring/action-include?faces-redirect=true&type=" + selected.getType();
-		}
 		return "/pages/monitoring/action-include?faces-redirect=true";
 	}
 
 	public String save()
 	{
 		if (!doSave())
-		{
 			return null;
-		}
 		returningFromConfirm = false;
 		return "/pages/monitoring/action?faces-redirect=true";
 	}
@@ -1233,20 +1376,21 @@ public class ActionBean implements Serializable
 	{
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 		if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal()))
-		{
 			return null;
-		}
 		String login = auth.getName();
 		UserAccountEntity user = userAccountService.findByEmail(login).orElse(null);
 		if (user == null)
-		{
 			user = userAccountService.findByUsername(login).orElse(null);
-		}
 		return user != null ? user.getId() : null;
 	}
 
 	public void toggleStatus(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			return;
+		}
 		if (isActive(item))
 		{
 			item.setStatus("INACTIVE");
@@ -1264,10 +1408,9 @@ public class ActionBean implements Serializable
 	private boolean doSave()
 	{
 		loadLoggedUser();
+		applyResponsibleFromUgb();
 		if (!loggedAdmin && loggedInstitutionId != null)
-		{
 			selectedUgbId = loggedInstitutionId;
-		}
 		if (selectedProductIndicatorId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione o indicador de produto."));
@@ -1277,6 +1420,21 @@ public class ActionBean implements Serializable
 		if (selectedUgbId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a UGB."));
+			FacesContext.getCurrentInstance().validationFailed();
+			return false;
+		}
+		// Trava final: não-admin nunca grava noutra UGB, mesmo que mude o id no
+		// formulário
+		if (!loggedAdmin && loggedInstitutionId != null && !loggedInstitutionId.equals(selectedUgbId))
+		{
+			addAccessDeniedMessage();
+			FacesContext.getCurrentInstance().validationFailed();
+			return false;
+		}
+		// Se está a editar, confirma que a acção original é da sua UGB
+		if (selected.getId() != null && !canAccess(selected))
+		{
+			addAccessDeniedMessage();
 			FacesContext.getCurrentInstance().validationFailed();
 			return false;
 		}
@@ -1300,9 +1458,7 @@ public class ActionBean implements Serializable
 			return false;
 		}
 		if (selected.getCode() == null || selected.getCode().trim().isEmpty())
-		{
 			generateCode();
-		}
 		if (selected.getCode() == null || selected.getCode().trim().isEmpty())
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
@@ -1313,16 +1469,12 @@ public class ActionBean implements Serializable
 		selected.setCode(selected.getCode().trim().toUpperCase());
 		applyProductIndicator();
 		if (selectedUgbId != null)
-		{
 			selected.setUgb(institutionService.findById(selectedUgbId).orElse(null));
-		} else
-		{
+		else
 			selected.setUgb(null);
-		}
+		applyResponsibleFromUgb();
 		if (selected.getYear() == null)
-		{
 			selected.setYear(currentYear);
-		}
 		boolean isNew = selected.getId() == null;
 		selected.applyAudit(getCurrentUserId(), isNew);
 		selected.setEstado(ActionEstadoEnum.CRIADA);
@@ -1339,6 +1491,11 @@ public class ActionBean implements Serializable
 
 	public void delete(Long id)
 	{
+		if (id != null && !canAccessById(id))
+		{
+			addAccessDeniedMessage();
+			return;
+		}
 		actionService.deleteById(id);
 		items = null;
 		filteredItems = null;
@@ -1371,6 +1528,12 @@ public class ActionBean implements Serializable
 
 	public void onUgbChange()
 	{
+		loadLoggedUser();
+		// EDITOR_INSTITUCIONAL não pode trocar de UGB no formulário
+		if (!loggedAdmin && loggedInstitutionId != null)
+		{
+			selectedUgbId = loggedInstitutionId;
+		}
 		sectorAcronym = null;
 		selectedProductIndicatorId = null;
 		productIndicators = null;
@@ -1386,6 +1549,7 @@ public class ActionBean implements Serializable
 				sectorAcronym = resolveSectorAcronym(ugb);
 			}
 		}
+		applyResponsibleFromUgb();
 		generateCode();
 	}
 
@@ -1399,16 +1563,12 @@ public class ActionBean implements Serializable
 		try
 		{
 			if (ugb.getMainUnit() != null && ugb.getMainUnit().getSector() != null && ugb.getMainUnit().getSector().getAcronym() != null)
-			{
 				return ugb.getMainUnit().getSector().getAcronym().trim().toUpperCase();
-			}
 		} catch (Exception e)
 		{
 		}
 		if (ugb.getCode() != null && ugb.getCode().length() >= 3)
-		{
 			return ugb.getCode().substring(0, 3).toUpperCase();
-		}
 		return null;
 	}
 
@@ -1450,47 +1610,30 @@ public class ActionBean implements Serializable
 		String prefix = acronym + year;
 		int max = 0;
 		if (selectedUgbId == null)
-		{
 			return 1;
-		}
 		List<ActionEntity> ugbActions = actionService.findByUgbId(selectedUgbId);
 		if (ugbActions == null)
-		{
 			return 1;
-		}
 		for (ActionEntity a : ugbActions)
 		{
 			if (a == null || a.getCode() == null)
-			{
 				continue;
-			}
 			if (a.getType() != type)
-			{
 				continue;
-			}
 			if (!a.getCode().startsWith(prefix))
-			{
 				continue;
-			}
 			if (selected.getId() != null && selected.getId().equals(a.getId()))
-			{
 				continue;
-			}
 			String suffix = a.getCode().substring(prefix.length());
 			try
 			{
 				int n;
 				if (type == ActionTypeEnum.PROJECTO)
-				{
 					n = Integer.parseInt(suffix);
-				} else
-				{
+				else
 					n = Integer.parseInt(suffix.replace("OF", ""));
-				}
 				if (n > max)
-				{
 					max = n;
-				}
 			} catch (NumberFormatException ignored)
 			{
 			}
@@ -1505,6 +1648,11 @@ public class ActionBean implements Serializable
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Seleccione primeiro uma acção."));
 			return null;
 		}
+		if (!canAccess(selected))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		return "/pages/monitoring/action-target?faces-redirect=true&actionId=" + selected.getId();
 	}
 
@@ -1513,6 +1661,11 @@ public class ActionBean implements Serializable
 		if (selected == null || selected.getId() == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Seleccione primeiro uma acção."));
+			return null;
+		}
+		if (!canAccess(selected))
+		{
+			addAccessDeniedMessage();
 			return null;
 		}
 		return "/pages/monitoring/action-planned?faces-redirect=true&actionId=" + selected.getId();
@@ -1525,16 +1678,64 @@ public class ActionBean implements Serializable
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Seleccione primeiro uma acção."));
 			return null;
 		}
+		if (!canAccess(selected))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		return "/pages/monitoring/action-budget?faces-redirect=true&actionId=" + selected.getId();
+	}
+
+	public BigDecimal biodiversityValue(ActionEntity item)
+	{
+		if (item == null || item.getId() == null)
+			return BigDecimal.ZERO;
+		BigDecimal total = BigDecimal.ZERO;
+		try
+		{
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(item.getId());
+			if (budgets != null)
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b == null || b.getBiodiversity_amount() == null)
+						continue;
+					if (!Boolean.TRUE.equals(b.getBiodiversity()))
+						continue;
+					total = total.add(b.getBiodiversity_amount());
+				}
+		} catch (Exception ignored)
+		{
+		}
+		return total;
+	}
+
+	public BigDecimal getBiodiversityTotal()
+	{
+		BigDecimal total = BigDecimal.ZERO;
+		List<ActionEntity> list = getItems();
+		if (list != null)
+			for (ActionEntity item : list)
+				total = total.add(biodiversityValue(item));
+		return total;
 	}
 
 	public String prepareActionBudget()
 	{
 		if (selected == null || selected.getId() == null)
+			return null;
+		if (!canAccess(selected))
 		{
+			addAccessDeniedMessage();
 			return null;
 		}
 		return actionBudgetBean.prepareForAction(selected.getId());
+	}
+
+	private long countByEstado(ActionEstadoEnum estado)
+	{
+		if (estado == null)
+			return 0;
+		return getItems().stream().filter(a -> a != null && estado.equals(a.getEstado())).count();
 	}
 
 	public long getCriadaCount()
@@ -1562,28 +1763,24 @@ public class ActionBean implements Serializable
 		return countByEstado(ActionEstadoEnum.CONCLUIDO);
 	}
 
-	public long getOrcamentadaCount()
-	{
-		return countByEstado(ActionEstadoEnum.ORÇAMENTADA);
-	}
-
-	public long getExecutadoCount()
-	{
-		return countByEstado(ActionEstadoEnum.EXECUTADA);
-	}
-
 	public long getConcluidasCount()
 	{
 		return getConcluidoCount();
 	}
 
-	private long countByEstado(ActionEstadoEnum estado)
+	public long getOrcamentadaCount()
 	{
-		if (estado == null)
-		{
-			return 0;
-		}
-		return getItems().stream().filter(a -> a != null && estado.equals(a.getEstado())).count();
+		return countByEstado(ActionEstadoEnum.ORÇAMENTADA);
+	}
+
+	public long getExecutadaCount()
+	{
+		return countByEstado(ActionEstadoEnum.EXECUTADA);
+	}
+
+	public long getExecutadoCount()
+	{
+		return getExecutadaCount();
 	}
 
 	public ActionEntity getSelected()
