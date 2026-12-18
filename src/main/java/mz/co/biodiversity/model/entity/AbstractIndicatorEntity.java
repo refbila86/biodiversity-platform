@@ -37,6 +37,11 @@ public abstract class AbstractIndicatorEntity implements Serializable
 	@JoinColumn(name = "measure_unit_id")
 	private MeasureUnitEntity measureUnit;
 
+	// NOVO: instituição dona do indicador
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "institution_id")
+	private InstitutionEntity institution;
+
 	@Column(name = "active", nullable = false)
 	private Boolean active = true;
 
@@ -53,32 +58,15 @@ public abstract class AbstractIndicatorEntity implements Serializable
 	protected void onCreate()
 	{
 		if (createdAt == null)
-		{
 			createdAt = OffsetDateTime.now();
-		}
 		if (active == null)
-		{
 			active = true;
-		}
 		if (status == null || status.trim().isEmpty())
-		{
 			status = "ACTIVE";
-		}
 		if (code == null || code.trim().isEmpty())
-		{
 			code = getCodePrefix() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-		}
-
 		if (name == null || name.trim().isEmpty())
-		{
-			if (description != null && !description.trim().isEmpty())
-			{
-				name = description.trim();
-			} else
-			{
-				name = code;
-			}
-		}
+			name = (description != null && !description.trim().isEmpty()) ? description.trim() : code;
 	}
 
 	protected abstract String getCodePrefix();
@@ -131,6 +119,16 @@ public abstract class AbstractIndicatorEntity implements Serializable
 	public void setMeasureUnit(MeasureUnitEntity measureUnit)
 	{
 		this.measureUnit = measureUnit;
+	}
+
+	public InstitutionEntity getInstitution()
+	{
+		return institution;
+	}
+
+	public void setInstitution(InstitutionEntity institution)
+	{
+		this.institution = institution;
 	}
 
 	public Boolean getActive()

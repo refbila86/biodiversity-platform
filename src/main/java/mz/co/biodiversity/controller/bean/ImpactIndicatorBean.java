@@ -1,153 +1,363 @@
+
 package mz.co.biodiversity.controller.bean;
 
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
 import mz.co.biodiversity.model.entity.ImpactIndicatorEntity;
+import mz.co.biodiversity.model.entity.InstitutionEntity;
 import mz.co.biodiversity.model.entity.MeasureUnitEntity;
+
 import mz.co.biodiversity.service.IImpactIndicatorService;
 import mz.co.biodiversity.service.IMeasureUnitService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+
 import java.io.Serializable;
 import java.time.Year;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component("impactIndicatorBean")
 @Scope("session")
-public class ImpactIndicatorBean implements Serializable
-{
+public class ImpactIndicatorBean implements Serializable {
 
-	@Autowired
-	private IImpactIndicatorService service;
+    private static final long serialVersionUID = 1L;
 
-	@Autowired
-	private IMeasureUnitService measureUnitService;
+    @Autowired
+    private IImpactIndicatorService service;
 
-	private List<ImpactIndicatorEntity> items;
-	private List<ImpactIndicatorEntity> filteredItems;
-	private List<MeasureUnitEntity> measureUnits;
-	private ImpactIndicatorEntity selected = new ImpactIndicatorEntity();
-	private Long id;
+    @Autowired
+    private IMeasureUnitService measureUnitService;
 
-	public int getCurrentYear()
+    @Autowired
+    private LoggedUserBean loggedUserBean;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    private List<ImpactIndicatorEntity> items;
+    private List<ImpactIndicatorEntity> filteredItems;
+    private List<MeasureUnitEntity> measureUnits;
+
+    private ImpactIndicatorEntity selected = new ImpactIndicatorEntity();
+
+    private Long id;
+
+    // =====================================================
+    // REGRA DE AUTORIZAÇÃO
+    // Só o ADMIN da instituição 35A000141 vê todos
+    // =====================================================
+
+    private boolean isAdmin()
 	{
-		return Year.now().getValue();
+		if (loggedUserBean == null)
+			return false;
+
+		// Editor Institucional nunca vê tudo, mesmo da 35A000141
+		if (loggedUserBean.isEditorInstitucional())
+			return false;
+
+		// 1) Tem que ser da 35A000141
+		String code = loggedUserBean.getInstitutionCode();
+		if (code == null || !"35A000141".equals(code.trim().toUpperCase()))
+			return false;
+
+		// 2) E tem que ser Administrador
+		// Na tua BD o perfil do administrador é USER
+		String role = loggedUserBean.getLoggedRoleCode();
+		if (role == null)
+			return false;
+
+		role = role.trim().toUpperCase();
+		return role.equals("ADMINISTRADOR") || role.equals("ADMIN") || role.equals("USER");
 	}
 
-	public List<ImpactIndicatorEntity> getItems()
-	{
-		if (items == null)
-			items = service.findAll();
-		return items;
-	}
+    private Long getMyInstitutionId() {
 
-	public List<MeasureUnitEntity> getMeasureUnits()
-	{
-		if (measureUnits == null)
-			measureUnits = measureUnitService.findAll();
-		return measureUnits;
-	}
+        return loggedUserBean != null
+                ? loggedUserBean.getInstitutionId()
+                : null;
+    }
 
-	public void reloadMeasureUnits()
-	{
-		measureUnits = measureUnitService.findAll();
-	}
+    // =====================================================
+    // INSTITUIÇÃO
+    // =====================================================
 
-	public long getTotal()
-	{
-		return getItems().size();
-	}
+    private InstitutionEntity getMyInstitution() {
 
-	public long getTotalActive()
-	{
-		return getItems().stream().filter(i -> Boolean.TRUE.equals(i.getActive())).count();
-	}
+        Long institutionId = getMyInstitutionId();
 
-	public long getTotalInactive()
-	{
-		return getItems().stream().filter(i -> !Boolean.TRUE.equals(i.getActive())).count();
-	}
+        if (institutionId == null)
+            return null;
 
-	public void prepareNew()
-	{
-		selected = new ImpactIndicatorEntity();
-		selected.setActive(true);
-		selected.setYear(getCurrentYear());
-		reloadMeasureUnits();
-	}
+        return entityManager.getReference(
+                InstitutionEntity.class,
+                institutionId
+        );
+    }
 
-	public void prepareEdit(ImpactIndicatorEntity i)
-	{
-		selected = i;
-		selected.setYear(getCurrentYear());
-		reloadMeasureUnits();
-	}
+    private boolean belongsToMyInstitution(ImpactIndicatorEntity indicator) {
 
-	public void load()
-	{
-		if (id != null)
-		{
-			ImpactIndicatorEntity found = service.findById(id);
-			if (found != null)
-				selected = found;
-		}
-	}
+        if (indicator == null)
+            return false;
 
-	public String save()
-	{
-		try
-		{
-			selected.setYear(getCurrentYear());
-			if (selected.getActive() == null)
-				selected.setActive(true);
-			service.save(selected);
-			items = null;
-			measureUnits = null;
-			FacesContext.getCurrentInstance().addMessage(null,
-					new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Indicador de Impacto guardado com sucesso."));
-			return "/pages/indicators/impact-indicator?faces-redirect=true";
-		} catch (Exception e)
-		{
-			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", e.getMessage()));
-			return null;
-		}
-	}
+        if (isAdmin())
+            return true;
 
-	public void delete(ImpactIndicatorEntity i)
-	{
-		service.deleteById(i.getId());
-		items = null;
-		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Removido", "Indicador de Impacto removido."));
-	}
+        Long myId = getMyInstitutionId();
 
-	public List<ImpactIndicatorEntity> getFilteredItems()
-	{
-		return filteredItems;
-	}
+        if (myId == null || indicator.getInstitution() == null)
+            return false;
 
-	public void setFilteredItems(List<ImpactIndicatorEntity> filteredItems)
-	{
-		this.filteredItems = filteredItems;
-	}
+        return myId.equals(indicator.getInstitution().getId());
+    }
 
-	public ImpactIndicatorEntity getSelected()
-	{
-		return selected;
-	}
+    // =====================================================
+    // ANO
+    // =====================================================
 
-	public void setSelected(ImpactIndicatorEntity selected)
-	{
-		this.selected = selected;
-	}
+    public int getCurrentYear() {
+        return Year.now().getValue();
+    }
 
-	public Long getId()
-	{
-		return id;
-	}
+    // =====================================================
+    // LISTAGEM
+    // =====================================================
 
-	public void setId(Long id)
-	{
-		this.id = id;
-	}
+    public List<ImpactIndicatorEntity> getItems() {
+
+        List<ImpactIndicatorEntity> all = service.findAll();
+
+        if (all == null)
+            all = new ArrayList<>();
+
+        items = isAdmin()
+                ? all
+                : all.stream()
+                     .filter(this::belongsToMyInstitution)
+                     .toList();
+
+        return items;
+    }
+
+    // =====================================================
+    // UNIDADES DE MEDIDA
+    // =====================================================
+
+    public List<MeasureUnitEntity> getMeasureUnits() {
+
+        if (measureUnits == null)
+            measureUnits = measureUnitService.findAll();
+
+        return measureUnits;
+    }
+
+    public void reloadMeasureUnits() {
+        measureUnits = measureUnitService.findAll();
+    }
+
+    // =====================================================
+    // TOTAIS
+    // =====================================================
+
+    public long getTotal() {
+        return getItems().size();
+    }
+
+    public long getTotalActive() {
+
+        return getItems().stream()
+                .filter(i -> Boolean.TRUE.equals(i.getActive()))
+                .count();
+    }
+
+    public long getTotalInactive() {
+
+        return getItems().stream()
+                .filter(i -> !Boolean.TRUE.equals(i.getActive()))
+                .count();
+    }
+
+    // =====================================================
+    // NOVO INDICADOR
+    // =====================================================
+
+    public void prepareNew() {
+
+        selected = new ImpactIndicatorEntity();
+
+        selected.setActive(true);
+        selected.setYear(getCurrentYear());
+
+        // Indicadores institucionais pertencem
+        // automaticamente à instituição do utilizador.
+        if (!isAdmin()) {
+
+            if (getMyInstitutionId() == null) {
+                FacesContext.getCurrentInstance().addMessage(
+                        null,
+                        new FacesMessage(
+                                FacesMessage.SEVERITY_ERROR,
+                                "Erro",
+                                "Utilizador sem instituição associada."
+                        )
+                );
+                return;
+            }
+
+            selected.setInstitution(getMyInstitution());
+        }
+
+        reloadMeasureUnits();
+    }
+
+    // =====================================================
+    // EDITAR INDICADOR
+    // =====================================================
+
+    public void prepareEdit(ImpactIndicatorEntity indicator) {
+
+        if (indicator == null || !belongsToMyInstitution(indicator)) {
+            return;
+        }
+
+        selected = indicator;
+
+        // Preserva o ano originalmente registado.
+        reloadMeasureUnits();
+    }
+
+    // =====================================================
+    // CARREGAR POR ID
+    // =====================================================
+
+    public void load() {
+
+        if (id != null) {
+
+            ImpactIndicatorEntity found = service.findById(id);
+
+            if (found != null && belongsToMyInstitution(found))
+                selected = found;
+        }
+    }
+
+    // =====================================================
+    // GUARDAR
+    // =====================================================
+
+    public String save() {
+
+        try {
+
+            if (selected == null)
+                throw new Exception("Indicador não seleccionado.");
+
+            selected.setYear(getCurrentYear());
+
+            if (selected.getActive() == null)
+                selected.setActive(true);
+
+            // Utilizador institucional só pode gravar
+            // indicadores associados à sua instituição.
+            if (!isAdmin()) {
+
+                if (getMyInstitutionId() == null)
+                    throw new Exception(
+                            "Utilizador sem instituição associada."
+                    );
+
+                // Impede alteração da instituição através
+                // de manipulação do formulário.
+                selected.setInstitution(getMyInstitution());
+            }
+
+            service.save(selected);
+
+            items = null;
+            filteredItems = null;
+            measureUnits = null;
+
+            FacesContext.getCurrentInstance().addMessage(
+                    null,
+                    new FacesMessage(
+                            FacesMessage.SEVERITY_INFO,
+                            "Sucesso",
+                            "Indicador de Impacto guardado com sucesso."
+                    )
+            );
+
+            return "/pages/indicators/impact-indicator?faces-redirect=true";
+
+        } catch (Exception e) {
+
+            FacesContext.getCurrentInstance().addMessage(
+                    null,
+                    new FacesMessage(
+                            FacesMessage.SEVERITY_ERROR,
+                            "Erro",
+                            e.getMessage()
+                    )
+            );
+
+            return null;
+        }
+    }
+
+    // =====================================================
+    // ELIMINAR
+    // =====================================================
+
+    public void delete(ImpactIndicatorEntity indicator) {
+
+        if (indicator == null || !belongsToMyInstitution(indicator))
+            return;
+
+        service.deleteById(indicator.getId());
+
+        items = null;
+        filteredItems = null;
+
+        FacesContext.getCurrentInstance().addMessage(
+                null,
+                new FacesMessage(
+                        FacesMessage.SEVERITY_INFO,
+                        "Removido",
+                        "Indicador de Impacto removido."
+                )
+        );
+    }
+
+    // =====================================================
+    // GETTERS E SETTERS
+    // =====================================================
+
+    public List<ImpactIndicatorEntity> getFilteredItems() {
+        return filteredItems;
+    }
+
+    public void setFilteredItems(List<ImpactIndicatorEntity> filteredItems) {
+        this.filteredItems = filteredItems;
+    }
+
+    public ImpactIndicatorEntity getSelected() {
+        return selected;
+    }
+
+    public void setSelected(ImpactIndicatorEntity selected) {
+        this.selected = selected;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 }
