@@ -272,7 +272,7 @@
 						</p:column>
 						<p:column headerText="Nome" sortBy="#{item.name}"
 							filterBy="#{item.name}" filterMatchMode="contains">
-							<div class="cell-main">#{item.name}</div>
+							<div class="cell-main" style="text-transform: capitalize;">#{item.name}</div>
 							<h:panelGroup rendered="#{not empty item.description}">
 								<div class="cell-sub">#{item.description}</div>
 							</h:panelGroup>

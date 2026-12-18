@@ -83,6 +83,9 @@ public class ActionEntity extends AbstractAuditableEntity
 
 	@Column(name = "responsible", length = 255)
 	private String responsible;
+	
+	@Column(name = "abrangencia", length = 20)
+	private String abrangencia;
 
 	@Column(name = "active", nullable = false)
 	private Boolean active = true;
@@ -274,5 +277,15 @@ public class ActionEntity extends AbstractAuditableEntity
 	public void setEstado(ActionEstadoEnum estado)
 	{
 		this.estado = estado;
+	}
+
+	public String getAbrangencia()
+	{
+		return abrangencia;
+	}
+
+	public void setAbrangencia(String abrangencia)
+	{
+		this.abrangencia = abrangencia;
 	}
 }

@@ -126,22 +126,72 @@ public class ActionBean implements Serializable
 				if (inst != null && inst.getCode() != null)
 					loggedInstitutionCode = inst.getCode().trim();
 			}
+			// Papel: prioriza EDITOR_INSTITUCIONAL / ADMIN se houver varias authorities
 			if (auth.getAuthorities() != null)
 			{
+				String first = null;
+				String editor = null;
 				for (GrantedAuthority ga : auth.getAuthorities())
 				{
 					String a = ga.getAuthority();
-					if (a != null && !a.trim().isEmpty())
-					{
-						loggedRoleCode = a.trim().toUpperCase().replace("ROLE_", "");
-						break;
-					}
+					if (a == null || a.trim().isEmpty())
+						continue;
+					String clean = a.trim().toUpperCase().replace("ROLE_", "");
+					if (first == null)
+						first = clean;
+					if ("EDITOR_INSTITUCIONAL".equals(clean))
+						editor = clean;
 				}
+				loggedRoleCode = editor != null ? editor : first;
 			}
 			loggedAdmin = loggedInstitutionCode != null && loggedInstitutionCode.toUpperCase().contains("35A000141");
 		} catch (Exception e)
 		{
 		}
+	}
+
+	// ===== EDITOR_INSTITUCIONAL — Regista e actualiza os dados da sua instituição =====
+	public boolean isEditorInstitucional()
+	{
+		loadLoggedUser();
+		return loggedRoleCode != null && "EDITOR_INSTITUCIONAL".equalsIgnoreCase(loggedRoleCode.trim());
+	}
+
+	public boolean getEditorInstitucional()
+	{
+		return isEditorInstitucional();
+	}
+
+	/**
+	 * Admin 35A000141 -> pode tudo.
+	 * EDITOR_INSTITUCIONAL e resto -> só a sua UGB.
+	 */
+	public boolean canAccess(ActionEntity action)
+	{
+		loadLoggedUser();
+		if (loggedAdmin)
+			return true;
+		if (action == null)
+			return false;
+		if (loggedInstitutionId == null)
+			return false;
+		// UGB pode vir null em acções antigas — nesse caso bloqueia para não-admin
+		if (action.getUgb() == null || action.getUgb().getId() == null)
+			return false;
+		return loggedInstitutionId.equals(action.getUgb().getId());
+	}
+
+	private boolean canAccessById(Long actionId)
+	{
+		if (actionId == null)
+			return false;
+		return canAccess(actionService.findById(actionId).orElse(null));
+	}
+
+	private void addAccessDeniedMessage()
+	{
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Acesso negado",
+				"Esta acção pertence a outra instituição. Só podes registar e actualizar dados da tua instituição."));
 	}
 
 	private void applyResponsibleFromUgb()
@@ -443,6 +493,13 @@ public class ActionBean implements Serializable
 
 	public void prepareEstadoChange(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			this.estadoItem = new ActionEntity();
+			this.novoEstado = null;
+			return;
+		}
 		this.estadoItem = item;
 		this.novoEstado = item != null ? item.getEstado() : null;
 	}
@@ -454,6 +511,11 @@ public class ActionBean implements Serializable
 			if (estadoItem == null || estadoItem.getId() == null)
 			{
 				FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Nenhuma acção seleccionada."));
+				return null;
+			}
+			if (!canAccess(estadoItem))
+			{
+				addAccessDeniedMessage();
 				return null;
 			}
 			if (novoEstado != null)
@@ -473,6 +535,11 @@ public class ActionBean implements Serializable
 
 	public String openChangeEstado(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		this.estadoItem = item;
 		this.novoEstado = item != null ? item.getEstado() : null;
 		return null;
@@ -487,6 +554,11 @@ public class ActionBean implements Serializable
 	{
 		if (estadoItem == null || estadoItem.getId() == null)
 			return;
+		if (!canAccess(estadoItem))
+		{
+			addAccessDeniedMessage();
+			return;
+		}
 		if (novoEstado != null)
 			estadoItem.setEstado(novoEstado);
 		actionService.save(estadoItem);
@@ -497,6 +569,12 @@ public class ActionBean implements Serializable
 
 	public void prepareEstadoChanges(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			this.estadoItem = new ActionEntity();
+			return;
+		}
 		this.estadoItem = item;
 	}
 
@@ -509,6 +587,11 @@ public class ActionBean implements Serializable
 	{
 		if (estadoItem == null || estadoItem.getId() == null)
 			return;
+		if (!canAccess(estadoItem))
+		{
+			addAccessDeniedMessage();
+			return;
+		}
 		actionService.save(estadoItem);
 		items = null;
 		filteredItems = null;
@@ -564,6 +647,11 @@ public class ActionBean implements Serializable
 	{
 		if (selected == null || selected.getId() == null)
 			return null;
+		if (!canAccess(selected))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		return actionPlannedBean.prepareNew(selected);
 	}
 
@@ -634,9 +722,6 @@ public class ActionBean implements Serializable
 		return total;
 	}
 
-	// ===== CARDS action.xhtml: Total Aprovado / Total Remanescente Aprovado =====
-	// approvedTotal -> getApprovedTotal() | remainingApprovedTotal ->
-	// getRemainingApprovedTotal()
 	public BigDecimal approvedValue(ActionEntity item)
 	{
 		return budgetedValue(item);
@@ -652,7 +737,6 @@ public class ActionBean implements Serializable
 		return total;
 	}
 
-	// Alias, caso a pagina use outro nome
 	public BigDecimal getTotalApproved()
 	{
 		return getApprovedTotal();
@@ -671,8 +755,6 @@ public class ActionBean implements Serializable
 				{
 					if (b == null)
 						continue;
-					// Se a entidade ja tem remaining_approved_amount gravado, usa-o; senao
-					// considera o approved_amount todo como remanescente.
 					BigDecimal rem = null;
 					try
 					{
@@ -702,7 +784,6 @@ public class ActionBean implements Serializable
 		return total;
 	}
 
-	// Alias, caso a pagina use outro nome
 	public BigDecimal getRemainingTotal()
 	{
 		return getRemainingApprovedTotal();
@@ -1096,7 +1177,20 @@ public class ActionBean implements Serializable
 		ugbs = null;
 		productIndicators = null;
 		if (id != null)
+		{
 			selected = actionService.findById(id).orElse(new ActionEntity());
+			// Trava URL directa: EDITOR_INSTITUCIONAL não abre acção de outra UGB
+			if (selected.getId() != null && !canAccess(selected))
+			{
+				addAccessDeniedMessage();
+				selected = new ActionEntity();
+				id = null;
+				selectedUgbId = null;
+				selectedProductIndicatorId = null;
+				selectedSubprogramId = null;
+				return;
+			}
+		}
 		else
 		{
 			if (selected == null)
@@ -1150,6 +1244,11 @@ public class ActionBean implements Serializable
 
 	public String prepareEdit(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		returningFromConfirm = false;
 		resetForNew(null);
 		this.id = item.getId();
@@ -1159,6 +1258,11 @@ public class ActionBean implements Serializable
 
 	public String goToView(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		return "/pages/monitoring/action-view?faces-redirect=true&id=" + item.getId();
 	}
 
@@ -1210,6 +1314,10 @@ public class ActionBean implements Serializable
 
 	public String goToConfirm()
 	{
+		loadLoggedUser();
+		// EDITOR_INSTITUCIONAL: força sempre a sua UGB antes de confirmar
+		if (!loggedAdmin && loggedInstitutionId != null)
+			selectedUgbId = loggedInstitutionId;
 		if (selectedProductIndicatorId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione o indicador de produto."));
@@ -1278,6 +1386,11 @@ public class ActionBean implements Serializable
 
 	public void toggleStatus(ActionEntity item)
 	{
+		if (item != null && !canAccess(item))
+		{
+			addAccessDeniedMessage();
+			return;
+		}
 		if (isActive(item))
 		{
 			item.setStatus("INACTIVE");
@@ -1307,6 +1420,20 @@ public class ActionBean implements Serializable
 		if (selectedUgbId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a UGB."));
+			FacesContext.getCurrentInstance().validationFailed();
+			return false;
+		}
+		// Trava final: não-admin nunca grava noutra UGB, mesmo que mude o id no formulário
+		if (!loggedAdmin && loggedInstitutionId != null && !loggedInstitutionId.equals(selectedUgbId))
+		{
+			addAccessDeniedMessage();
+			FacesContext.getCurrentInstance().validationFailed();
+			return false;
+		}
+		// Se está a editar, confirma que a acção original é da sua UGB
+		if (selected.getId() != null && !canAccess(selected))
+		{
+			addAccessDeniedMessage();
 			FacesContext.getCurrentInstance().validationFailed();
 			return false;
 		}
@@ -1363,6 +1490,11 @@ public class ActionBean implements Serializable
 
 	public void delete(Long id)
 	{
+		if (id != null && !canAccessById(id))
+		{
+			addAccessDeniedMessage();
+			return;
+		}
 		actionService.deleteById(id);
 		items = null;
 		filteredItems = null;
@@ -1395,6 +1527,12 @@ public class ActionBean implements Serializable
 
 	public void onUgbChange()
 	{
+		loadLoggedUser();
+		// EDITOR_INSTITUCIONAL não pode trocar de UGB no formulário
+		if (!loggedAdmin && loggedInstitutionId != null)
+		{
+			selectedUgbId = loggedInstitutionId;
+		}
 		sectorAcronym = null;
 		selectedProductIndicatorId = null;
 		productIndicators = null;
@@ -1509,6 +1647,11 @@ public class ActionBean implements Serializable
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Seleccione primeiro uma acção."));
 			return null;
 		}
+		if (!canAccess(selected))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		return "/pages/monitoring/action-target?faces-redirect=true&actionId=" + selected.getId();
 	}
 
@@ -1519,6 +1662,11 @@ public class ActionBean implements Serializable
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Seleccione primeiro uma acção."));
 			return null;
 		}
+		if (!canAccess(selected))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		return "/pages/monitoring/action-planned?faces-redirect=true&actionId=" + selected.getId();
 	}
 
@@ -1527,6 +1675,11 @@ public class ActionBean implements Serializable
 		if (selected == null || selected.getId() == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Seleccione primeiro uma acção."));
+			return null;
+		}
+		if (!canAccess(selected))
+		{
+			addAccessDeniedMessage();
 			return null;
 		}
 		return "/pages/monitoring/action-budget?faces-redirect=true&actionId=" + selected.getId();
@@ -1569,6 +1722,11 @@ public class ActionBean implements Serializable
 	{
 		if (selected == null || selected.getId() == null)
 			return null;
+		if (!canAccess(selected))
+		{
+			addAccessDeniedMessage();
+			return null;
+		}
 		return actionBudgetBean.prepareForAction(selected.getId());
 	}
 

@@ -42,6 +42,7 @@ public class UserAccountBean implements Serializable
 	private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
 	private List<UserAccountEntity> users = new ArrayList<>();
+	private List<UserAccountEntity> visibleUsers = new ArrayList<>();
 	private List<UserAccountEntity> filteredItems = new ArrayList<>();
 	private List<InstitutionEntity> institutions = new ArrayList<>();
 	private List<RoleEntity> roles = new ArrayList<>();
@@ -50,7 +51,7 @@ public class UserAccountBean implements Serializable
 	private InstitutionEntity selectedInstitution;
 	private Long filterRoleId;
 	private String plainPassword;
-	private String confirmPassword;
+	// REMOVIDO: confirmPassword — só há 1 campo de senha, não há nada para comparar
 
 	private Long searchInstitutionId;
 	private Long searchRoleId;
@@ -207,49 +208,65 @@ public class UserAccountBean implements Serializable
 	public void filter()
 	{
 		enforceLoggedInstitution();
+		List<UserAccountEntity> base = new ArrayList<>();
 		try
 		{
 			Long instId = selectedInstitution != null ? selectedInstitution.getId() : null;
+			// Admin com instituição escolhida no filtro: só essa instituição.
+			// Admin sem filtro: todas. Não-admin: sempre a sua (enforceLoggedInstitution garante).
 			if (instId != null)
 			{
-				users = userAccountService.findByInstitutionId(instId);
-				if (filterRoleId != null && users != null)
-					users = users.stream().filter(u -> filterRoleId.equals(u.getRole_id())).collect(Collectors.toList());
-			} else if (filterRoleId != null)
-				users = userAccountService.findByRoleId(filterRoleId);
-			else
-				users = userAccountService.findAll();
+				base = userAccountService.findByInstitutionId(instId);
+			} else
+			{
+				base = userAccountService.findAll();
+			}
 		} catch (Exception e)
 		{
-			users = new ArrayList<>();
+			base = new ArrayList<>();
 		}
-		if (users == null)
-			users = new ArrayList<>();
+		if (base == null)
+			base = new ArrayList<>();
+
+		// Lista visível = base (sem filtro de perfil). É sobre ela que contam os cards.
+		visibleUsers = new ArrayList<>(base);
+		calcCounts(visibleUsers);
+
+		// Lista da tabela = base + filtro de perfil, se houver
+		if (filterRoleId != null)
+		{
+			users = base.stream().filter(u -> u != null && filterRoleId.equals(u.getRole_id())).collect(Collectors.toList());
+		} else
+		{
+			users = new ArrayList<>(base);
+		}
 		filteredItems = new ArrayList<>(users);
-		calcCounts();
 	}
 
-	private void calcCounts()
+	/**
+	 * Conta SÓ a lista visível. Admin = todas as instituições.
+	 * Não-admin = só a sua instituição.
+	 */
+	private void calcCounts(List<UserAccountEntity> visible)
 	{
 		activeCount = 0;
 		inactiveCount = 0;
 		roleCounts = new HashMap<>();
 		institutionCounts = new HashMap<>();
-		try
+		if (visible == null)
+			return;
+		for (UserAccountEntity u : visible)
 		{
-			for (UserAccountEntity u : userAccountService.findAll())
-			{
-				if ("ACTIVE".equals(u.getStatus()))
-					activeCount++;
-				else
-					inactiveCount++;
-				if (u.getRole_id() != null)
-					roleCounts.merge(u.getRole_id(), 1L, Long::sum);
-				if (u.getInstitution_id() != null)
-					institutionCounts.merge(u.getInstitution_id(), 1L, Long::sum);
-			}
-		} catch (Exception e)
-		{
+			if (u == null)
+				continue;
+			if ("ACTIVE".equalsIgnoreCase(u.getStatus()))
+				activeCount++;
+			else
+				inactiveCount++;
+			if (u.getRole_id() != null)
+				roleCounts.merge(u.getRole_id(), 1L, Long::sum);
+			if (u.getInstitution_id() != null)
+				institutionCounts.merge(u.getInstitution_id(), 1L, Long::sum);
 		}
 	}
 
@@ -272,6 +289,8 @@ public class UserAccountBean implements Serializable
 	public void search()
 	{
 		selectedInstitution = institutions.stream().filter(i -> i.getId() != null && i.getId().equals(searchInstitutionId)).findFirst().orElse(null);
+		// Não-admin: o filtro de instituição está bloqueado, nunca deixa trocar
+		enforceLoggedInstitution();
 		filterRoleId = searchRoleId;
 		filter();
 		if (selectedInstitution == null && filterRoleId == null)
@@ -340,7 +359,22 @@ public class UserAccountBean implements Serializable
 		return s == null ? "" : s;
 	}
 
-	// ===== CONTAGENS =====
+	// ===== CONTAGENS — SÓ LISTA VISÍVEL =====
+
+	public long getVisibleTotalCount()
+	{
+		return activeCount + inactiveCount;
+	}
+
+	public long getVisibleActiveCount()
+	{
+		return activeCount;
+	}
+
+	public long getVisibleInactiveCount()
+	{
+		return inactiveCount;
+	}
 
 	public long countUsersByInstitution(Long institutionId)
 	{
@@ -356,17 +390,54 @@ public class UserAccountBean implements Serializable
 
 	public String getInstitutionName(Long id)
 	{
-		return institutions.stream().filter(i -> id != null && id.equals(i.getId())).map(i -> nz(i.getName())).findFirst().orElse("");
+		if (id == null)
+			return "";
+		String name = institutions.stream().filter(i -> id.equals(i.getId())).map(i -> nz(i.getName())).findFirst().orElse("");
+		if (!name.isEmpty())
+			return name;
+		// Fallback: não-admin tem institutions truncada, vai buscar ao serviço
+		try
+		{
+			InstitutionEntity inst = institutionService.findById(id).orElse(null);
+			return inst != null ? nz(inst.getName()) : "";
+		} catch (Exception e)
+		{
+			return "";
+		}
 	}
 
 	public String getInstitutionCode(Long id)
 	{
-		return institutions.stream().filter(i -> id != null && id.equals(i.getId())).map(i -> nz(i.getCode())).findFirst().orElse("");
+		if (id == null)
+			return "";
+		String code = institutions.stream().filter(i -> id.equals(i.getId())).map(i -> nz(i.getCode())).findFirst().orElse("");
+		if (!code.isEmpty())
+			return code;
+		try
+		{
+			InstitutionEntity inst = institutionService.findById(id).orElse(null);
+			return inst != null ? nz(inst.getCode()) : "";
+		} catch (Exception e)
+		{
+			return "";
+		}
 	}
 
 	public String getRoleName(Long id)
 	{
-		return roles.stream().filter(r -> id != null && id.equals(r.getId())).map(r -> nz(r.getName())).findFirst().orElse("");
+		if (id == null)
+			return "";
+		String name = roles.stream().filter(r -> id.equals(r.getId())).map(r -> nz(r.getName())).findFirst().orElse("");
+		if (!name.isEmpty())
+			return name;
+		try
+		{
+			RoleEntity r = roleService.findById(id).orElse(null);
+			return r != null ? nz(r.getName()) : "";
+		} catch (Exception e)
+		{
+			return "";
+		}
 	}
 
 	// ===== NAVEGAÇÃO =====
@@ -375,14 +446,20 @@ public class UserAccountBean implements Serializable
 	{
 		selected = new UserAccountEntity();
 		selected.setStatus("ACTIVE");
-		selected.setInstitution_id(searchInstitutionId);
+		// UGB FIXA: não-admin já nasce com a UGB dele, não com o filtro
+		if (!loggedAdmin && loggedInstitutionId != null)
+		{
+			selected.setInstitution_id(loggedInstitutionId);
+		} else
+		{
+			selected.setInstitution_id(searchInstitutionId);
+		}
 		// Se o filtro estava em Administrador e quem está a criar não é admin, não pré-selecciona
 		if (!loggedAdmin && isAdminRoleId(searchRoleId))
 			selected.setRole_id(null);
 		else
 			selected.setRole_id(searchRoleId);
 		plainPassword = null;
-		confirmPassword = null;
 		return FORM_PAGE;
 	}
 
@@ -394,8 +471,12 @@ public class UserAccountBean implements Serializable
 	public String prepareEdit(UserAccountEntity u)
 	{
 		selected = u;
+		// Se for não-admin a editar, força logo a UGB dele no formulário
+		if (!loggedAdmin && loggedInstitutionId != null)
+		{
+			selected.setInstitution_id(loggedInstitutionId);
+		}
 		plainPassword = null;
-		confirmPassword = null;
 		return FORM_PAGE;
 	}
 
@@ -414,6 +495,14 @@ public class UserAccountBean implements Serializable
 		{
 			if (selected == null)
 				return null;
+
+			// UGB FIXA: antes de validar, força a UGB do logado para não-admin
+			// Assim mesmo que o campo venha desabilitado / manipulado, grava sempre na UGB certa
+			if (!loggedAdmin && loggedInstitutionId != null)
+			{
+				selected.setInstitution_id(loggedInstitutionId);
+			}
+
 			if (isBlank(selected.getName()))
 				return fail("O nome é obrigatório.");
 			if (isBlank(selected.getUsername()))
@@ -437,6 +526,7 @@ public class UserAccountBean implements Serializable
 			{
 				if (!typed)
 					return fail("A palavra-passe é obrigatória.");
+				// SEM validação de coincidência — só há 1 campo de senha
 				selected.setPassword_hash(passwordEncoder.encode(plainPassword));
 				selected.setLast_login_at(null);
 				userAccountService.save(selected);
@@ -445,8 +535,7 @@ public class UserAccountBean implements Serializable
 			{
 				if (typed)
 				{
-					if (!plainPassword.equals(confirmPassword))
-						return fail("As palavras-passe não coincidem.");
+					// SEM validação de coincidência — só há 1 campo de senha
 					selected.setPassword_hash(passwordEncoder.encode(plainPassword));
 				}
 				userAccountService.update(selected);
@@ -484,6 +573,12 @@ public class UserAccountBean implements Serializable
 			if (!loggedAdmin && entity != null && isAdminRoleId(entity.getRole_id()))
 			{
 				fail("Só o administrador pode eliminar um administrador.");
+				return;
+			}
+			// Não-admin nunca apaga utilizador de outra instituição
+			if (!loggedAdmin && entity != null && loggedInstitutionId != null && !loggedInstitutionId.equals(entity.getInstitution_id()))
+			{
+				fail("Só pode eliminar utilizadores da sua instituição.");
 				return;
 			}
 			userAccountService.delete(entity);
@@ -543,6 +638,11 @@ public class UserAccountBean implements Serializable
 	public void setItems(List<UserAccountEntity> items)
 	{
 		this.users = items;
+	}
+
+	public List<UserAccountEntity> getVisibleUsers()
+	{
+		return visibleUsers;
 	}
 
 	public List<UserAccountEntity> getFilteredItems()
@@ -615,15 +715,7 @@ public class UserAccountBean implements Serializable
 		this.plainPassword = plainPassword;
 	}
 
-	public String getConfirmPassword()
-	{
-		return confirmPassword;
-	}
-
-	public void setConfirmPassword(String confirmPassword)
-	{
-		this.confirmPassword = confirmPassword;
-	}
+	// REMOVIDO: getConfirmPassword / setConfirmPassword — não há 2º campo
 
 	public Long getSearchInstitutionId()
 	{

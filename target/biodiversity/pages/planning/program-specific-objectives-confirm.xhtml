@@ -140,6 +140,18 @@
 	gap: 10px;
 	margin-top: 8px;
 }
+
+.obj-page .btn-confirm-green {
+	background: #15803d !important;
+	border-color: #15803d !important;
+	color: #ffffff !important;
+}
+
+.obj-page .btn-confirm-green:hover {
+	background: #0f7a4d !important;
+	border-color: #0f7a4d !important;
+	color: #ffffff !important;
+}
 </style>
 	</ui:define>
 
@@ -252,7 +264,7 @@
 						styleClass="ui-button-secondary"
 						action="#{programSpecificObjectiveBean.goBackToObjectives}" />
 					<p:commandButton value="Confirmar" icon="pi pi-check"
-						styleClass="ui-button-success"
+						styleClass="institution-create-button btn-confirm-green"
 						action="#{programSpecificObjectiveBean.confirm}" update=":growl">
 						<p:confirm header="Confirmação"
 							message="Gravar estes objectivos específicos?"

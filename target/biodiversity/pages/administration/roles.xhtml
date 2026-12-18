@@ -5,78 +5,298 @@
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
 
-	<ui:define name="content">
-		<h:form id="roleForm">
-			<p:growl id="growl" showDetail="true" life="4000" />
+	<ui:define name="title">Perfis de Acesso</ui:define>
 
-			<!-- HERO -->
-			<div class="institution-hero">
+	<ui:define name="head">
+		<style type="text/css">
+.user-page .statistics-grid {
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))
+}
+
+.user-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	border-left: 4px solid var(--green-600);
+	transition: box-shadow .15s, transform .15s
+}
+
+.user-page .stat-card:hover {
+	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+	transform: translateY(-2px)
+}
+
+.user-page .stat-card.is-gray {
+	border-left-color: #9ca3af
+}
+
+.user-page .stat-card.is-blue {
+	border-left-color: #3b82f6
+}
+
+.user-page .stat-card span {
+	margin-top: 0;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: .05em
+}
+
+.user-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums
+}
+
+.user-page .stat-icon.gray {
+	background: #f3f4f6;
+	color: #6b7280
+}
+
+/* tabela */
+.user-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px
+}
+
+.user-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px
+}
+
+.user-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600
+}
+
+.user-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%
+}
+
+.user-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1
+}
+
+.user-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px
+}
+
+.user-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none
+}
+
+.user-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4
+}
+
+.user-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0
+}
+
+.user-page .code-badge {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: .3px
+}
+
+.user-page .muted-text {
+	color: var(--muted);
+	font-style: italic
+}
+
+.user-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	background: #dcfce7;
+	color: #166534
+}
+
+.user-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor
+}
+
+.user-page .status.status-muted {
+	background: #f3f4f6;
+	color: #4b5563
+}
+
+.user-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px
+}
+
+.user-page .row-actions .ui-button.action-edit {
+	color: var(--green-700)
+}
+
+.user-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900)
+}
+
+.user-page .ui-paginator .ui-paginator-page, .user-page .ui-paginator .ui-paginator-next,
+	.user-page .ui-paginator .ui-paginator-prev, .user-page .ui-paginator .ui-paginator-first,
+	.user-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px
+}
+
+.user-page .ui-paginator .ui-state-active {
+	background: var(--green-700);
+	border-color: var(--green-700);
+	color: #fff
+}
+
+@media ( max-width :640px) {
+	.user-page .table-search {
+		width: 100%
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="user-page">
+			<div class="page-heading">
 				<div>
 					<h1>Perfis de Acesso</h1>
-					<p>Gestão dos cinco perfis definidos no Anexo E</p>
+					<p>Gestão dos cinco perfis definidos no Anexo E.</p>
 				</div>
-				<p:commandButton value="Novo Perfil" icon="pi pi-plus"
-					styleClass="institution-create-button"
-					oncomplete="PF('roleDialog').show()"
-					actionListener="#{roleBean.prepareCreate}" update=":roleDialogForm" />
-			</div>
-
-			<!-- ESTATÍSTICAS -->
-			<div class="institution-stats">
-				<div class="stat-card">
-					<span>Total de Perfis</span> <strong>#{roleBean.totalRoles}</strong>
-				</div>
-			</div>
-
-			<!-- GRID -->
-			<p:dataTable id="roleTable" value="#{roleBean.roles}" var="role"
-				paginator="true" rows="10" rowKey="#{role.id}"
-				emptyMessage="Nenhum perfil encontrado.">
-
-				<p:column headerText="Código">
-					<h:outputText value="#{role.code}" />
-				</p:column>
-
-				<p:column headerText="Nome">
-					<h:outputText value="#{role.name}" style="font-weight:bold;" />
-				</p:column>
-
-				<p:column headerText="Descrição">
-					<h:outputText value="#{role.description}" />
-				</p:column>
-
-				<p:column headerText="Activo" style="text-align:center; width:90px;">
-					<h:outputText value="#{role.active ? 'Sim' : 'Não'}" />
-				</p:column>
-
-				<p:column headerText="Acções"
-					style="text-align:center; width:140px;">
-					<p:commandButton icon="pi pi-pencil" title="Editar"
-						styleClass="ui-button-text-only"
+				<h:form id="headerForm">
+					<p:commandButton value="Novo Perfil" icon="pi pi-plus"
+						styleClass="primary-button" process="@this"
 						oncomplete="PF('roleDialog').show()"
-						actionListener="#{roleBean.prepareEdit(role)}"
-						update=":roleDialogForm" />
-					<p:commandButton icon="pi pi-power-off" title="Activar / Inactivar"
-						styleClass="ui-button-text-only"
-						actionListener="#{roleBean.toggleActive(role)}"
-						update=":roleForm:roleTable :roleForm:growl" />
-					<p:commandButton icon="pi pi-trash" title="Remover"
-						styleClass="ui-button-text-only"
-						actionListener="#{roleBean.delete(role)}"
-						update=":roleForm:roleTable :roleForm:growl">
-						<p:confirm header="Confirmar" message="Remover este perfil?"
-							icon="pi pi-exclamation-triangle" />
-					</p:commandButton>
-				</p:column>
-			</p:dataTable>
+						actionListener="#{roleBean.prepareCreate}" update=":roleDialogForm" />
+				</h:form>
+			</div>
 
-			<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-				<p:commandButton value="Sim" type="button"
-					styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
-				<p:commandButton value="Não" type="button"
-					styleClass="ui-confirmdialog-no" icon="pi pi-times" />
-			</p:confirmDialog>
-		</h:form>
+			<div class="statistics-grid">
+				<div class="stat-card is-blue">
+					<div class="stat-icon blue">
+						<i class="pi pi-shield"></i>
+					</div>
+					<div>
+						<span>Total de Perfis</span>
+						<h2>#{roleBean.totalRoles}</h2>
+					</div>
+				</div>
+			</div>
+
+			<h:form id="roleForm">
+				<p:growl id="growl" showDetail="true" life="4000" />
+
+				<div class="content-card table-card" style="margin-top: 18px">
+					<p:dataTable id="roleTable" widgetVar="roleTable" var="role"
+						value="#{roleBean.roles}" rowKey="#{role.id}"
+						paginator="true" rows="10" rowsPerPageTemplate="10,25,50"
+						paginatorPosition="bottom"
+						emptyMessage="Nenhum perfil encontrado."
+						reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de perfis</span> <span
+										class="table-count">#{roleBean.roles.size()} registos</span>
+								</div>
+								<span class="table-search"><i class="pi pi-search"></i>
+									<p:inputText id="globalFilter"
+										placeholder="Pesquisar nesta lista..."
+										onkeyup="PF('roleTable').filter()" /></span>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Código" sortBy="#{role.code}"
+							filterBy="#{role.code}" filterMatchMode="contains"
+							style="width:180px">
+							<span class="code-badge">#{role.code}</span>
+						</p:column>
+
+						<p:column headerText="Nome" sortBy="#{role.name}"
+							filterBy="#{role.name}" filterMatchMode="contains">
+							<div class="cell-main" style="font-weight: 700;">#{role.name}</div>
+						</p:column>
+
+						<p:column headerText="Descrição" sortBy="#{role.description}"
+							filterBy="#{role.description}" filterMatchMode="contains">
+							<h:panelGroup rendered="#{not empty role.description}">
+								#{role.description}
+							</h:panelGroup>
+							<h:panelGroup rendered="#{empty role.description}">
+								<span class="muted-text">Sem descrição</span>
+							</h:panelGroup>
+						</p:column>
+
+						<p:column headerText="Estado" sortBy="#{role.active}"
+							style="width:120px">
+							<span class="status #{role.active ? '' : 'status-muted'}">#{role.active ? 'Activo' : 'Inactivo'}</span>
+						</p:column>
+
+						<p:column headerText="Acções" exportable="false"
+							style="width:140px;text-align:center">
+							<div class="row-actions">
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									oncomplete="PF('roleDialog').show()"
+									actionListener="#{roleBean.prepareEdit(role)}"
+									update=":roleDialogForm" />
+								<p:commandButton icon="pi pi-power-off" title="Activar / Inactivar"
+									styleClass="ui-button-flat" process="@this"
+									actionListener="#{roleBean.toggleActive(role)}"
+									update=":roleForm:roleTable :roleForm:growl" />
+								<p:commandButton icon="pi pi-trash" title="Remover"
+									styleClass="ui-button-danger ui-button-flat" process="@this"
+									actionListener="#{roleBean.delete(role)}"
+									update=":roleForm:roleTable :roleForm:growl">
+									<p:confirm header="Confirmação" message="Remover este perfil?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+					</p:dataTable>
+				</div>
+
+				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+					<p:commandButton value="Sim" type="button"
+						styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+					<p:commandButton value="Não" type="button"
+						styleClass="ui-confirmdialog-no ui-button-secondary"
+						icon="pi pi-times" />
+				</p:confirmDialog>
+			</h:form>
+		</div>
 
 		<!-- DIALOG -->
 		<p:dialog header="Perfil" widgetVar="roleDialog" modal="true"

@@ -231,12 +231,6 @@
 					<p>Gestão dos pilares. Cada programa deve estar associado a um
 						pilar.</p>
 				</div>
-				<h:form id="headerForm">
-					<p:commandButton value="Novo pilar" icon="pi pi-plus"
-						styleClass="primary-button" process="@this" resetValues="true"
-						actionListener="#{pillarBean.prepareNew}" update=":editDlg"
-						oncomplete="PF('editDlg').show()" />
-				</h:form>
 			</div>
 
 			<!-- INDICADORES -->
@@ -334,7 +328,7 @@
 									styleClass="ui-button-flat action-view" process="@this"
 									action="#{pillarBean.goToView(item)}" ajax="false" />
 
-								<!-- ✏️ EDITAR -->
+								<!-- ✏ EDITAR -->
 								<p:commandButton icon="pi pi-pencil" title="Editar"
 									styleClass="ui-button-flat action-edit" process="@this"
 									resetValues="true" update=":editDlg"
@@ -406,7 +400,10 @@
 						<p:outputLabel for="f_code" value="Código" />
 						<p:inputText id="f_code" value="#{pillarBean.selected.code}"
 							required="true" requiredMessage="O código é obrigatório."
-							maxlength="50" placeholder="Ex: PILAR-01" />
+							maxlength="50" placeholder="Ex: PILAR-01"
+							disabled="#{pillarBean.selected != null and pillarBean.selected.id != null}" />
+						<span class="form-hint"
+							rendered="#{pillarBean.selected != null and pillarBean.selected.id != null}">O código não pode ser alterado após a criação.</span>
 						<p:message for="f_code" />
 					</div>
 					<div class="form-field">

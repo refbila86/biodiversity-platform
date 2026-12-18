@@ -1,828 +1,1212 @@
+
+/* =====================================================
+   BIODIVERSITY PLATFORM
+   LOGIN PAGE - COMPLETE STYLESHEET
+   ===================================================== */
+
+/* ---------- RESET ---------- */
+
 * {
-	box-sizing: border-box;
+    box-sizing: border-box;
 }
 
-html, body {
-	height: 100%;
+html,
+body {
+    height: 100%;
 }
 
 body.login-page {
-	margin: 0;
-	font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-	color: #17332a;
-	background: #0b2a3b;
-	overflow-x: hidden;
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: #17332a;
+    background: #0b2a3b;
+    overflow-x: hidden;
 }
 
-/* ---------- Cena ---------- */
+/* ---------- CENA / FUNDO ---------- */
+
 body::before {
-	content: "";
-	position: fixed;
-	inset: 0;
-	z-index: 0;
-	pointer-events: none;
-	background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 40%,
-		rgba(3, 20, 14, .52) 100%);
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(0, 0, 0, 0) 40%,
+        rgba(3, 20, 14, .52) 100%
+    );
 }
 
 .scene {
-	position: fixed;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	z-index: 0;
-	pointer-events: none;
-	overflow: hidden;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
 }
 
 .scene * {
-	transform-box: fill-box;
+    transform-box: fill-box;
 }
 
-/* Nuvens */
+/* ---------- NUVENS ---------- */
+
 .cloud {
-	fill: #fff;
-	opacity: .2;
-	animation: drift 120s linear infinite;
-}
-
-.cloud.c2 {
-	animation-duration: 170s;
-	animation-delay: -60s;
-	opacity: .14;
-}
-
-.cloud.c3 {
-	animation-duration: 90s;
-	animation-delay: -30s;
+    fill: #fff;
+    opacity: .2;
+    animation: drift 120s linear infinite;
 }
 
 .cloud.c1 {
-	animation-delay: -90s;
+    animation-delay: -90s;
 }
 
+.cloud.c2 {
+    animation-duration: 170s;
+    animation-delay: -60s;
+    opacity: .14;
+}
 
+.cloud.c3 {
+    animation-duration: 90s;
+    animation-delay: -30s;
+}
 
-/* Aves */
+/* ---------- AVES ---------- */
+
 .fly {
-	animation: fly 38s linear infinite;
+    animation: fly 38s linear infinite;
 }
 
 .fly.f2 {
-	animation-duration: 46s;
-	animation-delay: -14s;
+    animation-duration: 46s;
+    animation-delay: -14s;
 }
 
 .fly.f3 {
-	animation-duration: 32s;
-	animation-delay: -24s;
+    animation-duration: 32s;
+    animation-delay: -24s;
 }
-
 
 .flap {
-	transform-box: fill-box;
-	transform-origin: 50% 100%;
-	animation: bird-flap .48s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: bird-flap .48s ease-in-out infinite alternate;
 }
 
+/* ---------- SOL ---------- */
 
-
-/* Sol */
 .pulse {
-	transform-origin: center;
-	animation: pulse 8s ease-in-out infinite alternate;
+    transform-origin: center;
+    animation: pulse 8s ease-in-out infinite alternate;
 }
 
+.rays {
+    opacity: .2;
+    transform-origin: 50% 50%;
+    animation: rays-spin 100s linear infinite;
+}
 
+/* ---------- ÁRVORES ---------- */
 
-/* Árvores */
 .sway {
-	transform-origin: 50% 100%;
-	animation: sway 6s ease-in-out infinite alternate;
+    transform-origin: 50% 100%;
+    animation: sway 6s ease-in-out infinite alternate;
 }
 
 .sway.s2 {
-	animation-duration: 7.5s;
-	animation-delay: -2s;
+    animation-duration: 7.5s;
+    animation-delay: -2s;
 }
 
 .sway.s3 {
-	animation-duration: 5s;
-	animation-delay: -3s;
+    animation-duration: 5s;
+    animation-delay: -3s;
 }
 
-
 .dynamic-tree {
-	transform-box: fill-box;
-	transform-origin: 50% 100%;
-	animation: tree-sway var(--tree-duration, 8s) ease-in-out
-		var(--tree-delay, 0s) infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: tree-sway var(--tree-duration, 8s) ease-in-out
+        var(--tree-delay, 0s) infinite alternate;
 }
 
 .tree-crown {
-	transform-box: fill-box;
-	transform-origin: 50% 100%;
-	animation: crown-sway 5.5s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: crown-sway 5.5s ease-in-out infinite alternate;
 }
 
+/* ---------- MOVIMENTO DOS ANIMAIS ---------- */
 
-
-
-/* Movimento horizontal dos animais */
 .walk {
-	transform-box: fill-box;
-	animation: walk 56s linear infinite;
+    transform-box: fill-box;
+    animation: walk 56s linear infinite;
 }
 
 .walk.w1 {
-	animation-duration: 58s;
-	animation-delay: -14s;
+    animation-duration: 58s;
+    animation-delay: -14s;
 }
 
 .walk.w2 {
-	animation-duration: 80s;
-	animation-delay: -32s;
+    animation-duration: 80s;
+    animation-delay: -32s;
 }
 
 .walk.wl {
-	animation: walkL 95s linear infinite;
-	animation-delay: -35s;
+    animation: walkL 95s linear infinite;
+    animation-delay: -35s;
 }
 
 .walk.w-zebra {
-	animation: walkL 68s linear infinite;
-	animation-delay: -18s;
+    animation: walkL 68s linear infinite;
+    animation-delay: -18s;
 }
 
 .walk.w-impala {
-	animation: walk 42s linear infinite;
-	animation-delay: -9s;
+    animation: walk 42s linear infinite;
+    animation-delay: -9s;
 }
 
 .walk.w-flamingo {
-	animation: walk 86s linear infinite;
-	animation-delay: -48s;
+    animation: walk 86s linear infinite;
+    animation-delay: -48s;
 }
 
 .walk.w-heron {
-	animation: walk 34s linear infinite;
-	animation-delay: -6s;
+    animation: walk 34s linear infinite;
+    animation-delay: -6s;
 }
 
+/* ---------- PATAS, CORPO E PESCOÇO ---------- */
 
-
-
-/* Patas, corpo e pescoço */
 .leg {
-	transform-box: fill-box;
-	transform-origin: 50% 0%;
-	animation: animal-step .75s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+    animation: animal-step .75s ease-in-out infinite alternate;
 }
 
 .leg.r {
-	animation-direction: alternate-reverse;
+    animation-direction: alternate-reverse;
 }
 
-
 .bob {
-	transform-box: fill-box;
-	animation: animal-bob 1.5s ease-in-out infinite;
+    transform-box: fill-box;
+    animation: animal-bob 1.5s ease-in-out infinite;
 }
 
 .bob.b2 {
-	animation-duration: 1.8s;
+    animation-duration: 1.8s;
 }
-
 
 .neck {
-	transform-box: fill-box;
-	transform-origin: 85% 90%;
-	animation: giraffe-neck 5s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 85% 90%;
+    animation: giraffe-neck 5s ease-in-out infinite alternate;
 }
 
+/* ---------- NÉVOA ---------- */
 
-
-/* Névoa */
 .mist {
-	animation: mist 40s ease-in-out infinite alternate;
+    animation: mist 40s ease-in-out infinite alternate;
 }
 
 .mist.m2 {
-	animation-duration: 55s;
+    animation-duration: 55s;
 }
 
+/* ---------- PIRILAMPOS ---------- */
 
-
-/* Pirilampos */
 .ff {
-	fill: #ffe9a0;
-	filter: drop-shadow(0 0 5px rgba(255, 233, 160, .85));
-	animation: firefly-drift 6s ease-in-out infinite alternate;
+    fill: #ffe9a0;
+    filter: drop-shadow(0 0 5px rgba(255, 233, 160, .85));
+    animation: firefly-drift 6s ease-in-out infinite alternate;
 }
 
+/* ---------- ESTRELAS ---------- */
 
-
-/* ---------- Layout ---------- */
-.shell {
-	position: relative;
-	z-index: 1;
-	min-height: 100vh;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 440px) minmax(0, 1fr);
-	align-items: center;
-	column-gap: 32px;
-	padding: 96px 20px;
-}
-
-.form-wrap {
-	grid-column: 2;
-}
-
-.side-l {
-	grid-column: 1;
-	justify-self: end;
-}
-
-.side-r {
-	grid-column: 3;
-	justify-self: start;
-}
-
-.hero {
-	position: fixed;
-	inset: 0;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	padding: 28px clamp(20px, 5vw, 64px);
-	color: #fff;
-	text-shadow: 0 2px 18px rgba(4, 26, 18, .5);
-	pointer-events: none;
-}
-
-.brand {
-	display: flex;
-	align-items: center;
-	gap: 14px;
-}
-
-.brand strong {
-	display: block;
-	font-size: 1.15rem;
-}
-
-.brand small {
-	opacity: .85;
-}
-
-.brand-mark {
-	width: 52px;
-	height: 52px;
-	border-radius: 50%;
-	background: rgba(255, 255, 255, .18);
-	backdrop-filter: blur(8px);
-	display: grid;
-	place-items: center;
-	padding: 8px;
-}
-
-.brand-mark img {
-	max-width: 100%;
-	max-height: 100%;
-}
-
-.hero-body {
-	display: none;
-}
-
-.hero-foot {
-	font-size: .9rem;
-	opacity: .85;
-	text-align: center;
-}
-
-/* ---------- Cartão ---------- */
-.form-wrap {
-	width: 100%;
-	max-width: 440px;
-	position: relative;
-	background: rgba(255, 255, 255, .94);
-	backdrop-filter: blur(18px);
-	border-radius: 24px;
-	padding: 40px;
-	box-shadow: 0 30px 80px rgba(3, 24, 16, .5), 0 0 0 1px
-		rgba(255, 255, 255, .5) inset;
-	animation: rise .8s cubic-bezier(.2, .7, .2, 1) both;
-}
-
-
-.form-wrap::before {
-	content: "";
-	position: absolute;
-	left: 32px;
-	right: 32px;
-	top: 0;
-	height: 4px;
-	border-radius: 0 0 6px 6px;
-	background: linear-gradient(90deg, #25935d, #e8b64e);
-}
-
-.form-head {
-	text-align: center;
-}
-
-.form-head h1 {
-	margin: 0 0 6px;
-	font-family: Georgia, "Times New Roman", serif;
-	font-size: 1.9rem;
-	color: #0f3f2d;
-}
-
-.form-head p {
-	margin: 0 0 22px;
-	color: #58716a;
-}
-
-.alert {
-	display: flex;
-	gap: 10px;
-	align-items: center;
-	padding: 12px 14px;
-	border-radius: 12px;
-	font-size: .92rem;
-	margin-bottom: 16px;
-}
-
-.alert-error {
-	background: #fdecec;
-	color: #9b1c1c;
-}
-
-.alert-ok {
-	background: #e6f5ec;
-	color: #14633d;
-}
-
-.field {
-	margin-bottom: 16px;
-}
-
-.field label {
-	display: block;
-	font-weight: 600;
-	font-size: .9rem;
-	margin-bottom: 6px;
-}
-
-.control {
-	position: relative;
-}
-
-.ico {
-	position: absolute;
-	left: 0;
-	top: 0;
-	bottom: 0;
-	width: 48px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	color: #7a948b;
-	pointer-events: none;
-	z-index: 2;
-	line-height: 0;
-}
-
-.ico svg {
-	display: block;
-	width: 20px;
-	height: 20px;
-}
-
-.form-wrap .control input {
-	display: block;
-	width: 100%;
-	height: 52px;
-	margin: 0;
-	padding: 0 14px 0 48px !important;
-	border: 1.5px solid #d3e1d9;
-	border-radius: 12px;
-	font-size: 1rem;
-	line-height: normal;
-	background: #fff;
-	color: #17332a;
-	transition: border-color .2s, box-shadow .2s;
-}
-
-.form-wrap .control input:focus {
-	outline: none;
-	border-color: #1f7a4d;
-	box-shadow: 0 0 0 4px rgba(31, 122, 77, .18);
-}
-
-.form-wrap .has-toggle input {
-	padding-right: 88px !important;
-}
-
-.pw-toggle {
-	position: absolute;
-	right: 8px;
-	top: 50%;
-	transform: translateY(-50%);
-	z-index: 2;
-	line-height: 1;
-	font-size: .9rem;
-	background: none;
-	border: 0;
-	color: #1f7a4d;
-	font-weight: 600;
-	cursor: pointer;
-	padding: 8px 10px;
-	border-radius: 8px;
-}
-
-.pw-toggle:hover, .pw-toggle:focus-visible {
-	background: #e6f5ec;
-	outline: none;
-}
-
-.caps {
-	display: none;
-	margin-top: 6px;
-	font-size: .82rem;
-	color: #b45309;
-}
-
-.caps.on {
-	display: block;
-}
-
-.row {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 12px;
-	margin: 4px 0 20px;
-	font-size: .9rem;
-}
-
-.check {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	cursor: pointer;
-}
-
-.row a {
-	color: #1f7a4d;
-	text-decoration: none;
-	font-weight: 600;
-}
-
-.row a:hover {
-	text-decoration: underline;
-}
-
-.btn {
-	width: 100%;
-	padding: 15px;
-	border: 0;
-	border-radius: 12px;
-	font-size: 1.05rem;
-	font-weight: 700;
-	color: #fff;
-	cursor: pointer;
-	background: linear-gradient(135deg, #25935d, #0f5a3a);
-	box-shadow: 0 10px 24px rgba(15, 90, 58, .35);
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	gap: 10px;
-	transition: transform .15s, box-shadow .15s;
-}
-
-.btn:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 14px 30px rgba(15, 90, 58, .42);
-}
-
-.btn:focus-visible {
-	outline: 3px solid #ffd27a;
-	outline-offset: 2px;
-}
-
-.spinner {
-	display: none;
-	width: 16px;
-	height: 16px;
-	border: 2.5px solid rgba(255, 255, 255, .4);
-	border-top-color: #fff;
-	border-radius: 50%;
-	animation: spin .7s linear infinite;
-}
-
-.btn.loading .spinner {
-	display: inline-block;
-}
-
-
-.help {
-	margin-top: 20px;
-	padding: 12px 14px;
-	background: #f0f7f3;
-	border-radius: 12px;
-	font-size: .88rem;
-	color: #3f5a50;
-	line-height: 1.5;
-}
-
-.legal {
-	margin: 16px 0 0;
-	text-align: center;
-	font-size: .8rem;
-	color: #7a948b;
-}
-
-/* ---------- Cartões informativos ---------- */
-.side {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	width: 270px;
-	flex: none;
-}
-
-.info {
-	background: rgba(255, 255, 255, .15);
-	backdrop-filter: blur(14px);
-	border: 1px solid rgba(255, 255, 255, .28);
-	border-radius: 18px;
-	padding: 20px;
-	color: #fff;
-	box-shadow: 0 14px 40px rgba(3, 24, 16, .3);
-	transition: transform .25s ease, background .25s ease;
-}
-
-.info:hover {
-	transform: translateY(-3px);
-	background: rgba(255, 255, 255, .2);
-}
-
-.info-ico {
-	display: inline-grid;
-	place-items: center;
-	width: 40px;
-	height: 40px;
-	border-radius: 12px;
-	background: rgba(255, 255, 255, .2);
-	margin-bottom: 12px;
-}
-
-.info h3 {
-	margin: 0 0 6px;
-	font-size: 1.02rem;
-}
-
-.info p {
-	margin: 0;
-	font-size: .9rem;
-	line-height: 1.5;
-	opacity: .92;
-}
-
-/* ---------- Responsivo ---------- */
-@media ( max-width : 1150px) {
-	.side {
-		display: none;
-	}
-	.shell {
-		grid-template-columns: minmax(0, 440px);
-		justify-content: center;
-	}
-	.form-wrap {
-		grid-column: 1;
-	}
-}
-
-@media ( max-width : 600px) {
-	.shell {
-		padding: 88px 14px 56px;
-	}
-	.form-wrap {
-		padding: 28px 22px;
-	}
-	.hero-foot {
-		display: none;
-	}
-}
-
-@media ( prefers-reduced-motion : reduce) {
-	.scene *, .form-wrap {
-		animation: none !important;
-	}
-}
-/* ---------- Keyframes (corrigidos) ---------- */
-@keyframes drift { from { transform: translateX(-300px); } to { transform: translateX(1900px); } }
-@keyframes fly { from { transform: translate(-80px, 0); } 50% { transform: translate(800px, -40px); } to { transform: translate(1700px, 10px); } }
-@keyframes bird-flap { from { transform: scaleY(1); } to { transform: scaleY(.22); } }
-@keyframes pulse { from { opacity: .75; transform: scale(.96); } to { opacity: 1; transform: scale(1.06); } }
-@keyframes sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
-@keyframes tree-sway { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
-@keyframes crown-sway { from { transform: rotate(-0.7deg); } to { transform: rotate(0.8deg); } }
-@keyframes walk { from { transform: translateX(-280px); } to { transform: translateX(1750px); } }
-@keyframes walkL { from { transform: translateX(1350px); } to { transform: translateX(-450px); } }
-@keyframes animal-step { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
-@keyframes animal-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(.35deg); } }
-@keyframes giraffe-neck { from { transform: rotate(-2.5deg); } to { transform: rotate(3.5deg); } }
-@keyframes mist { from { transform: translateX(-80px); } to { transform: translateX(120px); } }
-@keyframes firefly-drift {
-  0% { opacity: .12; transform: translate(0, 0) scale(.75); }
-  50% { opacity: 1; transform: translate(calc(var(--drift-x, 30px) * .5), calc(var(--drift-y, -30px) * .5)) scale(1.2); }
-  100% { opacity: .2; transform: translate(var(--drift-x, 30px), var(--drift-y, -30px)) scale(.85); }
-}
-@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* =====================================================
-   MELHORIAS (sem variáveis CSS)
-   ===================================================== */
-
-/* Estrelas e estrela cadente */
 .star {
-	fill: #fff;
-	animation: twinkle 3s ease-in-out infinite alternate;
-}
-
-@keyframes twinkle {
-	from { opacity: .12; }
-	to { opacity: .95; }
+    fill: #fff;
+    animation: twinkle 3s ease-in-out infinite alternate;
 }
 
 .shooting {
-	stroke: #fff;
-	stroke-width: 2;
-	stroke-linecap: round;
-	opacity: 0;
-	animation: shoot 13s ease-in infinite;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0;
+    animation: shoot 13s ease-in infinite;
 }
 
-@keyframes shoot {
-	0% { opacity: 0; transform: translate(0, 0); }
-	2% { opacity: 1; }
-	7% { opacity: 0; transform: translate(-320px, 150px); }
-	100% { opacity: 0; transform: translate(-320px, 150px); }
+/* =====================================================
+   LAYOUT PRINCIPAL
+   ===================================================== */
+
+.shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 440px)
+        minmax(0, 1fr);
+
+    align-items: center;
+    column-gap: 32px;
+    padding: 96px 20px;
 }
 
-/* Raios do sol */
-.rays {
-	opacity: .2;
-	transform-origin: 50% 50%;
-	animation: rays-spin 100s linear infinite;
+/* ---------- CARTÃO CENTRAL ---------- */
+
+.form-wrap {
+    grid-column: 2;
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(18px);
+
+    border-radius: 24px;
+    padding: 40px;
+
+    box-shadow:
+        0 30px 80px rgba(3, 24, 16, .5),
+        0 0 0 1px rgba(255, 255, 255, .5) inset;
+
+    animation: rise .8s cubic-bezier(.2, .7, .2, 1) both;
 }
 
-@keyframes rays-spin {
-	to { transform: rotate(360deg); }
-}
-
-/* Cartões laterais a flutuar suavemente */
-.side-l {
-	animation: float 7s ease-in-out infinite alternate;
-}
-
-.side-r {
-	animation: float 8s ease-in-out -3s infinite alternate;
-}
-
-@keyframes float {
-	from { transform: translateY(-6px); }
-	to { transform: translateY(8px); }
-}
-
-/* Cartão de login */
 .form-wrap::before {
-	background: linear-gradient(90deg, #25935d, #e8b64e, #25935d);
-	background-size: 200% 100%;
-	animation: shimmer 6s linear infinite;
+    content: "";
+    position: absolute;
+    left: 32px;
+    right: 32px;
+    top: 0;
+    height: 4px;
+    border-radius: 0 0 6px 6px;
+
+    background: linear-gradient(
+        90deg,
+        #25935d,
+        #e8b64e,
+        #25935d
+    );
+
+    background-size: 200% 100%;
+    animation: shimmer 6s linear infinite;
 }
 
-@keyframes shimmer {
-	from { background-position: 0 0; }
-	to { background-position: 200% 0; }
+/* ---------- CABEÇALHO DO LOGIN ---------- */
+
+.form-head {
+    text-align: center;
+    animation: rise .6s cubic-bezier(.2, .7, .2, 1) .15s both;
 }
 
 .form-head h1 {
-	letter-spacing: .2px;
+    margin: 0 0 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.9rem;
+    letter-spacing: .2px;
+    color: #0f3f2d;
 }
 
-/* Entrada escalonada dos elementos */
-.form-head, .field, .row, .btn, .help, .legal {
-	animation: rise .6s cubic-bezier(.2, .7, .2, 1) both;
+.form-head p {
+    margin: 0 0 22px;
+    color: #58716a;
 }
 
-.form-head { animation-delay: .15s; }
-.field:nth-of-type(1) { animation-delay: .25s; }
-.field:nth-of-type(2) { animation-delay: .33s; }
-.row { animation-delay: .41s; }
-.btn { animation-delay: .49s; }
-.help { animation-delay: .57s; }
-.legal { animation-delay: .65s; }
+/* ---------- ALERTAS ---------- */
 
-/* Campos */
-.field label {
-	transition: color .2s;
-}
-
-.field:focus-within label {
-	color: #1f7a4d;
-}
-
-.form-wrap .control input:hover {
-	border-color: #a9c7b8;
-}
-
-.field:focus-within .ico {
-	color: #1f7a4d;
-}
-
-.ico {
-	transition: color .2s;
-}
-
-.form-wrap .control input::placeholder {
-	color: #9bb0a7;
-}
-
-.check input {
-	accent-color: #1f7a4d;
-	width: 16px;
-	height: 16px;
-}
-
-/* Botão com brilho ao passar o rato */
-.btn {
-	position: relative;
-	overflow: hidden;
-	letter-spacing: .3px;
-}
-
-.btn::after {
-	content: "";
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: -60%;
-	width: 40%;
-	background: linear-gradient(100deg, rgba(255, 255, 255, 0),
-		rgba(255, 255, 255, .35), rgba(255, 255, 255, 0));
-	transform: skewX(-20deg);
-	transition: left .6s ease;
-	pointer-events: none;
-}
-
-.btn:hover::after {
-	left: 130%;
-}
-
-.btn:active {
-	transform: translateY(0) scale(.98);
-}
-
-.btn:disabled {
-	cursor: wait;
-	opacity: .85;
-}
-
-/* Alertas com entrada suave */
 .alert {
-	animation: rise .4s ease both;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+    padding: 12px 14px;
+    border-radius: 12px;
+
+    font-size: .92rem;
+    margin-bottom: 16px;
+
+    animation: rise .4s ease both;
 }
 
 .alert-error {
-	border-left: 4px solid #d64545;
+    background: #fdecec;
+    color: #9b1c1c;
+    border-left: 4px solid #d64545;
 }
 
 .alert-ok {
-	border-left: 4px solid #25935d;
+    background: #e6f5ec;
+    color: #14633d;
+    border-left: 4px solid #25935d;
 }
 
-/* Cartões informativos */
+/* ---------- CAMPOS ---------- */
+
+.field {
+    margin-bottom: 16px;
+    animation: rise .6s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.field:nth-of-type(1) {
+    animation-delay: .25s;
+}
+
+.field:nth-of-type(2) {
+    animation-delay: .33s;
+}
+
+.field label {
+    display: block;
+    font-weight: 600;
+    font-size: .9rem;
+    margin-bottom: 6px;
+    transition: color .2s;
+}
+
+.field:focus-within label {
+    color: #1f7a4d;
+}
+
+.control {
+    position: relative;
+}
+
+/* ---------- ÍCONES DOS CAMPOS ---------- */
+
+.ico {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    width: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #7a948b;
+    pointer-events: none;
+    z-index: 2;
+    line-height: 0;
+
+    transition: color .2s;
+}
+
+.ico svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.field:focus-within .ico {
+    color: #1f7a4d;
+}
+
+/* ---------- INPUTS ---------- */
+
+.form-wrap .control input {
+    display: block;
+    width: 100%;
+    height: 52px;
+
+    margin: 0;
+    padding: 0 14px 0 48px !important;
+
+    border: 1.5px solid #d3e1d9;
+    border-radius: 12px;
+
+    font-size: 1rem;
+    line-height: normal;
+
+    background: #fff;
+    color: #17332a;
+
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.form-wrap .control input:hover {
+    border-color: #a9c7b8;
+}
+
+.form-wrap .control input:focus {
+    outline: none;
+    border-color: #1f7a4d;
+    box-shadow: 0 0 0 4px rgba(31, 122, 77, .18);
+}
+
+.form-wrap .control input::placeholder {
+    color: #9bb0a7;
+}
+
+/* ---------- VISIBILIDADE DA PASSWORD ---------- */
+
+.form-wrap .has-toggle input {
+    padding-right: 88px !important;
+}
+
+.pw-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    z-index: 2;
+    line-height: 1;
+    font-size: .9rem;
+
+    background: none;
+    border: 0;
+
+    color: #1f7a4d;
+    font-weight: 600;
+
+    cursor: pointer;
+    padding: 8px 10px;
+    border-radius: 8px;
+}
+
+.pw-toggle:hover,
+.pw-toggle:focus-visible {
+    background: #e6f5ec;
+    outline: none;
+}
+
+/* ---------- CAPS LOCK ---------- */
+
+.caps {
+    display: none;
+    margin-top: 6px;
+    font-size: .82rem;
+    color: #b45309;
+}
+
+.caps.on {
+    display: block;
+}
+
+/* ---------- OPÇÕES DO LOGIN ---------- */
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin: 4px 0 20px;
+    font-size: .9rem;
+
+    animation: rise .6s cubic-bezier(.2, .7, .2, 1) .41s both;
+}
+
+.check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    cursor: pointer;
+}
+
+.check input {
+    accent-color: #1f7a4d;
+    width: 16px;
+    height: 16px;
+}
+
+.row a {
+    color: #1f7a4d;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.row a:hover {
+    text-decoration: underline;
+}
+
+/* ---------- BOTÃO ENTRAR ---------- */
+
+.btn {
+    position: relative;
+    overflow: hidden;
+
+    width: 100%;
+    padding: 15px;
+
+    border: 0;
+    border-radius: 12px;
+
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: .3px;
+
+    color: #fff;
+    cursor: pointer;
+
+    background: linear-gradient(
+        135deg,
+        #25935d,
+        #0f5a3a
+    );
+
+    box-shadow: 0 10px 24px rgba(15, 90, 58, .35);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    transition: transform .15s, box-shadow .15s;
+
+    animation: rise .6s cubic-bezier(.2, .7, .2, 1) .49s both;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(15, 90, 58, .42);
+}
+
+.btn:focus-visible {
+    outline: 3px solid #ffd27a;
+    outline-offset: 2px;
+}
+
+.btn:active {
+    transform: translateY(0) scale(.98);
+}
+
+.btn:disabled {
+    cursor: wait;
+    opacity: .85;
+}
+
+/* Brilho do botão */
+
+.btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+
+    width: 40%;
+
+    background: linear-gradient(
+        100deg,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, .35),
+        rgba(255, 255, 255, 0)
+    );
+
+    transform: skewX(-20deg);
+    transition: left .6s ease;
+    pointer-events: none;
+}
+
+.btn:hover::after {
+    left: 130%;
+}
+
+/* ---------- SPINNER ---------- */
+
+.spinner {
+    display: none;
+
+    width: 16px;
+    height: 16px;
+
+    border: 2.5px solid rgba(255, 255, 255, .4);
+    border-top-color: #fff;
+    border-radius: 50%;
+
+    animation: spin .7s linear infinite;
+}
+
+.btn.loading .spinner {
+    display: inline-block;
+}
+
+/* ---------- AJUDA ---------- */
+
+.help {
+    margin-top: 20px;
+    padding: 12px 14px;
+
+    background: #f0f7f3;
+    border-radius: 12px;
+
+    font-size: .88rem;
+    color: #3f5a50;
+    line-height: 1.5;
+
+    animation: rise .6s cubic-bezier(.2, .7, .2, 1) .57s both;
+}
+
+/* ---------- RODAPÉ DO FORMULÁRIO ---------- */
+
+.legal {
+    margin: 16px 0 0;
+    text-align: center;
+
+    font-size: .8rem;
+    color: #7a948b;
+
+    animation: rise .6s cubic-bezier(.2, .7, .2, 1) .65s both;
+}
+
+/* =====================================================
+   CARTÕES INFORMATIVOS LATERAIS
+   ===================================================== */
+
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    width: 270px;
+    flex: none;
+}
+
+.side-l {
+    grid-column: 1;
+    justify-self: end;
+    animation: float 7s ease-in-out infinite alternate;
+}
+
+.side-r {
+    grid-column: 3;
+    justify-self: start;
+    animation: float 8s ease-in-out -3s infinite alternate;
+}
+
+/* Cartão individual */
+
+.info {
+    background: rgba(255, 255, 255, .15);
+    backdrop-filter: blur(14px);
+
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 18px;
+
+    padding: 20px;
+    color: #fff;
+
+    box-shadow: 0 14px 40px rgba(3, 24, 16, .3);
+
+    transition: transform .25s ease, background .25s ease;
+}
+
+.info:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, .2);
+}
+
+/* Ícone dos cartões */
+
 .info-ico {
-	transition: transform .25s ease, background .25s ease;
+    display: inline-grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .2);
+
+    margin-bottom: 12px;
+
+    transition: transform .25s ease, background .25s ease;
 }
 
 .info:hover .info-ico {
-	transform: scale(1.1) rotate(-6deg);
-	background: rgba(255, 255, 255, .3);
+    transform: scale(1.1) rotate(-6deg);
+    background: rgba(255, 255, 255, .3);
 }
 
-::selection {
-	background: #25935d;
-	color: #fff;
+/* Títulos e textos dos cartões */
+
+.info h3 {
+    margin: 0 0 6px;
+    font-size: 1.02rem;
 }
 
-@media ( prefers-reduced-motion : reduce) {
-	.side-l, .side-r, .form-head, .field, .row, .btn, .help, .legal,
-	.alert, .form-wrap::before {
-		animation: none !important;
-	}
+.info p {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.5;
+    opacity: .92;
 }
+
+/* =====================================================
+   HERO / MARCA
+   ===================================================== */
+
+.hero {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 28px clamp(20px, 5vw, 64px);
+
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(4, 26, 18, .5);
+
+    pointer-events: none;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand strong {
+    display: block;
+    font-size: 1.15rem;
+}
+
+.brand small {
+    opacity: .85;
+}
+
+.brand-mark {
+    width: 52px;
+    height: 52px;
+
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    backdrop-filter: blur(8px);
+
+    display: grid;
+    place-items: center;
+
+    padding: 8px;
+}
+
+.brand-mark img {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+.hero-body {
+    display: none;
+}
+
+.hero-foot {
+    font-size: .9rem;
+    opacity: .85;
+    text-align: center;
+}
+
+/* =====================================================
+   RESPONSIVIDADE
+   ===================================================== */
+
+/* Computadores e ecrãs largos */
+
+@media (min-width: 1151px) {
+    .shell {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(0, 440px)
+            minmax(0, 1fr);
+
+        justify-content: initial;
+        align-items: center;
+    }
+
+    .form-wrap {
+        grid-column: 2;
+    }
+
+    .side {
+        display: flex;
+    }
+}
+
+/* Tablets e ecrãs menores */
+
+@media (max-width: 1150px) {
+    .shell {
+        grid-template-columns: minmax(0, 440px);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .side {
+        display: none;
+    }
+
+    .form-wrap {
+        grid-column: 1;
+    }
+}
+
+/* Ecrãs com pouca altura */
+
+@media (max-height: 760px) {
+    .shell {
+        align-items: start;
+        padding-top: 32px;
+        padding-bottom: 32px;
+    }
+
+    .form-wrap {
+        padding: 28px 32px;
+    }
+
+    .form-head h1 {
+        font-size: 1.65rem;
+    }
+
+    .form-head p {
+        margin-bottom: 16px;
+    }
+
+    .field {
+        margin-bottom: 12px;
+    }
+
+    .row {
+        margin-bottom: 14px;
+    }
+
+    .help {
+        margin-top: 14px;
+        padding: 10px 12px;
+    }
+
+    .legal {
+        margin-top: 12px;
+    }
+}
+
+/* Telemóveis */
+
+@media (max-width: 600px) {
+    .shell {
+        min-height: 100vh;
+        align-items: start;
+        padding: 24px 14px;
+    }
+
+    .form-wrap {
+        padding: 26px 20px;
+    }
+
+    .hero-foot {
+        display: none;
+    }
+
+    .form-head h1 {
+        font-size: 1.65rem;
+    }
+}
+
+/* =====================================================
+   ACESSIBILIDADE
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .scene *,
+    .side-l,
+    .side-r,
+    .form-wrap,
+    .form-head,
+    .field,
+    .row,
+    .btn,
+    .help,
+    .legal,
+    .alert,
+    .form-wrap::before {
+        animation: none !important;
+    }
+
+    .info,
+    .btn,
+    .info-ico {
+        transition: none !important;
+    }
+}
+
+/* =====================================================
+   KEYFRAMES - ANIMAÇÕES
+   ===================================================== */
+
+/* Nuvens */
+
+@keyframes drift {
+    from {
+        transform: translateX(-300px);
+    }
+
+    to {
+        transform: translateX(1900px);
+    }
+}
+
+/* Aves */
+
+@keyframes fly {
+    from {
+        transform: translate(-80px, 0);
+    }
+
+    50% {
+        transform: translate(800px, -40px);
+    }
+
+    to {
+        transform: translate(1700px, 10px);
+    }
+}
+
+@keyframes bird-flap {
+    from {
+        transform: scaleY(1);
+    }
+
+    to {
+        transform: scaleY(.22);
+    }
+}
+
+/* Sol */
+
+@keyframes pulse {
+    from {
+        opacity: .75;
+        transform: scale(.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes rays-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Árvores */
+
+@keyframes sway {
+    from {
+        transform: rotate(-1.4deg);
+    }
+
+    to {
+        transform: rotate(1.4deg);
+    }
+}
+
+@keyframes tree-sway {
+    from {
+        transform: rotate(-1.1deg);
+    }
+
+    to {
+        transform: rotate(1.1deg);
+    }
+}
+
+@keyframes crown-sway {
+    from {
+        transform: rotate(-0.7deg);
+    }
+
+    to {
+        transform: rotate(0.8deg);
+    }
+}
+
+/* Animais */
+
+@keyframes walk {
+    from {
+        transform: translateX(-280px);
+    }
+
+    to {
+        transform: translateX(1750px);
+    }
+}
+
+@keyframes walkL {
+    from {
+        transform: translateX(1350px);
+    }
+
+    to {
+        transform: translateX(-450px);
+    }
+}
+
+@keyframes animal-step {
+    from {
+        transform: rotate(-13deg);
+    }
+
+    to {
+        transform: rotate(13deg);
+    }
+}
+
+@keyframes animal-bob {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-3px) rotate(.35deg);
+    }
+}
+
+@keyframes giraffe-neck {
+    from {
+        transform: rotate(-2.5deg);
+    }
+
+    to {
+        transform: rotate(3.5deg);
+    }
+}
+
+/* Névoa */
+
+@keyframes mist {
+    from {
+        transform: translateX(-80px);
+    }
+
+    to {
+        transform: translateX(120px);
+    }
+}
+
+/* Pirilampos */
+
+@keyframes firefly-drift {
+    0% {
+        opacity: .12;
+        transform: translate(0, 0) scale(.75);
+    }
+
+    50% {
+        opacity: 1;
+        transform: translate(
+            calc(var(--drift-x, 30px) * .5),
+            calc(var(--drift-y, -30px) * .5)
+        ) scale(1.2);
+    }
+
+    100% {
+        opacity: .2;
+        transform: translate(
+            var(--drift-x, 30px),
+            var(--drift-y, -30px)
+        ) scale(.85);
+    }
+}
+
+/* Entrada dos elementos */
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Spinner */
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Estrelas */
+
+@keyframes twinkle {
+    from {
+        opacity: .12;
+    }
+
+    to {
+        opacity: .95;
+    }
+}
+
+/* Estrela cadente */
+
+@keyframes shoot {
+    0% {
+        opacity: 0;
+        transform: translate(0, 0);
+    }
+
+    2% {
+        opacity: 1;
+    }
+
+    7% {
+        opacity: 0;
+        transform: translate(-320px, 150px);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-320px, 150px);
+    }
+}
+
+/* Cartões laterais */
+
+@keyframes float {
+    from {
+        transform: translateY(-6px);
+    }
+
+    to {
+        transform: translateY(8px);
+    }
+}
+
+/* Brilho do cartão de login */
+
+@keyframes shimmer {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 200% 0;
+    }
+}
+
+/* =====================================================
+   FIM DO CSS
+   ===================================================== */

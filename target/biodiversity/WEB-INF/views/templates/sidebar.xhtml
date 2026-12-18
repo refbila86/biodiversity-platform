@@ -381,28 +381,31 @@ to {
 				</summary>
 				<div class="sb-sub-list">
 					<h:link outcome="/pages/administration/sectors" value="Sectores"
+						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/sectors') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/main-unit"
 						value="Unidades Principais"
+						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/main-unit') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/institutions"
-						value="Instituições"
+						value="Instituições" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/institutions') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/user-account"
 						value="Utilizadores"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/user-account') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/roles"
 						value="Papéis e Permissões"
+						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/roles') ? 'active' : ''}" />
 
 					<h:link outcome="/pages/administration/focal-points"
-						value="Pontos Focais"
+						value="Pontos Focais" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/focal-points') ? 'active' : ''}" />
 
 					<h:link outcome="/pages/administration/fiscal-year"
-						value="Anos Fiscais"
+						value="Anos Fiscais" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/fiscal-year') ? 'active' : ''}" />
- 
+
 				</div>
 			</details>
 
@@ -510,26 +513,23 @@ to {
 						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/action-execution') ? 'active' : ''}" />
 				</div>
 			</details>
-			<span class="sb-label">Outros</span>
-
-			<h:link outcome="/pages/evidence/evidence"
-				styleClass="sb-link #{view.viewId.contains('/evidence/') ? 'active' : ''}">
-				<span class="sb-ico t-amber"><i class="pi pi-folder"></i></span>
-				<span>Evidências</span>
-			</h:link>
-
-			<h:link outcome="/pages/audit/audit-history"
-				styleClass="sb-link #{view.viewId.contains('/audit/') ? 'active' : ''}">
-				<span class="sb-ico t-sky"><i class="pi pi-history"></i></span>
-				<span>Histórico de Auditoria</span>
-			</h:link>
-
-			<h:link outcome="/pages/interoperability/imports"
-				styleClass="sb-link #{view.viewId.contains('/interoperability/') ? 'active' : ''}">
-				<span class="sb-ico t-teal"><i class="pi pi-sync"></i></span>
-				<span>Interoperabilidade</span>
-			</h:link>
-
+			<!-- Acessos -->
+			<details class="sb-group">
+				<summary class="sb-summary">
+					<span class="sb-ico t-sky"><i class="pi pi-users"></i></span> <span>Acessos</span>
+					<i class="pi pi-chevron-down sb-chev"></i>
+				</summary>
+				<div class="sb-sub-list">
+					<h:link outcome="/pages/administration/logged-users"
+						rendered="#{loggedUserBean.loggedAdmin}"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/logged-users') ? 'active' : ''}">
+						<span>Utilizadores Logados</span>
+						<span
+							style="margin-left: auto; min-width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 999px; background: #fff; color: #14532d; font-size: 12px; font-weight: 700;">
+							#{loggedUserBean.loggedUsersCount} </span>
+					</h:link>
+				</div>
+			</details>
 		</nav>
 
 		<!-- ===== Logout ===== -->

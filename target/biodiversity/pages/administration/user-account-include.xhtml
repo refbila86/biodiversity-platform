@@ -138,6 +138,14 @@
 	margin-top: 5px
 }
 
+.user-locked-hint {
+	display: block;
+	margin-top: 5px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #14532d
+}
+
 .user-actions {
 	display: flex;
 	justify-content: flex-end;
@@ -221,16 +229,23 @@
 							requiredMessage="Seleccione a instituição."
 							value="#{userAccountBean.selected.institution_id}" filter="true"
 							filterMatchMode="contains"
-							filterPlaceholder="Pesquisar instituição...">
+							filterPlaceholder="Pesquisar instituição..."
+							disabled="#{!userAccountBean.loggedAdmin}">
 							<f:selectItem itemLabel="Selecione a instituição..."
-								itemValue="#{null}" noSelectionOption="true" />
+								itemValue="#{null}" noSelectionOption="true"
+								rendered="#{userAccountBean.loggedAdmin}" />
 							<f:selectItems value="#{userAccountBean.institutions}" var="inst"
 								itemLabel="#{inst.name} (#{inst.acronym})"
 								itemValue="#{inst.id}" />
 							<p:ajax process="@this" update="institutionPreview" />
 						</p:selectOneMenu>
-						<div class="user-hint">Ex: DINAB, DNPO, ANAC, Província,
-							Parceiro.</div>
+						<h:panelGroup rendered="#{userAccountBean.loggedAdmin}">
+							<div class="user-hint">Ex: DINAB, DNPO, ANAC, Província,
+								Parceiro.</div>
+						</h:panelGroup>
+						<h:panelGroup rendered="#{!userAccountBean.loggedAdmin}">
+							<small class="user-locked-hint">Instituição fixa — não podes trocar de UGB.</small>
+						</h:panelGroup>
 					</div>
 					<div class="user-field">
 						<p:outputLabel for="f_role" value="Perfil *" />
@@ -303,6 +318,7 @@
 					<div class="user-field">
 						<p:outputLabel for="f_password"
 							value="Password #{empty userAccountBean.selected.id ? '*' : ''}" />
+						<!-- SENHA — 1 CAMPO SÓ, SEM VALIDAÇÃO DE COINCIDÊNCIA -->
 						<p:password id="f_password" feedback="false"
 							placeholder="#{empty userAccountBean.selected.id ? 'Password do novo utilizador' : 'Preencher só para alterar'}"
 							value="#{userAccountBean.plainPassword}" />
@@ -329,7 +345,7 @@
 					outcome="/pages/administration/user-account" />
 				<p:commandButton value="Guardar utilizador" icon="pi pi-check"
 					styleClass="primary-button" process="@form"
-					action="#{userAccountBean.save}" update="@form msgs :growl" />
+					action="#{userAccountBean.save}" update="@form msgs" />
 			</div>
 		</h:form>
 	</ui:define>

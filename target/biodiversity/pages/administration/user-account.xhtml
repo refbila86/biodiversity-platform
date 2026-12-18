@@ -395,7 +395,7 @@
 					</div>
 					<div>
 						<span>Total</span>
-						<h2>#{userAccountBean.totalCount}</h2>
+						<h2>#{userAccountBean.visibleTotalCount}</h2>
 					</div>
 				</div>
 				<div class="stat-card">
@@ -404,7 +404,7 @@
 					</div>
 					<div>
 						<span>Activos</span>
-						<h2>#{userAccountBean.activeCount}</h2>
+						<h2>#{userAccountBean.visibleActiveCount}</h2>
 					</div>
 				</div>
 				<div class="stat-card is-gray">
@@ -413,7 +413,7 @@
 					</div>
 					<div>
 						<span>Inactivos</span>
-						<h2>#{userAccountBean.inactiveCount}</h2>
+						<h2>#{userAccountBean.visibleInactiveCount}</h2>
 					</div>
 				</div>
 				<div class="stat-card">
@@ -422,7 +422,8 @@
 					</div>
 					<div>
 						<span>Instituições</span>
-						<h2>#{userAccountBean.institutions.size()}</h2>
+						<h2>#{userAccountBean.loggedAdmin ?
+							userAccountBean.institutions.size() : 1}</h2>
 					</div>
 				</div>
 			</div>
@@ -449,7 +450,7 @@
 									actionListener="#{userAccountBean.filterByRole(null)}"
 									update=":listForm:tbl :listForm:growl :listForm:result :listForm:roleList">
 									<span><b>Todos os perfis</b></span>
-									<span class="mini-count">#{userAccountBean.totalCount}</span>
+									<span class="mini-count">#{userAccountBean.visibleTotalCount}</span>
 								</p:commandLink>
 								<ui:repeat value="#{userAccountBean.filteredRoles}" var="r">
 									<p:commandLink
@@ -480,8 +481,10 @@
 										disabled="#{!userAccountBean.loggedAdmin}">
 										<p:ajax listener="#{userAccountBean.search}"
 											update=":listForm:tbl :listForm:growl :listForm:result" />
+										<!-- Só o admin pode ver "Todas" — o normal fica trancado na UGB dele -->
 										<f:selectItem itemLabel="Todas as instituições"
-											itemValue="#{null}" noSelectionOption="true" />
+											itemValue="#{null}" noSelectionOption="true"
+											rendered="#{userAccountBean.loggedAdmin}" />
 										<f:selectItems value="#{userAccountBean.institutions}"
 											var="inst" itemLabel="#{inst.code} - #{inst.name}"
 											itemValue="#{inst.id}" />

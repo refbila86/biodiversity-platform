@@ -159,6 +159,347 @@ public class DashboardBean implements Serializable
 	private Map<Long, BigDecimal> approvedByAction = new HashMap<>();
 	private Map<Long, BigDecimal> biodiversityApprovedByAction = new HashMap<>();
 	private Map<Long, BigDecimal> remainingApprovedByAction = new HashMap<>();
+	private BigDecimal bioPublicBiodiversityValue = BigDecimal.ZERO;
+	private BigDecimal bioPublicNormalValue = BigDecimal.ZERO;
+	private BigDecimal bioPrivateBiodiversityValue = BigDecimal.ZERO;
+	private BigDecimal bioPrivateNormalValue = BigDecimal.ZERO;
+	private int bioPublicBiodiversityCount = 0;
+	private int bioPublicNormalCount = 0;
+	private int bioPrivateBiodiversityCount = 0;
+	private int bioPrivateNormalCount = 0;
+	private List<BiodiversityByTypeRow> biodiversityByInstitutionType = new ArrayList<>();
+	private List<AbrangenciaActionRow> abrangenciaActionRows = new ArrayList<>();
+	private List<AbrangenciaRow> actionsByAbrangencia = new ArrayList<>();
+
+	public List<AbrangenciaRow> getActionsByAbrangencia()
+	{
+		return actionsByAbrangencia;
+	}
+
+	public String getActionsByAbrangenciaLabelsJson()
+	{
+		StringBuilder sb = new StringBuilder("[");
+		for (int i = 0; i < actionsByAbrangencia.size(); i++)
+		{
+			if (i > 0)
+				sb.append(",");
+			sb.append("\"").append(escapeJson(actionsByAbrangencia.get(i).getAbrangenciaLabel())).append("\"");
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public String getActionsByAbrangenciaBioCountJson()
+	{
+		StringBuilder sb = new StringBuilder("[");
+		for (int i = 0; i < actionsByAbrangencia.size(); i++)
+		{
+			if (i > 0)
+				sb.append(",");
+			sb.append(actionsByAbrangencia.get(i).getBiodiversityCount());
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public String getActionsByAbrangenciaNormalCountJson()
+	{
+		StringBuilder sb = new StringBuilder("[");
+		for (int i = 0; i < actionsByAbrangencia.size(); i++)
+		{
+			if (i > 0)
+				sb.append(",");
+			sb.append(actionsByAbrangencia.get(i).getNormalCount());
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public String getActionsByAbrangenciaBioValueJson()
+	{
+		StringBuilder sb = new StringBuilder("[");
+		for (int i = 0; i < actionsByAbrangencia.size(); i++)
+		{
+			if (i > 0)
+				sb.append(",");
+			sb.append(actionsByAbrangencia.get(i).getBiodiversityValue() != null ? actionsByAbrangencia.get(i).getBiodiversityValue().toPlainString() : "0");
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public String getActionsByAbrangenciaNormalValueJson()
+	{
+		StringBuilder sb = new StringBuilder("[");
+		for (int i = 0; i < actionsByAbrangencia.size(); i++)
+		{
+			if (i > 0)
+				sb.append(",");
+			sb.append(actionsByAbrangencia.get(i).getNormalValue() != null ? actionsByAbrangencia.get(i).getNormalValue().toPlainString() : "0");
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public static class AbrangenciaRow implements Serializable
+	{
+		private static final long serialVersionUID = 1L;
+		private String abrangenciaLabel;
+		private int totalCount, biodiversityCount, normalCount;
+		private BigDecimal biodiversityValue = BigDecimal.ZERO;
+		private BigDecimal normalValue = BigDecimal.ZERO;
+		private BigDecimal totalValue = BigDecimal.ZERO;
+
+		public String getAbrangenciaLabel()
+		{
+			return abrangenciaLabel;
+		}
+
+		public void setAbrangenciaLabel(String v)
+		{
+			abrangenciaLabel = v;
+		}
+
+		public int getTotalCount()
+		{
+			return totalCount;
+		}
+
+		public void setTotalCount(int v)
+		{
+			totalCount = v;
+		}
+
+		public int getBiodiversityCount()
+		{
+			return biodiversityCount;
+		}
+
+		public void setBiodiversityCount(int v)
+		{
+			biodiversityCount = v;
+		}
+
+		public int getNormalCount()
+		{
+			return normalCount;
+		}
+
+		public void setNormalCount(int v)
+		{
+			normalCount = v;
+		}
+
+		public BigDecimal getBiodiversityValue()
+		{
+			return biodiversityValue;
+		}
+
+		public void setBiodiversityValue(BigDecimal v)
+		{
+			biodiversityValue = v;
+		}
+
+		public BigDecimal getNormalValue()
+		{
+			return normalValue;
+		}
+
+		public void setNormalValue(BigDecimal v)
+		{
+			normalValue = v;
+		}
+
+		public BigDecimal getTotalValue()
+		{
+			return totalValue;
+		}
+
+		public void setTotalValue(BigDecimal v)
+		{
+			totalValue = v;
+		}
+	}
+
+	private void loadActionsByAbrangencia()
+	{
+		actionsByAbrangencia = new ArrayList<>();
+		if (actions == null)
+			return;
+		Map<String, AbrangenciaRow> by = new LinkedHashMap<>();
+		Map<String, Set<Long>> bioIdsBy = new HashMap<>();
+		Map<String, Set<Long>> allIdsBy = new HashMap<>();
+		for (ActionEntity a : actions)
+		{
+			if (a == null || a.getId() == null)
+				continue;
+			String key = normalizeAbrangencia(a.getAbrangencia());
+			String label = abrangenciaLabel(key);
+			AbrangenciaRow row = by.computeIfAbsent(key, k ->
+			{
+				AbrangenciaRow r = new AbrangenciaRow();
+				r.setAbrangenciaLabel(label);
+				return r;
+			});
+			allIdsBy.computeIfAbsent(key, k -> new HashSet<>()).add(a.getId());
+			BigDecimal approved = approvedByAction.getOrDefault(a.getId(), BigDecimal.ZERO);
+			BigDecimal bio = biodiversityApprovedByAction.getOrDefault(a.getId(), BigDecimal.ZERO);
+			BigDecimal normal = approved.subtract(bio);
+			if (normal.compareTo(BigDecimal.ZERO) < 0)
+				normal = BigDecimal.ZERO;
+			row.setTotalValue(row.getTotalValue().add(approved));
+			row.setBiodiversityValue(row.getBiodiversityValue().add(bio));
+			row.setNormalValue(row.getNormalValue().add(normal));
+			boolean isBio = biodiversityActionIds != null && biodiversityActionIds.contains(a.getId());
+			if (isBio)
+				bioIdsBy.computeIfAbsent(key, k -> new HashSet<>()).add(a.getId());
+		}
+		for (Map.Entry<String, AbrangenciaRow> e : by.entrySet())
+		{
+			AbrangenciaRow row = e.getValue();
+			int total = allIdsBy.getOrDefault(e.getKey(), Collections.emptySet()).size();
+			int bioCount = bioIdsBy.getOrDefault(e.getKey(), Collections.emptySet()).size();
+			row.setTotalCount(total);
+			row.setBiodiversityCount(bioCount);
+			row.setNormalCount(Math.max(0, total - bioCount));
+		}
+		List<String> order = List.of("CENTRAL", "PROVINCIAL", "DISTRITAL", "SEM_ABRANGENCIA");
+		List<AbrangenciaRow> sorted = new ArrayList<>();
+		for (String k : order)
+			if (by.containsKey(k))
+				sorted.add(by.get(k));
+		for (Map.Entry<String, AbrangenciaRow> e : by.entrySet())
+			if (!order.contains(e.getKey()))
+				sorted.add(e.getValue());
+		actionsByAbrangencia = sorted;
+	}
+
+	private static String normalizeAbrangencia(Object v)
+	{
+		if (v == null)
+			return "SEM_ABRANGENCIA";
+		String s = String.valueOf(v).trim().toUpperCase();
+		if (s.isEmpty())
+			return "SEM_ABRANGENCIA";
+		return s;
+	}
+
+	private static String abrangenciaLabel(String key)
+	{
+		if ("CENTRAL".equals(key))
+			return "Central";
+		if ("PROVINCIAL".equals(key))
+			return "Provincial";
+		if ("DISTRITAL".equals(key))
+			return "Distrital";
+		if ("SEM_ABRANGENCIA".equals(key))
+			return "Sem Abrangência";
+		return key;
+	}
+
+	public BigDecimal getBioPublicBiodiversityValue()
+	{
+		return bioPublicBiodiversityValue != null ? bioPublicBiodiversityValue : BigDecimal.ZERO;
+	}
+
+	public BigDecimal getBioPublicNormalValue()
+	{
+		return bioPublicNormalValue != null ? bioPublicNormalValue : BigDecimal.ZERO;
+	}
+
+	public BigDecimal getBioPrivateBiodiversityValue()
+	{
+		return bioPrivateBiodiversityValue != null ? bioPrivateBiodiversityValue : BigDecimal.ZERO;
+	}
+
+	public BigDecimal getBioPrivateNormalValue()
+	{
+		return bioPrivateNormalValue != null ? bioPrivateNormalValue : BigDecimal.ZERO;
+	}
+
+	public int getBioPublicBiodiversityCount()
+	{
+		return bioPublicBiodiversityCount;
+	}
+
+	public int getBioPublicNormalCount()
+	{
+		return bioPublicNormalCount;
+	}
+
+	public int getBioPrivateBiodiversityCount()
+	{
+		return bioPrivateBiodiversityCount;
+	}
+
+	public int getBioPrivateNormalCount()
+	{
+		return bioPrivateNormalCount;
+	}
+
+	public List<BiodiversityByTypeRow> getBiodiversityByInstitutionType()
+	{
+		return biodiversityByInstitutionType;
+	}
+
+	public double getBiodiversityPublicValuePercentage()
+	{
+		if (biodiversityTotalValue == null || biodiversityTotalValue.compareTo(BigDecimal.ZERO) == 0)
+			return 0;
+		return bioPublicBiodiversityValue.multiply(BigDecimal.valueOf(100)).divide(biodiversityTotalValue, 1, RoundingMode.HALF_UP).doubleValue();
+	}
+
+	public double getBiodiversityPrivateValuePercentage()
+	{
+		if (biodiversityTotalValue == null || biodiversityTotalValue.compareTo(BigDecimal.ZERO) == 0)
+			return 0;
+		return bioPrivateBiodiversityValue.multiply(BigDecimal.valueOf(100)).divide(biodiversityTotalValue, 1, RoundingMode.HALF_UP).doubleValue();
+	}
+
+	public int getBiodiversityPublicActionCount()
+	{
+		return bioPublicBiodiversityCount;
+	}
+
+	public int getBiodiversityPrivateActionCount()
+	{
+		return bioPrivateBiodiversityCount;
+	}
+
+	public BigDecimal getBiodiversityPublicValue()
+	{
+		return getBioPublicBiodiversityValue();
+	}
+
+	public BigDecimal getBiodiversityPrivateValue()
+	{
+		return getBioPrivateBiodiversityValue();
+	}
+
+	public String getBiodiversityPublicPrivateLabelsJson()
+	{
+		return "[\"Pública\", \"Privada\"]";
+	}
+
+	public String getBiodiversityPublicPrivateBioDataJson()
+	{
+		return "[" + getBioPublicBiodiversityValue().toPlainString() + "," + getBioPrivateBiodiversityValue().toPlainString() + "]";
+	}
+
+	public String getBiodiversityPublicPrivateNormalDataJson()
+	{
+		return "[" + getBioPublicNormalValue().toPlainString() + "," + getBioPrivateNormalValue().toPlainString() + "]";
+	}
+
+	public String getBiodiversityPublicPrivateBioCountJson()
+	{
+		return "[" + bioPublicBiodiversityCount + "," + bioPrivateBiodiversityCount + "]";
+	}
+
+	public String getBiodiversityPublicPrivateNormalCountJson()
+	{
+		return "[" + bioPublicNormalCount + "," + bioPrivateNormalCount + "]";
+	}
 
 	public int getBiodiversityActionCount()
 	{
@@ -362,8 +703,6 @@ public class DashboardBean implements Serializable
 				.formatted(getActionsByUgbTypeLabelsJson(), getActionsByUgbValueNormalDataJson(), getActionsByUgbValueBiodiversityDataJson());
 	}
 
-	// ===== CARDS: TOTAL APROVADO / TOTAL REMANESCENTE APROVADO (versao
-	// DashboardBean) =====
 	public BigDecimal getApprovedTotal()
 	{
 		return totalApprovedValue != null ? totalApprovedValue : BigDecimal.ZERO;
@@ -432,17 +771,25 @@ public class DashboardBean implements Serializable
 	{
 		if (e == null)
 			return -1;
-		return switch (e)
+		switch (e)
 		{
-		case CRIADA -> 0;
-		case EM_CURSO -> 1;
-		case PLANIFICADA -> 2;
-		case ATRASADA -> 3;
-		case CONCLUIDO -> 4;
-		case ORÇAMENTADA -> 5;
-		case EXECUTADA -> 6;
-		default -> -1;
-		};
+		case CRIADA:
+			return 0;
+		case EM_CURSO:
+			return 1;
+		case PLANIFICADA:
+			return 2;
+		case ATRASADA:
+			return 3;
+		case CONCLUIDO:
+			return 4;
+		case ORÇAMENTADA:
+			return 5;
+		case EXECUTADA:
+			return 6;
+		default:
+			return -1;
+		}
 	}
 
 	private long[] countByState(boolean bioFlag)
@@ -633,25 +980,181 @@ public class DashboardBean implements Serializable
 		}
 	}
 
+	public static class BiodiversityByTypeRow implements Serializable
+	{
+		private static final long serialVersionUID = 1L;
+		private String typeLabel;
+		private int actionCount;
+		private int normalActionCount;
+		private BigDecimal value = BigDecimal.ZERO;
+		private BigDecimal normalValue = BigDecimal.ZERO;
+		private double valuePercentage;
+
+		public String getTypeLabel()
+		{
+			return typeLabel;
+		}
+
+		public void setTypeLabel(String v)
+		{
+			typeLabel = v;
+		}
+
+		public int getActionCount()
+		{
+			return actionCount;
+		}
+
+		public void setActionCount(int v)
+		{
+			actionCount = v;
+		}
+
+		public int getNormalActionCount()
+		{
+			return normalActionCount;
+		}
+
+		public void setNormalActionCount(int v)
+		{
+			normalActionCount = v;
+		}
+
+		public BigDecimal getValue()
+		{
+			return value;
+		}
+
+		public void setValue(BigDecimal v)
+		{
+			value = v;
+		}
+
+		public BigDecimal getNormalValue()
+		{
+			return normalValue;
+		}
+
+		public void setNormalValue(BigDecimal v)
+		{
+			normalValue = v;
+		}
+
+		public double getValuePercentage()
+		{
+			return valuePercentage;
+		}
+
+		public void setValuePercentage(double v)
+		{
+			valuePercentage = v;
+		}
+	}
+
 	@PostConstruct
 	public void init()
 	{
-		loadUser();
-		loadLoggedInstitution();
-		actions = filterActionsByInstitution(Objects.requireNonNullElse(actionService.findAll(), List.of()));
-		loadCounters();
-		loadInstitutionCounts();
-		loadRecentActivities();
-		loadYear();
-		loadIndicatorRelations();
-		loadBiodiversityStats();
+		try
+		{
+			loadUser();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadLoggedInstitution();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			actions = filterActionsByInstitution(Objects.requireNonNullElse(actionService.findAll(), List.of()));
+		} catch (Exception ignored)
+		{
+			actions = new ArrayList<>();
+		}
+		try
+		{
+			loadCounters();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadInstitutionCounts();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadRecentActivities();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadYear();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadIndicatorRelations();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadBiodiversityStats();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadActionsByAbrangencia();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadAbrangenciaActionRows();
+		} catch (Exception ignored)
+		{
+		}
 	}
 
 	public void onYearChange()
 	{
-		loadYear();
-		loadIndicatorRelations();
-		loadBiodiversityStats();
+		try
+		{
+			loadYear();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadIndicatorRelations();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadBiodiversityStats();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadActionsByAbrangencia();
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			loadAbrangenciaActionRows();
+		} catch (Exception ignored)
+		{
+		}
 	}
 
 	private void loadBiodiversityStats()
@@ -671,6 +1174,15 @@ public class DashboardBean implements Serializable
 		approvedByAction = new HashMap<>();
 		biodiversityApprovedByAction = new HashMap<>();
 		remainingApprovedByAction = new HashMap<>();
+		bioPublicBiodiversityValue = BigDecimal.ZERO;
+		bioPublicNormalValue = BigDecimal.ZERO;
+		bioPrivateBiodiversityValue = BigDecimal.ZERO;
+		bioPrivateNormalValue = BigDecimal.ZERO;
+		bioPublicBiodiversityCount = 0;
+		bioPublicNormalCount = 0;
+		bioPrivateBiodiversityCount = 0;
+		bioPrivateNormalCount = 0;
+		biodiversityByInstitutionType = new ArrayList<>();
 		if (actions == null || actionBudgetService == null)
 			return;
 		Set<Long> biodiversityActionIdsLocal = new HashSet<>();
@@ -678,6 +1190,10 @@ public class DashboardBean implements Serializable
 		Map<String, Set<Long>> totalActionsByUgb = new HashMap<>();
 		Map<String, BigDecimal> totalValueByUgb = new HashMap<>();
 		Map<String, Set<Long>> biodiversityIdsByUgb = new HashMap<>();
+		Set<Long> pubAllIds = new HashSet<>();
+		Set<Long> privAllIds = new HashSet<>();
+		Set<Long> pubBioIds = new HashSet<>();
+		Set<Long> privBioIds = new HashSet<>();
 		for (ActionEntity a : actions)
 		{
 			if (a == null || a.getId() == null)
@@ -695,6 +1211,11 @@ public class DashboardBean implements Serializable
 			}
 			if (budgets == null)
 				continue;
+			boolean isPublic = a.getUgb() != null && Boolean.TRUE.equals(a.getUgb().getPublic_entity());
+			if (isPublic)
+				pubAllIds.add(a.getId());
+			else
+				privAllIds.add(a.getId());
 			for (ActionBudgetEntity b : budgets)
 			{
 				if (b == null || b.getApproved_amount() == null)
@@ -706,10 +1227,10 @@ public class DashboardBean implements Serializable
 				remainingApprovedTotalValue = remainingApprovedTotalValue.add(rem);
 				if (Boolean.TRUE.equals(b.getBiodiversity()))
 				{
-					// CORRECCAO: o valor de biodiversidade e biodiversity_amount (a parte dentro do
-					// orcamento),
-					// NAO o approved_amount inteiro. Era aqui que nasciam os 150.000.
 					BigDecimal bioAmount = b.getBiodiversity_amount() != null ? b.getBiodiversity_amount() : BigDecimal.ZERO;
+					BigDecimal normalPart = b.getApproved_amount().subtract(bioAmount);
+					if (normalPart.compareTo(BigDecimal.ZERO) < 0)
+						normalPart = BigDecimal.ZERO;
 					biodiversityActionIdsLocal.add(a.getId());
 					biodiversityApprovedByAction.merge(a.getId(), bioAmount, BigDecimal::add);
 					biodiversityIdsByUgb.computeIfAbsent(ugbCode, k -> new HashSet<>()).add(a.getId());
@@ -722,6 +1243,23 @@ public class DashboardBean implements Serializable
 						return r;
 					});
 					row.setValue(row.getValue().add(bioAmount));
+					if (isPublic)
+					{
+						pubBioIds.add(a.getId());
+						bioPublicBiodiversityValue = bioPublicBiodiversityValue.add(bioAmount);
+						bioPublicNormalValue = bioPublicNormalValue.add(normalPart);
+					} else
+					{
+						privBioIds.add(a.getId());
+						bioPrivateBiodiversityValue = bioPrivateBiodiversityValue.add(bioAmount);
+						bioPrivateNormalValue = bioPrivateNormalValue.add(normalPart);
+					}
+				} else
+				{
+					if (isPublic)
+						bioPublicNormalValue = bioPublicNormalValue.add(b.getApproved_amount());
+					else
+						bioPrivateNormalValue = bioPrivateNormalValue.add(b.getApproved_amount());
 				}
 			}
 		}
@@ -759,6 +1297,30 @@ public class DashboardBean implements Serializable
 		if (totalApprovedValue.compareTo(BigDecimal.ZERO) > 0)
 			normalValuePercentage = normalTotalValue.multiply(BigDecimal.valueOf(100)).divide(totalApprovedValue, 1, RoundingMode.HALF_UP).doubleValue();
 		this.biodiversityActionIds = biodiversityActionIdsLocal;
+		bioPublicBiodiversityCount = pubBioIds.size();
+		bioPrivateBiodiversityCount = privBioIds.size();
+		bioPublicNormalCount = pubAllIds.size() - pubBioIds.size();
+		if (bioPublicNormalCount < 0)
+			bioPublicNormalCount = 0;
+		bioPrivateNormalCount = privAllIds.size() - privBioIds.size();
+		if (bioPrivateNormalCount < 0)
+			bioPrivateNormalCount = 0;
+		BiodiversityByTypeRow pub = new BiodiversityByTypeRow();
+		pub.setTypeLabel("Pública");
+		pub.setActionCount(bioPublicBiodiversityCount);
+		pub.setNormalActionCount(bioPublicNormalCount);
+		pub.setValue(bioPublicBiodiversityValue);
+		pub.setNormalValue(bioPublicNormalValue);
+		pub.setValuePercentage(getBiodiversityPublicValuePercentage());
+		biodiversityByInstitutionType.add(pub);
+		BiodiversityByTypeRow priv = new BiodiversityByTypeRow();
+		priv.setTypeLabel("Privada");
+		priv.setActionCount(bioPrivateBiodiversityCount);
+		priv.setNormalActionCount(bioPrivateNormalCount);
+		priv.setValue(bioPrivateBiodiversityValue);
+		priv.setNormalValue(bioPrivateNormalValue);
+		priv.setValuePercentage(getBiodiversityPrivateValuePercentage());
+		biodiversityByInstitutionType.add(priv);
 	}
 
 	private static String normalizeCode(String c)
@@ -776,7 +1338,7 @@ public class DashboardBean implements Serializable
 	{
 		if (loggedInstitution == null || loggedInstitution.getCode() == null)
 			return false;
-		return normalizeCode(loggedInstitution.getCode()).contains(ADMIN_UGB_CODE);
+		return ADMIN_UGB_CODE.equals(normalizeCode(loggedInstitution.getCode()));
 	}
 
 	public boolean getAdmin()
@@ -1051,40 +1613,52 @@ public class DashboardBean implements Serializable
 
 	private List<ProgramEntity> visiblePrograms()
 	{
-		List<ProgramEntity> all = Objects.requireNonNullElse(programService.findAll(), List.of());
-		if (isAdmin() || loggedInstitution == null)
-			return all;
-		List<ProgramEntity> out = new ArrayList<>();
-		for (ProgramEntity pr : all)
+		try
 		{
-			if (pr == null || pr.getInstitution() == null)
-				continue;
-			if (pr.getInstitution().getId() != null && pr.getInstitution().getId().equals(getLoggedInstitutionId()))
-				out.add(pr);
-			else if (sameInstitutionCode(pr.getInstitution().getCode(), getLoggedInstitutionCode()))
-				out.add(pr);
+			List<ProgramEntity> all = Objects.requireNonNullElse(programService.findAll(), List.of());
+			if (isAdmin() || loggedInstitution == null)
+				return all;
+			List<ProgramEntity> out = new ArrayList<>();
+			for (ProgramEntity pr : all)
+			{
+				if (pr == null || pr.getInstitution() == null)
+					continue;
+				if (pr.getInstitution().getId() != null && pr.getInstitution().getId().equals(getLoggedInstitutionId()))
+					out.add(pr);
+				else if (sameInstitutionCode(pr.getInstitution().getCode(), getLoggedInstitutionCode()))
+					out.add(pr);
+			}
+			return out;
+		} catch (Exception ignored)
+		{
+			return new ArrayList<>();
 		}
-		return out;
 	}
 
 	private List<SubprogramEntity> visibleSubprograms(List<ProgramEntity> programs)
 	{
-		List<SubprogramEntity> all = Objects.requireNonNullElse(subprogramService.findAll(year), List.of());
-		if (isAdmin() || loggedInstitution == null)
-			return all;
-		Set<Long> ids = new HashSet<>();
-		for (ProgramEntity pr : programs)
-			if (pr != null && pr.getId() != null)
-				ids.add(pr.getId());
-		List<SubprogramEntity> out = new ArrayList<>();
-		for (SubprogramEntity s : all)
+		try
 		{
-			if (s == null || s.getProgram() == null || s.getProgram().getId() == null)
-				continue;
-			if (ids.contains(s.getProgram().getId()))
-				out.add(s);
+			List<SubprogramEntity> all = Objects.requireNonNullElse(subprogramService.findAll(year), List.of());
+			if (isAdmin() || loggedInstitution == null)
+				return all;
+			Set<Long> ids = new HashSet<>();
+			for (ProgramEntity pr : programs)
+				if (pr != null && pr.getId() != null)
+					ids.add(pr.getId());
+			List<SubprogramEntity> out = new ArrayList<>();
+			for (SubprogramEntity s : all)
+			{
+				if (s == null || s.getProgram() == null || s.getProgram().getId() == null)
+					continue;
+				if (ids.contains(s.getProgram().getId()))
+					out.add(s);
+			}
+			return out;
+		} catch (Exception ignored)
+		{
+			return new ArrayList<>();
 		}
-		return out;
 	}
 
 	public List<IndicatorRelationRow> getImpactIndicatorRelations()
@@ -1196,6 +1770,13 @@ public class DashboardBean implements Serializable
 	private void loadCounters()
 	{
 		totalActions = actions.size();
+		try
+		{
+			totalProjects = visiblePrograms().size();
+		} catch (Exception ignored)
+		{
+			totalProjects = 0;
+		}
 		List<ActionTargetEntity> all = Objects.requireNonNullElse(actionTargetService.findAll(), List.of());
 		List<ActionTargetEntity> vis = new ArrayList<>();
 		visibleTargetIds = new HashSet<>();
@@ -1539,7 +2120,7 @@ public class DashboardBean implements Serializable
 					.add(new UgbActionRow(a.getCode(), Objects.toString(a.getDescription(), ""),
 							ns == null || ns.isEmpty() ? "Sem Instrumento" : String.join(", ", new TreeSet<>(ns)),
 							a.getEstado() != null ? a.getEstado().getLabel() : "-", a.getStartDate() != null ? a.getStartDate().toString() : "-",
-							plannedByAction(a.getId()), executedByAction(a.getId())));
+							plannedByAction(a.getId()), executedByAction(a.getId()), abrangenciaLabel(normalizeAbrangencia(a.getAbrangencia()))));
 		}
 		for (UgbActions g : by.values())
 		{
@@ -1555,9 +2136,35 @@ public class DashboardBean implements Serializable
 		return new ArrayList<>(by.values());
 	}
 
+	private ActionEntity findVisibleAction(Long id)
+	{
+		if (id == null || actions == null)
+			return null;
+		for (ActionEntity a : actions)
+		{
+			if (a != null && id.equals(a.getId()))
+				return a;
+		}
+		return null;
+	}
+
+	private boolean isPlannedAction(Long actionId)
+	{
+		ActionEntity a = findVisibleAction(actionId);
+		return a != null && a.getEstado() == ActionEstadoEnum.PLANIFICADA;
+	}
+
+	private boolean isExecutedAction(Long actionId)
+	{
+		ActionEntity a = findVisibleAction(actionId);
+		return a != null && a.getEstado() == ActionEstadoEnum.EXECUTADA;
+	}
+
 	private BigDecimal plannedByAction(Long id)
 	{
 		if (id == null)
+			return BigDecimal.ZERO;
+		if (!isPlannedAction(id))
 			return BigDecimal.ZERO;
 		BigDecimal t = BigDecimal.ZERO;
 		try
@@ -1568,7 +2175,7 @@ public class DashboardBean implements Serializable
 				{
 					if (pr == null || pr.getPlannedValue() == null || !Boolean.TRUE.equals(pr.getActive()))
 						continue;
-					if (pr.getYear() != null && pr.getYear() != year)
+					if (pr.getYear() == null || pr.getYear() != year)
 						continue;
 					if (pr.getAction() == null || !id.equals(pr.getAction().getId()))
 						continue;
@@ -1584,18 +2191,46 @@ public class DashboardBean implements Serializable
 	{
 		if (id == null)
 			return BigDecimal.ZERO;
+		if (!isExecutedAction(id))
+			return BigDecimal.ZERO;
 		BigDecimal t = BigDecimal.ZERO;
 		try
 		{
-			List<ActionBudgetEntity> bs = actionBudgetService.findByActionId(id);
-			if (bs != null)
-				for (ActionBudgetEntity b : bs)
-					if (b != null && b.getApproved_amount() != null)
-						t = t.add(b.getApproved_amount());
+			List<ActionBudgetEntity> budgets = actionBudgetService.findByActionId(id);
+			if (budgets != null)
+				for (ActionBudgetEntity b : budgets)
+				{
+					if (b == null || b.getApproved_amount() == null)
+						continue;
+					t = t.add(b.getApproved_amount());
+				}
 		} catch (Exception ignored)
 		{
 		}
 		return t;
+	}
+
+	private boolean isExecutionOfYear(ActionExecutionEntity e, int targetYear)
+	{
+		if (e == null)
+			return false;
+		try
+		{
+			if (e.getFiscal_year() != null && e.getFiscal_year().getYear() != null)
+				return e.getFiscal_year().getYear() == targetYear;
+		} catch (Exception ignored)
+		{
+		}
+		LocalDate d = null;
+		try
+		{
+			d = e.getPeriod_start() != null ? e.getPeriod_start() : e.getPeriod_end();
+		} catch (Exception ignored)
+		{
+		}
+		if (d != null)
+			return d.getYear() == targetYear;
+		return false;
 	}
 
 	public static class UgbActions implements Serializable
@@ -1650,10 +2285,10 @@ public class DashboardBean implements Serializable
 	public static class UgbActionRow implements Serializable
 	{
 		private static final long serialVersionUID = 1L;
-		private final String code, description, instruments, estado, startDate;
+		private final String code, description, instruments, estado, startDate, abrangenciaLabel;
 		private final BigDecimal planned, executed;
 
-		public UgbActionRow(String c, String d, String i, String e, String s, BigDecimal pp, BigDecimal x)
+		public UgbActionRow(String c, String d, String i, String e, String s, BigDecimal pp, BigDecimal x, String abrangenciaLabel)
 		{
 			code = c;
 			description = d;
@@ -1662,6 +2297,7 @@ public class DashboardBean implements Serializable
 			startDate = s;
 			planned = pp;
 			executed = x;
+			this.abrangenciaLabel = abrangenciaLabel;
 		}
 
 		public String getCode()
@@ -1697,6 +2333,11 @@ public class DashboardBean implements Serializable
 		public BigDecimal getExecuted()
 		{
 			return executed;
+		}
+
+		public String getAbrangenciaLabel()
+		{
+			return abrangenciaLabel;
 		}
 	}
 
@@ -1824,6 +2465,24 @@ public class DashboardBean implements Serializable
 		l.sort((a, c) -> executionRate(c).compareTo(executionRate(a)));
 		return l;
 	}
+	
+	public int getPlannedPercentage()
+	{
+	    BigDecimal planned = getPlannedActionsTotal() != null ? getPlannedActionsTotal() : BigDecimal.ZERO;
+	    BigDecimal executed = getExecutedActionsTotal() != null ? getExecutedActionsTotal() : BigDecimal.ZERO;
+	    BigDecimal total = planned.add(executed);
+	    if (total.signum() == 0) return 0;
+	    return (int) Math.round(planned.doubleValue() * 100 / total.doubleValue());
+	}
+
+	public int getExecutedPercentage()
+	{
+	    BigDecimal planned = getPlannedActionsTotal() != null ? getPlannedActionsTotal() : BigDecimal.ZERO;
+	    BigDecimal executed = getExecutedActionsTotal() != null ? getExecutedActionsTotal() : BigDecimal.ZERO;
+	    BigDecimal total = planned.add(executed);
+	    if (total.signum() == 0) return 0;
+	    return (int) Math.round(executed.doubleValue() * 100 / total.doubleValue());
+	}
 
 	private BigDecimal executionRate(UgbActions g)
 	{
@@ -1909,12 +2568,14 @@ public class DashboardBean implements Serializable
 					{
 						if (pr == null || pr.getPlannedValue() == null || !Boolean.TRUE.equals(pr.getActive()))
 							continue;
-						if (pr.getYear() != null && pr.getYear() != year)
+						if (pr.getYear() == null || pr.getYear() != year)
 							continue;
 						if (pr.getAction() == null || pr.getAction().getId() == null)
 							continue;
 						ActionEntity a = byId.get(pr.getAction().getId());
 						if (a == null)
+							continue;
+						if (a.getEstado() != ActionEstadoEnum.PLANIFICADA)
 							continue;
 						String uc = a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-";
 						if (!exportIncludesUgb(uc))
@@ -2132,77 +2793,165 @@ public class DashboardBean implements Serializable
 	private void loadRecentActivities()
 	{
 		recentActivities = new ArrayList<>();
+		if (actions == null)
+			return;
 		actions.stream().sorted(Comparator.comparingLong((ActionEntity a) -> a.getId() == null ? 0 : a.getId()).reversed()).limit(7).forEach(
 				a -> recentActivities.add(new RecentActivity((a.getCode() != null ? a.getCode() + " - " : "") + Objects.toString(a.getDescription(), ""),
 						a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-",
 						a.getStartDate() != null ? a.getStartDate().toString() : "-", a.getEstado() != null ? a.getEstado().getLabel() : "-")));
 	}
 
+	public List<AbrangenciaActionRow> getAbrangenciaActionRows()
+	{
+		return abrangenciaActionRows;
+	}
+
+	public static class AbrangenciaActionRow implements Serializable
+	{
+		private static final long serialVersionUID = 1L;
+		private String abrangenciaLabel, ugbCode, code, description, typeLabel, estado;
+		private BigDecimal value = BigDecimal.ZERO;
+
+		public String getAbrangenciaLabel()
+		{
+			return abrangenciaLabel;
+		}
+
+		public void setAbrangenciaLabel(String v)
+		{
+			abrangenciaLabel = v;
+		}
+
+		public String getUgbCode()
+		{
+			return ugbCode;
+		}
+
+		public void setUgbCode(String v)
+		{
+			ugbCode = v;
+		}
+
+		public String getCode()
+		{
+			return code;
+		}
+
+		public void setCode(String v)
+		{
+			code = v;
+		}
+
+		public String getDescription()
+		{
+			return description;
+		}
+
+		public void setDescription(String v)
+		{
+			description = v;
+		}
+
+		public String getTypeLabel()
+		{
+			return typeLabel;
+		}
+
+		public void setTypeLabel(String v)
+		{
+			typeLabel = v;
+		}
+
+		public String getEstado()
+		{
+			return estado;
+		}
+
+		public void setEstado(String v)
+		{
+			estado = v;
+		}
+
+		public BigDecimal getValue()
+		{
+			return value;
+		}
+
+		public void setValue(BigDecimal v)
+		{
+			value = v;
+		}
+	}
+
+	private void loadAbrangenciaActionRows()
+	{
+		abrangenciaActionRows = new ArrayList<>();
+		if (actions == null)
+			return;
+		for (ActionEntity a : actions)
+		{
+			if (a == null || a.getId() == null)
+				continue;
+			AbrangenciaActionRow row = new AbrangenciaActionRow();
+			row.setAbrangenciaLabel(abrangenciaLabel(normalizeAbrangencia(a.getAbrangencia())));
+			row.setUgbCode(a.getUgb() != null && a.getUgb().getCode() != null ? a.getUgb().getCode() : "-");
+			row.setCode(a.getCode());
+			row.setDescription(Objects.toString(a.getDescription(), ""));
+			boolean isBio = biodiversityActionIds != null && biodiversityActionIds.contains(a.getId());
+			row.setTypeLabel(isBio ? "Biodiversidade" : "Normal");
+			row.setEstado(a.getEstado() != null ? a.getEstado().getLabel() : "-");
+			BigDecimal approved = approvedByAction.getOrDefault(a.getId(), BigDecimal.ZERO);
+			BigDecimal bio = biodiversityApprovedByAction.getOrDefault(a.getId(), BigDecimal.ZERO);
+			row.setValue(isBio ? bio : approved);
+			abrangenciaActionRows.add(row);
+		}
+		abrangenciaActionRows.sort(Comparator.comparing((AbrangenciaActionRow r) -> r.getAbrangenciaLabel() != null ? r.getAbrangenciaLabel() : "")
+				.thenComparing(r -> r.getUgbCode() != null ? r.getUgbCode() : "")
+				.thenComparing(r -> r.getCode() != null ? r.getCode() : "", String.CASE_INSENSITIVE_ORDER));
+	}
+
 	private void loadYear()
 	{
 		BigDecimal totalPlanned = BigDecimal.ZERO;
-		List<ActionPlannedEntity> pl = actionPlannedService.findAll();
-		if (pl != null)
-			for (ActionPlannedEntity pr : pl)
-			{
-				if (pr.getPlannedValue() != null && Boolean.TRUE.equals(pr.getActive()) && pr.getYear() != null && pr.getYear() == year)
+		try
+		{
+			List<ActionPlannedEntity> pl = actionPlannedService.findAll();
+			if (pl != null)
+				for (ActionPlannedEntity pr : pl)
 				{
-					if (pr.getAction() != null && pr.getAction().getId() != null && !visibleActionIds.contains(pr.getAction().getId()))
+					if (pr.getPlannedValue() == null || !Boolean.TRUE.equals(pr.getActive()) || pr.getYear() == null || pr.getYear() != year)
+						continue;
+					if (pr.getAction() == null || pr.getAction().getId() == null || !visibleActionIds.contains(pr.getAction().getId()))
+						continue;
+					if (!isPlannedAction(pr.getAction().getId()))
 						continue;
 					totalPlanned = totalPlanned.add(pr.getPlannedValue());
 				}
-			}
+		} catch (Exception ignored)
+		{
+		}
 		double[] planned = new double[4];
 		Arrays.fill(planned, totalPlanned.doubleValue() / 4);
 		double[] executed = new double[4];
 		BigDecimal totalExecuted = BigDecimal.ZERO;
-		List<ActionExecutionEntity> ex;
-		if (!isAdmin() && loggedInstitution != null)
-			ex = List.of();
-		else
+		try
 		{
-			try
-			{
-				ex = actionExecutionService.findAll();
-			} catch (Exception ignored)
-			{
-				ex = null;
-			}
-		}
-		if (ex != null && !ex.isEmpty())
-		{
-			for (ActionExecutionEntity e : ex)
-			{
-				if (e == null || e.getExecuted_amount() == null)
-					continue;
-				LocalDate d = e.getPeriod_start() != null ? e.getPeriod_start() : e.getPeriod_end();
-				Integer ey = null;
-				if (e.getFiscal_year() != null && e.getFiscal_year().getYear() != null)
-					ey = e.getFiscal_year().getYear();
-				else if (d != null)
-					ey = d.getYear();
-				if (ey != null && ey != year)
-					continue;
-				totalExecuted = totalExecuted.add(e.getExecuted_amount());
-				executed[quarter(d)] += e.getExecuted_amount().doubleValue();
-			}
-		} else
-		{
-			for (ActionEntity a : actions)
-			{
-				if (a.getId() == null || (a.getEstado() != ActionEstadoEnum.EXECUTADA && a.getEstado() != ActionEstadoEnum.CONCLUIDO))
-					continue;
-				List<ActionBudgetEntity> bs = actionBudgetService.findByActionId(a.getId());
-				if (bs == null)
-					continue;
-				for (ActionBudgetEntity b : bs)
+			if (actions != null)
+				for (ActionEntity a : actions)
 				{
-					if (b == null || b.getApproved_amount() == null)
+					if (a == null || a.getId() == null)
 						continue;
-					totalExecuted = totalExecuted.add(b.getApproved_amount());
-					executed[quarter(a.getEndDate() != null ? a.getEndDate() : a.getStartDate())] += b.getApproved_amount().doubleValue();
+					if (!isExecutedAction(a.getId()))
+						continue;
+					BigDecimal v = executedByAction(a.getId());
+					if (v == null || v.compareTo(BigDecimal.ZERO) == 0)
+						continue;
+					totalExecuted = totalExecuted.add(v);
+					LocalDate d = a.getStartDate();
+					executed[quarter(d)] += v.doubleValue();
 				}
-			}
+		} catch (Exception ignored)
+		{
 		}
 		budgetTotal = totalPlanned;
 		executedTotal = totalExecuted;
@@ -2216,6 +2965,360 @@ public class DashboardBean implements Serializable
 						cnt.getOrDefault(ActionEstadoEnum.PLANIFICADA, 0L), cnt.getOrDefault(ActionEstadoEnum.ATRASADA, 0L),
 						cnt.getOrDefault(ActionEstadoEnum.CONCLUIDO, 0L), cnt.getOrDefault(ActionEstadoEnum.ORÇAMENTADA, 0L),
 						cnt.getOrDefault(ActionEstadoEnum.EXECUTADA, 0L));
+	}
+
+	// ===== Programas / Subprogramas vs Instituições =====
+
+	private List<ProgramEntity> getDashboardPrograms()
+	{
+		return visiblePrograms();
+	}
+
+	private List<SubprogramEntity> getDashboardSubprograms()
+	{
+		return visibleSubprograms(getDashboardPrograms());
+	}
+
+	private static String entityLabel(Object e)
+	{
+		if (e == null)
+			return "-";
+		try
+		{
+			java.lang.reflect.Method m = e.getClass().getMethod("getName");
+			Object v = m.invoke(e);
+			if (v != null && !String.valueOf(v).isBlank())
+				return String.valueOf(v);
+		} catch (Exception ignored)
+		{
+		}
+		try
+		{
+			java.lang.reflect.Method m = e.getClass().getMethod("getDescription");
+			Object v = m.invoke(e);
+			if (v != null && !String.valueOf(v).isBlank())
+				return String.valueOf(v);
+		} catch (Exception ignored)
+		{
+		}
+		return "-";
+	}
+
+	private static String entityCode(Object e)
+	{
+		if (e == null)
+			return "-";
+		try
+		{
+			java.lang.reflect.Method m = e.getClass().getMethod("getCode");
+			Object v = m.invoke(e);
+			if (v != null && !String.valueOf(v).isBlank())
+				return String.valueOf(v);
+		} catch (Exception ignored)
+		{
+		}
+		return "-";
+	}
+
+	public long getTotalPrograms()
+	{
+		return getDashboardPrograms().size();
+	}
+
+	public long getTotalSubprograms()
+	{
+		return getDashboardSubprograms().size();
+	}
+
+	public List<ProgramSubprogramRow> getProgramSubprogramRows()
+	{
+		List<ProgramSubprogramRow> rows = new ArrayList<>();
+		List<ProgramEntity> progs = getDashboardPrograms();
+		List<SubprogramEntity> subs = getDashboardSubprograms();
+		Map<String, ProgramSubprogramRow> byUgb = new LinkedHashMap<>();
+		for (ProgramEntity p : progs)
+		{
+			if (p == null)
+				continue;
+			InstitutionEntity inst = p.getInstitution();
+			String ugb = (inst != null && inst.getCode() != null) ? inst.getCode() : "-";
+			String name = (inst != null && inst.getName() != null) ? inst.getName() : "-";
+			ProgramSubprogramRow r = byUgb.computeIfAbsent(ugb, k ->
+			{
+				ProgramSubprogramRow nr = new ProgramSubprogramRow();
+				nr.setInstitutionCode(ugb);
+				nr.setInstitutionName(name);
+				return nr;
+			});
+			r.setPrograms(r.getPrograms() + 1);
+		}
+		for (SubprogramEntity s : subs)
+		{
+			if (s == null || s.getProgram() == null || s.getProgram().getInstitution() == null)
+				continue;
+			InstitutionEntity inst = s.getProgram().getInstitution();
+			String ugb = inst.getCode() != null ? inst.getCode() : "-";
+			String name = inst.getName() != null ? inst.getName() : "-";
+			ProgramSubprogramRow r = byUgb.computeIfAbsent(ugb, k ->
+			{
+				ProgramSubprogramRow nr = new ProgramSubprogramRow();
+				nr.setInstitutionCode(ugb);
+				nr.setInstitutionName(name);
+				return nr;
+			});
+			r.setSubprograms(r.getSubprograms() + 1);
+		}
+		for (ProgramSubprogramRow r : byUgb.values())
+		{
+			r.setTotal(r.getPrograms() + r.getSubprograms());
+			rows.add(r);
+		}
+		rows.sort((a, b) -> Long.compare(b.getTotal(), a.getTotal()));
+		return rows;
+	}
+
+	public String getProgramSubprogramLabelsJson()
+	{
+		StringBuilder sb = new StringBuilder("[");
+		List<ProgramSubprogramRow> rows = getProgramSubprogramRows();
+		for (int i = 0; i < rows.size(); i++)
+		{
+			if (i > 0)
+				sb.append(",");
+			sb.append("\"").append(escapeJson(rows.get(i).getInstitutionCode())).append("\"");
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public String getProgramsDataJson()
+	{
+		StringBuilder sb = new StringBuilder("[");
+		List<ProgramSubprogramRow> rows = getProgramSubprogramRows();
+		for (int i = 0; i < rows.size(); i++)
+		{
+			if (i > 0)
+				sb.append(",");
+			sb.append(rows.get(i).getPrograms());
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public String getSubprogramsDataJson()
+	{
+		StringBuilder sb = new StringBuilder("[");
+		List<ProgramSubprogramRow> rows = getProgramSubprogramRows();
+		for (int i = 0; i < rows.size(); i++)
+		{
+			if (i > 0)
+				sb.append(",");
+			sb.append(rows.get(i).getSubprograms());
+		}
+		sb.append("]");
+		return sb.toString();
+	}
+
+	public static class ProgramSubprogramRow implements Serializable
+	{
+		private static final long serialVersionUID = 1L;
+		private String institutionCode;
+		private String institutionName;
+		private long programs;
+		private long subprograms;
+		private long total;
+
+		public String getInstitutionCode()
+		{
+			return institutionCode;
+		}
+
+		public void setInstitutionCode(String v)
+		{
+			institutionCode = v;
+		}
+
+		public String getInstitutionName()
+		{
+			return institutionName;
+		}
+
+		public void setInstitutionName(String v)
+		{
+			institutionName = v;
+		}
+
+		public long getPrograms()
+		{
+			return programs;
+		}
+
+		public void setPrograms(long v)
+		{
+			programs = v;
+		}
+
+		public long getSubprograms()
+		{
+			return subprograms;
+		}
+
+		public void setSubprograms(long v)
+		{
+			subprograms = v;
+		}
+
+		public long getTotal()
+		{
+			return total;
+		}
+
+		public void setTotal(long v)
+		{
+			total = v;
+		}
+	}
+
+	public List<ProgramSubprogramDetailRow> getProgramSubprogramDetailRows()
+	{
+		List<ProgramSubprogramDetailRow> rows = new ArrayList<>();
+		List<SubprogramEntity> allSubs = getDashboardSubprograms();
+		for (ProgramEntity prog : getDashboardPrograms())
+		{
+			if (prog == null)
+				continue;
+			InstitutionEntity inst = prog.getInstitution();
+			String ugb = (inst != null && inst.getCode() != null) ? inst.getCode() : "-";
+			String instName = (inst != null && inst.getName() != null) ? inst.getName() : "-";
+			String progCode = entityCode(prog);
+			String progName = entityLabel(prog);
+			List<SubprogramEntity> subs = allSubs.stream()
+					.filter(s -> s != null && s.getProgram() != null && prog.getId() != null && prog.getId().equals(s.getProgram().getId())).sorted((a, b) ->
+					{
+						String ca = entityCode(a);
+						String cb = entityCode(b);
+						return ca.compareTo(cb);
+					}).collect(Collectors.toList());
+			if (subs.isEmpty())
+			{
+				ProgramSubprogramDetailRow r = new ProgramSubprogramDetailRow();
+				r.setInstitutionCode(ugb);
+				r.setInstitutionName(instName);
+				r.setProgramCode(progCode);
+				r.setProgramName(progName);
+				r.setSubprogramCode("-");
+				r.setSubprogramName("-");
+				rows.add(r);
+				continue;
+			}
+			for (SubprogramEntity sub : subs)
+			{
+				ProgramSubprogramDetailRow r = new ProgramSubprogramDetailRow();
+				r.setInstitutionCode(ugb);
+				r.setInstitutionName(instName);
+				r.setProgramCode(progCode);
+				r.setProgramName(progName);
+				r.setSubprogramCode(entityCode(sub));
+				r.setSubprogramName(entityLabel(sub));
+				rows.add(r);
+			}
+		}
+		rows.sort((a, b) ->
+		{
+			int c = a.getInstitutionCode().compareTo(b.getInstitutionCode());
+			if (c != 0)
+				return c;
+			c = a.getProgramCode().compareTo(b.getProgramCode());
+			if (c != 0)
+				return c;
+			return a.getSubprogramCode().compareTo(b.getSubprogramCode());
+		});
+		return rows;
+	}
+
+	public static class ProgramSubprogramDetailRow implements Serializable
+	{
+		private static final long serialVersionUID = 1L;
+		private String institutionCode;
+		private String institutionName;
+		private String programCode;
+		private String programName;
+		private String subprogramCode;
+		private String subprogramName;
+
+		public String getInstitutionCode()
+		{
+			return institutionCode;
+		}
+
+		public void setInstitutionCode(String v)
+		{
+			institutionCode = v;
+		}
+
+		public String getInstitutionName()
+		{
+			return institutionName;
+		}
+
+		public void setInstitutionName(String v)
+		{
+			institutionName = v;
+		}
+
+		public String getProgramCode()
+		{
+			return programCode;
+		}
+
+		public void setProgramCode(String v)
+		{
+			programCode = v;
+		}
+
+		public String getProgramName()
+		{
+			return programName;
+		}
+
+		public void setProgramName(String v)
+		{
+			programName = v;
+		}
+
+		public String getSubprogramCode()
+		{
+			return subprogramCode;
+		}
+
+		public void setSubprogramCode(String v)
+		{
+			subprogramCode = v;
+		}
+
+		public String getSubprogramName()
+		{
+			return subprogramName;
+		}
+
+		public void setSubprogramName(String v)
+		{
+			subprogramName = v;
+		}
+
+		public String getProgramLabel()
+		{
+			if ("-".equals(programCode) || "-".equals(programName))
+				return programCode;
+			return programCode + " - " + programName;
+		}
+
+		public String getSubprogramLabel()
+		{
+			if ("-".equals(subprogramCode) || "-".equals(subprogramName))
+				return subprogramCode;
+			return subprogramCode + " - " + subprogramName;
+		}
 	}
 
 	private static int quarter(LocalDate d)
@@ -2233,7 +3336,8 @@ public class DashboardBean implements Serializable
 
 	public String getPaceText()
 	{
-		if (budgetTotal.signum() == 0)
+		BigDecimal total = budgetTotal != null ? budgetTotal : BigDecimal.ZERO;
+		if (total.signum() == 0)
 			return "Sem orçamento planificado para " + year + ".";
 		int gap = executionRate - getYearElapsed();
 		String base = "Decorreu " + getYearElapsed() + "% do ano. A execução está ";
@@ -2316,6 +3420,32 @@ public class DashboardBean implements Serializable
 	public BigDecimal getExecutedTotal()
 	{
 		return executedTotal;
+	}
+
+	// ===== Planificado vs Executado — totais por estado (heroPanel, sem cards novos) =====
+
+	public long getPlannedActionsCount()
+	{
+		if (actions == null)
+			return 0;
+		return actions.stream().filter(a -> a != null && a.getEstado() == ActionEstadoEnum.PLANIFICADA).count();
+	}
+
+	public long getExecutedActionsCount()
+	{
+		if (actions == null)
+			return 0;
+		return actions.stream().filter(a -> a != null && a.getEstado() == ActionEstadoEnum.EXECUTADA).count();
+	}
+
+	public BigDecimal getPlannedActionsTotal()
+	{
+		return getBudgetTotal() != null ? getBudgetTotal() : BigDecimal.ZERO;
+	}
+
+	public BigDecimal getExecutedActionsTotal()
+	{
+		return getExecutedTotal() != null ? getExecutedTotal() : BigDecimal.ZERO;
 	}
 
 	public int getExecutionRate()
