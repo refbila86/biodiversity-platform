@@ -57,6 +57,9 @@ public class SubprogramBean implements Serializable
 	@Autowired
 	private ISubprogramUnitService subprogramUnitService;
 
+	@Autowired
+	private LoggedUserBean loggedUserBean;
+
 	private List<SubprogramEntity> items;
 	private List<ProgramEntity> programs;
 	private SubprogramEntity selected;
@@ -77,6 +80,83 @@ public class SubprogramBean implements Serializable
 
 	private Long selectedProgramId;
 
+	// =====================================================
+	// AUTORIZAÇÃO
+	// =====================================================
+
+	private boolean isAdmin()
+	{
+		if (loggedUserBean == null)
+			return false;
+
+		// Editor Institucional nunca vê tudo, mesmo da 35A000141
+		if (loggedUserBean.isEditorInstitucional())
+			return false;
+
+		String code = loggedUserBean.getInstitutionCode();
+		if (code == null || !"35A000141".equals(code.trim().toUpperCase()))
+			return false;
+
+		String role = loggedUserBean.getLoggedRoleCode();
+		if (role == null)
+			return false;
+
+		role = role.trim().toUpperCase();
+		return role.equals("ADMINISTRADOR") || role.equals("ADMIN") || role.equals("USER");
+	}
+
+	private Long getMyInstitutionId()
+	{
+		return loggedUserBean != null ? loggedUserBean.getInstitutionId() : null;
+	}
+
+	// Programa pertence à minha instituição?
+	private boolean programBelongsToMe(ProgramEntity program)
+	{
+		if (program == null)
+			return false;
+
+		if (isAdmin())
+			return true;
+
+		Long myId = getMyInstitutionId();
+		if (myId == null || program.getInstitution_id() == null)
+			return false;
+
+		return myId.equals(program.getInstitution_id());
+	}
+
+	// Subprograma herda a instituição do Programa
+	private boolean belongsToMyInstitution(SubprogramEntity subprogram)
+	{
+		if (subprogram == null)
+			return false;
+
+		return programBelongsToMe(subprogram.getProgram());
+	}
+
+	private List<SubprogramEntity> filterItems(List<SubprogramEntity> all)
+	{
+		if (all == null)
+			return new ArrayList<>();
+
+		if (isAdmin())
+			return all;
+
+		return all.stream().filter(this::belongsToMyInstitution).toList();
+	}
+
+	private List<ProgramEntity> filterPrograms(List<ProgramEntity> all)
+	{
+		if (all == null)
+			return new ArrayList<>();
+
+		if (isAdmin())
+			return new ArrayList<>(all);
+
+		return all.stream().filter(this::programBelongsToMe).toList();
+	}
+
 	@PostConstruct
 	public void init()
 	{
@@ -86,8 +166,11 @@ public class SubprogramBean implements Serializable
 
 	public void load()
 	{
-		items = subprogramService.findAll(currentYear);
-		programs = programService.findOnlyActive();
+		if (currentYear == null)
+			currentYear = Year.now().getValue();
+
+		items = filterItems(subprogramService.findAll(currentYear));
+		programs = filterPrograms(programService.findOnlyActive());
 	}
 
 	// ================= VISUALIZAR =================
@@ -112,8 +195,9 @@ public class SubprogramBean implements Serializable
 			return;
 
 		selected = subprogramService.findById(viewSubprogramId);
-		if (selected == null || selected.getId() == null)
+		if (selected == null || selected.getId() == null || !belongsToMyInstitution(selected))
 		{
+			selected = null;
 			viewProductIndicators = new ArrayList<>();
 			viewSpecificObjectives = new ArrayList<>();
 			viewSubprogramUnits = new ArrayList<>();
@@ -152,7 +236,7 @@ public class SubprogramBean implements Serializable
 
 	public String goToUnits()
 	{
-		if (selected == null || selected.getId() == null)
+		if (selected == null || selected.getId() == null || !belongsToMyInstitution(selected))
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um subprograma."));
@@ -163,7 +247,7 @@ public class SubprogramBean implements Serializable
 
 	public String goToView(SubprogramEntity item)
 	{
-		if (item == null || item.getId() == null)
+		if (item == null || item.getId() == null || !belongsToMyInstitution(item))
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um subprograma."));
@@ -183,13 +267,12 @@ public class SubprogramBean implements Serializable
 		return "/pages/planning/subprograms?faces-redirect=true";
 	}
 
-	// ✅ CORRIGIDO: preenche selectedProgramId a partir do selected.getProgram()
 	public String loadSelected()
 	{
 		if (id != null)
 		{
 			selected = subprogramService.findById(id);
-			if (selected == null)
+			if (selected == null || !belongsToMyInstitution(selected))
 				selected = new SubprogramEntity();
 		} else
 		{
@@ -201,7 +284,7 @@ public class SubprogramBean implements Serializable
 			selectedProgramId = null;
 		}
 
-		programs = new ArrayList<>(programService.findOnlyActive());
+		programs = filterPrograms(programService.findOnlyActive());
 
 		if (selected != null && selected.getProgram() != null && selected.getProgram().getId() != null)
 		{
@@ -257,17 +340,21 @@ public class SubprogramBean implements Serializable
 		programEndDate = prog.getEnd_date();
 	}
 
-	// ✅ CORRIGIDO: usa selectedProgramId, não selected.getProgram() que está a null
 	public void onProgramChange()
 	{
 		if (selectedProgramId != null)
 		{
 			ProgramEntity prog = programService.findById(selectedProgramId).orElse(null);
-			if (prog != null)
+			if (prog != null && programBelongsToMe(prog))
 			{
 				if (selected == null)
 					selected = new SubprogramEntity();
 				selected.setProgram(prog);
+			} else
+			{
+				selectedProgramId = null;
+				if (selected != null)
+					selected.setProgram(null);
 			}
 		} else
 		{
@@ -315,12 +402,20 @@ public class SubprogramBean implements Serializable
 		programStartDate = null;
 		programEndDate = null;
 		subprogramCodeSuffix = null;
+		programs = filterPrograms(programService.findOnlyActive());
 	}
 
 	public void prepareEdit(SubprogramEntity item)
 	{
-		selected = subprogramService.findById(item.getId());
-		if (selected != null && selected.getProgram() != null)
+		if (item == null || item.getId() == null)
+			return;
+
+		SubprogramEntity found = subprogramService.findById(item.getId());
+		if (found == null || !belongsToMyInstitution(found))
+			return;
+
+		selected = found;
+		if (selected.getProgram() != null)
 		{
 			selectedProgramId = selected.getProgram().getId();
 			loadProgramValidity();
@@ -330,7 +425,6 @@ public class SubprogramBean implements Serializable
 
 	public String save()
 	{
-		// ✅ CORRIGIDO: resolve o Programa a partir do combo antes de validar
 		if (selectedProgramId != null)
 		{
 			ProgramEntity prog = programService.findById(selectedProgramId).orElse(null);
@@ -347,6 +441,14 @@ public class SubprogramBean implements Serializable
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Cada subprograma deve estar associado a um programa."));
+			return null;
+		}
+
+		// Não pode criar/editar subprograma em programa de outra instituição
+		if (!programBelongsToMe(selected.getProgram()))
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Este programa não pertence à sua instituição."));
 			return null;
 		}
 
@@ -432,6 +534,10 @@ public class SubprogramBean implements Serializable
 	{
 		try
 		{
+			SubprogramEntity found = id != null ? subprogramService.findById(id) : null;
+			if (found == null || !belongsToMyInstitution(found))
+				return;
+
 			subprogramService.delete(id);
 			load();
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Subprograma eliminado com sucesso."));
@@ -472,12 +578,15 @@ public class SubprogramBean implements Serializable
 	public void onRowDblSelect(SelectEvent<SubprogramEntity> event) throws java.io.IOException
 	{
 		SubprogramEntity s = event.getObject();
-		if (s != null && s.getId() != null)
+		if (s != null && s.getId() != null && belongsToMyInstitution(s))
 			FacesContext.getCurrentInstance().getExternalContext().redirect("subprogram-include.xhtml?id=" + s.getId());
 	}
 
 	public void toggleStatus(SubprogramEntity item)
 	{
+		if (item == null || !belongsToMyInstitution(item))
+			return;
+
 		item.setStatus("ACTIVE".equals(item.getStatus()) ? "INACTIVE" : "ACTIVE");
 		subprogramService.save(item);
 		load();
@@ -485,7 +594,7 @@ public class SubprogramBean implements Serializable
 
 	public String goToIndicators()
 	{
-		if (selected == null || selected.getId() == null)
+		if (selected == null || selected.getId() == null || !belongsToMyInstitution(selected))
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um subprograma."));
@@ -496,7 +605,7 @@ public class SubprogramBean implements Serializable
 
 	public String goToObjectives()
 	{
-		if (selected == null || selected.getId() == null)
+		if (selected == null || selected.getId() == null || !belongsToMyInstitution(selected))
 		{
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_WARN, "Atenção", "Clica primeiro numa linha para selecionar um subprograma."));
@@ -518,7 +627,11 @@ public class SubprogramBean implements Serializable
 	public List<SubprogramEntity> getItems()
 	{
 		if (items == null)
-			items = subprogramService.findAll(currentYear);
+		{
+			if (currentYear == null)
+				currentYear = Year.now().getValue();
+			items = filterItems(subprogramService.findAll(currentYear));
+		}
 		return items;
 	}
 
@@ -529,6 +642,8 @@ public class SubprogramBean implements Serializable
 
 	public List<ProgramEntity> getPrograms()
 	{
+		if (programs == null)
+			programs = filterPrograms(programService.findOnlyActive());
 		return programs;
 	}
 

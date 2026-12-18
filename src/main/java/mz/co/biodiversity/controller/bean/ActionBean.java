@@ -144,13 +144,15 @@ public class ActionBean implements Serializable
 				}
 				loggedRoleCode = editor != null ? editor : first;
 			}
-			loggedAdmin = loggedInstitutionCode != null && loggedInstitutionCode.toUpperCase().contains("35A000141");
+			loggedAdmin = loggedInstitutionCode != null && loggedInstitutionCode.toUpperCase().contains("35A000141")
+					&& !"EDITOR_INSTITUCIONAL".equalsIgnoreCase(loggedRoleCode == null ? "" : loggedRoleCode.trim());
 		} catch (Exception e)
 		{
 		}
 	}
 
-	// ===== EDITOR_INSTITUCIONAL — Regista e actualiza os dados da sua instituição =====
+	// ===== EDITOR_INSTITUCIONAL — Regista e actualiza os dados da sua instituição
+	// =====
 	public boolean isEditorInstitucional()
 	{
 		loadLoggedUser();
@@ -163,8 +165,7 @@ public class ActionBean implements Serializable
 	}
 
 	/**
-	 * Admin 35A000141 -> pode tudo.
-	 * EDITOR_INSTITUCIONAL e resto -> só a sua UGB.
+	 * Admin 35A000141 -> pode tudo. EDITOR_INSTITUCIONAL e resto -> só a sua UGB.
 	 */
 	public boolean canAccess(ActionEntity action)
 	{
@@ -1190,8 +1191,7 @@ public class ActionBean implements Serializable
 				selectedSubprogramId = null;
 				return;
 			}
-		}
-		else
+		} else
 		{
 			if (selected == null)
 				selected = new ActionEntity();
@@ -1423,7 +1423,8 @@ public class ActionBean implements Serializable
 			FacesContext.getCurrentInstance().validationFailed();
 			return false;
 		}
-		// Trava final: não-admin nunca grava noutra UGB, mesmo que mude o id no formulário
+		// Trava final: não-admin nunca grava noutra UGB, mesmo que mude o id no
+		// formulário
 		if (!loggedAdmin && loggedInstitutionId != null && !loggedInstitutionId.equals(selectedUgbId))
 		{
 			addAccessDeniedMessage();

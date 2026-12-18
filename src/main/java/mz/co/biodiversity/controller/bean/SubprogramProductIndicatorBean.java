@@ -34,6 +34,9 @@ public class SubprogramProductIndicatorBean implements Serializable
 	@Autowired
 	private IProductIndicatorService productIndicatorService;
 
+	@Autowired
+	private LoggedUserBean loggedUserBean;
+
 	private SubprogramEntity subprogram;
 	private Long subprogramId;
 
@@ -41,6 +44,67 @@ public class SubprogramProductIndicatorBean implements Serializable
 	private List<ProductIndicatorEntity> associatedIndicators = new ArrayList<>();
 	private ProductIndicatorEntity selectedAvailable;
 	private ProductIndicatorEntity selectedAssociated;
+
+	// =====================================================
+	// AUTORIZAÇÃO
+	// =====================================================
+
+	private boolean isAdmin()
+	{
+		if (loggedUserBean == null)
+			return false;
+
+		if (loggedUserBean.isEditorInstitucional())
+			return false;
+
+		String code = loggedUserBean.getInstitutionCode();
+		if (code == null || !"35A000141".equals(code.trim().toUpperCase()))
+			return false;
+
+		String role = loggedUserBean.getLoggedRoleCode();
+		if (role == null)
+			return false;
+
+		role = role.trim().toUpperCase();
+		return role.equals("ADMINISTRADOR") || role.equals("ADMIN") || role.equals("USER");
+	}
+
+	// Instituição do subprograma = instituição do Programa dele
+	private Long getSubprogramInstitutionId()
+	{
+		if (subprogram == null || subprogram.getProgram() == null)
+			return null;
+
+		return subprogram.getProgram().getInstitution_id();
+	}
+
+	// Utilizador pode mexer neste subprograma?
+	private boolean canAccessSubprogram()
+	{
+		if (subprogram == null)
+			return false;
+
+		if (isAdmin())
+			return true;
+
+		Long myId = loggedUserBean != null ? loggedUserBean.getInstitutionId() : null;
+		Long subprogramInstitutionId = getSubprogramInstitutionId();
+
+		return myId != null && myId.equals(subprogramInstitutionId);
+	}
+
+	// Indicador é da instituição do subprograma?
+	private boolean indicatorBelongsToSubprogram(ProductIndicatorEntity indicator)
+	{
+		if (indicator == null || indicator.getInstitution() == null)
+			return false;
+
+		Long subprogramInstitutionId = getSubprogramInstitutionId();
+		if (subprogramInstitutionId == null || indicator.getInstitution().getId() == null)
+			return false;
+
+		return subprogramInstitutionId.equals(indicator.getInstitution().getId());
+	}
 
 	// Chamado pela página com ?subprogramId=
 	public void init()
@@ -51,6 +115,10 @@ public class SubprogramProductIndicatorBean implements Serializable
 		if (subprogramId != null)
 			subprogram = subprogramService.findById(subprogramId);
 		else
+			subprogram = null;
+
+		// Não deixa abrir subprograma de outra instituição pelo URL
+		if (subprogram != null && !canAccessSubprogram())
 			subprogram = null;
 
 		reloadLists();
@@ -75,11 +143,12 @@ public class SubprogramProductIndicatorBean implements Serializable
 			}
 		}
 
-		// Disponíveis = todos os activos MENOS os já associados
+		// Disponíveis = activos DA INSTITUIÇÃO DO SUBPROGRAMA
+		// MENOS os já associados
 		List<ProductIndicatorEntity> all = productIndicatorService.findByActive(true);
 		for (ProductIndicatorEntity ind : all)
 		{
-			if (!associatedIds.contains(ind.getId()))
+			if (!associatedIds.contains(ind.getId()) && indicatorBelongsToSubprogram(ind))
 				availableIndicators.add(ind);
 		}
 	}
@@ -94,7 +163,7 @@ public class SubprogramProductIndicatorBean implements Serializable
 	// Só passa da esquerda para a direita — NÃO grava
 	public void associate()
 	{
-		if (selectedAvailable == null)
+		if (selectedAvailable == null || !indicatorBelongsToSubprogram(selectedAvailable))
 			return;
 		associatedIndicators.add(selectedAvailable);
 		availableIndicators.remove(selectedAvailable);
@@ -106,7 +175,11 @@ public class SubprogramProductIndicatorBean implements Serializable
 	{
 		if (selectedAssociated == null)
 			return;
-		availableIndicators.add(selectedAssociated);
+
+		// Só volta para os disponíveis se for da instituição do subprograma
+		if (indicatorBelongsToSubprogram(selectedAssociated))
+			availableIndicators.add(selectedAssociated);
+
 		associatedIndicators.remove(selectedAssociated);
 		selectedAssociated = null;
 	}
@@ -114,7 +187,7 @@ public class SubprogramProductIndicatorBean implements Serializable
 	// SÓ AQUI é que grava — chamado na tela de confirmação
 	public String confirmAndSave()
 	{
-		if (subprogram == null)
+		if (subprogram == null || !canAccessSubprogram())
 			return null;
 		try
 		{
@@ -132,6 +205,10 @@ public class SubprogramProductIndicatorBean implements Serializable
 			// 2. Grava os novos que ainda não estavam na base
 			for (ProductIndicatorEntity ind : associatedIndicators)
 			{
+				// Bloqueia indicador de outra instituição
+				if (!indicatorBelongsToSubprogram(ind))
+					continue;
+
 				boolean alreadyExists = existing.stream().anyMatch(link -> link.getProductIndicator().getId().equals(ind.getId()));
 				if (!alreadyExists)
 				{
@@ -258,7 +335,10 @@ public class SubprogramProductIndicatorBean implements Serializable
 			return;
 		displayItems.remove(row);
 		associatedIndicators.remove(row.getProductIndicator());
-		availableIndicators.add(row.getProductIndicator());
+
+		// Só volta para os disponíveis se for da instituição do subprograma
+		if (indicatorBelongsToSubprogram(row.getProductIndicator()))
+			availableIndicators.add(row.getProductIndicator());
 	}
 
 	public String goBackToIndicators()
