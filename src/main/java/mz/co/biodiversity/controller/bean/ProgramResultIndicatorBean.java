@@ -38,13 +38,15 @@ public class ProgramResultIndicatorBean implements Serializable
 	@Autowired
 	private LoggedUserBean loggedUserBean;
 
-	// =====================================================
-	// AUTORIZAÇÃO — regra central, no LoggedUserBean
-	// =====================================================
-
+	// isLoggedAdmin() já exige: Administrador E instituição 35A000141
 	private boolean isAdmin()
 	{
 		return loggedUserBean != null && loggedUserBean.isLoggedAdmin();
+	}
+
+	private Long getMyInstitutionId()
+	{
+		return loggedUserBean != null ? loggedUserBean.getInstitutionId() : null;
 	}
 
 	private Long getProgramInstitutionId()
@@ -54,15 +56,18 @@ public class ProgramResultIndicatorBean implements Serializable
 		InstitutionEntity inst = program.getResponsibleInstitution();
 		if (inst == null)
 			inst = program.getInstitution();
-		if (inst == null)
-			return null;
-		try
+		if (inst != null)
 		{
-			inst = (InstitutionEntity) org.hibernate.Hibernate.unproxy(inst);
-		} catch (Exception ignored)
-		{
+			try
+			{
+				inst = (InstitutionEntity) org.hibernate.Hibernate.unproxy(inst);
+			} catch (Exception ignored)
+			{
+			}
+			if (inst.getId() != null)
+				return inst.getId();
 		}
-		return inst.getId();
+		return getMyInstitutionId();
 	}
 
 	private boolean canAccessProgram()
@@ -71,17 +76,20 @@ public class ProgramResultIndicatorBean implements Serializable
 			return false;
 		if (isAdmin())
 			return true;
-		Long myId = loggedUserBean != null ? loggedUserBean.getInstitutionId() : null;
+		Long myId = getMyInstitutionId();
 		return myId != null && myId.equals(getProgramInstitutionId());
 	}
 
-	// Indicador é da instituição do programa? institution_id é Long, não há getInstitution()
-	private boolean indicatorBelongsToProgram(ResultIndicatorEntity indicator)
+	// REGRA: Administrador da 35A000141 vê TODOS os indicadores de resultado.
+	// Os outros só vêem os da sua instituição.
+	private boolean canSeeIndicator(ResultIndicatorEntity indicator)
 	{
-		if (indicator == null || indicator.getInstitution_id() == null)
+		if (indicator == null)
 			return false;
-		Long programInstitutionId = getProgramInstitutionId();
-		return programInstitutionId != null && programInstitutionId.equals(indicator.getInstitution_id());
+		if (isAdmin())
+			return true;
+		Long myId = getMyInstitutionId();
+		return myId != null && myId.equals(indicator.getInstitution_id());
 	}
 
 	public static class PendingAssociation implements Serializable
@@ -91,12 +99,35 @@ public class ProgramResultIndicatorBean implements Serializable
 		private Integer year;
 		private String status = "ACTIVE";
 
-		public ResultIndicatorEntity getResultIndicator() { return resultIndicator; }
-		public void setResultIndicator(ResultIndicatorEntity resultIndicator) { this.resultIndicator = resultIndicator; }
-		public Integer getYear() { return year; }
-		public void setYear(Integer year) { this.year = year; }
-		public String getStatus() { return status; }
-		public void setStatus(String status) { this.status = status; }
+		public ResultIndicatorEntity getResultIndicator()
+		{
+			return resultIndicator;
+		}
+
+		public void setResultIndicator(ResultIndicatorEntity resultIndicator)
+		{
+			this.resultIndicator = resultIndicator;
+		}
+
+		public Integer getYear()
+		{
+			return year;
+		}
+
+		public void setYear(Integer year)
+		{
+			this.year = year;
+		}
+
+		public String getStatus()
+		{
+			return status;
+		}
+
+		public void setStatus(String status)
+		{
+			this.status = status;
+		}
 	}
 
 	public static class DisplayRow implements Serializable
@@ -105,12 +136,30 @@ public class ProgramResultIndicatorBean implements Serializable
 		private ProgramResultIndicatorEntity entity;
 		private PendingAssociation pending;
 
-		public DisplayRow(ProgramResultIndicatorEntity entity) { this.entity = entity; }
-		public DisplayRow(PendingAssociation pending) { this.pending = pending; }
+		public DisplayRow(ProgramResultIndicatorEntity entity)
+		{
+			this.entity = entity;
+		}
 
-		public boolean isPending() { return pending != null; }
-		public ProgramResultIndicatorEntity getEntity() { return entity; }
-		public PendingAssociation getPending() { return pending; }
+		public DisplayRow(PendingAssociation pending)
+		{
+			this.pending = pending;
+		}
+
+		public boolean isPending()
+		{
+			return pending != null;
+		}
+
+		public ProgramResultIndicatorEntity getEntity()
+		{
+			return entity;
+		}
+
+		public PendingAssociation getPending()
+		{
+			return pending;
+		}
 
 		public ResultIndicatorEntity getResultIndicator()
 		{
@@ -142,14 +191,18 @@ public class ProgramResultIndicatorBean implements Serializable
 
 	private List<ProgramResultIndicatorEntity> items = new ArrayList<>();
 
+	// Alterações pendentes: só gravam no confirm()
 	private Set<Long> newlyAssociatedIds = new HashSet<>();
 	private Set<Long> pendingDeletions = new HashSet<>();
 	private Map<Long, String> pendingStatusChanges = new HashMap<>();
 
 	private List<ResultIndicatorEntity> availableIndicators = new ArrayList<>();
 	private List<ResultIndicatorEntity> associatedIndicators = new ArrayList<>();
-	private ResultIndicatorEntity selectedAvailable;
-	private ResultIndicatorEntity selectedAssociated;
+	private List<ResultIndicatorEntity> selectedAvailable = new ArrayList<>();
+	private List<ResultIndicatorEntity> selectedAssociated = new ArrayList<>();
+
+	private List<ResultIndicatorEntity> filteredAvailable;
+	private List<ResultIndicatorEntity> filteredAssociated;
 
 	private List<DisplayRow> displayItemsCache = new ArrayList<>();
 	private boolean displayItemsDirty = true;
@@ -164,22 +217,23 @@ public class ProgramResultIndicatorBean implements Serializable
 	{
 		if (programId == null)
 			return;
-		if (loadedProgramId != null && loadedProgramId.equals(programId) && program != null)
+		// Cache: se já carregou este programa, mantém as alterações pendentes.
+		// É isto que permite ir à confirmação e voltar sem perder o que foi passado.
+		if (loadedProgramId != null && loadedProgramId.equals(programId) && program != null && totalCount > 0)
 			return;
 
 		loadedProgramId = programId;
 		newlyAssociatedIds = new HashSet<>();
 		pendingDeletions = new HashSet<>();
 		pendingStatusChanges = new HashMap<>();
-		selectedAvailable = null;
-		selectedAssociated = null;
+		selectedAvailable = new ArrayList<>();
+		selectedAssociated = new ArrayList<>();
 		displayItemsDirty = true;
 
 		program = programService.findById(programId).orElse(null);
 		if (program == null)
 			return;
 
-		// Não deixa abrir programa de outra instituição pelo URL
 		if (!canAccessProgram())
 		{
 			program = null;
@@ -195,7 +249,6 @@ public class ProgramResultIndicatorBean implements Serializable
 		if (items == null)
 			items = new ArrayList<>();
 
-		// Disponíveis = só indicadores DA INSTITUIÇÃO DO PROGRAMA
 		List<ResultIndicatorEntity> all = resultIndicatorService.findAll();
 		if (all == null)
 			all = new ArrayList<>();
@@ -203,7 +256,7 @@ public class ProgramResultIndicatorBean implements Serializable
 		availableIndicators = new ArrayList<>();
 		for (ResultIndicatorEntity ind : all)
 		{
-			if (indicatorBelongsToProgram(ind))
+			if (canSeeIndicator(ind))
 				availableIndicators.add(ind);
 		}
 
@@ -230,6 +283,8 @@ public class ProgramResultIndicatorBean implements Serializable
 		associatedCount = associatedIndicators != null ? associatedIndicators.size() : 0;
 		totalCount = availableCount + associatedCount;
 		displayItemsDirty = true;
+		filteredAvailable = null;
+		filteredAssociated = null;
 	}
 
 	public List<DisplayRow> getDisplayItems()
@@ -268,41 +323,93 @@ public class ProgramResultIndicatorBean implements Serializable
 		return displayItemsCache;
 	}
 
+	// > Passa os seleccionados para a direita. NÃO grava.
 	public void associate()
 	{
-		if (!canAccessProgram() || selectedAvailable == null || !indicatorBelongsToProgram(selectedAvailable))
+		if (!canAccessProgram() || selectedAvailable == null || selectedAvailable.isEmpty())
 			return;
-		availableIndicators.remove(selectedAvailable);
-		associatedIndicators.add(selectedAvailable);
-		newlyAssociatedIds.add(selectedAvailable.getId());
-		selectedAvailable = null;
+		for (ResultIndicatorEntity ind : new ArrayList<>(selectedAvailable))
+		{
+			if (!canSeeIndicator(ind))
+				continue;
+			availableIndicators.remove(ind);
+			associatedIndicators.add(ind);
+			newlyAssociatedIds.add(ind.getId());
+		}
+		selectedAvailable = new ArrayList<>();
 		updateCounts();
 	}
 
+	// >> Passa todos para a direita. NÃO grava.
+	public void associateAll()
+	{
+		if (!canAccessProgram() || availableIndicators == null || availableIndicators.isEmpty())
+			return;
+		for (ResultIndicatorEntity ind : new ArrayList<>(availableIndicators))
+		{
+			if (!canSeeIndicator(ind))
+				continue;
+			associatedIndicators.add(ind);
+			newlyAssociatedIds.add(ind.getId());
+		}
+		availableIndicators.clear();
+		selectedAvailable = new ArrayList<>();
+		updateCounts();
+	}
+
+	// < Passa os seleccionados de volta para a esquerda. NÃO grava.
 	public void removeAssociation()
 	{
-		if (!canAccessProgram() || selectedAssociated == null)
+		if (!canAccessProgram() || selectedAssociated == null || selectedAssociated.isEmpty())
 			return;
-		associatedIndicators.remove(selectedAssociated);
-
-		// Só volta para os disponíveis se for da instituição do programa
-		if (indicatorBelongsToProgram(selectedAssociated))
-			availableIndicators.add(selectedAssociated);
-
-		newlyAssociatedIds.remove(selectedAssociated.getId());
-
-		for (ProgramResultIndicatorEntity e : items)
+		for (ResultIndicatorEntity ind : new ArrayList<>(selectedAssociated))
 		{
-			if (e.getResultIndicator() != null && e.getResultIndicator().getId() != null
-					&& e.getResultIndicator().getId().equals(selectedAssociated.getId())
-					&& !newlyAssociatedIds.contains(e.getResultIndicator().getId()))
+			associatedIndicators.remove(ind);
+			if (canSeeIndicator(ind))
+				availableIndicators.add(ind);
+
+			boolean wasNew = newlyAssociatedIds.remove(ind.getId());
+			if (!wasNew)
 			{
-				pendingDeletions.add(e.getId());
-				break;
+				for (ProgramResultIndicatorEntity e : items)
+				{
+					if (e.getResultIndicator() != null && e.getResultIndicator().getId() != null && e.getResultIndicator().getId().equals(ind.getId()))
+					{
+						pendingDeletions.add(e.getId());
+						break;
+					}
+				}
 			}
 		}
+		selectedAssociated = new ArrayList<>();
+		updateCounts();
+	}
 
-		selectedAssociated = null;
+	// << Passa todos de volta para a esquerda. NÃO grava.
+	public void removeAllAssociations()
+	{
+		if (!canAccessProgram() || associatedIndicators == null || associatedIndicators.isEmpty())
+			return;
+		for (ResultIndicatorEntity ind : new ArrayList<>(associatedIndicators))
+		{
+			if (canSeeIndicator(ind))
+				availableIndicators.add(ind);
+
+			boolean wasNew = newlyAssociatedIds.remove(ind.getId());
+			if (!wasNew)
+			{
+				for (ProgramResultIndicatorEntity e : items)
+				{
+					if (e.getResultIndicator() != null && e.getResultIndicator().getId() != null && e.getResultIndicator().getId().equals(ind.getId()))
+					{
+						pendingDeletions.add(e.getId());
+						break;
+					}
+				}
+			}
+		}
+		associatedIndicators.clear();
+		selectedAssociated = new ArrayList<>();
 		updateCounts();
 	}
 
@@ -341,8 +448,7 @@ public class ProgramResultIndicatorBean implements Serializable
 				break;
 			}
 		}
-		// Só volta para os disponíveis se for da instituição do programa
-		if (!inLeft && indicatorBelongsToProgram(row.getResultIndicator()))
+		if (!inLeft && canSeeIndicator(row.getResultIndicator()))
 			availableIndicators.add(row.getResultIndicator());
 		displayItemsDirty = true;
 		getDisplayItems();
@@ -354,6 +460,8 @@ public class ProgramResultIndicatorBean implements Serializable
 		newlyAssociatedIds.clear();
 		pendingDeletions.clear();
 		pendingStatusChanges.clear();
+		selectedAvailable = new ArrayList<>();
+		selectedAssociated = new ArrayList<>();
 		loadedProgramId = null;
 		displayItemsDirty = true;
 		return "/pages/planning/programs?faces-redirect=true";
@@ -364,6 +472,7 @@ public class ProgramResultIndicatorBean implements Serializable
 		return closeForm();
 	}
 
+	// Próximo: só navega para a confirmação. NÃO grava.
 	public String goToConfirm()
 	{
 		if (!canAccessProgram())
@@ -384,6 +493,7 @@ public class ProgramResultIndicatorBean implements Serializable
 		return "/pages/planning/program-result-indicator?faces-redirect=true&programId=" + programId;
 	}
 
+	// Confirmar: É SÓ AQUI que grava na BD.
 	public String confirm()
 	{
 		if (program == null || !canAccessProgram())
@@ -400,9 +510,7 @@ public class ProgramResultIndicatorBean implements Serializable
 			ResultIndicatorEntity indicator = resultIndicatorService.findById(indicatorId);
 			if (indicator == null)
 				continue;
-
-			// Bloqueia indicador de outra instituição
-			if (!indicatorBelongsToProgram(indicator))
+			if (!canSeeIndicator(indicator))
 				continue;
 
 			ProgramResultIndicatorEntity entity = new ProgramResultIndicatorEntity();
@@ -431,6 +539,8 @@ public class ProgramResultIndicatorBean implements Serializable
 		newlyAssociatedIds.clear();
 		pendingStatusChanges.clear();
 		pendingDeletions.clear();
+		selectedAvailable = new ArrayList<>();
+		selectedAssociated = new ArrayList<>();
 		loadedProgramId = null;
 		displayItemsDirty = true;
 		addMessage(FacesMessage.SEVERITY_INFO, "Confirmado", "Indicadores de resultado do programa gravados com sucesso.");
@@ -444,25 +554,79 @@ public class ProgramResultIndicatorBean implements Serializable
 
 	public boolean isHasPendingChanges()
 	{
-		return (newlyAssociatedIds != null && !newlyAssociatedIds.isEmpty())
-				|| (pendingStatusChanges != null && !pendingStatusChanges.isEmpty())
+		return (newlyAssociatedIds != null && !newlyAssociatedIds.isEmpty()) || (pendingStatusChanges != null && !pendingStatusChanges.isEmpty())
 				|| (pendingDeletions != null && !pendingDeletions.isEmpty());
 	}
 
-	public Long getProgramId() { return programId; }
-	public void setProgramId(Long programId) { this.programId = programId; }
-	public ProgramEntity getProgram() { return program; }
-	public void setProgram(ProgramEntity program) { this.program = program; }
-	public List<ProgramResultIndicatorEntity> getItems() { return items; }
-	public List<ResultIndicatorEntity> getAvailableIndicators() { return availableIndicators; }
-	public List<ResultIndicatorEntity> getAssociatedIndicators() { return associatedIndicators; }
-	public ResultIndicatorEntity getSelectedAvailable() { return selectedAvailable; }
-	public void setSelectedAvailable(ResultIndicatorEntity selectedAvailable) { this.selectedAvailable = selectedAvailable; }
-	public ResultIndicatorEntity getSelectedAssociated() { return selectedAssociated; }
-	public void setSelectedAssociated(ResultIndicatorEntity selectedAssociated) { this.selectedAssociated = selectedAssociated; }
-	public long getAvailableCount() { return availableCount; }
-	public long getAssociatedCount() { return associatedCount; }
-	public long getTotalCount() { return totalCount; }
+	public Long getProgramId()
+	{
+		return programId;
+	}
+
+	public void setProgramId(Long programId)
+	{
+		this.programId = programId;
+	}
+
+	public ProgramEntity getProgram()
+	{
+		return program;
+	}
+
+	public void setProgram(ProgramEntity program)
+	{
+		this.program = program;
+	}
+
+	public List<ProgramResultIndicatorEntity> getItems()
+	{
+		return items;
+	}
+
+	public List<ResultIndicatorEntity> getAvailableIndicators()
+	{
+		return availableIndicators;
+	}
+
+	public List<ResultIndicatorEntity> getAssociatedIndicators()
+	{
+		return associatedIndicators;
+	}
+
+	public List<ResultIndicatorEntity> getSelectedAvailable()
+	{
+		return selectedAvailable;
+	}
+
+	public void setSelectedAvailable(List<ResultIndicatorEntity> selectedAvailable)
+	{
+		this.selectedAvailable = selectedAvailable;
+	}
+
+	public List<ResultIndicatorEntity> getSelectedAssociated()
+	{
+		return selectedAssociated;
+	}
+
+	public void setSelectedAssociated(List<ResultIndicatorEntity> selectedAssociated)
+	{
+		this.selectedAssociated = selectedAssociated;
+	}
+
+	public long getAvailableCount()
+	{
+		return availableCount;
+	}
+
+	public long getAssociatedCount()
+	{
+		return associatedCount;
+	}
+
+	public long getTotalCount()
+	{
+		return totalCount;
+	}
 
 	public long getActiveCount()
 	{
@@ -474,5 +638,25 @@ public class ProgramResultIndicatorBean implements Serializable
 	{
 		getDisplayItems();
 		return inactiveCount;
+	}
+
+	public List<ResultIndicatorEntity> getFilteredAvailable()
+	{
+		return filteredAvailable;
+	}
+
+	public void setFilteredAvailable(List<ResultIndicatorEntity> filteredAvailable)
+	{
+		this.filteredAvailable = filteredAvailable;
+	}
+
+	public List<ResultIndicatorEntity> getFilteredAssociated()
+	{
+		return filteredAssociated;
+	}
+
+	public void setFilteredAssociated(List<ResultIndicatorEntity> filteredAssociated)
+	{
+		this.filteredAssociated = filteredAssociated;
 	}
 }

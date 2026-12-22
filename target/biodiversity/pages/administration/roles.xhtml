@@ -5,80 +5,357 @@
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
 
-	<ui:define name="content">
-		<h:form id="roleForm">
-			<p:growl id="growl" showDetail="true" life="4000" />
+	<ui:define name="title">Perfis de Acesso</ui:define>
 
-			<!-- HERO -->
-			<div class="institution-hero">
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 16px;
+	margin-bottom: 16px
+}
+
+.inst-page .stat-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-height: 86px;
+	padding: 18px;
+	background: #fff;
+	border: 1px solid var(--border);
+	border-left: 4px solid #3b82f6;
+	border-radius: 10px;
+	box-sizing: border-box
+}
+
+.inst-page .stat-card .stat-icon {
+	width: 38px;
+	height: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #dbeafe;
+	color: #2563eb;
+	border-radius: 8px;
+	font-size: 17px
+}
+
+.inst-page .stat-card span {
+	margin-top: 0;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: #6b7280
+}
+
+.inst-page .stat-card h2 {
+	margin: 2px 0 0;
+	line-height: 1.1;
+	font-size: 24px;
+	font-variant-numeric: tabular-nums
+}
+
+.inst-page .table-header {
+	flex-wrap: wrap;
+	gap: 12px
+}
+
+.inst-page .table-heading-left {
+	display: flex;
+	align-items: center;
+	gap: 10px
+}
+
+.inst-page .table-count {
+	background: var(--green-100);
+	color: var(--green-700);
+	font-weight: 600
+}
+
+.inst-page .table-search {
+	position: relative;
+	width: 300px;
+	max-width: 100%
+}
+
+.inst-page .table-search .pi {
+	position: absolute;
+	left: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--muted);
+	font-size: 14px;
+	pointer-events: none;
+	z-index: 1
+}
+
+.inst-page .table-search input.ui-inputtext {
+	width: 100%;
+	padding: 9px 12px 9px 34px;
+	font-size: 13px;
+	background: #f9fafb;
+	border: 1px solid var(--border);
+	border-radius: 8px
+}
+
+.inst-page .table-search input.ui-inputtext:focus {
+	background: #fff;
+	border-color: var(--green-600);
+	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+	outline: none
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:hover td {
+	background: #f0fdf4
+}
+
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
+	border-bottom: 0
+}
+
+.inst-page .ui-datatable thead th .ui-column-filter {
+	width: 100%;
+	margin-top: 8px;
+	padding: 7px 10px;
+	font-size: 13px;
+	background: #fff;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	box-sizing: border-box
+}
+
+.inst-page .code-badge {
+	display: inline-block;
+	padding: 3px 8px;
+	background: var(--green-100);
+	color: var(--green-700);
+	border-radius: 6px;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .3px
+}
+
+.inst-page .status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600
+}
+
+.inst-page .status:before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor
+}
+
+.inst-page .status.is-active {
+	background: var(--green-100);
+	color: var(--green-700)
+}
+
+.inst-page .status.is-inactive {
+	background: #f3f4f6;
+	color: #9ca3af
+}
+
+.inst-page .row-actions {
+	display: flex;
+	justify-content: center;
+	gap: 4px
+}
+
+.inst-page .row-actions .ui-button.action-edit {
+	color: var(--green-700)
+}
+
+.inst-page .row-actions .ui-button.action-edit:hover {
+	background: var(--green-100) !important;
+	color: var(--green-900)
+}
+
+.inst-page .row-actions .ui-button.action-power {
+	color: #6b7280
+}
+
+.inst-page .row-actions .ui-button.action-power:hover {
+	background: #fef3c7 !important;
+	color: #92400e
+}
+
+.inst-page .ui-paginator {
+	text-align: center
+}
+
+.inst-page .ui-paginator .ui-paginator-page,
+.inst-page .ui-paginator .ui-paginator-next,
+.inst-page .ui-paginator .ui-paginator-prev,
+.inst-page .ui-paginator .ui-paginator-first,
+.inst-page .ui-paginator .ui-paginator-last {
+	border-radius: 8px;
+	min-width: 32px;
+	height: 32px;
+	line-height: 32px
+}
+
+.inst-page .ui-paginator .ui-state-active {
+	background: #dbeafe;
+	border-color: #dbeafe;
+	color: #2563eb
+}
+
+@media (max-width:640px) {
+	.inst-page .table-search {
+		width: 100%
+	}
+}
+</style>
+	</ui:define>
+
+	<ui:define name="content">
+		<div class="inst-page">
+
+			<div class="page-heading">
 				<div>
 					<h1>Perfis de Acesso</h1>
-					<p>Gestão dos cinco perfis definidos no Anexo E</p>
+					<p>Gestão dos cinco perfis definidos no Anexo E.</p>
 				</div>
-				<p:commandButton value="Novo Perfil" icon="pi pi-plus"
-					styleClass="institution-create-button"
-					oncomplete="PF('roleDialog').show()"
-					actionListener="#{roleBean.prepareCreate}" update=":roleDialogForm" />
+				<h:form id="headerForm">
+					<p:commandButton value="Novo Perfil" icon="pi pi-plus"
+						styleClass="ui-button-success"
+						actionListener="#{roleBean.prepareCreate}"
+						update=":roleDialogForm"
+						oncomplete="PF('roleDialog').show()" />
+				</h:form>
 			</div>
 
-			<!-- ESTATÍSTICAS -->
-			<div class="institution-stats">
-				<div class="stat-card">
-					<span>Total de Perfis</span> <strong>#{roleBean.totalRoles}</strong>
+			<h:panelGroup id="stats" layout="block">
+				<div class="statistics-grid">
+					<div class="stat-card">
+						<div class="stat-icon">
+							<i class="pi pi-shield"></i>
+						</div>
+						<div>
+							<span>Total de Perfis</span>
+							<h2>#{roleBean.totalRoles}</h2>
+						</div>
+					</div>
 				</div>
-			</div>
+			</h:panelGroup>
 
-			<!-- GRID -->
-			<p:dataTable id="roleTable" value="#{roleBean.roles}" var="role"
-				paginator="true" rows="10" rowKey="#{role.id}"
-				emptyMessage="Nenhum perfil encontrado.">
+			<h:form id="listForm">
+				<p:growl id="growl" showDetail="true" life="4000" />
 
-				<p:column headerText="Código">
-					<h:outputText value="#{role.code}" />
-				</p:column>
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="roleTable"
+						value="#{roleBean.roles}" var="item"
+						rowKey="#{item.id}"
+						paginator="true" rows="10"
+						rowsPerPageTemplate="10,15,25"
+						paginatorPosition="bottom"
+						emptyMessage="Sem registos."
+						reflow="true"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
 
-				<p:column headerText="Nome">
-					<h:outputText value="#{role.name}" style="font-weight:bold;" />
-				</p:column>
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Lista de perfis</span>
+									<span class="table-count">#{roleBean.totalRoles} registos</span>
+								</div>
+								<span class="table-search">
+									<i class="pi pi-search"></i>
+									<p:inputText id="globalFilter"
+										placeholder="Pesquisar nesta lista..."
+										onkeyup="PF('roleTable').filter()" />
+								</span>
+							</div>
+						</f:facet>
 
-				<p:column headerText="Descrição">
-					<h:outputText value="#{role.description}" />
-				</p:column>
+						<p:column headerText="Código"
+							sortBy="#{item.code}"
+							filterBy="#{item.code}"
+							filterMatchMode="contains"
+							style="width:190px">
+							<span class="code-badge">#{item.code}</span>
+						</p:column>
 
-				<p:column headerText="Activo" style="text-align:center; width:90px;">
-					<h:outputText value="#{role.active ? 'Sim' : 'Não'}" />
-				</p:column>
+						<p:column headerText="Nome"
+							sortBy="#{item.name}"
+							filterBy="#{item.name}"
+							filterMatchMode="contains"
+							style="width:32%">
+							<div class="cell-main">#{item.name}</div>
+						</p:column>
 
-				<p:column headerText="Acções"
-					style="text-align:center; width:140px;">
-					<p:commandButton icon="pi pi-pencil" title="Editar"
-						styleClass="ui-button-text-only"
-						oncomplete="PF('roleDialog').show()"
-						actionListener="#{roleBean.prepareEdit(role)}"
-						update=":roleDialogForm" />
-					<p:commandButton icon="pi pi-power-off" title="Activar / Inactivar"
-						styleClass="ui-button-text-only"
-						actionListener="#{roleBean.toggleActive(role)}"
-						update=":roleForm:roleTable :roleForm:growl" />
-					<p:commandButton icon="pi pi-trash" title="Remover"
-						styleClass="ui-button-text-only"
-						actionListener="#{roleBean.delete(role)}"
-						update=":roleForm:roleTable :roleForm:growl">
-						<p:confirm header="Confirmar" message="Remover este perfil?"
-							icon="pi pi-exclamation-triangle" />
-					</p:commandButton>
-				</p:column>
-			</p:dataTable>
+						<p:column headerText="Descrição"
+							sortBy="#{item.description}"
+							filterBy="#{item.description}"
+							filterMatchMode="contains">
+							<div class="cell-main">#{item.description}</div>
+						</p:column>
 
-			<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-				<p:commandButton value="Sim" type="button"
-					styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
-				<p:commandButton value="Não" type="button"
-					styleClass="ui-confirmdialog-no" icon="pi pi-times" />
-			</p:confirmDialog>
-		</h:form>
+						<p:column headerText="Estado"
+							sortBy="#{item.active}"
+							style="width:130px">
+							<span class="status #{item.active ? 'is-active' : 'is-inactive'}">
+								#{item.active ? 'Activo' : 'Inactivo'}
+							</span>
+						</p:column>
 
-		<!-- DIALOG -->
+						<p:column headerText="Acções" exportable="false"
+							style="width:130px; text-align:center">
+							<div class="row-actions">
+								<p:commandButton icon="pi pi-pencil" title="Editar"
+									styleClass="ui-button-flat action-edit"
+									process="@this"
+									actionListener="#{roleBean.prepareEdit(item)}"
+									update=":roleDialogForm"
+									oncomplete="PF('roleDialog').show()" />
+
+								<p:commandButton icon="pi pi-power-off"
+									title="Activar / Inactivar"
+									styleClass="ui-button-flat action-power"
+									process="@this"
+									actionListener="#{roleBean.toggleActive(item)}"
+									update=":stats table growl">
+									<p:confirm header="Confirmação"
+										message="#{item.active ? 'Inactivar este perfil?' : 'Activar este perfil?'}"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+
+								<p:commandButton icon="pi pi-trash" title="Eliminar"
+									styleClass="ui-button-danger ui-button-flat"
+									process="@this"
+									actionListener="#{roleBean.delete(item)}"
+									update=":stats table growl">
+									<p:confirm header="Confirmação"
+										message="Eliminar este perfil?"
+										icon="pi pi-exclamation-triangle" />
+								</p:commandButton>
+							</div>
+						</p:column>
+
+					</p:dataTable>
+				</div>
+
+				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+					<p:commandButton value="Sim" type="button"
+						styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+					<p:commandButton value="Não" type="button"
+						styleClass="ui-confirmdialog-no" icon="pi pi-times" />
+				</p:confirmDialog>
+			</h:form>
+		</div>
+
 		<p:dialog header="Perfil" widgetVar="roleDialog" modal="true"
 			responsive="true" width="500">
 			<h:form id="roleDialogForm">
@@ -109,10 +386,11 @@
 					<p:commandButton value="Gravar" icon="pi pi-check"
 						styleClass="institution-create-button"
 						actionListener="#{roleBean.save}"
-						update=":roleForm:roleTable :roleForm:growl"
-						oncomplete="PF('roleDialog').hide()" />
+						update=":stats :listForm:table :listForm:growl @form"
+						oncomplete="if (!args.validationFailed) PF('roleDialog').hide()" />
 				</div>
 			</h:form>
 		</p:dialog>
+
 	</ui:define>
 </ui:composition>

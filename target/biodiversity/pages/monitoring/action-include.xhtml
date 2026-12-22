@@ -559,7 +559,8 @@
 							<h3>Execução</h3>
 							<span class="ap-pill">SECÇÃO 3</span>
 						</div>
-						<p class="ap-card-sub">Local, abrangência, responsável, período e estado.</p>
+						<p class="ap-card-sub">Local, abrangência, responsável,
+							período e estado.</p>
 
 						<div class="ap-grid">
 
@@ -574,13 +575,15 @@
 							<div class="ap-field span-2">
 								<p:outputLabel for="f_abrangencia" value="Abrangência *" />
 								<p:selectOneMenu id="f_abrangencia"
-									value="#{actionBean.selected.abrangencia}"
-									required="true" requiredMessage="Selecione a abrangência.">
+									value="#{actionBean.selected.abrangencia}" required="true"
+									requiredMessage="Selecione a abrangência.">
 									<f:selectItem itemLabel="Selecione..." itemValue="#{null}"
 										noSelectionOption="true" />
 									<f:selectItem itemLabel="Central" itemValue="CENTRAL" />
 									<f:selectItem itemLabel="Provincial" itemValue="PROVINCIAL" />
-									<f:selectItem itemLabel="Distrital" itemValue="DISTRITAL" />
+									<f:selectItem itemLabel="InterProvincial" itemValue="INTERPROVINCIAL" />
+									<f:selectItem itemLabel=Distrital itemValue="DISTRITAL" />
+									<f:selectItem itemLabel="Interdistrital" itemValue="INTERDISTRITAL" />
 								</p:selectOneMenu>
 								<p:message for="f_abrangencia" />
 							</div>
@@ -592,7 +595,9 @@
 									readonly="#{not actionBean.loggedAdmin}"
 									styleClass="#{not actionBean.loggedAdmin ? 'is-readonly' : ''}"
 									placeholder="#{actionBean.loggedAdmin ? 'Vem automaticamente da UGB seleccionada' : 'Nome da tua instituição'}" />
-								<span class="ap-hint">#{actionBean.loggedAdmin ? 'Preenchido automaticamente com o nome da UGB seleccionada.' : 'Preenchido automaticamente com o nome da tua instituição.'}</span>
+								<span class="ap-hint">#{actionBean.loggedAdmin ?
+									'Preenchido automaticamente com o nome da UGB seleccionada.' :
+									'Preenchido automaticamente com o nome da tua instituição.'}</span>
 							</div>
 
 							<div class="ap-field">

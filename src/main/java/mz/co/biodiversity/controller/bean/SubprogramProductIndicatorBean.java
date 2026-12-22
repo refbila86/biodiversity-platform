@@ -39,11 +39,15 @@ public class SubprogramProductIndicatorBean implements Serializable
 
 	private SubprogramEntity subprogram;
 	private Long subprogramId;
+	private Long loadedSubprogramId;
 
 	private List<ProductIndicatorEntity> availableIndicators = new ArrayList<>();
 	private List<ProductIndicatorEntity> associatedIndicators = new ArrayList<>();
-	private ProductIndicatorEntity selectedAvailable;
-	private ProductIndicatorEntity selectedAssociated;
+	private List<ProductIndicatorEntity> selectedAvailable = new ArrayList<>();
+	private List<ProductIndicatorEntity> selectedAssociated = new ArrayList<>();
+
+	private List<ProductIndicatorEntity> filteredAvailable;
+	private List<ProductIndicatorEntity> filteredAssociated;
 
 	// =====================================================
 	// AUTORIZAÇÃO — regra central, no LoggedUserBean
@@ -54,6 +58,11 @@ public class SubprogramProductIndicatorBean implements Serializable
 	private boolean isAdmin()
 	{
 		return loggedUserBean != null && loggedUserBean.isLoggedAdmin();
+	}
+
+	private Long getMyInstitutionId()
+	{
+		return loggedUserBean != null ? loggedUserBean.getInstitutionId() : null;
 	}
 
 	// Instituição do subprograma = instituição do Programa dele
@@ -83,29 +92,40 @@ public class SubprogramProductIndicatorBean implements Serializable
 			return false;
 		if (isAdmin())
 			return true;
-		Long myId = loggedUserBean != null ? loggedUserBean.getInstitutionId() : null;
+		Long myId = getMyInstitutionId();
 		return myId != null && myId.equals(getSubprogramInstitutionId());
 	}
 
-	// Indicador é da instituição do subprograma? institution_id é Long, não há getInstitution()
-	private boolean indicatorBelongsToSubprogram(ProductIndicatorEntity indicator)
+	// REGRA: Administrador da 35A000141 vê TODOS os indicadores de produto.
+	// Os outros só vêem os da sua instituição.
+	private boolean canSeeIndicator(ProductIndicatorEntity indicator)
 	{
-		if (indicator == null || indicator.getInstitution_id() == null)
+		if (indicator == null)
 			return false;
-		Long subprogramInstitutionId = getSubprogramInstitutionId();
-		return subprogramInstitutionId != null && subprogramInstitutionId.equals(indicator.getInstitution_id());
+		if (isAdmin())
+			return true;
+		Long myId = getMyInstitutionId();
+		return myId != null && myId.equals(indicator.getInstitution_id());
 	}
 
 	// Chamado pela página com ?subprogramId=
 	public void init()
 	{
-		selectedAvailable = null;
-		selectedAssociated = null;
+		if (subprogramId == null)
+			return;
+		// Cache: se já carregou este subprograma, mantém o que foi passado
+		// entre listas. É isto que permite ir à confirmação e voltar.
+		if (loadedSubprogramId != null && loadedSubprogramId.equals(subprogramId) && subprogram != null
+				&& getTotalCount() > 0)
+			return;
 
-		if (subprogramId != null)
-			subprogram = subprogramService.findById(subprogramId);
-		else
-			subprogram = null;
+		loadedSubprogramId = subprogramId;
+		selectedAvailable = new ArrayList<>();
+		selectedAssociated = new ArrayList<>();
+		filteredAvailable = null;
+		filteredAssociated = null;
+
+		subprogram = subprogramService.findById(subprogramId);
 
 		// Não deixa abrir subprograma de outra instituição pelo URL
 		if (subprogram != null && !canAccessSubprogram())
@@ -140,14 +160,14 @@ public class SubprogramProductIndicatorBean implements Serializable
 			}
 		}
 
-		// Disponíveis = activos DA INSTITUIÇÃO DO SUBPROGRAMA
+		// Disponíveis = activos que o utilizador pode ver
 		// MENOS os já associados
 		List<ProductIndicatorEntity> all = productIndicatorService.findByActive(true);
 		if (all == null)
 			all = new ArrayList<>();
 		for (ProductIndicatorEntity ind : all)
 		{
-			if (!associatedIds.contains(ind.getId()) && indicatorBelongsToSubprogram(ind))
+			if (!associatedIds.contains(ind.getId()) && canSeeIndicator(ind))
 				availableIndicators.add(ind);
 		}
 	}
@@ -159,28 +179,73 @@ public class SubprogramProductIndicatorBean implements Serializable
 		return date.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 	}
 
-	// Só passa da esquerda para a direita — NÃO grava
-	public void associate()
+	private void clearFilters()
 	{
-		if (!canAccessSubprogram() || selectedAvailable == null || !indicatorBelongsToSubprogram(selectedAvailable))
-			return;
-		associatedIndicators.add(selectedAvailable);
-		availableIndicators.remove(selectedAvailable);
-		selectedAvailable = null;
+		filteredAvailable = null;
+		filteredAssociated = null;
+		displayItems = new ArrayList<>();
 	}
 
-	// Só passa da direita para a esquerda — NÃO grava
+	// > Passa os seleccionados para a direita — NÃO grava
+	public void associate()
+	{
+		if (!canAccessSubprogram() || selectedAvailable == null || selectedAvailable.isEmpty())
+			return;
+		for (ProductIndicatorEntity ind : new ArrayList<>(selectedAvailable))
+		{
+			if (!canSeeIndicator(ind))
+				continue;
+			availableIndicators.remove(ind);
+			associatedIndicators.add(ind);
+		}
+		selectedAvailable = new ArrayList<>();
+		clearFilters();
+	}
+
+	// >> Passa todos para a direita — NÃO grava
+	public void associateAll()
+	{
+		if (!canAccessSubprogram() || availableIndicators == null || availableIndicators.isEmpty())
+			return;
+		for (ProductIndicatorEntity ind : new ArrayList<>(availableIndicators))
+		{
+			if (!canSeeIndicator(ind))
+				continue;
+			associatedIndicators.add(ind);
+		}
+		availableIndicators.clear();
+		selectedAvailable = new ArrayList<>();
+		clearFilters();
+	}
+
+	// < Passa os seleccionados de volta para a esquerda — NÃO grava
 	public void removeAssociation()
 	{
-		if (!canAccessSubprogram() || selectedAssociated == null)
+		if (!canAccessSubprogram() || selectedAssociated == null || selectedAssociated.isEmpty())
 			return;
+		for (ProductIndicatorEntity ind : new ArrayList<>(selectedAssociated))
+		{
+			associatedIndicators.remove(ind);
+			if (canSeeIndicator(ind))
+				availableIndicators.add(ind);
+		}
+		selectedAssociated = new ArrayList<>();
+		clearFilters();
+	}
 
-		// Só volta para os disponíveis se for da instituição do subprograma
-		if (indicatorBelongsToSubprogram(selectedAssociated))
-			availableIndicators.add(selectedAssociated);
-
-		associatedIndicators.remove(selectedAssociated);
-		selectedAssociated = null;
+	// << Passa todos de volta para a esquerda — NÃO grava
+	public void removeAllAssociations()
+	{
+		if (!canAccessSubprogram() || associatedIndicators == null || associatedIndicators.isEmpty())
+			return;
+		for (ProductIndicatorEntity ind : new ArrayList<>(associatedIndicators))
+		{
+			if (canSeeIndicator(ind))
+				availableIndicators.add(ind);
+		}
+		associatedIndicators.clear();
+		selectedAssociated = new ArrayList<>();
+		clearFilters();
 	}
 
 	// SÓ AQUI é que grava — chamado na tela de confirmação
@@ -190,7 +255,6 @@ public class SubprogramProductIndicatorBean implements Serializable
 			return null;
 		try
 		{
-			// O que já estava gravado na base
 			List<SubprogramProductIndicatorEntity> existing = service.findBySubprogram(subprogram.getId());
 			if (existing == null)
 				existing = new ArrayList<>();
@@ -209,8 +273,7 @@ public class SubprogramProductIndicatorBean implements Serializable
 			// 2. Grava os novos que ainda não estavam na base
 			for (ProductIndicatorEntity ind : associatedIndicators)
 			{
-				// Bloqueia indicador de outra instituição
-				if (!indicatorBelongsToSubprogram(ind))
+				if (!canSeeIndicator(ind))
 					continue;
 
 				boolean alreadyExists = existing.stream().anyMatch(link -> link.getProductIndicator() != null
@@ -226,6 +289,7 @@ public class SubprogramProductIndicatorBean implements Serializable
 				}
 			}
 
+			loadedSubprogramId = null;
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_INFO, "Sucesso", "Indicadores gravados com sucesso."));
 			return "/pages/planning/subprograms?faces-redirect=true";
@@ -261,11 +325,8 @@ public class SubprogramProductIndicatorBean implements Serializable
 
 	public List<DisplayItem> getDisplayItems()
 	{
-		// Sincroniza sempre com a lista associada
 		if (displayItems == null || displayItems.size() != getAssociatedCount())
-		{
 			rebuildDisplayItems();
-		}
 		return displayItems;
 	}
 
@@ -274,7 +335,6 @@ public class SubprogramProductIndicatorBean implements Serializable
 		displayItems = new ArrayList<>();
 		if (associatedIndicators == null)
 			return;
-		// O que já está gravado, para saber o que é (novo)
 		List<SubprogramProductIndicatorEntity> existing = subprogram != null ? service.findBySubprogram(subprogram.getId()) : new ArrayList<>();
 		if (existing == null)
 			existing = new ArrayList<>();
@@ -315,25 +375,24 @@ public class SubprogramProductIndicatorBean implements Serializable
 		displayItems.remove(row);
 		associatedIndicators.remove(row.getProductIndicator());
 
-		// Só volta para os disponíveis se for da instituição do subprograma
-		if (indicatorBelongsToSubprogram(row.getProductIndicator()))
+		if (canSeeIndicator(row.getProductIndicator()))
 			availableIndicators.add(row.getProductIndicator());
+		clearFilters();
 	}
 
 	public String goBackToIndicators()
 	{
-		// Volta sem gravar e sem perder a lista
 		if (subprogramId == null && subprogram != null)
 			subprogramId = subprogram.getId();
 		return "/pages/planning/subprogram-product-indicator?subprogramId=" + subprogramId + "&faces-redirect=true";
 	}
 
-	// Este é o Confirmar final — grava tudo
 	public String confirm()
 	{
 		return confirmAndSave();
 	}
 
+	// Próximo: só navega para a confirmação — NÃO grava
 	public String goToConfirm()
 	{
 		if (!canAccessSubprogram())
@@ -349,10 +408,12 @@ public class SubprogramProductIndicatorBean implements Serializable
 
 	public String closeForm()
 	{
+		loadedSubprogramId = null;
+		selectedAvailable = new ArrayList<>();
+		selectedAssociated = new ArrayList<>();
 		return "/pages/planning/subprograms?faces-redirect=true";
 	}
 
-	// Contadores — igual ao ProgramResultIndicator
 	public int getAvailableCount()
 	{
 		return availableIndicators == null ? 0 : availableIndicators.size();
@@ -377,8 +438,12 @@ public class SubprogramProductIndicatorBean implements Serializable
 	public void setAvailableIndicators(List<ProductIndicatorEntity> availableIndicators) { this.availableIndicators = availableIndicators; }
 	public List<ProductIndicatorEntity> getAssociatedIndicators() { return associatedIndicators; }
 	public void setAssociatedIndicators(List<ProductIndicatorEntity> associatedIndicators) { this.associatedIndicators = associatedIndicators; }
-	public ProductIndicatorEntity getSelectedAvailable() { return selectedAvailable; }
-	public void setSelectedAvailable(ProductIndicatorEntity selectedAvailable) { this.selectedAvailable = selectedAvailable; }
-	public ProductIndicatorEntity getSelectedAssociated() { return selectedAssociated; }
-	public void setSelectedAssociated(ProductIndicatorEntity selectedAssociated) { this.selectedAssociated = selectedAssociated; }
+	public List<ProductIndicatorEntity> getSelectedAvailable() { return selectedAvailable; }
+	public void setSelectedAvailable(List<ProductIndicatorEntity> selectedAvailable) { this.selectedAvailable = selectedAvailable; }
+	public List<ProductIndicatorEntity> getSelectedAssociated() { return selectedAssociated; }
+	public void setSelectedAssociated(List<ProductIndicatorEntity> selectedAssociated) { this.selectedAssociated = selectedAssociated; }
+	public List<ProductIndicatorEntity> getFilteredAvailable() { return filteredAvailable; }
+	public void setFilteredAvailable(List<ProductIndicatorEntity> filteredAvailable) { this.filteredAvailable = filteredAvailable; }
+	public List<ProductIndicatorEntity> getFilteredAssociated() { return filteredAssociated; }
+	public void setFilteredAssociated(List<ProductIndicatorEntity> filteredAssociated) { this.filteredAssociated = filteredAssociated; }
 }

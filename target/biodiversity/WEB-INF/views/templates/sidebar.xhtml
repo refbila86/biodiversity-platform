@@ -380,31 +380,19 @@ to {
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
-					<h:link outcome="/pages/administration/sectors" value="Sectores"
-						rendered="#{loggedUserBean.loggedAdmin}"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/sectors') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/main-unit"
-						value="Unidades Principais"
-						rendered="#{loggedUserBean.loggedAdmin}"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/main-unit') ? 'active' : ''}" />
+					<!-- 					<h:link outcome="/pages/administration/sectors" value="Sectores" -->
+					<!-- 						rendered="#{loggedUserBean.loggedAdmin}" -->
+					<!-- 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/sectors') ? 'active' : ''}" /> -->
+					<!-- 					<h:link outcome="/pages/administration/main-unit" -->
+					<!-- 						value="Unidades Principais" -->
+					<!-- 						rendered="#{loggedUserBean.loggedAdmin}" -->
+					<!-- 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/main-unit') ? 'active' : ''}" /> -->
 					<h:link outcome="/pages/administration/institutions"
-						value="Instituições" rendered="#{loggedUserBean.loggedAdmin}"
+						value="Instituições-UGBs" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/institutions') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/user-account"
-						value="Utilizadores"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/user-account') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/roles"
-						value="Papéis e Permissões"
-						rendered="#{loggedUserBean.loggedAdmin}"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/roles') ? 'active' : ''}" />
-
 					<h:link outcome="/pages/administration/focal-points"
 						value="Pontos Focais" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/focal-points') ? 'active' : ''}" />
-
-					<h:link outcome="/pages/administration/fiscal-year"
-						value="Anos Fiscais" rendered="#{loggedUserBean.loggedAdmin}"
-						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/fiscal-year') ? 'active' : ''}" />
 
 				</div>
 			</details>
@@ -520,6 +508,17 @@ to {
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
+					<h:link outcome="/pages/administration/user-account"
+						value="Utilizadores"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/user-account') ? 'active' : ''}" />
+					<h:link outcome="/pages/administration/roles"
+						value="Papéis e Permissões"
+						rendered="#{loggedUserBean.loggedAdmin}"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/roles') ? 'active' : ''}" />
+					<h:link outcome="/pages/administration/fiscal-year"
+						value="Anos Fiscais" rendered="#{loggedUserBean.loggedAdmin}"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/fiscal-year') ? 'active' : ''}" />
+
 					<h:link outcome="/pages/administration/logged-users"
 						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/logged-users') ? 'active' : ''}">

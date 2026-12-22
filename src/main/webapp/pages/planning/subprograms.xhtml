@@ -253,15 +253,7 @@
 							filterBy="#{item.description}" filterMatchMode="contains">
 							<div class="cell-main">#{item.description}</div>
 						</p:column>
-						<p:column headerText="Programa" sortBy="#{item.program.code}"
-							filterBy="#{item.program.code}" filterMatchMode="contains"
-							style="width:180px">
-							<h:outputText
-								value="#{item.program.code} - #{item.program.description}"
-								rendered="#{item.program != null}" />
-							<h:outputText value="—" rendered="#{item.program == null}"
-								style="color:#999" />
-						</p:column>
+					 
 						<p:column headerText="Tipo" sortBy="#{item.subprogramType}"
 							style="width:130px">
 							<h:outputText value="#{item.subprogramType}" />
@@ -331,7 +323,7 @@
 
 					<h:panelGroup id="footerActions" layout="block">
 						<div class="table-footer-actions">
-							<p:commandButton value="1 - Associar Indicador de Produto"
+							<p:commandButton value="1 - Associar//Remover Indicador de Produto"
 								icon="pi pi-chart-line" styleClass="ui-button-success"
 								ajax="false"
 								disabled="#{subprogramBean.selected == null or subprogramBean.selected.id == null}"
