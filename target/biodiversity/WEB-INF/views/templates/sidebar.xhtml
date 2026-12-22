@@ -4,339 +4,58 @@
 
 	<style type="text/css">
 /*<![CDATA[*/
-.sidebar.sb {
-	background: linear-gradient(180deg, #14532d 0%, #0f3d2e 100%);
-	padding: 0 0 24px;
-	scrollbar-width: thin;
-	scrollbar-color: rgba(255, 255, 255, .25) transparent;
-}
-
-/* ---------- Brand ---------- */
-.sidebar.sb a.sb-brand {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 20px 18px;
-	margin: 0 0 6px;
-	border-left: 0;
-	border-bottom: 1px solid rgba(255, 255, 255, .14);
-	color: #fff;
-	text-decoration: none;
-}
-
-.sidebar.sb a.sb-brand:hover {
-	background: transparent;
-}
-
-.sb-tile {
-	flex: 0 0 46px;
-	width: 46px;
-	height: 46px;
-	display: grid;
-	place-items: center;
-	border-radius: 13px;
-	background: #fff;
-	box-shadow: 0 6px 16px rgba(0, 0, 0, .28);
-}
-
-.sb-brand-text strong {
-	display: block;
-	font-size: 17px;
-	font-weight: 700;
-	line-height: 1.15;
-	color: #fff;
-}
-
-.sb-brand-text span {
-	display: block;
-	margin-top: 2px;
-	font-size: 12px;
-	color: #bbf7d0;
-}
-
-/* ---------- Navigation ---------- */
-.sb-nav {
-	padding: 6px 12px;
-}
-
-.sb-label {
-	display: block;
-	padding: 16px 10px 6px;
-	font-size: 12px;
-	font-weight: 600;
-	letter-spacing: .04em;
-	color: rgba(255, 255, 255, .5);
-}
-
-.sidebar.sb a.sb-link {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	margin: 2px 0;
-	padding: 8px 10px;
-	border-left: 0;
-	border-radius: 10px;
-	color: #e7f3ea;
-	font-size: 14px;
-	font-weight: 500;
-	text-decoration: none;
-	transition: background .15s, color .15s;
-}
-
-.sidebar.sb a.sb-link:hover {
-	background: rgba(255, 255, 255, .1);
-	color: #fff;
-}
-
-.sidebar.sb a.sb-link:focus-visible, .sb-summary:focus-visible {
-	outline: 2px solid #86efac;
-	outline-offset: 1px;
-}
-
-/* Active page */
-.sidebar.sb a.sb-link.active {
-	background: #fff;
-	color: #14532d;
-	font-weight: 600;
-	box-shadow: 0 4px 12px rgba(0, 0, 0, .18);
-}
-
-/* ---------- Icon tiles ---------- */
-.sb-ico {
-	flex: 0 0 34px;
-	width: 34px;
-	height: 34px;
-	display: grid;
-	place-items: center;
-	border-radius: 9px;
-	font-size: 17px;
-	background: rgba(255, 255, 255, .12);
-	color: #bbf7d0;
-}
-
-.sb-ico.t-green {
-	background: rgba(74, 222, 128, .2);
-	color: #86efac;
-}
-
-.sb-ico.t-amber {
-	background: rgba(251, 191, 36, .2);
-	color: #fcd34d;
-}
-
-.sb-ico.t-sky {
-	background: rgba(56, 189, 248, .2);
-	color: #7dd3fc;
-}
-
-.sb-ico.t-violet {
-	background: rgba(167, 139, 250, .22);
-	color: #c4b5fd;
-}
-
-.sb-ico.t-rose {
-	background: rgba(251, 113, 133, .2);
-	color: #fda4af;
-}
-
-.sb-ico.t-teal {
-	background: rgba(45, 212, 191, .2);
-	color: #5eead4;
-}
-
-.sidebar.sb a.sb-link.active .sb-ico {
-	background: #14532d;
-	color: #fff;
-}
-
-/* ---------- Collapsible groups ---------- */
-.sb-group {
-	margin: 2px 0;
-}
-
-.sb-summary {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 8px 10px;
-	border-radius: 10px;
-	color: #fff;
-	font-weight: 600;
-	cursor: pointer;
-	list-style: none;
-	user-select: none;
-	transition: background .15s;
-}
-
-.sb-summary::-webkit-details-marker {
-	display: none;
-}
-
-.sb-summary:hover, .sb-group[open]>.sb-summary {
-	background: rgba(255, 255, 255, .09);
-}
-
-.sb-chev {
-	margin-left: auto;
-	font-size: 12px;
-	opacity: .7;
-	transition: transform .2s;
-}
-
-.sb-group[open]>.sb-summary>.sb-chev {
-	transform: rotate(180deg);
-}
-
-.sb-sub-list {
-	margin: 4px 0 8px 26px;
-	padding-left: 12px;
-	border-left: 1px solid rgba(255, 255, 255, .2);
-}
-
-.sidebar.sb a.sb-sub {
-	gap: 8px;
-	margin: 1px 0;
-	padding: 7px 10px;
-	font-size: 13.5px;
-	color: #cfe6d6;
-}
-
-@media ( prefers-reduced-motion : reduce) {
-	.sb-chev, .sidebar.sb a.sb-link, .sb-summary {
-		transition: none;
-	}
-}
-
-/* ---------- Logout footer ---------- */
-.sidebar.sb {
-	min-height: 100vh;
-	display: flex;
-	flex-direction: column;
-}
-
-.sb-footer {
-	margin-top: auto;
-	padding: 14px 12px;
-	border-top: 1px solid rgba(255, 255, 255, .18);
-}
-
-.sidebar.sb .sb-logout {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 10px;
-	border-radius: 10px;
-	color: #fecaca;
-	font-size: 14px;
-	font-weight: 600;
-	text-decoration: none;
-	transition: background .15s;
-}
-
-.sidebar.sb .sb-logout:hover {
-	background: rgba(239, 68, 68, .18);
-	color: #fff;
-}
-
-/* ---------- Submenu aninhado ---------- */
-.sb-nested {
-	margin: 2px 0;
-}
-
-.sb-nested>.sb-sub-summary {
-	padding: 7px 10px;
-	font-size: 13.5px;
-	font-weight: 500;
-	color: #cfe6d6;
-}
-
-.sb-nested>.sb-sub-summary:hover, .sb-nested[open]>.sb-sub-summary {
-	background: rgba(255, 255, 255, .09);
-	color: #fff;
-}
-
-.sb-nested>.sb-sub-list-nested {
-	margin: 4px 0 4px 12px;
-	padding-left: 12px;
-	border-left: 1px solid rgba(255, 255, 255, .2);
-}
-
-.sidebar.sb a.sb-sub-nested {
-	padding: 7px 10px;
-	font-size: 13px;
-}
-
-/* ---------- Melhorias ---------- */
-.sb-label {
-	color: rgba(255, 255, 255, .62);
-	text-transform: uppercase;
-	font-size: 11px;
-}
-
-.sidebar.sb .sb-logout {
-	width: 100%;
-	background: transparent;
-	border: none;
-	cursor: pointer;
-	font-family: inherit;
-	font-size: 14px;
-	font-weight: 600;
-	text-align: left;
-}
-
-.sidebar.sb .sb-logout .pi {
-	font-size: 18px;
-}
-
-.sidebar.sb .sb-logout:focus-visible {
-	outline: 2px solid #fca5a5;
-	outline-offset: 1px;
-}
-
-.sb-group:has(a.sb-link.active)>.sb-summary {
-	background: rgba(255, 255, 255, .09);
-}
-
-.sb-group:has(a.sb-link.active)>.sb-summary .sb-ico {
-	box-shadow: 0 0 0 2px rgba(255, 255, 255, .55);
-}
-
-.sidebar.sb a.sb-link.sb-sub.active {
-	background: rgba(255, 255, 255, .16);
-	color: #fff;
-	box-shadow: inset 3px 0 0 #86efac;
-}
-
-.sidebar.sb a.sb-link.sb-sub:hover {
-	transform: translateX(2px);
-}
-
-.sidebar.sb a.sb-link {
-	transition: background .15s, color .15s, transform .15s;
-}
-
-.sb-group[open]>.sb-sub-list {
-	animation: sb-open .2s ease;
-}
-
-@
-keyframes sb-open {from { opacity:0;
-	transform: translateY(-4px);
-}
-
-to {
-	opacity: 1;
-	transform: none;
-}
-
-}
-@media ( prefers-reduced-motion : reduce) {
-	.sb-group[open]>.sb-sub-list {
-		animation: none;
-	}
-	.sidebar.sb a.sb-link.sb-sub:hover {
-		transform: none;
-	}
+.sidebar.sb { background:linear-gradient(180deg,#14532d 0%,#0f3d2e 100%); padding:0 0 24px; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.25) transparent; }
+.sidebar.sb a.sb-brand { display:flex; align-items:center; gap:12px; padding:20px 18px; margin:0 0 6px; border-left:0; border-bottom:1px solid rgba(255,255,255,.14); color:#fff; text-decoration:none; }
+.sidebar.sb a.sb-brand:hover { background:transparent; }
+.sb-tile { flex:0 0 46px; width:46px; height:46px; display:grid; place-items:center; border-radius:13px; background:#fff; box-shadow:0 6px 16px rgba(0,0,0,.28); }
+.sb-brand-text strong { display:block; font-size:17px; font-weight:700; line-height:1.15; color:#fff; }
+.sb-brand-text span { display:block; margin-top:2px; font-size:12px; color:#bbf7d0; }
+.sb-info { margin:10px 12px; padding:12px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18); border-radius:12px; font-size:12.5px; line-height:1.8; color:#d9efe1; }
+.sb-info b { color:#fff; }
+.sb-info .sb-info-label { color:#86efac; font-weight:600; }
+.sb-nav { padding:6px 12px; }
+.sb-label { display:block; padding:16px 10px 6px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:rgba(255,255,255,.62); }
+.sidebar.sb a.sb-link { display:flex; align-items:center; gap:12px; margin:2px 0; padding:8px 10px; border-left:0; border-radius:10px; color:#e7f3ea; font-size:14px; font-weight:500; text-decoration:none; transition:background .15s,color .15s,transform .15s; }
+.sidebar.sb a.sb-link:hover { background:rgba(255,255,255,.1); color:#fff; }
+.sidebar.sb a.sb-link:focus-visible,.sb-summary:focus-visible { outline:2px solid #86efac; outline-offset:1px; }
+.sidebar.sb a.sb-link.active { background:#fff; color:#14532d; font-weight:600; box-shadow:0 4px 12px rgba(0,0,0,.18); }
+.sb-ico { flex:0 0 34px; width:34px; height:34px; display:grid; place-items:center; border-radius:9px; font-size:17px; background:rgba(255,255,255,.12); color:#bbf7d0; }
+.sb-ico.t-green { background:rgba(74,222,128,.2); color:#86efac; }
+.sb-ico.t-amber { background:rgba(251,191,36,.2); color:#fcd34d; }
+.sb-ico.t-sky { background:rgba(56,189,248,.2); color:#7dd3fc; }
+.sb-ico.t-violet { background:rgba(167,139,250,.22); color:#c4b5fd; }
+.sb-ico.t-rose { background:rgba(251,113,133,.2); color:#fda4af; }
+.sb-ico.t-teal { background:rgba(45,212,191,.2); color:#5eead4; }
+.sidebar.sb a.sb-link.active .sb-ico { background:#14532d; color:#fff; }
+.sb-group { margin:2px 0; }
+.sb-summary { display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:10px; color:#fff; font-weight:600; cursor:pointer; list-style:none; user-select:none; transition:background .15s; }
+.sb-summary::-webkit-details-marker { display:none; }
+.sb-summary:hover,.sb-group[open]>.sb-summary { background:rgba(255,255,255,.09); }
+.sb-chev { margin-left:auto; font-size:12px; opacity:.7; transition:transform .2s; }
+.sb-group[open]>.sb-summary>.sb-chev { transform:rotate(180deg); }
+.sb-sub-list { margin:4px 0 8px 26px; padding-left:12px; border-left:1px solid rgba(255,255,255,.2); }
+.sidebar.sb a.sb-sub { gap:8px; margin:1px 0; padding:7px 10px; font-size:13.5px; color:#cfe6d6; }
+.sidebar.sb { min-height:100vh; display:flex; flex-direction:column; }
+.sb-footer { margin-top:auto; padding:14px 12px; border-top:1px solid rgba(255,255,255,.18); }
+.sidebar.sb .sb-logout { display:flex; align-items:center; gap:12px; width:100%; padding:10px; border:none; border-radius:10px; background:transparent; color:#fecaca; font-family:inherit; font-size:14px; font-weight:600; text-align:left; cursor:pointer; text-decoration:none; transition:background .15s; }
+.sidebar.sb .sb-logout:hover { background:rgba(239,68,68,.18); color:#fff; }
+.sidebar.sb .sb-logout:focus-visible { outline:2px solid #fca5a5; outline-offset:1px; }
+.sidebar.sb .sb-logout .pi { font-size:18px; }
+.sb-nested { margin:2px 0; }
+.sb-nested>.sb-sub-summary { padding:7px 10px; font-size:13.5px; font-weight:500; color:#cfe6d6; }
+.sb-nested>.sb-sub-summary:hover,.sb-nested[open]>.sb-sub-summary { background:rgba(255,255,255,.09); color:#fff; }
+.sb-nested>.sb-sub-list-nested { margin:4px 0 4px 12px; padding-left:12px; border-left:1px solid rgba(255,255,255,.2); }
+.sidebar.sb a.sb-sub-nested { padding:7px 10px; font-size:13px; }
+.sb-group:has(a.sb-link.active)>.sb-summary { background:rgba(255,255,255,.09); }
+.sb-group:has(a.sb-link.active)>.sb-summary .sb-ico { box-shadow:0 0 0 2px rgba(255,255,255,.55); }
+.sidebar.sb a.sb-link.sb-sub.active { background:rgba(255,255,255,.16); color:#fff; box-shadow:inset 3px 0 0 #86efac; }
+.sidebar.sb a.sb-link.sb-sub:hover { transform:translateX(2px); }
+.sb-group[open]>.sb-sub-list { animation:sb-open .2s ease; }
+@keyframes sb-open { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) {
+	.sb-chev,.sidebar.sb a.sb-link,.sb-summary { transition:none; }
+	.sb-group[open]>.sb-sub-list { animation:none; }
+	.sidebar.sb a.sb-link.sb-sub:hover { transform:none; }
 }
 /*]]>*/
 </style>
@@ -344,20 +63,17 @@ to {
 	<aside class="sidebar sb">
 
 		<!-- ===== Brand ===== -->
-		<h:link outcome="/dashboard" styleClass="sb-brand"
-			title="Ir para o painel">
-			<span class="sb-tile"> <svg viewBox="0 0 48 48" width="30"
-					height="30" aria-hidden="true">
-					<path
-						d="M9 31C9 19 18 11 38 10C39 28 31 38 19 38C15 38 12 36 9 34Z"
-						fill="#16a34a" />
-					<path d="M12 37C18 28 25 21 34 16" stroke="#ffffff"
-						stroke-width="2.6" fill="none" stroke-linecap="round" />
+		<h:link outcome="/dashboard" styleClass="sb-brand" title="Ir para o painel">
+			<span class="sb-tile">
+				<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+					<path d="M9 31C9 19 18 11 38 10C39 28 31 38 19 38C15 38 12 36 9 34Z" fill="#16a34a" />
+					<path d="M12 37C18 28 25 21 34 16" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round" />
 					<circle cx="36" cy="12" r="3.2" fill="#f59e0b" />
 				</svg>
 			</span>
-			<span class="sb-brand-text"> <strong>Biodiversidade</strong> <span>Plataforma
-					de Gestão</span>
+			<span class="sb-brand-text">
+				<strong>Biodiversidade</strong>
+				<span>Plataforma de Gestão</span>
 			</span>
 		</h:link>
 
@@ -376,56 +92,47 @@ to {
 			<!-- Administração -->
 			<details class="sb-group">
 				<summary class="sb-summary">
-					<span class="sb-ico t-amber"><i class="pi pi-cog"></i></span> <span>Administração</span>
+					<span class="sb-ico t-amber"><i class="pi pi-cog"></i></span>
+					<span>Administração</span>
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
-					<!-- 					<h:link outcome="/pages/administration/sectors" value="Sectores" -->
-					<!-- 						rendered="#{loggedUserBean.loggedAdmin}" -->
-					<!-- 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/sectors') ? 'active' : ''}" /> -->
-					<!-- 					<h:link outcome="/pages/administration/main-unit" -->
-					<!-- 						value="Unidades Principais" -->
-					<!-- 						rendered="#{loggedUserBean.loggedAdmin}" -->
-					<!-- 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/main-unit') ? 'active' : ''}" /> -->
 					<h:link outcome="/pages/administration/institutions"
 						value="Instituições-UGBs" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/institutions') ? 'active' : ''}" />
 					<h:link outcome="/pages/administration/focal-points"
 						value="Pontos Focais" rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/focal-points') ? 'active' : ''}" />
-
 				</div>
 			</details>
 
 			<!-- Classificadores -->
 			<details class="sb-group">
 				<summary class="sb-summary">
-					<span class="sb-ico t-green"><i class="pi pi-globe"></i></span> <span>Classificadores</span>
+					<span class="sb-ico t-green"><i class="pi pi-globe"></i></span>
+					<span>Classificadores</span>
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
-					<!-- SUBMENU CLASSIFICADORES PROGRAMÁTICOS -->
 					<details class="sb-group sb-nested">
 						<summary class="sb-summary sb-sub-summary">
-							<span>Classificadores Programáticos</span> <i
-								class="pi pi-chevron-down sb-chev"></i>
+							<span>Classificadores Programáticos</span>
+							<i class="pi pi-chevron-down sb-chev"></i>
 						</summary>
 						<div class="sb-sub-list sb-sub-list-nested">
 							<h:link outcome="/pages/planning/pillars" value="Pilares"
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/pillars') ? 'active' : ''}" />
 							<h:link outcome="/pages/planning/programs" value="Programas"
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/programs') ? 'active' : ''}" />
-							<h:link outcome="/pages/planning/subprograms"
-								value="Subprogramas"
+							<h:link outcome="/pages/planning/subprograms" value="Subprogramas"
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/planning/subprograms') ? 'active' : ''}" />
 						</div>
 					</details>
 
-					<!-- SUBMENU CLASSIFICADORES ORÇAMENTAIS -->
 					<details class="sb-group sb-nested">
 						<summary class="sb-summary sb-sub-summary">
-							<span>Classificadores Orçamentais</span> <i
-								class="pi pi-chevron-down sb-chev"></i>
+							<span>Classificadores Orçamentais</span>
+							<i class="pi pi-chevron-down sb-chev"></i>
 						</summary>
 						<div class="sb-sub-list sb-sub-list-nested">
 							<h:link outcome="/pages/classifiers/funding-source"
@@ -433,10 +140,11 @@ to {
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/classifiers/funding-source') ? 'active' : ''}" />
 						</div>
 					</details>
+
 					<details class="sb-group sb-nested">
 						<summary class="sb-summary sb-sub-summary">
-							<span>Classificadores Auxiliares</span> <i
-								class="pi pi-chevron-down sb-chev"></i>
+							<span>Classificadores Auxiliares</span>
+							<i class="pi pi-chevron-down sb-chev"></i>
 						</summary>
 						<div class="sb-sub-list sb-sub-list-nested">
 							<h:link outcome="/pages/administration/currency" value="Moeda"
@@ -448,12 +156,13 @@ to {
 					</details>
 				</div>
 			</details>
+
 			<!-- Estratégia e Indicadores -->
 			<details class="sb-group">
 				<summary class="sb-summary">
 					<span class="sb-ico t-violet"><i class="pi pi-chart-line"></i></span>
-					<span>Estratégia e Indicadores</span> <i
-						class="pi pi-chevron-down sb-chev"></i>
+					<span>Estratégia e Indicadores</span>
+					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
 					<h:link outcome="/pages/strategy/strategic-instruments"
@@ -462,10 +171,10 @@ to {
 					<h:link outcome="/pages/strategy/targets" value="Metas"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/strategy/targets') ? 'active' : ''}" />
 
-					<!-- SUBMENU INDICADORES -->
 					<details class="sb-group sb-nested">
 						<summary class="sb-summary sb-sub-summary">
-							<span>Indicadores</span> <i class="pi pi-chevron-down sb-chev"></i>
+							<span>Indicadores</span>
+							<i class="pi pi-chevron-down sb-chev"></i>
 						</summary>
 						<div class="sb-sub-list sb-sub-list-nested">
 							<h:link outcome="/pages/indicators/impact-indicator"
@@ -480,7 +189,6 @@ to {
 							<h:link outcome="/pages/indicators/priority-indicators"
 								value="Indicadores de Prioridade"
 								styleClass="sb-link sb-sub sb-sub-nested #{view.viewId.contains('/indicators/priority-indicators') ? 'active' : ''}" />
-
 						</div>
 					</details>
 				</div>
@@ -490,42 +198,40 @@ to {
 			<details class="sb-group">
 				<summary class="sb-summary">
 					<span class="sb-ico t-rose"><i class="pi pi-chart-bar"></i></span>
-					<span>Monitorização</span> <i class="pi pi-chevron-down sb-chev"></i>
+					<span>Monitorização</span>
+					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
 					<h:link outcome="/pages/monitoring/action" value="Ação"
 						styleClass="sb-link sb-sub #{view.viewId eq '/pages/monitoring/action.xhtml' ? 'active' : ''}" />
-
-					<h:link outcome="/pages/monitoring/action-execution"
-						value="Execuções"
+					<h:link outcome="/pages/monitoring/action-execution" value="Execuções"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/monitoring/action-execution') ? 'active' : ''}" />
 				</div>
 			</details>
+
 			<!-- Acessos -->
 			<details class="sb-group">
 				<summary class="sb-summary">
-					<span class="sb-ico t-sky"><i class="pi pi-users"></i></span> <span>Acessos</span>
+					<span class="sb-ico t-sky"><i class="pi pi-users"></i></span>
+					<span>Acessos</span>
 					<i class="pi pi-chevron-down sb-chev"></i>
 				</summary>
 				<div class="sb-sub-list">
-					<h:link outcome="/pages/administration/user-account"
-						value="Utilizadores"
+					<h:link outcome="/pages/administration/user-account" value="Utilizadores"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/user-account') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/roles"
-						value="Papéis e Permissões"
+					<h:link outcome="/pages/administration/roles" value="Papéis e Permissões"
 						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/roles') ? 'active' : ''}" />
-					<h:link outcome="/pages/administration/fiscal-year"
-						value="Anos Fiscais" rendered="#{loggedUserBean.loggedAdmin}"
+					<h:link outcome="/pages/administration/fiscal-year" value="Anos Fiscais"
+						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/fiscal-year') ? 'active' : ''}" />
-
 					<h:link outcome="/pages/administration/logged-users"
 						rendered="#{loggedUserBean.loggedAdmin}"
 						styleClass="sb-link sb-sub #{view.viewId.contains('/administration/logged-users') ? 'active' : ''}">
 						<span>Utilizadores Logados</span>
-						<span
-							style="margin-left: auto; min-width: 24px; height: 24px; display: inline-grid; place-items: center; border-radius: 999px; background: #fff; color: #14532d; font-size: 12px; font-weight: 700;">
-							#{loggedUserBean.loggedUsersCount} </span>
+						<span style="margin-left:auto; min-width:24px; height:24px; display:inline-grid; place-items:center; border-radius:999px; background:#fff; color:#14532d; font-size:12px; font-weight:700;">
+							#{loggedUserBean.loggedUsersCount}
+						</span>
 					</h:link>
 				</div>
 			</details>
@@ -533,12 +239,11 @@ to {
 
 		<!-- ===== Logout ===== -->
 		<div class="sb-footer">
-			<form method="post" action="#{request.contextPath}/logout"
-				style="margin: 0;">
+			<form method="post" action="#{request.contextPath}/logout" style="margin:0;">
 				<input type="hidden" name="_csrf" value="#{_csrf.token}" />
 				<button type="submit" class="sb-logout">
-					<i class="pi pi-sign-out" aria-hidden="true"></i> <span>Terminar
-						sessão</span>
+					<i class="pi pi-sign-out" aria-hidden="true"></i>
+					<span>Terminar sessão</span>
 				</button>
 			</form>
 		</div>
@@ -550,20 +255,12 @@ to {
 	var groups = document.querySelectorAll('.sidebar.sb details');
 	var saved = [];
 	try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { saved = []; }
-
-	groups.forEach(function (d, i) {
-		if (saved.indexOf(i) !== -1) { d.open = true; }
-	});
-
+	groups.forEach(function (d, i) { if (saved.indexOf(i) !== -1) { d.open = true; } });
 	var active = document.querySelector('.sidebar.sb a.sb-link.active');
 	document.querySelectorAll('.sidebar.sb a.sb-link.active').forEach(function (a) {
 		var d = a.closest('details');
-		while (d) {
-			d.open = true;
-			d = d.parentElement ? d.parentElement.closest('details') : null;
-		}
+		while (d) { d.open = true; d = d.parentElement ? d.parentElement.closest('details') : null; }
 	});
-
 	setTimeout(function () {
 		groups.forEach(function (d) {
 			d.addEventListener('toggle', function () {
@@ -573,7 +270,6 @@ to {
 			});
 		});
 	}, 50);
-
 	if (active && active.scrollIntoView) { active.scrollIntoView({ block: 'nearest' }); }
 })();
 //]]>

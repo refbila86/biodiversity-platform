@@ -9,247 +9,81 @@
 
 	<ui:define name="head">
 		<style type="text/css">
-/* ===== Instituições (igual aos Sectores) ===== */
-.inst-page .statistics-grid {
-	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
-.inst-page .stat-card {
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	border-left: 4px solid var(--green-600);
-	transition: box-shadow .15s, transform .15s;
-}
-
-.inst-page .stat-card:hover {
-	box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
-	transform: translateY(-2px);
-}
-
-.inst-page .stat-card.is-gray {
-	border-left-color: #9ca3af;
-}
-
-.inst-page .stat-card.is-blue {
-	border-left-color: #3b82f6;
-}
-
-.inst-page .stat-card span {
-	margin-top: 0;
-	font-size: 12px;
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: .05em;
-}
-
-.inst-page .stat-card h2 {
-	margin: 2px 0 0;
-	line-height: 1.1;
-}
-
-.inst-page .stat-icon.gray {
-	background: #f3f4f6;
-	color: #6b7280;
-}
-
-.inst-page .table-header {
-	flex-wrap: wrap;
-	gap: 12px;
-}
-
-.inst-page .table-heading-left {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.inst-page .table-count {
-	background: var(--green-100);
-	color: var(--green-700);
-	font-weight: 600;
-}
-
-.inst-page .table-search {
-	position: relative;
-	width: 300px;
-	max-width: 100%;
-}
-
-.inst-page .table-search .pi {
-	position: absolute;
-	left: 12px;
-	top: 50%;
-	transform: translateY(-50%);
-	color: var(--muted);
-	font-size: 14px;
-	pointer-events: none;
-	z-index: 1;
-}
-
-.inst-page .table-search input.ui-inputtext {
-	width: 100%;
-	padding: 9px 12px 9px 34px;
-	font-size: 13px;
-	background: #f9fafb;
-	border: 1px solid var(--border);
-	border-radius: 8px;
-}
-
-.inst-page .table-search input.ui-inputtext:focus {
-	background: #fff;
-	border-color: var(--green-600);
-	box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
-	outline: none;
-}
-
-.inst-page .ui-datatable .ui-datatable-data tr:hover td {
-	background: #f0fdf4;
-}
-
-.inst-page .ui-datatable .ui-datatable-data tr:last-child td {
-	border-bottom: 0;
-}
-
-.inst-page .code-badge {
-	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-	letter-spacing: .3px;
-}
-
-.inst-page .status {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-}
-
-.inst-page .status:before {
-	content: "";
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: currentColor;
-}
-
-.inst-page .row-actions {
-	display: flex;
-	justify-content: center;
-	gap: 4px;
-}
-
-.inst-page .row-actions .ui-button.action-edit {
-	color: var(--green-700);
-}
-
-.inst-page .row-actions .ui-button.action-edit:hover {
-	background: var(--green-100) !important;
-	color: var(--green-900);
-}
-
-.inst-page .ui-paginator .ui-paginator-page, .inst-page .ui-paginator .ui-paginator-next,
-	.inst-page .ui-paginator .ui-paginator-prev, .inst-page .ui-paginator .ui-paginator-first,
-	.inst-page .ui-paginator .ui-paginator-last {
-	border-radius: 8px;
-	min-width: 32px;
-	height: 32px;
-	line-height: 32px;
-}
-
-.inst-page .ui-paginator .ui-state-active {
-	background: var(--green-700);
-	border-color: var(--green-700);
-	color: #fff;
-}
-
-.inst-page .status.status-warn {
-	background: transparent;
-	color: #b45309;
-}
-
-.inst-page .muted-text {
-	color: var(--muted);
-	font-style: italic;
-}
-
-.inst-page .unit-badge {
-	display: inline-block;
-	background: var(--green-100);
-	color: var(--green-700);
-	padding: 2px 10px;
-	border-radius: 999px;
-	font-size: 12px;
-	font-weight: 600;
-}
-
-@media ( max-width : 640px) {
-	.inst-page .table-search {
-		width: 100%;
-	}
-}
+.inst-page .statistics-grid { grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+.inst-page .stat-card { display:flex; align-items:center; gap:16px; border-left:4px solid var(--green-600); transition:box-shadow .15s,transform .15s; }
+.inst-page .stat-card:hover { box-shadow:0 8px 20px rgba(0,0,0,.08); transform:translateY(-2px); }
+.inst-page .stat-card.is-gray { border-left-color:#9ca3af; }
+.inst-page .stat-card.is-blue { border-left-color:#3b82f6; }
+.inst-page .stat-card span { margin-top:0; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+.inst-page .stat-card h2 { margin:2px 0 0; line-height:1.1; }
+.inst-page .stat-icon.gray { background:#f3f4f6; color:#6b7280; }
+.inst-page .table-header { flex-wrap:wrap; gap:12px; }
+.inst-page .table-heading-left { display:flex; align-items:center; gap:10px; }
+.inst-page .table-count { background:var(--green-100); color:var(--green-700); font-weight:600; }
+.inst-page .table-search { position:relative; width:300px; max-width:100%; }
+.inst-page .table-search .pi { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; pointer-events:none; z-index:1; }
+.inst-page .table-search input.ui-inputtext { width:100%; padding:9px 12px 9px 34px; font-size:13px; background:#f9fafb; border:1px solid var(--border); border-radius:8px; }
+.inst-page .table-search input.ui-inputtext:focus { background:#fff; border-color:var(--green-600); box-shadow:0 0 0 3px rgba(22,163,74,.15); outline:none; }
+.inst-page .ui-datatable .ui-datatable-data tr:hover td { background:#f0fdf4; }
+.inst-page .ui-datatable .ui-datatable-data tr:last-child td { border-bottom:0; }
+.inst-page .code-badge { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.3px; }
+.inst-page .status { display:inline-flex; align-items:center; gap:6px; }
+.inst-page .status:before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.inst-page .row-actions { display:flex; justify-content:center; gap:4px; }
+.inst-page .row-actions .ui-button.action-edit { color:var(--green-700); }
+.inst-page .row-actions .ui-button.action-edit:hover { background:var(--green-100) !important; color:var(--green-900); }
+.inst-page .ui-paginator .ui-paginator-page,.inst-page .ui-paginator .ui-paginator-next,.inst-page .ui-paginator .ui-paginator-prev,.inst-page .ui-paginator .ui-paginator-first,.inst-page .ui-paginator .ui-paginator-last { border-radius:8px; min-width:32px; height:32px; line-height:32px; }
+.inst-page .ui-paginator .ui-state-active { background:var(--green-700); border-color:var(--green-700); color:#fff; }
+.inst-page .status.status-warn { background:transparent; color:#b45309; }
+.inst-page .muted-text { color:var(--muted); font-style:italic; }
+.inst-page .unit-badge { display:inline-block; background:var(--green-100); color:var(--green-700); padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+@media (max-width:640px) { .inst-page .table-search { width:100%; } }
 </style>
 	</ui:define>
 
 	<ui:define name="content">
-
 		<div class="inst-page">
 
-			<!-- CABEÇALHO -->
 			<div class="page-heading">
 				<div>
-					<h1>Instituições</h1>
-					<p>Gestão das instituições parceiras — com a sua unidade mãe e
-						se é pública ou privada.</p>
+					<h1>#{institutionBean.canCreate ? 'Instituições' : 'A minha instituição'}</h1>
+					<p>
+						<h:outputText value="Gestão das instituições parceiras — com a sua unidade mãe e se é pública ou privada."
+							rendered="#{institutionBean.canCreate}" />
+						<h:outputText value="Regista e actualiza os dados da sua instituição."
+							rendered="#{institutionBean.editorInstitucional}" />
+						<h:outputText value="Consulta dos dados da sua instituição."
+							rendered="#{institutionBean.visualizadorTecnico}" />
+					</p>
 				</div>
 				<h:form id="headerForm">
+					<!-- Só o Administrador cria instituição -->
 					<p:commandButton value="Nova instituição" icon="pi pi-plus"
 						styleClass="primary-button" process="@this"
+						rendered="#{institutionBean.canCreate}"
 						action="#{institutionBean.prepareNew}" />
 				</h:form>
 			</div>
 
-			<!-- INDICADORES -->
 			<div class="statistics-grid">
 				<div class="stat-card is-blue">
-					<div class="stat-icon blue">
-						<i class="pi pi-building"></i>
-					</div>
-					<div>
-						<span>Total</span>
-						<h2>#{institutionBean.items.size()}</h2>
-					</div>
+					<div class="stat-icon blue"><i class="pi pi-building"></i></div>
+					<div><span>Total</span><h2>#{institutionBean.items.size()}</h2></div>
 				</div>
-
 				<div class="stat-card">
-					<div class="stat-icon green">
-						<i class="pi pi-check-circle"></i>
-					</div>
-					<div>
-						<span>Activas</span>
-						<h2>#{institutionBean.activeCount}</h2>
-					</div>
+					<div class="stat-icon green"><i class="pi pi-check-circle"></i></div>
+					<div><span>Activas</span><h2>#{institutionBean.activeCount}</h2></div>
 				</div>
-
 				<div class="stat-card is-gray">
-					<div class="stat-icon gray">
-						<i class="pi pi-pause-circle"></i>
-					</div>
-					<div>
-						<span>Inactivas</span>
-						<h2>#{institutionBean.inactiveCount}</h2>
-					</div>
+					<div class="stat-icon gray"><i class="pi pi-pause-circle"></i></div>
+					<div><span>Inactivas</span><h2>#{institutionBean.inactiveCount}</h2></div>
 				</div>
-
 				<div class="stat-card">
-					<div class="stat-icon green">
-						<i class="pi pi-sitemap"></i>
-					</div>
-					<div>
-						<span>Unidades mãe</span>
-						<h2>#{institutionBean.mainUnits.size()}</h2>
-					</div>
+					<div class="stat-icon green"><i class="pi pi-sitemap"></i></div>
+					<div><span>Unidades mãe</span><h2>#{institutionBean.mainUnits.size()}</h2></div>
 				</div>
 			</div>
 
-			<!-- LISTAGEM -->
 			<h:form id="listForm">
 				<p:growl id="growl" showDetail="true" />
 
@@ -266,21 +100,18 @@
 						<f:facet name="header">
 							<div class="table-header">
 								<div class="table-heading-left">
-									<span class="table-title">Lista de instituições</span> <span
-										class="table-count">#{institutionBean.items.size()}
-										registos</span>
+									<span class="table-title">#{institutionBean.canCreate ? 'Lista de instituições' : 'A minha instituição'}</span>
+									<span class="table-count">#{institutionBean.items.size()} registos</span>
 								</div>
-								<span class="table-search"> <i class="pi pi-search"></i>
-									<p:inputText id="globalFilter"
-										placeholder="Pesquisar instituição..."
+								<span class="table-search"><i class="pi pi-search"></i>
+									<p:inputText id="globalFilter" placeholder="Pesquisar instituição..."
 										onkeyup="PF('instTable').filter()" />
 								</span>
 							</div>
 						</f:facet>
 
 						<p:column headerText="Código" sortBy="#{it.code}"
-							filterBy="#{it.code}" filterMatchMode="contains"
-							style="width:130px">
+							filterBy="#{it.code}" filterMatchMode="contains" style="width:130px">
 							<span class="code-badge">#{it.code}</span>
 						</p:column>
 
@@ -292,8 +123,7 @@
 							</h:panelGroup>
 						</p:column>
 
-						<p:column headerText="Unidade Mãe"
-							sortBy="#{it.mainUnit.description}"
+						<p:column headerText="Unidade Mãe" sortBy="#{it.mainUnit.description}"
 							filterBy="#{it.mainUnit.description}" filterMatchMode="contains">
 							<h:panelGroup rendered="#{it.mainUnit != null}">
 								<span class="unit-badge">#{it.mainUnit.code}</span>
@@ -304,42 +134,37 @@
 							</h:panelGroup>
 						</p:column>
 
-						<p:column headerText="Tipo" sortBy="#{it.public_entity}"
-							style="width:120px">
-							<h:panelGroup rendered="#{it.public_entity == true}">
-								<span class="status">Pública</span>
-							</h:panelGroup>
-							<h:panelGroup rendered="#{it.public_entity == false}">
-								<span class="status status-warn">Privada</span>
-							</h:panelGroup>
-							<h:panelGroup rendered="#{it.public_entity == null}">
-								<span class="muted-text">—</span>
-							</h:panelGroup>
+						<p:column headerText="Tipo" sortBy="#{it.public_entity}" style="width:120px">
+							<h:panelGroup rendered="#{it.public_entity == true}"><span class="status">Pública</span></h:panelGroup>
+							<h:panelGroup rendered="#{it.public_entity == false}"><span class="status status-warn">Privada</span></h:panelGroup>
+							<h:panelGroup rendered="#{it.public_entity == null}"><span class="muted-text">—</span></h:panelGroup>
 						</p:column>
 
 						<p:column headerText="Nível" sortBy="#{it.administrative_level}"
-							filterBy="#{it.administrative_level}" filterMatchMode="contains"
-							style="width:110px">
+							filterBy="#{it.administrative_level}" filterMatchMode="contains" style="width:110px">
 							#{it.administrative_level}
 						</p:column>
 
-						<p:column headerText="Estado" sortBy="#{it.status}"
-							style="width:120px">
-							<span
-								class="status #{it.status eq 'ACTIVE' ? '' : 'status-muted'}">#{it.status
-								eq 'ACTIVE' ? 'Activa' : (it.status eq 'INACTIVE' ? 'Inactiva' :
-								it.status)}</span>
+						<p:column headerText="Estado" sortBy="#{it.status}" style="width:120px">
+							<span class="status #{it.status eq 'ACTIVE' ? '' : 'status-muted'}">#{it.status eq 'ACTIVE' ? 'Activa' : (it.status eq 'INACTIVE' ? 'Inactiva' : it.status)}</span>
 						</p:column>
 
-						<p:column headerText="Acções" exportable="false"
-							style="width:110px; text-align:center">
+						<p:column headerText="Acções" exportable="false" style="width:110px; text-align:center">
 							<div class="row-actions">
+								<!-- Quem pode gravar vê lápis, quem só consulta vê olho -->
 								<p:commandButton icon="pi pi-pencil" title="Editar"
 									styleClass="ui-button-flat action-edit" process="@this"
+									rendered="#{institutionBean.canSave}"
+									action="#{institutionBean.prepareEdit(it)}" />
+								<p:commandButton icon="pi pi-eye" title="Consultar"
+									styleClass="ui-button-flat action-edit" process="@this"
+									rendered="#{institutionBean.readOnly}"
 									action="#{institutionBean.prepareEdit(it)}" />
 
+								<!-- Só o Administrador elimina -->
 								<p:commandButton icon="pi pi-trash" title="Eliminar"
 									styleClass="ui-button-danger ui-button-flat" process="@this"
+									rendered="#{institutionBean.canDelete}"
 									action="#{institutionBean.delete(it.id)}" update="tbl growl">
 									<p:confirm header="Confirmação" message="Eliminar #{it.name}?"
 										icon="pi pi-exclamation-triangle" />
@@ -350,11 +175,8 @@
 				</div>
 
 				<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-					<p:commandButton value="Sim" type="button"
-						styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
-					<p:commandButton value="Não" type="button"
-						styleClass="ui-confirmdialog-no ui-button-secondary"
-						icon="pi pi-times" />
+					<p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+					<p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no ui-button-secondary" icon="pi pi-times" />
 				</p:confirmDialog>
 			</h:form>
 

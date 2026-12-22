@@ -225,12 +225,10 @@
 							<f:selectItem itemLabel="Selecione a instituição..."
 								itemValue="#{null}" noSelectionOption="true" />
 							<f:selectItems value="#{userAccountBean.institutions}" var="inst"
-								itemLabel="#{inst.name} (#{inst.acronym})"
+								itemLabel="#{inst.code} - #{inst.name} (#{inst.acronym})"
 								itemValue="#{inst.id}" />
 							<p:ajax process="@this" update="institutionPreview" />
 						</p:selectOneMenu>
-						<div class="user-hint">Ex: DINAB, DNPO, ANAC, Província,
-							Parceiro.</div>
 					</div>
 					<div class="user-field">
 						<p:outputLabel for="f_role" value="Perfil *" />

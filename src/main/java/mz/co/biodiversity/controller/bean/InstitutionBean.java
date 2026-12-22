@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -25,6 +26,9 @@ public class InstitutionBean implements Serializable
 
 	private final IInstitutionService institutionService;
 	private final IMainUnitService mainUnitService;
+
+	@Autowired
+	private LoggedUserBean loggedUserBean;
 
 	private InstitutionEntity selected = new InstitutionEntity();
 	private Long id;
@@ -47,6 +51,60 @@ public class InstitutionBean implements Serializable
 	public void init()
 	{
 		this.mainUnits = mainUnitService.findAllActive();
+	}
+
+	// ---- PERMISSÕES POR PERFIL ----
+	private boolean isAdmin()
+	{
+		return loggedUserBean != null && loggedUserBean.isLoggedAdmin();
+	}
+
+	private String getRoleCode()
+	{
+		if (loggedUserBean == null || loggedUserBean.getLoggedRoleCode() == null)
+		{
+			return "";
+		}
+		return loggedUserBean.getLoggedRoleCode().trim().toUpperCase();
+	}
+
+	private Long getMyInstitutionId()
+	{
+		return loggedUserBean != null ? loggedUserBean.getInstitutionId() : null;
+	}
+
+	public boolean isEditorInstitucional()
+	{
+		return !isAdmin() && getRoleCode().contains("EDITOR");
+	}
+
+	public boolean isVisualizadorTecnico()
+	{
+		return !isAdmin() && getRoleCode().contains("VISUALIZADOR");
+	}
+
+	/** Só o Administrador da 35A000141 cria instituição. */
+	public boolean isCanCreate()
+	{
+		return isAdmin();
+	}
+
+	/** Só o Administrador da 35A000141 elimina instituição. */
+	public boolean isCanDelete()
+	{
+		return isAdmin();
+	}
+
+	/** Administrador e Editor Institucional gravam. Visualizador não. */
+	public boolean isCanSave()
+	{
+		return isAdmin() || isEditorInstitucional();
+	}
+
+	/** Visualizador Técnico só consulta. */
+	public boolean isReadOnly()
+	{
+		return isVisualizadorTecnico();
 	}
 
 	// ---- UNIDADES CENTRAIS ----
@@ -185,7 +243,20 @@ public class InstitutionBean implements Serializable
 	{
 		if (items == null)
 		{
-			items = institutionService.findAll();
+			if (isAdmin())
+			{
+				// Administrador da 35A000141 vê todas
+				items = institutionService.findAll();
+			} else
+			{
+				// Editor / Visualizador / outros: só a própria instituição
+				items = new ArrayList<>();
+				Long myId = getMyInstitutionId();
+				if (myId != null)
+				{
+					institutionService.findById(myId).ifPresent(items::add);
+				}
+			}
 		}
 		return items;
 	}
@@ -237,7 +308,13 @@ public class InstitutionBean implements Serializable
 	{
 		if (id != null)
 		{
-			selected = institutionService.findById(id).orElse(new InstitutionEntity());
+			// Quem não é Administrador só abre a própria instituição,
+			// mesmo que mude o id no URL
+			if (!isAdmin() && !id.equals(getMyInstitutionId()))
+			{
+				id = getMyInstitutionId();
+			}
+			selected = id != null ? institutionService.findById(id).orElse(new InstitutionEntity()) : new InstitutionEntity();
 		} else
 		{
 			selected = new InstitutionEntity();
@@ -254,6 +331,10 @@ public class InstitutionBean implements Serializable
 
 	public String prepareNew()
 	{
+		if (!isCanCreate())
+		{
+			return null;
+		}
 		return "/pages/administration/institutions-include?faces-redirect=true";
 	}
 
@@ -264,6 +345,25 @@ public class InstitutionBean implements Serializable
 
 	public String save()
 	{
+		// Visualizador Técnico não grava
+		if (!isCanSave())
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "O seu perfil não permite gravar."));
+			return null;
+		}
+
+		// Editor Institucional só grava a própria instituição, não cria nova
+		if (isEditorInstitucional())
+		{
+			if (selected.getId() == null || !selected.getId().equals(getMyInstitutionId()))
+			{
+				FacesContext.getCurrentInstance().addMessage(null,
+						new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Só pode actualizar a sua instituição."));
+				return null;
+			}
+		}
+
 		if (Boolean.TRUE.equals(selected.getPublic_entity()) && selectedMainUnitId == null)
 		{
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "Selecione a unidade central."));
@@ -290,6 +390,13 @@ public class InstitutionBean implements Serializable
 
 	public void delete(Long id)
 	{
+		// Só o Administrador elimina
+		if (!isCanDelete())
+		{
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro", "O seu perfil não permite eliminar."));
+			return;
+		}
 		institutionService.deleteById(id);
 		items = null;
 		filteredItems = null;

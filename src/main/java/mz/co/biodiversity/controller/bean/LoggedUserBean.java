@@ -55,7 +55,6 @@ public class LoggedUserBean implements Serializable
 	private String cachedRoleCode;
 	private boolean roleCodeLoaded = false;
 
-	// ===== Utilizadores Logados =====
 	private List<LoggedUserRow> loggedUsers = new ArrayList<>();
 	private String filterText = "";
 
@@ -153,6 +152,18 @@ public class LoggedUserBean implements Serializable
 		perfilLoaded = true;
 		cachedPerfilLabel = "";
 		cachedPerfilFuncao = "";
+		// Primeiro o perfil real do utilizador (role_id)
+		UserAccountDTO user = getLoggedUser();
+		if (user != null && user.getRole_id() != null)
+		{
+			RoleEntity role = roleRepository.findById(user.getRole_id()).orElse(null);
+			if (role != null && Boolean.TRUE.equals(role.getActive()))
+			{
+				cachedPerfilLabel = role.getName() != null ? role.getName() : "";
+				cachedPerfilFuncao = role.getDescription() != null ? role.getDescription() : "";
+				return;
+			}
+		}
 		Authentication auth = getAuthentication();
 		if (auth == null || !auth.isAuthenticated() || isAnonymous(auth))
 			return;
@@ -212,43 +223,11 @@ public class LoggedUserBean implements Serializable
 		return user != null ? user.getRole_id() : null;
 	}
 
-	public String getLoggedRoleCode()
+	// CORRIGIDO: o code vem primeiro do role_id do utilizador.
+	// Antes devolvia a 1ª authority (ex: ROLE_USER) e nunca lia a BD,
+	// por isso ADMINISTRADOR dava false e os menus sumiam.
+	private String getRoleCodeFromDb()
 	{
-		if (roleCodeLoaded)
-			return cachedRoleCode;
-		roleCodeLoaded = true;
-		cachedRoleCode = null;
-		Authentication auth = getAuthentication();
-		if (auth != null && auth.isAuthenticated() && !isAnonymous(auth) && auth.getAuthorities() != null)
-		{
-			String first = null;
-			String editor = null;
-			for (GrantedAuthority ga : auth.getAuthorities())
-			{
-				if (ga == null || ga.getAuthority() == null)
-					continue;
-				String a = ga.getAuthority().trim();
-				if (!a.startsWith("ROLE_"))
-					continue;
-				String clean = a.substring(5).trim().toUpperCase();
-				if (clean.isEmpty())
-					continue;
-				if (first == null)
-					first = clean;
-				if ("EDITOR_INSTITUCIONAL".equals(clean))
-					editor = clean;
-			}
-			if (editor != null)
-			{
-				cachedRoleCode = editor;
-				return cachedRoleCode;
-			}
-			if (first != null)
-			{
-				cachedRoleCode = first;
-				return cachedRoleCode;
-			}
-		}
 		try
 		{
 			UserAccountDTO user = getLoggedUser();
@@ -256,19 +235,107 @@ public class LoggedUserBean implements Serializable
 			{
 				RoleEntity role = roleRepository.findById(user.getRole_id()).orElse(null);
 				if (role != null && role.getCode() != null && !role.getCode().isBlank())
-					cachedRoleCode = role.getCode().trim().toUpperCase();
+					return role.getCode().trim().toUpperCase();
 			}
 		} catch (Exception e)
 		{
-			cachedRoleCode = null;
+			return null;
+		}
+		return null;
+	}
+
+	public String getLoggedRoleCode()
+	{
+		if (roleCodeLoaded)
+			return cachedRoleCode;
+		roleCodeLoaded = true;
+		cachedRoleCode = getRoleCodeFromDb();
+		if (cachedRoleCode != null)
+			return cachedRoleCode;
+
+		// Sem perfil na BD: usa as authorities, ignorando a genérica USER
+		Authentication auth = getAuthentication();
+		if (auth != null && auth.isAuthenticated() && !isAnonymous(auth) && auth.getAuthorities() != null)
+		{
+			for (GrantedAuthority ga : auth.getAuthorities())
+			{
+				if (ga == null || ga.getAuthority() == null)
+					continue;
+				String a = ga.getAuthority().trim().toUpperCase();
+				if (!a.startsWith("ROLE_"))
+					continue;
+				String clean = a.substring(5).trim();
+				if (clean.isEmpty() || "USER".equals(clean))
+					continue;
+				cachedRoleCode = clean;
+				return cachedRoleCode;
+			}
 		}
 		return cachedRoleCode;
 	}
 
+	public boolean hasRoleCode(String code)
+	{
+		if (code == null)
+			return false;
+		String wanted = code.trim().toUpperCase();
+
+		// 1º o perfil real do utilizador
+		String dbCode = getRoleCodeFromDb();
+		if (dbCode != null)
+			return wanted.equals(dbCode);
+
+		// 2º as authorities
+		Authentication auth = getAuthentication();
+		if (auth != null && auth.isAuthenticated() && !isAnonymous(auth) && auth.getAuthorities() != null)
+		{
+			for (GrantedAuthority ga : auth.getAuthorities())
+			{
+				if (ga == null || ga.getAuthority() == null)
+					continue;
+				String a = ga.getAuthority().trim().toUpperCase();
+				if (a.startsWith("ROLE_"))
+					a = a.substring(5);
+				if (wanted.equals(a))
+					return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean isAdministrador()
+	{
+		return hasRoleCode("ADMINISTRADOR");
+	}
+
 	public boolean isEditorInstitucional()
 	{
-		String code = getLoggedRoleCode();
-		return code != null && "EDITOR_INSTITUCIONAL".equalsIgnoreCase(code.trim());
+		return hasRoleCode("EDITOR_INSTITUCIONAL");
+	}
+
+	public boolean isValidador()
+	{
+		return hasRoleCode("VALIDADOR");
+	}
+
+	public boolean isVisualizadorTecnico()
+	{
+		return hasRoleCode("VISUALIZADOR_TECNICO");
+	}
+
+	public boolean isDecisor()
+	{
+		return hasRoleCode("DECISOR");
+	}
+
+	public boolean isReadOnly()
+	{
+		return isVisualizadorTecnico() || isDecisor();
+	}
+
+	public boolean canWrite()
+	{
+		return !isReadOnly();
 	}
 
 	public InstitutionEntity getLoggedInstitution()
@@ -316,12 +383,13 @@ public class LoggedUserBean implements Serializable
 		return code;
 	}
 
-	// ===== Admin =====
-
+	// Administrador = perfil ADMINISTRADOR E instituição 35A000141
 	public boolean isLoggedAdmin()
 	{
+		if (!isAdministrador())
+			return false;
 		String code = getInstitutionCode();
-		return code != null && !code.isBlank() && ADMIN_UGB_CODE.equals(code.trim().toUpperCase());
+		return code != null && ADMIN_UGB_CODE.equals(code.trim().toUpperCase());
 	}
 
 	public boolean getLoggedAdmin()
@@ -342,7 +410,6 @@ public class LoggedUserBean implements Serializable
 	}
 
 	// ===== Utilizadores Logados =====
-
 	public void loadLoggedUsers()
 	{
 		loggedUsers = new ArrayList<>();
@@ -575,13 +642,17 @@ public class LoggedUserBean implements Serializable
 			lastRequest = v;
 		}
 
-		// Formata o LocalDateTime, sem f:convertDateTime
 		public String getLastRequestFormatted()
 		{
 			if (lastRequest == null)
 				return "-";
 			return lastRequest.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"));
 		}
+	}
+
+	public String getCurrentDateTime()
+	{
+		return LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
 	}
 
 	private Authentication getAuthentication()
