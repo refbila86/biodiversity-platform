@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Manual do Utilizador — Plataforma de Gestão da Biodiversidade</title>
+<style>
+  :root {
+    --green-900: #14532d;
+    --green-800: #166534;
+    --green-700: #15803d;
+    --green-600: #16a34a;
+    --green-100: #dcfce7;
+    --green-50: #f0fdf4;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #e2e8f0;
+    --soft: #f8fafc;
+    --amber: #b45309;
+    --red: #b91c1c;
+    --blue: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 15px; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    background: #eef2f0;
+  }
+  .page {
+    max-width: 980px;
+    margin: 28px auto;
+    background: #fff;
+    padding: 56px 64px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, .08);
+  }
+  /* ---------- Capa ---------- */
+  .cover {
+    min-height: 1080px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(155deg, #0f3d24 0%, #14532d 45%, #166534 100%);
+    color: #fff;
+    padding: 70px 64px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    right: -180px; top: -180px;
+    width: 560px; height: 560px;
+    border-radius: 50%;
+    background: rgba(134, 239, 172, .12);
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    left: -140px; bottom: -140px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: rgba(134, 239, 172, .10);
+  }
+  .cover .brand {
+    display: flex; align-items: center; gap: 16px; position: relative; z-index: 1;
+  }
+  .cover .brand .tile {
+    width: 56px; height: 56px; border-radius: 16px; background: #fff;
+    display: grid; place-items: center; font-size: 26px; color: var(--green-700);
+    box-shadow: 0 8px 22px rgba(0,0,0,.25);
+  }
+  .cover .brand strong { display: block; font-size: 20px; letter-spacing: .2px; }
+  .cover .brand span { font-size: 13px; color: #bbf7d0; }
+  .cover .hero { position: relative; z-index: 1; margin-top: 40px; }
+  .cover .eyebrow {
+    display: inline-block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+    background: rgba(255,255,255,.14); padding: 7px 14px; border-radius: 999px; color: #dcfce7;
+  }
+  .cover h1 {
+    font-size: 52px; line-height: 1.08; margin: 22px 0 16px; letter-spacing: -.5px;
+  }
+  .cover .lead { font-size: 19px; color: #d1fae5; max-width: 640px; margin: 0 0 34px; }
+  .cover .cover-shot {
+    margin-top: 18px; border-radius: 14px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.28);
+    box-shadow: 0 24px 50px rgba(0,0,0,.35);
+    max-width: 760px;
+  }
+  .cover .cover-shot img { display: block; width: 100%; }
+  .cover .meta {
+    display: flex; gap: 40px; flex-wrap: wrap; position: relative; z-index: 1;
+    border-top: 1px solid rgba(255,255,255,.22); padding-top: 22px; margin-top: 34px;
+    font-size: 13px; color: #d1fae5;
+  }
+  .cover .meta b { display: block; color: #fff; font-size: 14px; margin-top: 3px; }
+
+  /* ---------- Tipografia ---------- */
+  h2.chapter {
+    font-size: 28px; margin: 0 0 6px; color: var(--green-900); letter-spacing: -.3px;
+    padding-bottom: 10px; border-bottom: 3px solid var(--green-100);
+  }
+  h3 { font-size: 19px; margin: 30px 0 8px; color: var(--green-800); }
+  h4 { font-size: 15px; margin: 20px 0 6px; color: var(--ink); }
+  p { margin: 8px 0 12px; }
+  a { color: var(--green-700); text-decoration: none; }
+  ul, ol { margin: 8px 0 14px; padding-left: 22px; }
+  li { margin: 4px 0; }
+  .lead { font-size: 16px; color: var(--muted); }
+  .muted { color: var(--muted); }
+  code, .kbd {
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px;
+    background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px;
+  }
+  .btn {
+    display: inline-block; padding: 1px 9px; border-radius: 7px; font-size: 13.5px; font-weight: 600;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .btn-primary { background: var(--green-100); color: var(--green-900); border-color: #86efac; }
+  .btn-outline { background: #fff; color: var(--green-900); border-color: #86efac; }
+  .btn-danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+  /* ---------- Índice ---------- */
+  .toc ol { list-style: none; padding: 0; margin: 18px 0 0; }
+  .toc > ol > li { margin: 10px 0 4px; font-weight: 700; font-size: 15.5px; border-bottom: 1px dashed var(--line); padding-bottom: 8px; }
+  .toc > ol > li > a { color: var(--green-900); }
+  .toc ol ol { margin: 4px 0 8px 18px; }
+  .toc ol ol li { font-weight: 400; font-size: 14px; margin: 2px 0; border: 0; padding: 0; }
+  .toc ol ol li a { color: #1e293b; }
+  .toc ol ol li a:hover, .toc > ol > li > a:hover { text-decoration: underline; }
+
+  /* ---------- Figuras ---------- */
+  figure {
+    margin: 16px 0 22px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    background: #fff; break-inside: avoid;
+  }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption {
+    padding: 8px 14px; font-size: 12.5px; color: var(--muted); background: var(--soft);
+    border-top: 1px solid var(--line);
+  }
+  figcaption b { color: var(--green-800); }
+  figure.half { max-width: 620px; }
+
+  /* ---------- Caixas ---------- */
+  .callout {
+    border-left: 4px solid var(--green-600); background: var(--green-50);
+    padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0 18px; break-inside: avoid;
+  }
+  .callout.warn { border-color: #d97706; background: #fffbeb; }
+  .callout.info { border-color: #2563eb; background: #eff6ff; }
+  .callout .title { font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--green-800); margin-bottom: 3px; }
+  .callout.warn .title { color: var(--amber); }
+  .callout.info .title { color: var(--blue); }
+  .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+
+  /* ---------- Tabelas ---------- */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13.5px; break-inside: auto; }
+  th {
+    text-align: left; background: var(--green-900); color: #fff; font-weight: 600;
+    padding: 8px 10px; font-size: 12.5px; letter-spacing: .02em;
+  }
+  th:first-child { border-radius: 8px 0 0 0; }
+  th:last-child { border-radius: 0 8px 0 0; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #fbfdfc; }
+  tr { break-inside: avoid; }
+  td.req { color: #166534; font-weight: 600; }
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; margin: 12px 0 18px; }
+  .steps li { counter-increment: step; position: relative; padding-left: 38px; margin: 10px 0; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 1px;
+    width: 25px; height: 25px; border-radius: 50%; background: var(--green-700); color: #fff;
+    font-size: 12.5px; font-weight: 700; display: grid; place-items: center;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--soft);
+    break-inside: avoid;
+  }
+  .card h4 { margin-top: 0; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--green-100); color: var(--green-900); }
+  .divider { height: 1px; background: var(--line); margin: 26px 0; }
+  .chapter-start { break-before: page; }
+  .no-break { break-inside: avoid; }
+  .back-top { font-size: 12px; color: var(--muted); text-align: right; margin-top: 10px; }
+
+  @media print {
+    html { font-size: 11.2pt; }
+    body { background: #fff; }
+    .page { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+    .cover { min-height: 268mm; margin: 0; }
+    @page { size: A4; margin: 17mm 16mm 18mm 16mm; }
+    a { color: inherit; }
+    .back-top { display: none; }
+    figure { box-shadow: none; }
+  }
+  @media (max-width: 720px) {
+    .page { padding: 26px 20px; margin: 0; }
+    .cover { padding: 36px 24px; min-height: auto; }
+    .cover h1 { font-size: 34px; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== CAPA ===================== -->
+<section class="page cover">
+  <div class="brand">
+    <div class="tile">🌿</div>
+    <div>
+      <strong>Biodiversidade</strong>
+      <span>Plataforma de Gestão</span>
+    </div>
+  </div>
+
+  <div class="hero">
+    <span class="eyebrow">Manual do Utilizador</span>
+    <h1>Plataforma de Gestão da Biodiversidade</h1>
+    <p class="lead">Guia completo de utilização: desde o início de sessão até à gestão de instituições, indicadores, acções e utilizadores.</p>
+    <div class="cover-shot">
+      <img src="screenshots/02-dashboard.png" alt="Painel principal da plataforma" />
+    </div>
+  </div>
+
+  <div class="meta">
+    <div>Versão da aplicação<b>v1.5.1 (build 6)</b></div>
+    <div>Edição do manual<b>Dezembro de 2026</b></div>
+    <div>Idioma<b>Português (PT)</b></div>
+    <div>Público-alvo<b>Utilizadores e administradores</b></div>
+  </div>
+</section>
+
+<!-- ===================== ÍNDICE ===================== -->
+<section class="page toc">
+  <h2 class="chapter">Índice</h2>
+  <p class="lead">Clique num capítulo para saltar directamente para a secção respectiva.</p>
+  <ol>
+    <li><a href="#c1">1. Introdução</a></li>
+    <li><a href="#c2">2. Acesso à plataforma</a></li>
+    <li><a href="#c3">3. Visão geral da interface</a>
+      <ol>
+        <li><a href="#c3-1">3.1 Cabeçalho e barra lateral</a></li>
+        <li><a href="#c3-2">3.2 Elementos comuns dos ecrãs</a></li>
+        <li><a href="#c3-3">3.3 Formulários e barra de acções</a></li>
+      </ol>
+    </li>
+    <li><a href="#c4">4. Perfis de acesso e permissões</a></li>
+    <li><a href="#c5">5. Painel (Dashboard)</a></li>
+    <li><a href="#c6">6. Administração</a>
+      <ol>
+        <li><a href="#c6-1">6.1 Instituições-UGBs</a></li>
+        <li><a href="#c6-2">6.2 Pontos Focais</a></li>
+      </ol>
+    </li>
+    <li><a href="#c7">7. Classificadores</a>
+      <ol>
+        <li><a href="#c7-1">7.1 Pilares</a></li>
+        <li><a href="#c7-2">7.2 Programas</a></li>
+        <li><a href="#c7-3">7.3 Subprogramas</a></li>
+        <li><a href="#c7-4">7.4 Fontes de Financiamento</a></li>
+        <li><a href="#c7-5">7.5 Moedas</a></li>
+        <li><a href="#c7-6">7.6 Unidades de Medida</a></li>
+      </ol>
+    </li>
+    <li><a href="#c8">8. Estratégia e Indicadores</a>
+      <ol>
+        <li><a href="#c8-1">8.1 Instrumentos Estratégicos</a></li>
+        <li><a href="#c8-2">8.2 Metas</a></li>
+        <li><a href="#c8-3">8.3 Indicadores de Impacto</a></li>
+        <li><a href="#c8-4">8.4 Indicadores de Resultado</a></li>
+        <li><a href="#c8-5">8.5 Indicadores de Produto</a></li>
+        <li><a href="#c8-6">8.6 Indicadores Prioritários</a></li>
+      </ol>
+    </li>
+    <li><a href="#c9">9. Monitorização</a>
+      <ol>
+        <li><a href="#c9-1">9.1 Acções</a></li>
+        <li><a href="#c9-2">9.2 Execução de Acções</a></li>
+      </ol>
+    </li>
+    <li><a href="#c10">10. Acessos</a>
+      <ol>
+        <li><a href="#c10-1">10.1 Utilizadores</a></li>
+        <li><a href="#c10-2">10.2 Papéis e Permissões</a></li>
+        <li><a href="#c10-3">10.3 Anos Fiscais</a></li>
+        <li><a href="#c10-4">10.4 Utilizadores Logados</a></li>
+      </ol>
+    </li>
+    <li><a href="#c11">11. Regras de negócio e boas práticas</a></li>
+    <li><a href="#c12">12. Resolução de problemas comuns</a></li>
+    <li><a href="#c13">13. Glossário</a></li>
+    <li><a href="#c14">14. Suporte e informação técnica</a></li>
+  </ol>
+</section>
+
+<!-- ===================== 1. INTRODUÇÃO ===================== -->
+<section class="page chapter-start" id="c1">
+  <h2 class="chapter">1. Introdução</h2>
+  <p class="lead">A <b>Plataforma de Gestão da Biodiversidade</b> é o sistema nacional de informação, dados e monitoria que suporta o planeamento estratégico, a programação orçamental e o acompanhamento da execução das acções ligadas à biodiversidade em Moçambique.</p>
+
+  <h3>1.1 Objectivo deste manual</h3>
+  <p>Este manual explica, passo a passo e com imagens de cada ecrã, como utilizar todas as funcionalidades da plataforma:</p>
+  <ul>
+    <li>iniciar e terminar sessão e navegar na interface;</li>
+    <li>registar e manter instituições/UGBs e pontos focais;</li>
+    <li>gerir os classificadores programáticos, orçamentais e auxiliares;</li>
+    <li>definir instrumentos estratégicos, metas e indicadores;</li>
+    <li>registar acções e confirmar a sua execução;</li>
+    <li>administrar utilizadores, perfis, anos fiscais e sessões activas.</li>
+  </ul>
+
+  <h3>1.2 Público-alvo</h3>
+  <p>O manual destina-se a todos os utilizadores da plataforma, com especial relevo para:</p>
+  <ul>
+    <li><b>Administradores</b> — responsáveis pela configuração da plataforma (instituições, utilizadores, perfis, anos fiscais);</li>
+    <li><b>Editores institucionais</b> — técnicos que registam e actualizam os dados da sua instituição/UGB;</li>
+    <li><b>Validadores e visualizadores</b> — utilizadores que consultam, validam e acompanham a informação.</li>
+  </ul>
+
+  <h3>1.3 Organização do manual</h3>
+  <p>Os capítulos seguem a mesma organização do menu lateral da aplicação. Cada módulo é apresentado com o ecrã de listagem, o respectivo formulário e a descrição dos campos e acções disponíveis.</p>
+
+  <div class="callout info">
+    <div class="title">Convenções usadas neste manual</div>
+    <ul>
+      <li>Os campos assinalados com <b>*</b> (asterisco) são de preenchimento obrigatório.</li>
+      <li>Os nomes de botões são apresentados entre aspas — por exemplo, <span class="btn btn-primary">Guardar</span>.</li>
+      <li>As imagens correspondem à versão <b>v1.5.1 (build 6)</b> da plataforma e podem variar ligeiramente conforme o perfil e os dados do utilizador.</li>
+    </ul>
+  </div>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 2. ACESSO ===================== -->
+<section class="page chapter-start" id="c2">
+  <h2 class="chapter">2. Acesso à plataforma</h2>
+  <p class="lead">A plataforma é acedida através do navegador (Google Chrome, Microsoft Edge ou Firefox) e requer credenciais atribuídas por um administrador.</p>
+
+  <h3>2.1 Iniciar sessão</h3>
+  <ol class="steps">
+    <li>Abra o navegador e introduza o endereço da plataforma (fornecido pelo administrador do sistema).</li>
+    <li>No ecrã de entrada, preencha o campo <b>Email</b> com o endereço registado (por exemplo, <code>nome@organizacao.org</code>).</li>
+    <li>Introduza a <b>Palavra-passe</b>. Pode usar o botão <b>Mostrar</b> para visualizar temporariamente a palavra-passe introduzida.</li>
+    <li>Se pretender manter a sessão iniciada neste computador, marque <b>Manter sessão iniciada</b>.</li>
+    <li>Clique em <span class="btn btn-primary">Entrar</span>. O sistema valida as credenciais e abre o <b>Painel</b>.</li>
+  </ol>
+
+  <figure>
+    <img src="screenshots/01-login.png" alt="Ecrã de início de sessão" />
+    <figcaption><b>Figura 1</b> — Ecrã de início de sessão da plataforma.</figcaption>
+  </figure>
+
+  <div class="callout warn">
+    <div class="title">Credenciais e segurança</div>
+    <ul>
+      <li>A conta tem de estar com o estado <b>ACTIVE</b>; contas inactivas não conseguem iniciar sessão.</li>
+      <li>Nunca partilhe a sua palavra-passe. Cada utilizador deve usar a sua própria conta para que as acções fiquem correctamente registadas.</li>
+      <li>Em caso de esquecimento da palavra-passe, contacte o administrador da plataforma para que seja redefinida.</li>
+    </ul>
+  </div>
+
+  <h3>2.2 Terminar sessão</h3>
+  <p>Para sair em segurança, clique em <span class="btn btn-outline">Terminar sessão</span> no fundo da barra lateral esquerda ou no ícone de saída no canto superior direito. A sessão é encerrada e o ecrã de entrada é apresentado novamente.</p>
+
+  <h3>2.3 Primeiro acesso</h3>
+  <p>No primeiro acesso, o administrador deve confirmar que:</p>
+  <ul>
+    <li>a <b>instituição/UGB</b> do utilizador está correctamente associada à sua conta;</li>
+    <li>o <b>perfil</b> atribuído corresponde às funções do utilizador (ver capítulo 4);</li>
+    <li>o utilizador conhece as regras de visibilidade dos dados da sua instituição.</li>
+  </ul>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 3. INTERFACE ===================== -->
+<section class="page chapter-start" id="c3">
+  <h2 class="chapter">3. Visão geral da interface</h2>
+  <p class="lead">Depois de iniciar sessão, a plataforma apresenta um <b>cabeçalho</b> com os dados do utilizador, uma <b>barra lateral de navegação</b> e a <b>área de trabalho</b> com o ecrã do módulo seleccionado.</p>
+
+  <figure>
+    <img src="screenshots/02-dashboard.png" alt="Painel principal" />
+    <figcaption><b>Figura 2</b> — Painel principal após o início de sessão, com cabeçalho, menu lateral e área de trabalho.</figcaption>
+  </figure>
+
+  <h3 id="c3-1">3.1 Cabeçalho e barra lateral</h3>
+  <table>
+    <thead><tr><th style="width:28%">Elemento</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td><b>Avatar e dados do utilizador</b></td><td>Mostra a inicial do nome, o <b>Perfil</b>, o <b>Nome Completo</b>, a <b>UGB</b> (código da instituição), o <b>NUIT</b> e a <b>Data e Hora</b> da sessão.</td></tr>
+      <tr><td><b>PT / EN</b></td><td>Selector de idioma da interface (Português ou Inglês).</td></tr>
+      <tr><td><b>Sino de notificações</b></td><td>Apresenta avisos e notificações do sistema.</td></tr>
+      <tr><td><b>Ícone de saída</b></td><td>Termina a sessão actual.</td></tr>
+      <tr><td><b>Barra lateral</b></td><td>Menu principal agrupado por áreas: <b>Painel</b>, <b>Administração</b>, <b>Classificadores</b>, <b>Estratégia e Indicadores</b>, <b>Monitorização</b> e <b>Acessos</b>. Clique numa área para expandir ou recolher os respectivos itens.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Os itens visíveis no menu dependem do perfil do utilizador. O menu <b>Administração</b> e os itens <b>Papéis e Permissões</b>, <b>Anos Fiscais</b> e <b>Utilizadores Logados</b> só são apresentados a administradores.</p>
+
+  <h3 id="c3-2">3.2 Elementos comuns dos ecrãs</h3>
+  <p>A maioria dos módulos segue um padrão comum de listagem:</p>
+  <ul>
+    <li><b>Título e descrição</b> do módulo no topo da página.</li>
+    <li><b>Cartões de resumo</b> (total, activos, inactivos, etc.) que mudam conforme o módulo.</li>
+    <li><b>Botão de criação</b> <span class="btn btn-primary">+ Novo / Nova</span> no canto superior direito.</li>
+    <li><b>Pesquisa</b> e <b>ordenação</b> por coluna (setas junto ao cabeçalho).</li>
+    <li><b>Paginação</b> e selector do número de registos por página (10, 20, etc.).</li>
+    <li><b>Acções por linha</b> — ícones de <b>ver/editar</b> (lápis), <b>eliminar</b> (caixote), <b>associar/remover</b> ou <b>activar/inactivar</b>, conforme o módulo.</li>
+  </ul>
+  <p>Nas listagens, a <b>lupa</b> permite filtrar à medida que escreve e as <b>setas</b> nos cabeçalhos permitem ordenar os registos por essa coluna.</p>
+
+  <h3 id="c3-3">3.3 Formulários e barra de acções</h3>
+  <p>Os formulários de criação e edição abrem numa página própria (ecrãs <code>*-include.xhtml</code>) ou num <b>diálogo</b> sobreposto à listagem. Em ambos os casos, a barra de acções está alinhada à <b>direita</b> e é uniforme em toda a plataforma:</p>
+  <ul>
+    <li><span class="btn btn-outline">Cancelar</span> ou <span class="btn btn-outline">Voltar</span> — verde claro; fecha o formulário sem gravar;</li>
+    <li><span class="btn btn-primary">Guardar …</span> / <span class="btn btn-primary">Próximo</span> — verde sólido; valida e grava os dados.</li>
+  </ul>
+  <div class="callout">
+    <div class="title">Validação de campos</div>
+    <p>Os campos obrigatórios estão marcados com <b>*</b>. Se tentar gravar sem os preencher, o sistema apresenta mensagens de validação junto dos campos em falta e não guarda o registo.</p>
+  </div>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 4. PERFIS ===================== -->
+<section class="page chapter-start" id="c4">
+  <h2 class="chapter">4. Perfis de acesso e permissões</h2>
+  <p class="lead">A plataforma define cinco perfis de utilizador. O perfil determina as funcionalidades acessíveis e o âmbito dos dados visíveis.</p>
+
+  <table>
+    <thead><tr><th style="width:26%">Perfil</th><th>Responsabilidade</th><th style="width:28%">Notas de utilização</th></tr></thead>
+    <tbody>
+      <tr><td><b>Administrador</b><br><span class="muted">ADMINISTRADOR</span></td><td>Gere a configuração, contas, listas e parâmetros da plataforma.</td><td>Acesso total à Administração, Acessos e a todas as áreas. A gestão completa das Acções (incluindo a escolha da UGB) está reservada ao administrador da UGB <b>35A000141</b>.</td></tr>
+      <tr><td><b>Editor institucional</b><br><span class="muted">EDITOR_INSTITUCIONAL</span></td><td>Regista e actualiza os dados da sua instituição/UGB.</td><td>Vê e edita apenas os dados da sua UGB.</td></tr>
+      <tr><td><b>Validador</b><br><span class="muted">VALIDADOR</span></td><td>Revê e valida os dados submetidos.</td><td>Consulta e valida a informação da sua UGB.</td></tr>
+      <tr><td><b>Visualizador técnico</b><br><span class="muted">VISUALIZADOR_TECNICO</span></td><td>Consulta dados e relatórios com detalhe técnico.</td><td>Acesso de consulta.</td></tr>
+      <tr><td><b>Decisor</b><br><span class="muted">DECISOR</span></td><td>Consulta painéis e relatórios para tomada de decisão.</td><td>Acesso de consulta aos painéis e relatórios.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.1 Regra especial de visibilidade das Acções</h3>
+  <p>No módulo de <b>Acções</b>, a coluna e o campo <b>UGB</b> só são apresentados quando o utilizador é, simultaneamente:</p>
+  <ul>
+    <li><b>Administrador</b> (perfil ADMINISTRADOR); e</li>
+    <li>pertence à instituição/UGB <b>35A000141</b>.</li>
+  </ul>
+  <p>Para os restantes utilizadores, a lista de acções mostra apenas as acções da sua UGB (com o aviso <i>«A mostrar apenas as acções da tua UGB»</i>) e o formulário de criação não apresenta o campo UGB.</p>
+
+  <div class="callout info">
+    <div class="title">Como saber o meu perfil e UGB</div>
+    <p>Consulte o cabeçalho de qualquer ecrã: os campos <b>Perfil</b> e <b>UGB</b> indicam o perfil activo e o código da instituição do utilizador com sessão iniciada.</p>
+  </div>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 5. PAINEL ===================== -->
+<section class="page chapter-start" id="c5">
+  <h2 class="chapter">5. Painel (Dashboard)</h2>
+  <p class="lead">O <b>Painel</b> é o ecrã apresentado após o início de sessão. Reúne os principais indicadores nacionais e gráficos de acompanhamento da biodiversidade, das acções, das metas e dos orçamentos.</p>
+
+  <figure>
+    <img src="screenshots/02-dashboard.png" alt="Painel principal com indicadores e gráficos" />
+    <figcaption><b>Figura 3</b> — Painel principal: indicadores, gráficos e mapa de Moçambique.</figcaption>
+  </figure>
+
+  <h3>5.1 Componentes do painel</h3>
+  <table>
+    <thead><tr><th style="width:34%">Componente</th><th>O que apresenta</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cartões de indicadores</b></td><td>Totais de acções, metas, acções de biodiversidade e orçamento, com filtro por ano quando disponível.</td></tr>
+      <tr><td><b>Biodiversidade — Públicas vs Privadas</b></td><td>Distribuição das acções de biodiversidade por natureza da instituição.</td></tr>
+      <tr><td><b>Acções por Abrangência</b></td><td>Distribuição das acções por nível Central, Provincial ou Distrital.</td></tr>
+      <tr><td><b>Programas / Subprogramas vs Instituição</b></td><td>Relação entre programas, subprogramas e instituições responsáveis.</td></tr>
+      <tr><td><b>Resumo por Instituição</b> e <b>Detalhe — Programa e Subprograma</b></td><td>Quadros agregados por instituição e por programa/subprograma.</td></tr>
+      <tr><td><b>Orçamento vs. execução por trimestre</b></td><td>Comparação entre o valor orçamentado e o executado em cada trimestre.</td></tr>
+      <tr><td><b>Acções por estado</b></td><td>Distribuição das acções pelos diferentes estados (Criada, Planificada, Em curso, Executada, etc.).</td></tr>
+      <tr><td><b>Valores por estado (MZN)</b></td><td>Somatórios monetários por estado, incluindo acções normais e de biodiversidade.</td></tr>
+      <tr><td><b>Metas por instrumento</b></td><td>Número de metas associadas a cada instrumento estratégico.</td></tr>
+      <tr><td><b>Indicadores por nível</b></td><td>Indicadores de impacto, resultado, produto e prioridade.</td></tr>
+      <tr><td><b>Taxa de execução por UGB</b></td><td>Percentagem de execução das acções por instituição.</td></tr>
+      <tr><td><b>Mapa de Moçambique</b></td><td>Representação geográfica da informação.</td></tr>
+      <tr><td><b>Actividades recentes</b></td><td>Últimos registos e alterações efectuados na plataforma.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.2 Exportar dados</h3>
+  <p>O botão <b>Exportar em Excel</b> (e a acção <b>Acções por UGB — Exportar Excel</b>) permite descarregar os dados apresentados no painel para um ficheiro Excel, que pode ser aberto no Microsoft Excel ou LibreOffice Calc.</p>
+
+  <div class="callout">
+    <div class="title">Dica</div>
+    <p>Os valores do painel respeitam o âmbito do utilizador: um administrador vê a totalidade dos dados e os restantes utilizadores vêem apenas a informação da sua UGB.</p>
+  </div>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 6. ADMINISTRAÇÃO ===================== -->
+<section class="page chapter-start" id="c6">
+  <h2 class="chapter">6. Administração</h2>
+  <p class="lead">A área de <b>Administração</b> concentra a gestão das instituições/UGBs e dos respectivos pontos focais. Os itens desta área estão disponíveis no menu lateral para administradores.</p>
+
+  <h3 id="c6-1">6.1 Instituições-UGBs</h3>
+  <p><b>Caminho:</b> menu lateral ▸ <b>Administração</b> ▸ <b>Instituições-UGBs</b>.</p>
+  <p>Este módulo permite gerir as instituições parceiras, a sua unidade-mãe e a natureza pública ou privada. Cada instituição é identificada por um <b>código</b> (UGB) utilizado em todo o sistema.</p>
+
+  <figure>
+    <img src="screenshots/03-admin-instituicoes-lista.png" alt="Listagem de instituições" />
+    <figcaption><b>Figura 4</b> — Listagem de Instituições-UGBs, com cartões de resumo, pesquisa e acções por linha.</figcaption>
+  </figure>
+
+  <h4>Listagem</h4>
+  <ul>
+    <li><b>Cartões de resumo:</b> Total, Activas, Inactivas e Unidades Mãe.</li>
+    <li><b>Colunas:</b> Código, Instituição, Unidade Mãe, Tipo (Pública/Privada), Nível (Nacional/Provincial/Distrital), Estado e Acções.</li>
+    <li><b>Pesquisa:</b> campo <i>«Pesquisar instituição…»</i> para localizar rapidamente pelo nome ou código.</li>
+    <li><b>Acções por linha:</b> editar (lápis) e eliminar (caixote).</li>
+  </ul>
+
+  <h4>Criar uma nova instituição</h4>
+  <ol class="steps">
+    <li>Clique em <span class="btn btn-primary">+ Nova instituição</span> no canto superior direito.</li>
+    <li>Preencha os dados de identificação e de contactos (ver tabela abaixo).</li>
+    <li>Clique em <span class="btn btn-primary">Guardar instituição</span>. O registo aparece imediatamente na listagem.</li>
+  </ol>
+
+  <figure>
+    <img src="screenshots/04-admin-instituicoes-form.png" alt="Formulário de instituição" />
+    <figcaption><b>Figura 5</b> — Formulário de criação/edição de instituição, com a barra de acções alinhada à direita.</figcaption>
+  </figure>
+
+  <h4>Campos do formulário</h4>
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Entidade pública</td><td class="req">Sim</td><td>Indica se a instituição é pública ou privada.</td></tr>
+      <tr><td>Unidade mãe / instituição principal</td><td>Conforme o caso</td><td>Instituição a que a unidade pertence hierarquicamente.</td></tr>
+      <tr><td>Instituições associadas</td><td>Não</td><td>Instituições ligadas a esta unidade central.</td></tr>
+      <tr><td>Código</td><td class="req">Sim</td><td>Sigla/código único da instituição (ex.: <code>35A000141</code>).</td></tr>
+      <tr><td>Sigla</td><td>Não</td><td>Abreviatura curta da instituição (ex.: MAAP).</td></tr>
+      <tr><td>Nome da instituição</td><td class="req">Sim</td><td>Designação oficial completa.</td></tr>
+      <tr><td>Mandato / Missão</td><td class="req">Sim</td><td>Resumo do que a instituição faz pela biodiversidade.</td></tr>
+      <tr><td>Email institucional</td><td class="req">Sim</td><td>Endereço de correio electrónico oficial (ex.: <code>exemplo@instituicao.gov.mz</code>).</td></tr>
+      <tr><td>Telefone</td><td class="req">Sim</td><td>Contacto telefónico no formato <code>+258 84 000 0000</code>.</td></tr>
+      <tr><td>Nível administrativo</td><td class="req">Sim</td><td>Nacional, Provincial ou Distrital.</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activa ou Inactiva.</td></tr>
+      <tr><td>Observações</td><td>Não</td><td>Informação adicional sobre a instituição.</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Editar ou eliminar</h4>
+  <ul>
+    <li><b>Editar:</b> clique no ícone de lápis na linha pretendida, altere os campos e grave.</li>
+    <li><b>Eliminar:</b> clique no ícone de caixote e confirme na janela <b>Confirmação</b>. A eliminação só deve ser efectuada quando a instituição não tiver registos associados; caso contrário o sistema apresenta uma mensagem de erro.</li>
+  </ul>
+
+  <div class="divider"></div>
+
+  <h3 id="c6-2">6.2 Pontos Focais</h3>
+  <p><b>Caminho:</b> menu lateral ▸ <b>Administração</b> ▸ <b>Pontos Focais</b>.</p>
+  <p>Os pontos focais são as pessoas de contacto designadas por cada instituição para acompanhar a plataforma.</p>
+
+  <figure>
+    <img src="screenshots/05-admin-pontos-focais-lista.png" alt="Listagem de pontos focais" />
+    <figcaption><b>Figura 6</b> — Listagem de Pontos Focais.</figcaption>
+  </figure>
+
+  <p>Clique em <span class="btn btn-primary">+ Novo</span> para abrir o formulário de criação:</p>
+
+  <figure>
+    <img src="screenshots/06-admin-pontos-focais-form.png" alt="Formulário de ponto focal" />
+    <figcaption><b>Figura 7</b> — Formulário de ponto focal.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Instituição</td><td class="req">Sim</td><td>Instituição/UGB à qual o ponto focal pertence.</td></tr>
+      <tr><td>Nome</td><td class="req">Sim</td><td>Nome completo do ponto focal (ex.: <i>Maria João</i>).</td></tr>
+      <tr><td>Posição / Cargo</td><td class="req">Sim</td><td>Função desempenhada (ex.: <i>Chefe de Departamento</i>).</td></tr>
+      <tr><td>Email</td><td class="req">Sim</td><td>Endereço de correio electrónico institucional.</td></tr>
+      <tr><td>Telefone</td><td class="req">Sim</td><td>Contacto telefónico (ex.: <code>+258 84 000 0000</code>).</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activo ou Inactivo.</td></tr>
+    </tbody>
+  </table>
+  <p>Clique em <span class="btn btn-primary">Guardar ponto focal</span> para concluir ou em <span class="btn btn-outline">Cancelar</span> para abandonar.</p>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 7. CLASSIFICADORES ===================== -->
+<section class="page chapter-start" id="c7">
+  <h2 class="chapter">7. Classificadores</h2>
+  <p class="lead">A área de <b>Classificadores</b> reúne as tabelas de referência que estruturam o planeamento: pilares, programas, subprogramas, fontes de financiamento, moedas e unidades de medida.</p>
+
+  <h3 id="c7-1">7.1 Pilares</h3>
+  <p><b>Caminho:</b> <b>Classificadores</b> ▸ <b>Classificadores Programáticos</b> ▸ <b>Pilares</b>.</p>
+  <p>Os pilares são o nível mais alto da estrutura programática. Cada programa deve estar associado a um pilar. A listagem apresenta o total de pilares e os respectivos estados.</p>
+
+  <figure>
+    <img src="screenshots/07-pilares-lista.png" alt="Listagem de pilares" />
+    <figcaption><b>Figura 8</b> — Listagem de Pilares.</figcaption>
+  </figure>
+
+  <p>Clique em <span class="btn btn-primary">+ Novo pilar</span> e preencha o diálogo:</p>
+
+  <figure class="half">
+    <img src="screenshots/08-pilares-dialogo.png" alt="Diálogo de criação de pilar" />
+    <figcaption><b>Figura 9</b> — Diálogo <i>Novo pilar</i>.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Código</td><td class="req">Sim</td><td>Código identificador do pilar (ex.: <code>PILAR-01</code>).</td></tr>
+      <tr><td>Objectivo Geral</td><td>Não</td><td>Objectivo geral do pilar (ex.: conservar a biodiversidade e promover o uso sustentável dos recursos naturais).</td></tr>
+      <tr><td>Descrição</td><td>Não</td><td>Descrição detalhada do pilar.</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activo ou Inactivo.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Na listagem, além de editar e eliminar, pode seleccionar um pilar e usar as acções <b>Associar Indicador de Impacto</b> e <b>Incluir Objectivos Específicos</b> para complementar o pilar.</p>
+
+  <h3 id="c7-2">7.2 Programas</h3>
+  <p><b>Caminho:</b> <b>Classificadores</b> ▸ <b>Classificadores Programáticos</b> ▸ <b>Programas</b>.</p>
+  <p>Os programas integram-se num pilar e são coordenados por uma instituição responsável. A listagem permite clicar numa linha para selecionar um programa e associar indicador de resultado ou incluir objectivos.</p>
+
+  <figure>
+    <img src="screenshots/09-programas-lista.png" alt="Listagem de programas" />
+    <figcaption><b>Figura 10</b> — Listagem de Programas com acções de associação e inclusão de objectivos.</figcaption>
+  </figure>
+
+  <p>Clique em <span class="btn btn-primary">+ Novo programa</span> para abrir o formulário:</p>
+
+  <figure>
+    <img src="screenshots/10-programas-form.png" alt="Formulário de programa" />
+    <figcaption><b>Figura 11</b> — Formulário de Programa.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Pilar</td><td class="req">Sim</td><td>Pilar onde o programa se enquadra.</td></tr>
+      <tr><td>Unidade Central</td><td>Conforme o caso</td><td>Unidade central responsável pela coordenação.</td></tr>
+      <tr><td>Unidade Responsável Pelo Programa</td><td>Não</td><td>Instituição que executa o programa.</td></tr>
+      <tr><td>Código</td><td class="req">Sim</td><td>Código único do programa (ex.: <code>ABC12</code>).</td></tr>
+      <tr><td>Nome do programa</td><td class="req">Sim</td><td>Designação do programa (ex.: Conservação Marinha).</td></tr>
+      <tr><td>Descrição</td><td class="req">Sim</td><td>Descrição do âmbito do programa.</td></tr>
+      <tr><td>Objectivo Geral</td><td>Não</td><td>Objectivo geral do programa.</td></tr>
+      <tr><td>Data de Início</td><td class="req">Sim</td><td>Data no formato <code>dd/MM/yyyy</code>.</td></tr>
+      <tr><td>Data de Fim</td><td class="req">Sim</td><td>Data no formato <code>dd/MM/yyyy</code>.</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activo ou Inactivo.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="title">Fluxo de trabalho do programa</div>
+    <p>Depois de criado o programa: seleccione-o na listagem e use <b>1 - Associar/Remover Indicador de Resultado</b> para ligar o indicador de resultado e <b>2 - Incluir Objectivos</b> para registar os objectivos. Sem indicador associado não é possível criar subprogramas/acções que dependam dele.</p>
+  </div>
+
+  <h3 id="c7-3">7.3 Subprogramas</h3>
+  <p><b>Caminho:</b> <b>Classificadores</b> ▸ <b>Classificadores Programáticos</b> ▸ <b>Subprogramas</b>.</p>
+  <p>Os subprogramas existem dentro da validade do respectivo programa. A listagem disponibiliza três acções principais após seleccionar uma linha:</p>
+  <ul>
+    <li><b>1 - Associar/Remover Indicador de Produto</b>;</li>
+    <li><b>2 - Incluir Objectivos</b>;</li>
+    <li><b>3 - Associar Instituições (UGBs)</b>.</li>
+  </ul>
+
+  <figure>
+    <img src="screenshots/11-subprogramas-lista.png" alt="Listagem de subprogramas" />
+    <figcaption><b>Figura 12</b> — Listagem de Subprogramas.</figcaption>
+  </figure>
+
+  <p>Clique em <span class="btn btn-primary">+ Novo subprograma</span> e preencha:</p>
+
+  <figure>
+    <img src="screenshots/12-subprogramas-form.png" alt="Formulário de subprograma" />
+    <figcaption><b>Figura 13</b> — Formulário de Subprograma.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Programa</td><td class="req">Sim</td><td>Programa a que o subprograma pertence.</td></tr>
+      <tr><td>Código</td><td class="req">Sim</td><td>Código único do subprograma.</td></tr>
+      <tr><td>Tipo de Subprograma</td><td class="req">Sim</td><td>Classificação do subprograma.</td></tr>
+      <tr><td>Descrição</td><td class="req">Sim</td><td>Descrição do subprograma.</td></tr>
+      <tr><td>Data de Início</td><td class="req">Sim</td><td>Data no formato <code>dd/MM/yyyy</code>.</td></tr>
+      <tr><td>Data de Fim</td><td class="req">Sim</td><td>Data no formato <code>dd/MM/yyyy</code>.</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activo ou Inactivo.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="c7-4">7.4 Fontes de Financiamento</h3>
+  <p><b>Caminho:</b> <b>Classificadores</b> ▸ <b>Classificadores Orçamentais</b> ▸ <b>Fontes de Financiamento</b>.</p>
+  <p>As fontes de financiamento classificam-se como <b>Externas</b> ou <b>Internas</b> e são usadas no registo das acções.</p>
+
+  <figure>
+    <img src="screenshots/13-fontes-lista.png" alt="Listagem de fontes de financiamento" />
+    <figcaption><b>Figura 14</b> — Listagem de Fontes de Financiamento.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/14-fontes-dialogo.png" alt="Diálogo de fonte de financiamento" />
+    <figcaption><b>Figura 15</b> — Diálogo <i>Nova fonte de financiamento</i>.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Código</td><td class="req">Sim</td><td>Código único da fonte (ex.: <code>GEF01</code>).</td></tr>
+      <tr><td>Nome</td><td class="req">Sim</td><td>Designação da fonte (ex.: Fundo Global para o Ambiente).</td></tr>
+      <tr><td>Tipo</td><td class="req">Sim</td><td>Externa ou Interna.</td></tr>
+      <tr><td>Descrição</td><td>Não</td><td>Descrição da fonte de financiamento.</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activo ou Inactivo.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="title">Atenção</div>
+    <p>Cada fonte deve ter um <b>código único</b>. Se tentar gravar um código já existente, a operação é rejeitada e o diálogo é fechado com uma mensagem de erro; confirme na listagem se o registo foi criado antes de tentar novamente.</p>
+  </div>
+
+  <h3 id="c7-5">7.5 Moedas</h3>
+  <p><b>Caminho:</b> <b>Classificadores</b> ▸ <b>Classificadores Auxiliares</b> ▸ <b>Moeda</b>.</p>
+
+  <figure>
+    <img src="screenshots/15-moeda-lista.png" alt="Listagem de moedas" />
+    <figcaption><b>Figura 16</b> — Listagem de Moedas.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/16-moeda-dialogo.png" alt="Diálogo de moeda" />
+    <figcaption><b>Figura 17</b> — Diálogo <i>Nova moeda</i>.</figcaption>
+  </figure>
+
+  <p>Preencha o <b>País</b> (ex.: Moçambique), o <b>código/símbolo</b> da moeda (ex.: <code>MZN</code>, <code>USD</code>, <code>EUR</code>) e o <b>Câmbio</b> (ex.: <code>63,50</code>). Clique em <span class="btn btn-primary">Gravar</span> para guardar.</p>
+
+  <h3 id="c7-6">7.6 Unidades de Medida</h3>
+  <p><b>Caminho:</b> <b>Classificadores</b> ▸ <b>Classificadores Auxiliares</b> ▸ <b>Unidade de Medida</b>.</p>
+  <p>As unidades são usadas nos indicadores: <code>%</code>, <code>nº</code>, <code>ha</code>, <code>km²</code>, <code>USD</code>, entre outras.</p>
+
+  <figure>
+    <img src="screenshots/17-unidades-lista.png" alt="Listagem de unidades de medida" />
+    <figcaption><b>Figura 18</b> — Listagem de Unidades de Medida.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/18-unidades-dialogo.png" alt="Diálogo de unidade de medida" />
+    <figcaption><b>Figura 19</b> — Diálogo <i>Nova Unidade</i>.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Nome</td><td class="req">Sim</td><td>Nome da unidade (ex.: Percentagem).</td></tr>
+      <tr><td>Símbolo</td><td class="req">Sim</td><td>Símbolo apresentado nos indicadores (ex.: <code>%</code>, <code>ha</code>).</td></tr>
+      <tr><td>Ano</td><td>Não</td><td>Ano de referência (ex.: 2026).</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activo ou Inactivo.</td></tr>
+    </tbody>
+  </table>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 8. ESTRATÉGIA ===================== -->
+<section class="page chapter-start" id="c8">
+  <h2 class="chapter">8. Estratégia e Indicadores</h2>
+  <p class="lead">Esta área suporta a definição dos instrumentos estratégicos, das metas associadas e dos indicadores utilizados nos diferentes níveis de planeamento.</p>
+
+  <h3 id="c8-1">8.1 Instrumentos Estratégicos</h3>
+  <p><b>Caminho:</b> <b>Estratégia e Indicadores</b> ▸ <b>Instrumentos Estratégicos</b>.</p>
+
+  <figure>
+    <img src="screenshots/19-instrumentos-lista.png" alt="Listagem de instrumentos estratégicos" />
+    <figcaption><b>Figura 20</b> — Listagem de Instrumentos Estratégicos.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="screenshots/20-instrumentos-form.png" alt="Formulário de instrumento estratégico" />
+    <figcaption><b>Figura 21</b> — Formulário de Instrumento Estratégico.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Nome</td><td class="req">Sim</td><td>Nome do instrumento (ex.: Estratégia Nacional de Biodiversidade).</td></tr>
+      <tr><td>Sigla</td><td class="req">Sim</td><td>Sigla do instrumento (ex.: ENB 2030).</td></tr>
+      <tr><td>Descrição</td><td>Não</td><td>Objectivo e âmbito do instrumento estratégico.</td></tr>
+      <tr><td>Período Início</td><td>Não</td><td>Data de início de vigência (<code>dd/MM/yyyy</code>).</td></tr>
+      <tr><td>Período Fim</td><td>Não</td><td>Data de fim de vigência (<code>dd/MM/yyyy</code>).</td></tr>
+      <tr><td>Instrumento activo</td><td>Não</td><td>Marca o instrumento como activo.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="c8-2">8.2 Metas</h3>
+  <p><b>Caminho:</b> <b>Estratégia e Indicadores</b> ▸ <b>Metas</b>.</p>
+  <p>As metas são os objectivos quantificados associados a cada instrumento estratégico.</p>
+
+  <figure>
+    <img src="screenshots/21-metas-lista.png" alt="Listagem de metas" />
+    <figcaption><b>Figura 22</b> — Listagem de Metas.</figcaption>
+  </figure>
+
+  <p>Clique em <span class="btn btn-primary">+ Nova Meta</span> e preencha:</p>
+
+  <figure>
+    <img src="screenshots/22-metas-form.png" alt="Formulário de meta" />
+    <figcaption><b>Figura 23</b> — Formulário de Meta (o código é gerado automaticamente).</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Instrumento Estratégico</td><td class="req">Sim</td><td>Instrumento ao qual a meta pertence.</td></tr>
+      <tr><td>Código</td><td>Automático</td><td>Gerado automaticamente pelo sistema.</td></tr>
+      <tr><td>Descrição</td><td class="req">Sim</td><td>Descrição da meta (ex.: aumentar a área de conservação).</td></tr>
+      <tr><td>Data Início</td><td>Não</td><td>Data de início (<code>dd/MM/yyyy</code>).</td></tr>
+      <tr><td>Data Fim</td><td>Não</td><td>Data de fim (<code>dd/MM/yyyy</code>).</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activo ou Inactivo.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="c8-3">8.3 Indicadores de Impacto</h3>
+  <p><b>Caminho:</b> <b>Estratégia e Indicadores</b> ▸ <b>Indicadores</b> ▸ <b>Indicadores de Impacto</b>.</p>
+  <p>Indicadores utilizados nos pilares da ENDE (Estratégia Nacional de Desenvolvimento).</p>
+
+  <figure>
+    <img src="screenshots/23-impacto-lista.png" alt="Listagem de indicadores de impacto" />
+    <figcaption><b>Figura 24</b> — Listagem de Indicadores de Impacto.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/24-impacto-dialogo.png" alt="Diálogo de indicador de impacto" />
+    <figcaption><b>Figura 25</b> — Diálogo <i>Novo indicador de impacto</i>.</figcaption>
+  </figure>
+
+  <p>Preencha <b>Nome</b>, <b>Descrição</b>, <b>Unidade</b> (seleccionada a partir das unidades de medida), <b>Ano</b> e <b>Estado</b>.</p>
+
+  <h3 id="c8-4">8.4 Indicadores de Resultado</h3>
+  <p><b>Caminho:</b> <b>Estratégia e Indicadores</b> ▸ <b>Indicadores</b> ▸ <b>Indicadores de Resultado</b>.</p>
+  <p>Indicadores usados nos <b>Programas</b>. Exemplos: % de redução de caça furtiva, área restaurada.</p>
+
+  <figure>
+    <img src="screenshots/25-resultado-lista.png" alt="Listagem de indicadores de resultado" />
+    <figcaption><b>Figura 26</b> — Listagem de Indicadores de Resultado.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/26-resultado-dialogo.png" alt="Diálogo de indicador de resultado" />
+    <figcaption><b>Figura 27</b> — Diálogo <i>Novo indicador de resultado</i>.</figcaption>
+  </figure>
+  <p>Os campos são <b>Nome</b>, <b>Descrição</b>, <b>Unidade</b>, <b>Ano</b> e <b>Estado</b>.</p>
+
+  <h3 id="c8-5">8.5 Indicadores de Produto</h3>
+  <p><b>Caminho:</b> <b>Estratégia e Indicadores</b> ▸ <b>Indicadores</b> ▸ <b>Indicadores de Produto</b>.</p>
+  <p>Indicadores usados nos <b>Subprogramas</b>. Exemplos: nº de patrulhas, km patrulhados, fiscais formados.</p>
+
+  <figure>
+    <img src="screenshots/27-produto-lista.png" alt="Listagem de indicadores de produto" />
+    <figcaption><b>Figura 28</b> — Listagem de Indicadores de Produto.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/28-produto-dialogo.png" alt="Diálogo de indicador de produto" />
+    <figcaption><b>Figura 29</b> — Diálogo <i>Novo indicador de produto</i>.</figcaption>
+  </figure>
+  <p>Os campos são <b>Nome</b>, <b>Descrição</b>, <b>Unidade</b>, <b>Ano</b> e <b>Estado</b>.</p>
+
+  <h3 id="c8-6">8.6 Indicadores Prioritários</h3>
+  <p><b>Caminho:</b> <b>Estratégia e Indicadores</b> ▸ <b>Indicadores</b> ▸ <b>Indicadores Prioritários</b>.</p>
+  <p>Gestão dos indicadores prioritários de biodiversidade, agrupados por dimensão.</p>
+
+  <figure>
+    <img src="screenshots/29-prioridade-lista.png" alt="Listagem de indicadores prioritários" />
+    <figcaption><b>Figura 30</b> — Listagem de Indicadores Prioritários.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/30-prioridade-dialogo.png" alt="Diálogo de indicador prioritário" />
+    <figcaption><b>Figura 31</b> — Diálogo <i>Novo indicador prioritário</i>.</figcaption>
+  </figure>
+  <p>Além de <b>Nome</b>, <b>Descrição</b>, <b>Unidade</b>, <b>Ano</b> e <b>Estado</b>, indique a <b>Dimensão</b> a que o indicador pertence.</p>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 9. MONITORIZAÇÃO ===================== -->
+<section class="page chapter-start" id="c9">
+  <h2 class="chapter">9. Monitorização</h2>
+  <p class="lead">A área de <b>Monitorização</b> permite registar as acções (actividades e projectos) e confirmar o seu estado de execução ao longo do tempo.</p>
+
+  <h3 id="c9-1">9.1 Acções</h3>
+  <p><b>Caminho:</b> <b>Monitorização</b> ▸ <b>Ação</b>.</p>
+  <p>Cada acção é uma actividade ou projecto ligado a um subprograma e a uma UGB, com valores de meta, planificação e orçamento.</p>
+
+  <figure>
+    <img src="screenshots/31-acoes-lista.png" alt="Listagem de acções" />
+    <figcaption><b>Figura 32</b> — Listagem de Acções (vista de administrador da UGB 35A000141, com a coluna UGB).</figcaption>
+  </figure>
+
+  <h4>Colunas da listagem</h4>
+  <ul>
+    <li><b>Código</b>, <b>Tipo</b> e <b>Descrição</b> da acção;</li>
+    <li><b>UGB</b> — visível apenas para o administrador da UGB <b>35A000141</b>;</li>
+    <li><b>Meta (MZN)</b>, <b>Planificado (MZN)</b>, <b>Orçado (MZN)</b>, <b>Biodiversidade (MZN)</b> e <b>Remanescente Aprovado (MZN)</b>;</li>
+    <li><b>Estado</b> da acção;</li>
+    <li><b>Acções</b> — editar, ver, eliminar e adicionar valores.</li>
+  </ul>
+
+  <p>No canto superior direito encontram-se o botão <span class="btn btn-primary">+ Nova Acção</span> e, na parte inferior da lista, os botões <b>Adicionar Acção Meta</b>, <b>Adicionar Acção Planificada</b> e <b>Adicionar Acção Orçamental</b>, que permitem lançar valores financeiros para a acção seleccionada.</p>
+
+  <h4>Criar uma nova acção</h4>
+  <ol class="steps">
+    <li>Clique em <span class="btn btn-primary">+ Nova Acção</span>.</li>
+    <li>No passo <b>1 Preencher</b>, indique os dados da acção (ver tabela). O código é gerado automaticamente e o subprograma é preenchido a partir do indicador escolhido.</li>
+    <li>Clique em <span class="btn btn-primary">Próximo</span> para avançar para o passo <b>2 Confirmar</b>.</li>
+    <li>Confirme a informação e conclua a gravação. A acção passa a constar na listagem.</li>
+  </ol>
+
+  <figure>
+    <img src="screenshots/32-acoes-form.png" alt="Formulário de acção" />
+    <figcaption><b>Figura 33</b> — Formulário de Acção (passo 1 — Preencher).</figcaption>
+  </figure>
+
+  <h4>Campos do formulário</h4>
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>UGB / Instituição</td><td class="req">Sim*</td><td>* Visível apenas para o administrador da UGB 35A000141. Define a instituição responsável e filtra os indicadores disponíveis.</td></tr>
+      <tr><td>Sector (Trigrama)</td><td>Automático</td><td>Preenchido a partir da UGB seleccionada (ex.: <i>SAU</i>).</td></tr>
+      <tr><td>Tipo de Acção</td><td class="req">Sim</td><td>Tipo da acção (ex.: Actividade, Projecto).</td></tr>
+      <tr><td>Código da Acção</td><td>Automático</td><td>Gerado pelo sistema após a selecção do tipo/UGB.</td></tr>
+      <tr><td>Descrição</td><td class="req">Sim</td><td>O que vai ser feito (ex.: Reserva Nacional de Maputo).</td></tr>
+      <tr><td>Indicador de Produto</td><td class="req">Sim</td><td>Indicador do subprograma onde a UGB está associada. Só fica disponível depois de escolher a UGB (quando aplicável).</td></tr>
+      <tr><td>Subprograma</td><td>Automático</td><td>Vem automaticamente do indicador de produto seleccionado.</td></tr>
+      <tr><td>Localização</td><td>Não</td><td>Local onde a acção será executada.</td></tr>
+      <tr><td>Abrangência</td><td class="req">Sim</td><td>Central, Provincial ou Distrital.</td></tr>
+      <tr><td>Responsável</td><td>Não</td><td>Pessoa responsável pela execução (para não administradores é preenchido com o nome da instituição).</td></tr>
+      <tr><td>Data de início / Data de fim</td><td>Não</td><td>Período de execução da acção.</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Estado inicial da acção.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="title">Visibilidade para não administradores</div>
+    <p>Os utilizadores que não sejam administradores da UGB 35A000141 não vêem o campo UGB nem a coluna UGB. A lista apresenta o aviso <i>«A mostrar apenas as acções da tua UGB»</i> e as acções criadas ficam automaticamente associadas à UGB do utilizador.</p>
+  </div>
+
+  <h3 id="c9-2">9.2 Execução de Acções</h3>
+  <p><b>Caminho:</b> <b>Monitorização</b> ▸ <b>Execuções</b>.</p>
+  <p>Este ecrã serve para confirmar o estado das acções já definidas, principalmente para colocar uma acção em <b>Executado</b>.</p>
+
+  <figure>
+    <img src="screenshots/33-execucoes-lista.png" alt="Execução de acções" />
+    <figcaption><b>Figura 34</b> — Ecrã de Execução de Acções com cartões de estado e lista de acções.</figcaption>
+  </figure>
+
+  <h4>Componentes do ecrã</h4>
+  <ul>
+    <li><b>Cartões de resumo:</b> Concluídas, Em curso, Planificadas e Atrasadas.</li>
+    <li><b>Colunas:</b> Acção/Código, Tipo, Fonte Financiamento, Data Início, Data Fim, Estado e Acções.</li>
+    <li><b>Acções por linha:</b> <span class="btn btn-primary">Alterar</span> — abre o diálogo <b>Mudar Estado da Acção</b>; <b>Ver detalhes</b> — mostra a informação completa da acção.</li>
+  </ul>
+
+  <h4>Alterar o estado de uma acção</h4>
+  <ol class="steps">
+    <li>Localize a acção na lista (pode usar a pesquisa <i>«Pesquisar acção…»</i>).</li>
+    <li>Clique em <span class="btn btn-primary">Alterar</span> na linha pretendida.</li>
+    <li>No diálogo <b>Mudar Estado da Acção</b>, seleccione o <b>Novo Estado</b>.</li>
+    <li>Clique em <span class="btn btn-primary">Confirmar</span> para gravar ou em <span class="btn btn-outline">Cancelar</span> para fechar sem alterar.</li>
+  </ol>
+
+  <div class="callout">
+    <div class="title">Boa prática</div>
+    <p>Actualize o estado das acções com regularidade (por exemplo, mensalmente) para que o Painel e os relatórios reflictam a execução real. Ao colocar a acção em <b>Executado</b>, confirme que as datas de início e fim estão correctas.</p>
+  </div>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 10. ACESSOS ===================== -->
+<section class="page chapter-start" id="c10">
+  <h2 class="chapter">10. Acessos</h2>
+  <p class="lead">A área de <b>Acessos</b> concentra a gestão dos utilizadores, dos perfis de acesso, dos anos fiscais e das sessões activas.</p>
+
+  <h3 id="c10-1">10.1 Utilizadores</h3>
+  <p><b>Caminho:</b> <b>Acessos</b> ▸ <b>Utilizadores</b>.</p>
+  <p>Permite gerir as contas de acesso, com a respectiva instituição, perfil e estado.</p>
+
+  <figure>
+    <img src="screenshots/34-utilizadores-lista.png" alt="Listagem de utilizadores" />
+    <figcaption><b>Figura 35</b> — Listagem de Utilizadores.</figcaption>
+  </figure>
+
+  <p>Clique em <span class="btn btn-primary">+ Novo utilizador</span> e preencha o formulário:</p>
+
+  <figure>
+    <img src="screenshots/35-utilizadores-form.png" alt="Formulário de utilizador" />
+    <figcaption><b>Figura 36</b> — Formulário de Utilizador.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Instituição</td><td class="req">Sim</td><td>UGB/instituição a que o utilizador pertence.</td></tr>
+      <tr><td>Perfil</td><td class="req">Sim</td><td>Perfil de acesso (Administrador, Editor institucional, Validador, Visualizador técnico ou Decisor).</td></tr>
+      <tr><td>Nome completo</td><td class="req">Sim</td><td>Nome do utilizador (ex.: João Silva).</td></tr>
+      <tr><td>NUIT</td><td class="req">Sim</td><td>Número de identificação fiscal com 9 dígitos (ex.: <code>123456789</code>).</td></tr>
+      <tr><td>Username</td><td class="req">Sim</td><td>Nome de utilizador para acesso ao sistema.</td></tr>
+      <tr><td>Email</td><td class="req">Sim</td><td>Endereço de email usado no início de sessão.</td></tr>
+      <tr><td>Palavra-passe</td><td class="req">Sim (novo)</td><td>Obrigatória para novos utilizadores. Na edição, deixe em branco para manter a palavra-passe actual.</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>ACTIVE ou inactivo. Só contas activas conseguem iniciar sessão.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Clique em <span class="btn btn-primary">Guardar utilizador</span> para criar a conta ou em <span class="btn btn-outline">Cancelar</span> para sair.</p>
+
+  <h3 id="c10-2">10.2 Papéis e Permissões</h3>
+  <p><b>Caminho:</b> <b>Acessos</b> ▸ <b>Papéis e Permissões</b> (visível apenas para administradores).</p>
+  <p>Permite consultar e manter os cinco perfis definidos para a plataforma.</p>
+
+  <figure>
+    <img src="screenshots/36-papeis-lista.png" alt="Listagem de perfis de acesso" />
+    <figcaption><b>Figura 37</b> — Listagem de Perfis de Acesso.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/37-papeis-dialogo.png" alt="Diálogo de perfil de acesso" />
+    <figcaption><b>Figura 38</b> — Diálogo <i>Novo perfil de acesso</i>.</figcaption>
+  </figure>
+
+  <table>
+    <thead><tr><th style="width:34%">Campo</th><th style="width:16%">Obrigatório</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td>Código</td><td class="req">Sim</td><td>Código do perfil (ex.: <code>ADMINISTRADOR</code>).</td></tr>
+      <tr><td>Nome</td><td class="req">Sim</td><td>Designação apresentada ao utilizador (ex.: Administrador).</td></tr>
+      <tr><td>Descrição</td><td>Não</td><td>Função preliminar/descrição do perfil.</td></tr>
+      <tr><td>Estado</td><td>Não</td><td>Activo ou Inactivo.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="c10-3">10.3 Anos Fiscais</h3>
+  <p><b>Caminho:</b> <b>Acessos</b> ▸ <b>Anos Fiscais</b> (visível apenas para administradores).</p>
+  <p>Define os anos fiscais utilizados na plataforma e nos filtros anuais do Painel.</p>
+
+  <figure>
+    <img src="screenshots/38-anos-fiscais-lista.png" alt="Listagem de anos fiscais" />
+    <figcaption><b>Figura 39</b> — Listagem de Anos Fiscais.</figcaption>
+  </figure>
+
+  <figure class="half">
+    <img src="screenshots/39-anos-fiscais-dialogo.png" alt="Diálogo de ano fiscal" />
+    <figcaption><b>Figura 40</b> — Diálogo <i>Novo ano fiscal</i>.</figcaption>
+  </figure>
+
+  <p>Indique o <b>Ano</b> (ex.: 2026), a <b>Descrição</b> (ex.: Ano fiscal 2026) e o <b>Estado</b> (Activo/Inactivo).</p>
+
+  <h3 id="c10-4">10.4 Utilizadores Logados</h3>
+  <p><b>Caminho:</b> <b>Acessos</b> ▸ <b>Utilizadores Logados</b> (visível apenas para administradores).</p>
+  <p>Apresenta o controlo das sessões activas no sistema: utilizador, UGB, instituição, última actividade, estado da sessão e acções disponíveis.</p>
+
+  <figure>
+    <img src="screenshots/40-utilizadores-logados.png" alt="Listagem de utilizadores logados" />
+    <figcaption><b>Figura 41</b> — Ecrã de Utilizadores Logados.</figcaption>
+  </figure>
+
+  <ul>
+    <li><span class="btn btn-primary">Actualizar</span> — recarrega a lista de sessões;</li>
+    <li><span class="btn btn-danger">Terminar outras sessões</span> — encerra as sessões activas dos outros utilizadores, por exemplo em caso de manutenção ou suspeita de uso indevido.</li>
+  </ul>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 11. REGRAS ===================== -->
+<section class="page chapter-start" id="c11">
+  <h2 class="chapter">11. Regras de negócio e boas práticas</h2>
+  <p class="lead">Esta secção resume as regras mais importantes que influenciam o preenchimento e a visibilidade dos dados.</p>
+
+  <h3>11.1 Ordem recomendada de configuração</h3>
+  <ol class="steps">
+    <li><b>Instituições-UGBs</b> — registar as instituições e os seus códigos.</li>
+    <li><b>Classificadores auxiliares</b> — moedas e unidades de medida.</li>
+    <li><b>Pilares</b> → <b>Programas</b> → <b>Subprogramas</b> — criar a estrutura programática.</li>
+    <li><b>Indicadores</b> — registar os indicadores de impacto, resultado, produto e prioritários.</li>
+    <li><b>Associações</b> — associar indicadores de impacto a pilares, de resultado a programas, de produto a subprogramas e UGBs a subprogramas.</li>
+    <li><b>Instrumentos Estratégicos</b> e <b>Metas</b>.</li>
+    <li><b>Acções</b> — registar as acções e os respectivos valores (meta, planificado, orçado).</li>
+    <li><b>Execuções</b> — actualizar o estado das acções.</li>
+  </ol>
+
+  <h3>11.2 Regras principais</h3>
+  <table>
+    <thead><tr><th style="width:32%">Tema</th><th>Regra</th></tr></thead>
+    <tbody>
+      <tr><td><b>Códigos únicos</b></td><td>Os códigos de instituições, programas, subprogramas, fontes de financiamento, moedas, unidades de medida e indicadores devem ser únicos.</td></tr>
+      <tr><td><b>Datas</b></td><td>As datas são introduzidas no formato <code>dd/MM/yyyy</code> (dia/mês/ano). A data de fim deve ser posterior à data de início.</td></tr>
+      <tr><td><b>Âmbito dos dados</b></td><td>Os utilizadores não administradores só visualizam os dados da sua UGB.</td></tr>
+      <tr><td><b>Acções — UGB</b></td><td>A coluna e o campo UGB só existem para administradores da UGB <b>35A000141</b>.</td></tr>
+      <tr><td><b>Acções — indicador</b></td><td>O indicador de produto disponível depende dos subprogramas onde a UGB selecionada está associada.</td></tr>
+      <tr><td><b>Acções — código</b></td><td>O código da acção e o subprograma são gerados automaticamente.</td></tr>
+      <tr><td><b>Eliminação</b></td><td>Antes de eliminar qualquer registo, confirme que não existem acções, indicadores ou outros registos dependentes. Confirme sempre a janela <b>Confirmação</b>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.3 Boas práticas</h3>
+  <ul>
+    <li>Mantenha os dados cadastrais das instituições e pontos focais actualizados.</li>
+    <li>Descreva as acções de forma objectiva, indicando o local e o resultado esperado.</li>
+    <li>Não utilize registos de teste na base de dados de produção; use descrições claras para evitar duplicações.</li>
+    <li>Verifique o estado das acções antes de gerar relatórios ou exportações.</li>
+    <li>Termine a sessão sempre que se ausentar do posto de trabalho.</li>
+  </ul>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 12. PROBLEMAS ===================== -->
+<section class="page chapter-start" id="c12">
+  <h2 class="chapter">12. Resolução de problemas comuns</h2>
+  <p class="lead">Consulte esta secção antes de contactar o suporte.</p>
+
+  <table>
+    <thead><tr><th style="width:34%">Problema</th><th>Causa provável e solução</th></tr></thead>
+    <tbody>
+      <tr><td>Não consigo iniciar sessão.</td><td>Verifique o email e a palavra-passe; confirme com o administrador se a conta está com estado <b>ACTIVE</b>. Se necessário, solicite a redefinição da palavra-passe.</td></tr>
+      <tr><td>Não vejo o campo ou a coluna <b>UGB</b> nas Acções.</td><td>Esta informação só está disponível para o perfil <b>Administrador</b> pertencente à UGB <b>35A000141</b>. Os restantes utilizadores trabalham apenas com a sua UGB.</td></tr>
+      <tr><td>Não encontro um indicador de produto ao criar uma acção.</td><td>Confirme se a UGB selecionada está associada ao subprograma correspondente (Subprogramas ▸ <b>3 - Associar Instituições (UGBs)</b>).</td></tr>
+      <tr><td>O botão Guardar não responde ou aparecem mensagens vermelhas.</td><td>Existem campos obrigatórios em falta ou inválidos. Corrija os campos assinalados e tente novamente.</td></tr>
+      <tr><td>Não encontro um menu.</td><td>O menu depende do perfil. Os itens de Administração, Papéis e Permissões, Anos Fiscais e Utilizadores Logados são exclusivos de administradores.</td></tr>
+      <tr><td>Uma instituição ou registo não pode ser eliminado.</td><td>Existem registos dependentes (por exemplo, acções ou indicadores associados). Inactive o registo em vez de o eliminar ou remova primeiro as dependências.</td></tr>
+      <tr><td>Erro ao introduzir uma data.</td><td>Use o formato <code>dd/MM/yyyy</code>. Pode escrever directamente ou usar o calendário do campo.</td></tr>
+      <tr><td>A lista parece desactualizada.</td><td>Recarregue a página ou use a pesquisa/paginação para refrescar os dados; em Utilizadores Logados use <b>Actualizar</b>.</td></tr>
+      <tr><td>A sessão foi encerrada inesperadamente.</td><td>O administrador pode ter terminado as sessões activas ou a sessão expirou. Inicie sessão novamente.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="title">Ao contactar o suporte</div>
+    <p>Indique o seu nome, perfil, UGB, o ecrã onde ocorreu o problema, a acção que estava a realizar e, se possível, uma captura de ecrã da mensagem de erro.</p>
+  </div>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 13. GLOSSÁRIO ===================== -->
+<section class="page chapter-start" id="c13">
+  <h2 class="chapter">13. Glossário</h2>
+
+  <table>
+    <thead><tr><th style="width:30%">Termo</th><th>Definição</th></tr></thead>
+    <tbody>
+      <tr><td><b>Acção</b></td><td>Actividade ou projecto ligado a um subprograma e a uma UGB, com valores de meta, planificação e orçamento.</td></tr>
+      <tr><td><b>Abrangência</b></td><td>Nível de actuação da acção: Central, Provincial ou Distrital.</td></tr>
+      <tr><td><b>ENDE</b></td><td>Estratégia Nacional de Desenvolvimento, referência para os pilares e indicadores de impacto.</td></tr>
+      <tr><td><b>Execução</b></td><td>Confirmação do estado real das acções (por exemplo, Em curso, Executado).</td></tr>
+      <tr><td><b>Indicador de Impacto</b></td><td>Indicador associado aos pilares, que mede o impacto de longo prazo.</td></tr>
+      <tr><td><b>Indicador de Resultado</b></td><td>Indicador associado aos programas, que mede o resultado obtido.</td></tr>
+      <tr><td><b>Indicador de Produto</b></td><td>Indicador associado aos subprogramas, que mede os produtos entregues.</td></tr>
+      <tr><td><b>Indicador Prioritário</b></td><td>Indicador de biodiversidade relevante, agrupado por dimensão.</td></tr>
+      <tr><td><b>Instrumento Estratégico</b></td><td>Documento ou estratégia (ex.: ENB) ao qual se associam metas.</td></tr>
+      <tr><td><b>Meta</b></td><td>Objectivo quantificado associado a um instrumento estratégico.</td></tr>
+      <tr><td><b>Pilar</b></td><td>Nível mais alto da estrutura programática; agrupa programas.</td></tr>
+      <tr><td><b>Programa</b></td><td>Conjunto de subprogramas enquadrados num pilar, com instituição responsável.</td></tr>
+      <tr><td><b>Subprograma</b></td><td>Divisão de um programa, associado a indicadores de produto e a UGBs.</td></tr>
+      <tr><td><b>UGB</b></td><td>Unidade Gestora Beneficiária — instituição responsável pela execução das acções. Identificada por um código único (ex.: <code>35A000141</code>).</td></tr>
+    </tbody>
+  </table>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+<!-- ===================== 14. SUPORTE ===================== -->
+<section class="page chapter-start" id="c14">
+  <h2 class="chapter">14. Suporte e informação técnica</h2>
+
+  <h3>14.1 Informação da aplicação</h3>
+  <table>
+    <thead><tr><th style="width:36%">Item</th><th>Detalhe</th></tr></thead>
+    <tbody>
+      <tr><td>Nome</td><td>Plataforma de Gestão da Biodiversidade</td></tr>
+      <tr><td>Versão</td><td>v1.5.1 (build 6)</td></tr>
+      <tr><td>Acesso</td><td>Via navegador, com autenticação por email e palavra-passe</td></tr>
+      <tr><td>Idiomas disponíveis</td><td>Português (PT) e Inglês (EN)</td></tr>
+      <tr><td>Documentação</td><td>Manual do Utilizador (este documento) e capturas de ecrã em <code>docs/manual-utilizador/screenshots/</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>14.2 Como obter ajuda</h3>
+  <ol>
+    <li>Consulte o capítulo 12 — Resolução de problemas comuns.</li>
+    <li>Confirme com o ponto focal da sua instituição as regras internas de utilização.</li>
+    <li>Contacte o administrador da plataforma, indicando o seu nome, perfil, UGB e uma descrição detalhada do problema (com captura de ecrã, se possível).</li>
+  </ol>
+
+  <div class="callout">
+    <div class="title">Nota final</div>
+    <p>Este manual acompanha a versão <b>v1.5.1 (build 6)</b> da plataforma. Sempre que a aplicação for actualizada, consulte a versão mais recente deste documento.</p>
+  </div>
+  <div class="back-top"><a href="#c1">Voltar ao índice</a></div>
+</section>
+
+</body>
+</html>

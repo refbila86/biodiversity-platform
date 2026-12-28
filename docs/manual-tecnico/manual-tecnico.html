@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Manual Técnico — Plataforma de Gestão da Biodiversidade</title>
+<style>
+  :root{--g900:#14532d;--g800:#166534;--g700:#15803d;--g100:#dcfce7;--g50:#f0fdf4;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--soft:#f8fafc;--amber:#b45309;--blue:#1d4ed8;--red:#b91c1c;}
+  *{box-sizing:border-box} html{font-size:15px}
+  body{margin:0;font-family:"Segoe UI","Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.55;background:#eef2f0}
+  .page{max-width:980px;margin:28px auto;background:#fff;padding:56px 64px;box-shadow:0 8px 30px rgba(15,23,42,.08)}
+  .cover{min-height:900px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(155deg,#0f3d24 0%,#14532d 45%,#166534 100%);color:#fff;padding:70px 64px 56px;position:relative;overflow:hidden}
+  .cover::after{content:"";position:absolute;right:-160px;top:-160px;width:520px;height:520px;border-radius:50%;background:rgba(134,239,172,.12)}
+  .brand{display:flex;align-items:center;gap:16px}.brand .tile{width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:26px;color:var(--g700)}
+  .brand strong{display:block;font-size:20px}.brand span{font-size:13px;color:#bbf7d0}
+  .eyebrow{display:inline-block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;background:rgba(255,255,255,.14);padding:7px 14px;border-radius:999px;color:#dcfce7}
+  .cover h1{font-size:48px;line-height:1.1;margin:22px 0 16px;letter-spacing:-.5px}
+  .cover .lead{font-size:18px;color:#d1fae5;max-width:700px}
+  .meta{display:flex;gap:36px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.22);padding-top:22px;margin-top:34px;font-size:13px;color:#d1fae5}
+  .meta b{display:block;color:#fff;font-size:14px;margin-top:3px}
+  h2.chapter{font-size:28px;margin:0 0 6px;color:var(--g900);padding-bottom:10px;border-bottom:3px solid var(--g100)}
+  h3{font-size:19px;margin:28px 0 8px;color:var(--g800)} h4{font-size:15px;margin:18px 0 6px;color:var(--ink)}
+  p{margin:8px 0 12px} ul,ol{margin:8px 0 14px;padding-left:22px} li{margin:4px 0}
+  .lead{font-size:16px;color:var(--muted)} .muted{color:var(--muted)}
+  code,.kbd{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  pre{background:#0f172a;color:#e2e8f0;padding:16px 18px;border-radius:12px;overflow:auto;font-size:12.5px;line-height:1.6;margin:12px 0 18px}
+  pre code{background:transparent;border:0;padding:0;color:inherit}
+  table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:13.5px}
+  th{text-align:left;background:var(--g900);color:#fff;font-weight:600;padding:8px 10px;font-size:12.5px}
+  th:first-child{border-radius:8px 0 0 0} th:last-child{border-radius:0 8px 0 0}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top} tr:nth-child(even) td{background:#fbfdfc}
+  .callout{border-left:4px solid #16a34a;background:var(--g50);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0 18px}
+  .callout.warn{border-color:#d97706;background:#fffbeb}.callout.info{border-color:#2563eb;background:#eff6ff}.callout.danger{border-color:#dc2626;background:#fef2f2}
+  .callout .title{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--g800);margin-bottom:3px}
+  .callout.warn .title{color:var(--amber)} .callout.info .title{color:var(--blue)} .callout.danger .title{color:var(--red)}
+  .toc ol{list-style:none;padding:0;margin:18px 0 0}.toc>ol>li{margin:10px 0 4px;font-weight:700;font-size:15px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+  .toc ol ol{margin:4px 0 8px 18px}.toc ol ol li{font-weight:400;font-size:14px;margin:2px 0;border:0;padding:0}
+  .chapter-start{break-before:page}
+  .steps{counter-reset:step;list-style:none;padding-left:0;margin:12px 0 18px}
+  .steps li{counter-increment:step;position:relative;padding-left:38px;margin:10px 0}
+  .steps li::before{content:counter(step);position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;background:var(--g700);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .back-top{font-size:12px;color:var(--muted);text-align:right;margin-top:10px}
+  @media print{html{font-size:11.2pt} body{background:#fff}.page{max-width:none;margin:0;padding:0;box-shadow:none}.cover{min-height:268mm} @page{size:A4;margin:17mm 16mm 18mm 16mm} .back-top{display:none} pre{white-space:pre-wrap;word-break:break-word}}
+  @media (max-width:720px){.page{padding:26px 20px;margin:0}.cover{padding:36px 24px;min-height:auto}.cover h1{font-size:34px}}
+</style>
+</head>
+<body>
+<section class="page cover">
+  <div class="brand"><div class="tile">🌿</div><div><strong>Biodiversidade</strong><span>Plataforma de Gestão</span></div></div>
+  <div>
+    <span class="eyebrow">Manual Técnico</span>
+    <h1>Plataforma de Gestão da Biodiversidade</h1>
+    <p class="lead">Guia técnico para instalação, configuração, build, implantação, operação e manutenção da plataforma.</p>
+  </div>
+  <div class="meta">
+    <div>Aplicação<b>v1.5.1 (build 6) / 1.0.0-SNAPSHOT</b></div>
+    <div>Data<b>Dezembro de 2026</b></div>
+    <div>Stack<b>Java 21 · Spring Boot 3.5.6 · MySQL 8</b></div>
+    <div>Público<b>Administradores de sistemas, DevOps e equipas técnicas</b></div>
+  </div>
+</section>
+
+<section class="page toc">
+  <h2 class="chapter">Índice</h2>
+  <ol>
+    <li><a href="#t1">1. Visão geral</a></li>
+    <li><a href="#t2">2. Requisitos técnicos</a></li>
+    <li><a href="#t3">3. Estrutura do projecto</a></li>
+    <li><a href="#t4">4. Configuração</a></li>
+    <li><a href="#t5">5. Base de dados</a></li>
+    <li><a href="#t6">6. Build e empacotamento</a></li>
+    <li><a href="#t7">7. Execução em desenvolvimento</a></li>
+    <li><a href="#t8">8. Implantação (Tomcat / produção)</a></li>
+    <li><a href="#t9">9. Segurança e gestão de acessos</a></li>
+    <li><a href="#t10">10. Operação e manutenção</a></li>
+    <li><a href="#t11">11. Resolução de problemas</a></li>
+    <li><a href="#t12">12. Checklist de entrega</a></li>
+  </ol>
+</section>
+
+<section class="page chapter-start" id="t1">
+  <h2 class="chapter">1. Visão geral</h2>
+  <p class="lead">A Plataforma de Gestão da Biodiversidade é uma aplicação web Java (WAR) baseada em Spring Boot 3.5.6 e JSF/PrimeFaces (JoinFaces), com persistência em MySQL 8.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>Artefacto</td><td><code>biodiversity-platform</code> (WAR: <code>biodiversity.war</code>)</td></tr>
+      <tr><td>Contexto</td><td><code>/biodiversity</code></td></tr>
+      <tr><td>Porta padrão</td><td><code>8088</code></td></tr>
+      <tr><td>URL local</td><td><code>http://localhost:8088/biodiversity/login.xhtml</code></td></tr>
+      <tr><td>Base de dados</td><td>MySQL 8 — schema <code>biodiversity_platform</code></td></tr>
+      <tr><td>Empacotamento</td><td>WAR (Tomcat embebido para dev; Tomcat 10.1 externo para deploy)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page chapter-start" id="t2">
+  <h2 class="chapter">2. Requisitos técnicos</h2>
+  <h3>2.1 Software</h3>
+  <table>
+    <thead><tr><th>Componente</th><th>Requisito</th><th>Observação</th></tr></thead>
+    <tbody>
+      <tr><td>JDK</td><td>Java 21</td><td>Obrigatório (<code>java.version=21</code> no pom).</td></tr>
+      <tr><td>Maven</td><td>3.9+</td><td>Para build e gestão de dependências.</td></tr>
+      <tr><td>MySQL</td><td>8.x</td><td>Timezone Africa/Maputo; schema <code>biodiversity_platform</code>.</td></tr>
+      <tr><td>Tomcat (produção)</td><td>10.1+</td><td>Compatível com Jakarta EE 10 / Spring Boot 3.5.</td></tr>
+      <tr><td>Navegador</td><td>Chrome / Edge / Firefox (actual)</td><td>Para acesso dos utilizadores.</td></tr>
+    </tbody>
+  </table>
+  <h3>2.2 Hardware (referência mínima)</h3>
+  <table>
+    <thead><tr><th>Ambiente</th><th>CPU</th><th>RAM</th><th>Disco</th></tr></thead>
+    <tbody>
+      <tr><td>Desenvolvimento</td><td>2 vCPU</td><td>4 GB (8 GB recomendado)</td><td>10 GB livres</td></tr>
+      <tr><td>Produção (pequeno)</td><td>2–4 vCPU</td><td>8 GB+</td><td>20 GB+ (app + logs + backups BD)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page chapter-start" id="t3">
+  <h2 class="chapter">3. Estrutura do projecto</h2>
+  <pre><code>biodiversity-platform/
+├── pom.xml
+├── src/main/java/mz/co/biodiversity/
+│   ├── BiodiversityApplication.java
+│   ├── config/                  # SecurityConfig
+│   ├── security/                # PlatformUserDetailsService
+│   ├── controller/bean/         # Beans JSF (58)
+│   ├── controller/converter/    # Converters JSF
+│   ├── service/                 # Interfaces (50) + impl/ (50)
+│   ├── repository/              # Repositórios (84) + impl/
+│   ├── model/entity/            # Entidades JPA (56)
+│   ├── model/dto/               # DTOs
+│   ├── model/enums/             # Enums
+│   └── validator/               # Validadores
+├── src/main/resources/
+│   ├── application.properties
+│   └── db/migration/V1__initial_schema.sql
+└── src/main/webapp/
+    ├── login.xhtml / dashboard.xhtml
+    ├── css/ (platform.css, login.css)
+    ├── pages/                   # 81 páginas XHTML por módulo
+    └── WEB-INF/views/templates/ # main-template, header, sidebar, footer</code></pre>
+  <p>Os nomes de pacotes seguem a convenção <code>mz.co.biodiversity.&lt;camada&gt;</code>.</p>
+</section>
+
+<section class="page chapter-start" id="t4">
+  <h2 class="chapter">4. Configuração</h2>
+  <p class="lead">A configuração principal fica em <code>src/main/resources/application.properties</code>. Em produção, valores sensíveis devem ser fornecidos por variáveis de ambiente.</p>
+
+  <h3>4.1 Propriedades principais</h3>
+  <table>
+    <thead><tr><th>Propriedade</th><th>Valor padrão</th><th>Descrição</th></tr></thead>
+    <tbody>
+      <tr><td><code>server.port</code></td><td><code>8088</code></td><td>Porta HTTP da aplicação.</td></tr>
+      <tr><td><code>server.servlet.context-path</code></td><td><code>/biodiversity</code></td><td>Contexto da aplicação.</td></tr>
+      <tr><td><code>spring.datasource.url</code></td><td><code>jdbc:mysql://localhost:3306/biodiversity_platform?...serverTimezone=Africa/Maputo</code></td><td>URL JDBC MySQL.</td></tr>
+      <tr><td><code>spring.datasource.username</code></td><td><code>root</code> (dev)</td><td>Utilizador BD (usar utilizador dedicado em produção).</td></tr>
+      <tr><td><code>spring.datasource.password</code></td><td>(configurar)</td><td>Password BD — <b>não versionar segredo real</b>.</td></tr>
+      <tr><td><code>spring.jpa.hibernate.ddl-auto</code></td><td><code>none</code></td><td>Não altera esquema automaticamente.</td></tr>
+      <tr><td><code>spring.jpa.show-sql</code></td><td><code>true</code></td><td>Log de SQL (desactivar em produção).</td></tr>
+      <tr><td><code>spring.jpa.database-platform</code></td><td><code>org.hibernate.dialect.MySQLDialect</code></td><td>Dialecto Hibernate.</td></tr>
+      <tr><td><code>spring.jpa.properties.hibernate.jdbc.time_zone</code></td><td><code>Africa/Maputo</code></td><td>Timezone JDBC/Hibernate.</td></tr>
+      <tr><td><code>spring.datasource.hikari.maximum-pool-size</code></td><td><code>10</code></td><td>Máximo de conexões no pool.</td></tr>
+      <tr><td><code>joinfaces.primefaces.theme</code></td><td><code>saga</code></td><td>Tema PrimeFaces.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 Exemplo de variáveis de ambiente (produção)</h3>
+  <pre><code>export DB_URL="jdbc:mysql://db-server:3306/biodiversity_platform?useSSL=true&amp;serverTimezone=Africa/Maputo"
+export DB_USERNAME="biodiversity_app"
+export DB_PASSWORD="********"
+export SERVER_PORT=8088</code></pre>
+  <p>Depois, referenciar no <code>application.properties</code> ou num perfil <code>application-prod.properties</code>:</p>
+  <pre><code>spring.datasource.url=${DB_URL}
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+server.port=${SERVER_PORT:8088}
+spring.jpa.show-sql=false
+spring.jpa.hibernate.ddl-auto=validate</code></pre>
+
+  <div class="callout danger"><div class="title">Segurança</div><p>Não colocar passwords reais em repositórios Git. O <code>application.properties</code> actual contém credenciais de desenvolvimento — deve ser saneado antes de publicação/partilha.</p></div>
+</section>
+
+<section class="page chapter-start" id="t5">
+  <h2 class="chapter">5. Base de dados</h2>
+  <h3>5.1 Criação da base</h3>
+  <ol class="steps">
+    <li>Instalar e iniciar o MySQL 8.</li>
+    <li>Criar a base e o utilizador aplicacional.</li>
+    <li>Executar o script baseline.</li>
+    <li>Configurar a ligação na aplicação.</li>
+  </ol>
+  <pre><code>-- como admin MySQL
+CREATE DATABASE biodiversity_platform
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER 'biodiversity_app'@'localhost' IDENTIFIED BY 'senha_forte_aqui';
+GRANT ALL PRIVILEGES ON biodiversity_platform.* TO 'biodiversity_app'@'localhost';
+FLUSH PRIVILEGES;</code></pre>
+
+  <h3>5.2 Carregar o schema</h3>
+  <pre><code>mysql -u biodiversity_app -p biodiversity_platform \
+  &lt; src/main/resources/db/migration/V1__initial_schema.sql</code></pre>
+
+  <h3>5.3 Dados mínimos</h3>
+  <p>Após o schema, garantir a existência de:</p>
+  <ul>
+    <li><b>Roles</b>: ADMINISTRADOR, EDITOR_INSTITUCIONAL, VALIDADOR, VISUALIZADOR_TECNICO, DECISOR;</li>
+    <li><b>Instituição</b> (incluindo a UGB <code>35A000141</code> para o administrador global, se aplicável);</li>
+    <li><b>Utilizador administrador</b> com <code>status='ACTIVE'</code> e <code>password_hash</code> BCrypt.</li>
+  </ul>
+
+  <h3>5.4 Gerar hash BCrypt</h3>
+  <p>Para definir/resetar password manualmente, gerar hash BCrypt (custo 10) e actualizar o campo <code>password_hash</code>:</p>
+  <pre><code>-- exemplo (NÃO usar em produção como está; gerar hash novo)
+UPDATE user_account SET password_hash = '$2a$10$...' WHERE email='admin@exemplo.gov.mz';</code></pre>
+  <div class="callout info"><div class="title">Nota</div><p>A aplicação usa <code>BCryptPasswordEncoder</code>. A coluna na BD é <code>user_account.password_hash</code>.</p></div>
+</section>
+
+<section class="page chapter-start" id="t6">
+  <h2 class="chapter">6. Build e empacotamento</h2>
+  <h3>6.1 Build completo</h3>
+  <pre><code># com JAVA_HOME apontando para JDK 21
+mvn clean package</code></pre>
+  <p>Resultado: <code>target/biodiversity.war</code>.</p>
+
+  <h3>6.2 Build sem testes</h3>
+  <pre><code>mvn clean package -DskipTests</code></pre>
+
+  <h3>6.3 Compilação rápida (verificação)</h3>
+  <pre><code>mvn -q -DskipTests compile</code></pre>
+
+  <div class="callout warn"><div class="title">Atenção à versão do Java/Maven</div><p>O projecto requer Java 21. Se o Maven estiver a usar outro JDK (ex.: Java 8), definir <code>JAVA_HOME</code> para o JDK 21 antes de executar o Maven.</p></div>
+</section>
+
+<section class="page chapter-start" id="t7">
+  <h2 class="chapter">7. Execução em desenvolvimento</h2>
+  <h3>7.1 Spring Boot (Maven)</h3>
+  <pre><code>mvn spring-boot:run</code></pre>
+  <p>Aceder a: <code>http://localhost:8088/biodiversity/login.xhtml</code></p>
+
+  <h3>7.2 WAR / Tomcat embebido</h3>
+  <pre><code>mvn clean package -DskipTests
+java -jar target/biodiversity.war</code></pre>
+
+  <h3>7.3 Eclipse / IDE</h3>
+  <ul>
+    <li>Importar como projecto Maven existente.</li>
+    <li>Configurar JRE/JDK 21 no projecto.</li>
+    <li>Executar <code>BiodiversityApplication</code> como Java/Spring Boot application.</li>
+  </ul>
+
+  <h3>7.4 Verificação rápida</h3>
+  <pre><code>curl -I http://localhost:8088/biodiversity/login.xhtml
+# esperado: HTTP/1.1 200</code></pre>
+</section>
+
+<section class="page chapter-start" id="t8">
+  <h2 class="chapter">8. Implantação (Tomcat / produção)</h2>
+  <h3>8.1 Pré-requisitos</h3>
+  <ul>
+    <li>Tomcat 10.1+ instalado e a correr com Java 21.</li>
+    <li>MySQL 8 acessível a partir do servidor de aplicação.</li>
+    <li>Schema carregado e dados mínimos criados.</li>
+  </ul>
+
+  <h3>8.2 Deploy do WAR</h3>
+  <ol class="steps">
+    <li>Gerar o artefacto: <code>mvn clean package -DskipTests</code>.</li>
+    <li>Copiar <code>target/biodiversity.war</code> para <code>$TOMCAT_HOME/webapps/</code>.</li>
+    <li>Configurar variáveis/propriedades de BD (sem passwords no código).</li>
+    <li>Arrancar/reiniciar o Tomcat.</li>
+    <li>Validar <code>/biodiversity/login.xhtml</code> e o login.</li>
+  </ol>
+  <pre><code>cp target/biodiversity.war /opt/tomcat/webapps/
+# arrancar
+/opt/tomcat/bin/startup.sh
+# logs
+tail -f /opt/tomcat/logs/catalina.out</code></pre>
+
+  <h3>8.3 Recomendações de produção</h3>
+  <table>
+    <thead><tr><th>Área</th><th>Recomendação</th></tr></thead>
+    <tbody>
+      <tr><td>HTTPS</td><td>Terminar TLS no Nginx/Apache ou no Tomcat; forçar HTTPS.</td></tr>
+      <tr><td>BD</td><td>Utilizador dedicado, backup diário, acesso por rede privada.</td></tr>
+      <tr><td>Segredos</td><td>Variáveis de ambiente / secret manager; nunca commitar passwords.</td></tr>
+      <tr><td>Logs</td><td>Rotação de logs (logrotate) e monitorização.</td></tr>
+      <tr><td>JVM</td><td>Definir <code>-Xms</code>/<code>-Xmx</code> conforme carga (ex.: 1–2 GB iniciais).</td></tr>
+      <tr><td>Schema</td><td><code>spring.jpa.hibernate.ddl-auto=validate</code>.</td></tr>
+      <tr><td>Timezone</td><td>Manter servidor e BD alinhados a <code>Africa/Maputo</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page chapter-start" id="t9">
+  <h2 class="chapter">9. Segurança e gestão de acessos</h2>
+  <h3>9.1 Autenticação</h3>
+  <ul>
+    <li>Login por formulário: <code>/login.xhtml</code> → POST <code>/login</code>.</li>
+    <li>Utilizador identificado pelo <b>email</b> (<code>user_account.email</code>).</li>
+    <li>Password verificada com BCrypt contra <code>user_account.password_hash</code>.</li>
+    <li>Conta deve estar com <code>status = ACTIVE</code>.</li>
+  </ul>
+
+  <h3>9.2 Sessões</h3>
+  <ul>
+    <li>Sessões HTTP geridas pelo Spring Security / container.</li>
+    <li><code>SessionRegistry</code> permite listar sessões activas (menu Utilizadores Logados).</li>
+    <li>Logout invalida sessão e remove cookie <code>JSESSIONID</code>.</li>
+  </ul>
+
+  <h3>9.3 Perfis funcionais</h3>
+  <table>
+    <thead><tr><th>Código</th><th>Perfil</th></tr></thead>
+    <tbody>
+      <tr><td><code>ADMINISTRADOR</code></td><td>Administrador</td></tr>
+      <tr><td><code>EDITOR_INSTITUCIONAL</code></td><td>Editor institucional</td></tr>
+      <tr><td><code>VALIDADOR</code></td><td>Validador</td></tr>
+      <tr><td><code>VISUALIZADOR_TECNICO</code></td><td>Visualizador técnico</td></tr>
+      <tr><td><code>DECISOR</code></td><td>Decisor</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.4 Administração de utilizadores</h3>
+  <ul>
+    <li>Criar utilizadores pelo ecrã <b>Acessos &gt; Utilizadores</b> (recomendado).</li>
+    <li>Para reset de password sem acesso à UI, gerar hash BCrypt e actualizar na BD com cautela.</li>
+    <li>Desactivar utilizadores colocando <code>status</code> diferente de <code>ACTIVE</code>.</li>
+  </ul>
+
+  <div class="callout warn"><div class="title">Regra crítica</div><p>A visibilidade do campo/coluna UGB nas Acções depende de <code>LoggedUserBean.isLoggedAdmin()</code>: perfil ADMINISTRADOR e instituição com código <code>35A000141</code>. Alterações a esta regra devem ser testadas.</p></div>
+</section>
+
+<section class="page chapter-start" id="t10">
+  <h2 class="chapter">10. Operação e manutenção</h2>
+  <h3>10.1 Backups</h3>
+  <pre><code># backup diário (exemplo)
+mysqldump -u biodiversity_app -p --single-transaction \
+  --routines --triggers biodiversity_platform \
+  &gt; /backups/biodiversity_platform_$(date +%F).sql</code></pre>
+  <ul>
+    <li>Testar restauro periodicamente.</li>
+    <li>Guardar backups fora do servidor aplicacional.</li>
+  </ul>
+
+  <h3>10.2 Logs</h3>
+  <ul>
+    <li>Desenvolvimento: consola / <code>catalina.out</code> / logs do IDE.</li>
+    <li>Produção: logs do Tomcat (<code>catalina.out</code>, <code>localhost*.log</code>) com rotação.</li>
+    <li>SQL em produção: desactivar <code>spring.jpa.show-sql</code>.</li>
+  </ul>
+
+  <h3>10.3 Actualização da aplicação</h3>
+  <ol class="steps">
+    <li>Fazer backup da BD e do WAR actual.</li>
+    <li>Aplicar scripts de migração BD (se existirem) em janela controlada.</li>
+    <li>Gerar novo WAR (<code>mvn clean package</code>).</li>
+    <li>Parar Tomcat, substituir WAR, arrancar Tomcat.</li>
+    <li>Validar login, dashboard, acções e módulos críticos.</li>
+  </ol>
+
+  <h3>10.4 Monitorização recomendada</h3>
+  <ul>
+    <li>Disponibilidade HTTP (<code>/biodiversity/login.xhtml</code>).</li>
+    <li>Uso de CPU/RAM/JVM heap.</li>
+    <li>Conexões MySQL e lentidão de queries.</li>
+    <li>Erros no log (stack traces, timeouts, CSRF/session).</li>
+  </ul>
+</section>
+
+<section class="page chapter-start" id="t11">
+  <h2 class="chapter">11. Resolução de problemas</h2>
+  <table>
+    <thead><tr><th>Sintoma</th><th>Causa provável</th><th>Acção</th></tr></thead>
+    <tbody>
+      <tr><td>Erro 404 em <code>/biodiversity</code></td><td>Contexto errado ou WAR não implantado.</td><td>Confirmar <code>server.servlet.context-path</code> e deploy do <code>biodiversity.war</code>.</td></tr>
+      <tr><td>Falha ao arrancar (DB)</td><td>MySQL indisponível, credenciais erradas, BD inexistente.</td><td>Testar conexão JDBC; rever URL/username/password; confirmar BD criada.</td></tr>
+      <tr><td>Login falha para utilizador válido</td><td>Password hash inválido, estado não ACTIVE, email diferente.</td><td>Confirmar <code>status</code>, <code>email</code> e <code>password_hash</code> BCrypt.</td></tr>
+      <tr><td>Erro 500 em página JSF</td><td>Excepção no bean/serviço/consulta.</td><td>Ver <code>catalina.out</code>/stack trace; reproduzir; corrigir e recompilar.</td></tr>
+      <tr><td>Campo UGB não aparece para admin</td><td>Perfil/instituição não cumprem regra ou app antiga em execução.</td><td>Confirmar role ADMINISTRADOR + instituição 35A000141; reiniciar app após deploy.</td></tr>
+      <tr><td>CSS/alterações JSF não aparecem</td><td>Cache do browser ou deploy antigo.</td><td>Fazer hard refresh (Ctrl+F5); confirmar que o WAR/classes foram actualizados; reiniciar Tomcat se necessário.</td></tr>
+      <tr><td>Build falha por versão Java</td><td>Maven a usar JDK errado.</td><td>Definir <code>JAVA_HOME</code> para JDK 21 e confirmar <code>mvn -v</code>.</td></tr>
+      <tr><td>Sessões/logados vazios</td><td>SessionRegistry não registado.</td><td>Confirmar beans <code>sessionRegistry</code> e <code>httpSessionEventPublisher</code> no <code>SecurityConfig</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page chapter-start" id="t12">
+  <h2 class="chapter">12. Checklist de entrega</h2>
+  <ul>
+    <li>☐ JDK 21 e Tomcat 10.1 instalados.</li>
+    <li>☐ MySQL 8 configurado com BD <code>biodiversity_platform</code> e utilizador dedicado.</li>
+    <li>☐ Script baseline aplicado.</li>
+    <li>☐ Credenciais configuradas por variável de ambiente (sem segredo no código).</li>
+    <li>☐ <code>mvn clean package</code> executado com sucesso.</li>
+    <li>☐ WAR implantado e URL de login acessível.</li>
+    <li>☐ Login de administrador validado.</li>
+    <li>☐ Perfis/UGBs/utilizadores de teste criados.</li>
+    <li>☐ Backup e rotação de logs configurados.</li>
+    <li>☐ Manual do Utilizador, Manual Técnico e Manual de Arquitectura entregues.</li>
+  </ul>
+  <div class="callout"><div class="title">Documentos relacionados</div><p><b>Manual do Utilizador</b> (<code>docs/manual-utilizador/</code>) · <b>Manual de Arquitectura</b> (<code>docs/manual-arquitetura/</code>) · <b>Manual Técnico</b> (este documento).</p></div>
+</section>
+</body></html>

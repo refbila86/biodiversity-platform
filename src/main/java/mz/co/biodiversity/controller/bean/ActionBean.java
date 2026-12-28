@@ -83,6 +83,8 @@ public class ActionBean implements Serializable
 	private transient IActionTargetService actionTargetService;
 	@Autowired
 	private transient IUserAccountService userAccountService;
+	@Autowired
+	private transient LoggedUserBean loggedUserBean;
 	private ActionEntity selectedAction;
 	@Autowired
 	private transient ActionBudgetBean actionBudgetBean;
@@ -144,8 +146,8 @@ public class ActionBean implements Serializable
 				}
 				loggedRoleCode = editor != null ? editor : first;
 			}
-			loggedAdmin = loggedInstitutionCode != null && loggedInstitutionCode.toUpperCase().contains("35A000141")
-					&& !"EDITOR_INSTITUCIONAL".equalsIgnoreCase(loggedRoleCode == null ? "" : loggedRoleCode.trim());
+			// Administrador = perfil ADMINISTRADOR e instituição 35A000141
+			loggedAdmin = loggedUserBean != null && loggedUserBean.isLoggedAdmin();
 		} catch (Exception e)
 		{
 		}

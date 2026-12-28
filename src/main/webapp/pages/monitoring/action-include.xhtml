@@ -385,8 +385,8 @@
 				</div>
 				<div>
 					<h1>#{actionBean.id == null ? 'Nova Acção' : 'Editar Acção'}</h1>
-					<p>#{actionBean.id == null ? 'Escolhe primeiro a UGB, depois o
-						tipo — o código é gerado sozinho.' : 'Altera os dados da acção.'}</p>
+					<p>#{actionBean.id == null ? (actionBean.loggedAdmin ? 'Escolhe primeiro a UGB, depois o
+						tipo — o código é gerado sozinho.' : 'Escolhe o tipo e descreve a acção — o código é gerado sozinho.') : 'Altera os dados da acção.'}</p>
 					<span class="ap-badge">BIODIVERSIDADE · MONITORIA</span>
 				</div>
 				<p:button value="Voltar" icon="pi pi-arrow-left"
@@ -422,11 +422,12 @@
 							<h3>Identificação</h3>
 							<span class="ap-pill">SECÇÃO 1</span>
 						</div>
-						<p class="ap-card-sub">UGB, tipo e descrição da acção.</p>
+						<p class="ap-card-sub">#{actionBean.loggedAdmin ? 'UGB, tipo e descrição da acção.' : 'Tipo e descrição da acção.'}</p>
 
 						<h:panelGroup id="fields" layout="block" styleClass="ap-grid">
 
-							<!-- 1º — UGB -->
+							<!-- 1º — UGB (só para o Administrador da 35A000141) -->
+							<ui:fragment rendered="#{actionBean.loggedAdmin}">
 							<div class="ap-field span-2">
 								<p:outputLabel for="f_ugb" value="UGB / Instituição *" />
 								<p:selectOneMenu id="f_ugb" value="#{actionBean.selectedUgbId}"
@@ -441,6 +442,7 @@
 								</p:selectOneMenu>
 								<p:message for="f_ugb" />
 							</div>
+							</ui:fragment>
 
 							<!-- Trigrama do Sector — só leitura, vem da UGB -->
 							<div class="ap-field">
@@ -582,7 +584,7 @@
 									<f:selectItem itemLabel="Central" itemValue="CENTRAL" />
 									<f:selectItem itemLabel="Provincial" itemValue="PROVINCIAL" />
 									<f:selectItem itemLabel="InterProvincial" itemValue="INTERPROVINCIAL" />
-									<f:selectItem itemLabel=Distrital itemValue="DISTRITAL" />
+									<f:selectItem itemLabel="Distrital" itemValue="DISTRITAL" />
 									<f:selectItem itemLabel="Interdistrital" itemValue="INTERDISTRITAL" />
 								</p:selectOneMenu>
 								<p:message for="f_abrangencia" />
@@ -629,11 +631,11 @@
 				</div>
 
 				<!-- BOTÕES -->
-				<div class="ap-actions">
+				<div class="include-actions">
 					<p:button value="Cancelar" icon="pi pi-times"
-						styleClass="btn-cancelar ui-button-flat" outcome="action" />
+						styleClass="ui-button-flat" outcome="action" />
 					<p:commandButton value="Próximo" icon="pi pi-arrow-right"
-						iconPos="right" styleClass="btn-proximo" process="@form"
+						iconPos="right" styleClass="primary-button" process="@form"
 						update="@form" action="#{actionBean.goToConfirm}" />
 				</div>
 			</h:form>

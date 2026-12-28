@@ -280,11 +280,11 @@
 				</h:panelGroup>
 			</div>
 
-			<div class="inst-actions">
+			<div class="include-actions">
 				<p:button value="Cancelar" icon="pi pi-times"
 					styleClass="ui-button-flat" outcome="/pages/administration/focal-points" />
 				<p:commandButton value="Guardar ponto focal" icon="pi pi-check"
-					process="@form" action="#{focalPointBean.save}"
+					styleClass="primary-button" process="@form" action="#{focalPointBean.save}"
 					update="@form msgs :growl" />
 			</div>
 		</h:form>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Manual de Arquitectura — Plataforma de Gestão da Biodiversidade</title>
+<style>
+  :root{--g900:#14532d;--g800:#166534;--g700:#15803d;--g100:#dcfce7;--g50:#f0fdf4;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--soft:#f8fafc;--amber:#b45309;--blue:#1d4ed8;}
+  *{box-sizing:border-box} html{font-size:15px}
+  body{margin:0;font-family:"Segoe UI","Inter","Helvetica Neue",Arial,sans-serif;color:var(--ink);line-height:1.55;background:#eef2f0}
+  .page{max-width:980px;margin:28px auto;background:#fff;padding:56px 64px;box-shadow:0 8px 30px rgba(15,23,42,.08)}
+  .cover{min-height:900px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(155deg,#0f3d24 0%,#14532d 45%,#166534 100%);color:#fff;padding:70px 64px 56px;position:relative;overflow:hidden}
+  .cover::after{content:"";position:absolute;right:-160px;top:-160px;width:520px;height:520px;border-radius:50%;background:rgba(134,239,172,.12)}
+  .brand{display:flex;align-items:center;gap:16px}.brand .tile{width:56px;height:56px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:26px;color:var(--g700)}
+  .brand strong{display:block;font-size:20px}.brand span{font-size:13px;color:#bbf7d0}
+  .eyebrow{display:inline-block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;background:rgba(255,255,255,.14);padding:7px 14px;border-radius:999px;color:#dcfce7}
+  .cover h1{font-size:48px;line-height:1.1;margin:22px 0 16px;letter-spacing:-.5px}
+  .cover .lead{font-size:18px;color:#d1fae5;max-width:700px}
+  .meta{display:flex;gap:36px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.22);padding-top:22px;margin-top:34px;font-size:13px;color:#d1fae5}
+  .meta b{display:block;color:#fff;font-size:14px;margin-top:3px}
+  h2.chapter{font-size:28px;margin:0 0 6px;color:var(--g900);padding-bottom:10px;border-bottom:3px solid var(--g100)}
+  h3{font-size:19px;margin:28px 0 8px;color:var(--g800)} h4{font-size:15px;margin:18px 0 6px;color:var(--ink)}
+  p{margin:8px 0 12px} ul,ol{margin:8px 0 14px;padding-left:22px} li{margin:4px 0}
+  .lead{font-size:16px;color:var(--muted)} .muted{color:var(--muted)}
+  code,.kbd{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:13.5px}
+  th{text-align:left;background:var(--g900);color:#fff;font-weight:600;padding:8px 10px;font-size:12.5px}
+  th:first-child{border-radius:8px 0 0 0} th:last-child{border-radius:0 8px 0 0}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top} tr:nth-child(even) td{background:#fbfdfc}
+  .callout{border-left:4px solid #16a34a;background:var(--g50);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0 18px}
+  .callout.warn{border-color:#d97706;background:#fffbeb}.callout.info{border-color:#2563eb;background:#eff6ff}
+  .callout .title{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--g800);margin-bottom:3px}
+  .callout.warn .title{color:var(--amber)} .callout.info .title{color:var(--blue)}
+  .toc ol{list-style:none;padding:0;margin:18px 0 0}.toc>ol>li{margin:10px 0 4px;font-weight:700;font-size:15px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+  .toc ol ol{margin:4px 0 8px 18px}.toc ol ol li{font-weight:400;font-size:14px;margin:2px 0;border:0;padding:0}
+  .chapter-start{break-before:page}
+  /* diagrams */
+  .diagram{border:1px solid var(--line);border-radius:14px;background:#fcfefd;padding:22px;margin:16px 0 22px;break-inside:avoid}
+  .diagram .d-title{font-size:12px;font-weight:700;color:var(--g800);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+  .box{border:1px solid #86efac;background:#fff;border-radius:10px;padding:10px 14px;text-align:center;font-size:13px}
+  .box strong{display:block;color:var(--g900);font-size:13.5px}
+  .box small{color:var(--muted);display:block;margin-top:2px;font-size:11.5px}
+  .box.blue{border-color:#93c5fd;background:#eff6ff}.box.blue strong{color:#1e40af}
+  .box.amber{border-color:#fcd34d;background:#fffbeb}.box.amber strong{color:#92400e}
+  .box.gray{border-color:#cbd5e1;background:#f8fafc}
+  .row{display:flex;gap:14px;align-items:stretch;justify-content:center;flex-wrap:wrap}
+  .row > *{flex:1;min-width:140px}
+  .arrow{display:flex;align-items:center;justify-content:center;color:#64748b;font-size:20px;padding:6px 0;font-weight:700}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .layer{border:1px dashed #86efac;border-radius:12px;padding:14px;background:#f6fef9}
+  .layer .layer-name{font-size:11px;font-weight:700;color:var(--g700);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .cols2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--g100);color:var(--g900)}
+  .back-top{font-size:12px;color:var(--muted);text-align:right;margin-top:10px}
+  @media print{html{font-size:11.2pt} body{background:#fff}.page{max-width:none;margin:0;padding:0;box-shadow:none}.cover{min-height:268mm} @page{size:A4;margin:17mm 16mm 18mm 16mm} .back-top{display:none}}
+  @media (max-width:720px){.page{padding:26px 20px;margin:0}.cover{padding:36px 24px;min-height:auto}.cover h1{font-size:34px}.cols3,.cols2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <div class="brand"><div class="tile">🌿</div><div><strong>Biodiversidade</strong><span>Plataforma de Gestão</span></div></div>
+  <div>
+    <span class="eyebrow">Manual de Arquitectura</span>
+    <h1>Plataforma de Gestão da Biodiversidade</h1>
+    <p class="lead">Visão arquitectural do sistema: contexto, camadas, componentes, modelo de domínio, segurança, integração e decisões técnicas que orientam a evolução da plataforma.</p>
+  </div>
+  <div class="meta">
+    <div>Aplicação<b>v1.5.1 (build 6) / 1.0.0-SNAPSHOT</b></div>
+    <div>Data<b>Dezembro de 2026</b></div>
+    <div>Stack<b>Java 21 · Spring Boot 3.5.6 · JSF/PrimeFaces</b></div>
+    <div>Público<b>Arquitectos, líderes técnicos e equipas de manutenção</b></div>
+  </div>
+</section>
+
+<section class="page toc" id="indice">
+  <h2 class="chapter">Índice</h2>
+  <ol>
+    <li><a href="#a1">1. Introdução e objectivos</a></li>
+    <li><a href="#a2">2. Contexto do sistema</a></li>
+    <li><a href="#a3">3. Stack tecnológica</a></li>
+    <li><a href="#a4">4. Arquitectura em camadas</a></li>
+    <li><a href="#a5">5. Estrutura do código-fonte</a></li>
+    <li><a href="#a6">6. Componentes e responsabilidades</a></li>
+    <li><a href="#a7">7. Modelo de domínio</a></li>
+    <li><a href="#a8">8. Arquitectura de segurança</a></li>
+    <li><a href="#a9">9. Navegação e interface web</a></li>
+    <li><a href="#a10">10. Fluxos principais</a></li>
+    <li><a href="#a11">11. Dados e persistência</a></li>
+    <li><a href="#a12">12. Implantação e topologia</a></li>
+    <li><a href="#a13">13. Decisões, restrições e pontos de atenção</a></li>
+    <li><a href="#a14">14. Evolução recomendada</a></li>
+  </ol>
+</section>
+
+<section class="page chapter-start" id="a1">
+  <h2 class="chapter">1. Introdução e objectivos</h2>
+  <p class="lead">A <b>Plataforma de Gestão da Biodiversidade</b> é uma aplicação web para registo, acompanhamento e monitoria de informação estratégica, programática e financeira relacionada com a biodiversidade em Moçambique.</p>
+  <h3>1.1 Objectivo arquitectural</h3>
+  <p>Este manual descreve a arquitectura actual da solução, com foco em:</p>
+  <ul>
+    <li>fronteiras do sistema e actores que interagem com a plataforma;</li>
+    <li>decomposição em camadas e responsabilidades de cada componente;</li>
+    <li>modelo de domínio e organização dos dados;</li>
+    <li>mecanismos de segurança, sessão e controlo de acesso;</li>
+    <li>topologia de execução e decisões técnicas relevantes para manutenção e evolução.</li>
+  </ul>
+  <h3>1.2 Escopo</h3>
+  <p>O documento cobre a aplicação <code>biodiversity-platform</code> (código-fonte em <code>/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform</code>), incluindo a camada web JSF, beans de controlo, serviços, repositórios, entidades JPA, configuração de segurança e configuração de base de dados.</p>
+  <div class="callout info"><div class="title">Nota</div><p>A aplicação evoluiu a partir de um scaffold inicial (README). Os números e a estrutura descritos neste manual reflectem o estado actual do código (56 entidades, 50 serviços, 58 beans, 81 páginas XHTML, 84 repositórios).</p></div>
+</section>
+
+<section class="page chapter-start" id="a2">
+  <h2 class="chapter">2. Contexto do sistema</h2>
+  <p class="lead">A plataforma é utilizada por utilizadores institucionais através de navegador web. Centraliza a informação de UGBs, programas, indicadores, acções e execução orçamental numa base de dados MySQL.</p>
+
+  <div class="diagram">
+    <div class="d-title">Figura A — Diagrama de contexto</div>
+    <div class="row" style="margin-bottom:10px">
+      <div class="box blue" style="max-width:260px"><strong>Administrador</strong><small>Configura instituições, utilizadores, perfis, anos fiscais</small></div>
+      <div class="box blue" style="max-width:260px"><strong>Editor / Validador / Técnico</strong><small>Regista e consulta dados da sua UGB</small></div>
+      <div class="box blue" style="max-width:260px"><strong>Decisor</strong><small>Consulta painéis e relatórios</small></div>
+    </div>
+    <div class="arrow">▼  HTTPS/HTTP (navegador)  ▼</div>
+    <div class="row" style="margin:10px 0">
+      <div class="box" style="max-width:620px;padding:18px"><strong>Plataforma de Gestão da Biodiversidade</strong><small>Aplicação web JSF/PrimeFaces + Spring Boot<br/>Contexto: <code>/biodiversity</code> · Porta: <code>8088</code></small></div>
+    </div>
+    <div class="arrow">▼  JPA/Hibernate (JDBC)  ▼</div>
+    <div class="row">
+      <div class="box amber" style="max-width:420px"><strong>MySQL 8</strong><small>Base de dados <code>biodiversity_platform</code> (Africa/Maputo)</small></div>
+    </div>
+  </div>
+
+  <h3>2.1 Actores</h3>
+  <table>
+    <thead><tr><th>Actor</th><th>Responsabilidade</th></tr></thead>
+    <tbody>
+      <tr><td><b>Administrador</b></td><td>Gestão global: instituições, pontos focais, utilizadores, perfis, anos fiscais, sessões e classificadores.</td></tr>
+      <tr><td><b>Editor institucional</b></td><td>Registo e actualização de dados da sua instituição/UGB.</td></tr>
+      <tr><td><b>Validador</b></td><td>Revisão e validação dos dados submetidos.</td></tr>
+      <tr><td><b>Visualizador técnico</b></td><td>Consulta técnica de dados e relatórios.</td></tr>
+      <tr><td><b>Decisor</b></td><td>Consulta de painéis para apoio à decisão.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page chapter-start" id="a3">
+  <h2 class="chapter">3. Stack tecnológica</h2>
+  <table>
+    <thead><tr><th>Camada</th><th>Tecnologia</th><th>Versão / detalhe</th></tr></thead>
+    <tbody>
+      <tr><td>Linguagem</td><td>Java</td><td>21</td></tr>
+      <tr><td>Framework base</td><td>Spring Boot</td><td>3.5.6</td></tr>
+      <tr><td>UI web</td><td>Jakarta Faces (JSF) + PrimeFaces</td><td>via JoinFaces 5.5.15 (<code>primefaces-spring-boot-starter</code>, tema <code>saga</code>)</td></tr>
+      <tr><td>Segurança</td><td>Spring Security</td><td>Form login, BCrypt, SessionRegistry</td></tr>
+      <tr><td>Persistência</td><td>Spring Data JPA + Hibernate</td><td>dialecto MySQL, <code>ddl-auto=none</code></td></tr>
+      <tr><td>Base de dados</td><td>MySQL</td><td>8 (schema <code>biodiversity_platform</code>, timezone Africa/Maputo)</td></tr>
+      <tr><td>Pool de conexões</td><td>HikariCP</td><td>min 2 / max 10</td></tr>
+      <tr><td>Build / packaging</td><td>Maven + Spring Boot plugin</td><td>WAR (<code>biodiversity.war</code>)</td></tr>
+      <tr><td>Servidor de aplicação</td><td>Tomcat embebido (dev) / Tomcat 10.1 externo (alvo)</td><td><code>spring-boot-starter-tomcat</code> provided</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="title">Packaging</div>
+    <p>O projecto gera um <b>WAR</b> (<code>target/biodiversity.war</code>). A classe <code>BiodiversityApplication</code> estende <code>SpringBootServletInitializer</code>, permitindo execução standalone (Tomcat embebido) e deploy em Tomcat externo.</p>
+  </div>
+</section>
+
+<section class="page chapter-start" id="a4">
+  <h2 class="chapter">4. Arquitectura em camadas</h2>
+  <p class="lead">A aplicação segue uma arquitectura em camadas clássica, com separação entre apresentação (JSF), controlo (beans), regras de negócio (services), acesso a dados (repositories) e modelo (entities/DTOs).</p>
+
+  <div class="diagram">
+    <div class="d-title">Figura B — Camadas da aplicação</div>
+    <div class="stack">
+      <div class="layer">
+        <div class="layer-name">Apresentação (Web / JSF)</div>
+        <div class="row">
+          <div class="box"><strong>XHTML Pages</strong><small><code>src/main/webapp/pages/**</code> (81 páginas)</small></div>
+          <div class="box"><strong>Templates</strong><small><code>main-template</code>, <code>header</code>, <code>sidebar</code>, <code>footer</code></small></div>
+          <div class="box"><strong>Recursos</strong><small>CSS (<code>platform.css</code>, <code>login.css</code>), imagens, JS</small></div>
+        </div>
+      </div>
+      <div class="arrow">▼ binding EL #{bean...}</div>
+      <div class="layer">
+        <div class="layer-name">Controlo / View (Managed Beans Spring)</div>
+        <div class="row">
+          <div class="box"><strong>@Component / @Scope Beans</strong><small>58 beans (ex.: <code>ActionBean</code>, <code>DashboardBean</code>, <code>LoggedUserBean</code>)</small></div>
+          <div class="box"><strong>Converters / Validators</strong><small>conversão de entidades e validações de formulário</small></div>
+        </div>
+      </div>
+      <div class="arrow">▼ chamadas de serviço</div>
+      <div class="layer">
+        <div class="layer-name">Negócio (Services)</div>
+        <div class="row">
+          <div class="box"><strong>Interfaces</strong><small>50 contratos <code>I*Service</code></small></div>
+          <div class="box"><strong>Implementações</strong><small>50 classes <code>*ServiceImpl</code> (<code>@Service</code>, <code>@Transactional</code> quando aplicável)</small></div>
+        </div>
+      </div>
+      <div class="arrow">▼ operações de persistência</div>
+      <div class="layer">
+        <div class="layer-name">Acesso a dados (Repositories)</div>
+        <div class="row">
+          <div class="box"><strong>Spring Data JPA</strong><small>interfaces de repositório</small></div>
+          <div class="box"><strong>Custom Repositories</strong><small>implementações com <code>EntityManager</code> (<code>repository/impl</code>)</small></div>
+        </div>
+      </div>
+      <div class="arrow">▼ ORM / JDBC</div>
+      <div class="layer">
+        <div class="layer-name">Modelo &amp; Base de dados</div>
+        <div class="row">
+          <div class="box"><strong>Entities / DTOs / Enums</strong><small>56 entidades JPA + DTOs + enums</small></div>
+          <div class="box amber"><strong>MySQL 8</strong><small><code>biodiversity_platform</code></small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>4.1 Princípios aplicados</h3>
+  <ul>
+    <li><b>Separação de responsabilidades</b>: a página XHTML não contém lógica de negócio; delega em beans.</li>
+    <li><b>Contratos por interface</b>: serviços expostos por interfaces <code>I*Service</code>.</li>
+    <li><b>Persistência por repositório</b>: acesso a dados encapsulado em repositórios Spring Data / custom.</li>
+    <li><b>Reutilização de template</b>: todas as páginas internas usam <code>main-template.xhtml</code>.</li>
+    <li><b>Configuração centralizada</b>: segurança, sessão e beans no pacote <code>config</code>/<code>security</code>.</li>
+  </ul>
+</section>
+
+<section class="page chapter-start" id="a5">
+  <h2 class="chapter">5. Estrutura do código-fonte</h2>
+  <table>
+    <thead><tr><th>Caminho</th><th>Responsabilidade</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/main/java/mz/co/biodiversity/BiodiversityApplication.java</code></td><td>Ponto de entrada Spring Boot; suporta deploy WAR externo.</td></tr>
+      <tr><td><code>config/</code></td><td>Configuração técnica (ex.: <code>SecurityConfig</code>).</td></tr>
+      <tr><td><code>security/</code></td><td>Autenticação (ex.: <code>PlatformUserDetailsService</code>).</td></tr>
+      <tr><td><code>controller/bean/</code></td><td>Beans JSF (estado de ecrã, acções, validação de UI, orquestração).</td></tr>
+      <tr><td><code>controller/converter/</code></td><td>Converters JSF para entidades/valores.</td></tr>
+      <tr><td><code>service/</code> e <code>service/impl/</code></td><td>Regras de negócio e orquestração transaccional.</td></tr>
+      <tr><td><code>repository/</code> e <code>repository/impl/</code></td><td>Acesso a dados (Spring Data + consultas customizadas).</td></tr>
+      <tr><td><code>model/entity/</code></td><td>Entidades JPA (mapeamento ORM).</td></tr>
+      <tr><td><code>model/dto/</code></td><td>Objectos de transporte para ecrãs/consultas.</td></tr>
+      <tr><td><code>model/enums/</code></td><td>Enumerações de domínio (estados, tipos, etc.).</td></tr>
+      <tr><td><code>validator/</code></td><td>Validadores de negócio/regras específicas.</td></tr>
+      <tr><td><code>src/main/webapp/pages/</code></td><td>Páginas JSF organizadas por módulo funcional (81 ficheiros).</td></tr>
+      <tr><td><code>src/main/webapp/WEB-INF/views/templates/</code></td><td>Templates partilhados (layout, header, sidebar, footer).</td></tr>
+      <tr><td><code>src/main/webapp/css/</code></td><td>Estilos (<code>platform.css</code>, <code>login.css</code>).</td></tr>
+      <tr><td><code>src/main/resources/application.properties</code></td><td>Configuração da aplicação (porta, BD, JPA, Hikari, JSF).</td></tr>
+      <tr><td><code>src/main/resources/db/migration/</code></td><td>Scripts SQL (baseline).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page chapter-start" id="a6">
+  <h2 class="chapter">6. Componentes e responsabilidades</h2>
+  <h3>6.1 Componentes principais</h3>
+  <table>
+    <thead><tr><th>Componente</th><th>Tipo</th><th>Responsabilidade</th></tr></thead>
+    <tbody>
+      <tr><td><code>BiodiversityApplication</code></td><td>Bootstrap</td><td>Arranque Spring Boot / configuração WAR.</td></tr>
+      <tr><td><code>SecurityConfig</code></td><td>Configuração</td><td>Regras de autorização, form login, logout, CSRF, sessão, <code>SessionRegistry</code>, <code>PasswordEncoder</code> (BCrypt).</td></tr>
+      <tr><td><code>PlatformUserDetailsService</code></td><td>Segurança</td><td>Carrega utilizador por email a partir de <code>user_account</code>; valida estado ACTIVE e devolve <code>UserDetails</code>.</td></tr>
+      <tr><td><code>LoggedUserBean</code></td><td>Bean de sessão</td><td>Dados do utilizador autenticado (perfil, instituição, UGB, nome). Fonte da regra <code>isLoggedAdmin()</code> (perfil ADMINISTRADOR + UGB 35A000141).</td></tr>
+      <tr><td><code>DashboardBean</code></td><td>Bean</td><td>Agrega indicadores e séries para o painel (acções, metas, orçamento, execução, mapa, exportação).</td></tr>
+      <tr><td><code>ActionBean</code></td><td>Bean</td><td>CRUD e fluxo de Acções, filtragem por UGB/perfil, carregamento de indicadores/subprogramas, geração de código.</td></tr>
+      <tr><td><code>*ServiceImpl</code></td><td>Serviço</td><td>Regras de negócio por domínio (instituições, programas, indicadores, acções, utilizadores, etc.).</td></tr>
+      <tr><td>Repositórios</td><td>Persistência</td><td>Consultas e persistência das entidades.</td></tr>
+      <tr><td><code>main-template.xhtml</code> + <code>sidebar/header/footer</code></td><td>View</td><td>Layout comum, menu por perfil, identidade do utilizador e encerramento de sessão.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.2 Módulos funcionais (UI)</h3>
+  <table>
+    <thead><tr><th>Módulo</th><th>Páginas (exemplos)</th><th>Beans principais</th></tr></thead>
+    <tbody>
+      <tr><td>Painel</td><td><code>dashboard.xhtml</code></td><td><code>DashboardBean</code></td></tr>
+      <tr><td>Administração</td><td>instituições, pontos focais, unidade-mãe, sectores</td><td><code>InstitutionBean</code>, <code>FocalPointBean</code>, <code>MainUnitBean</code></td></tr>
+      <tr><td>Classificadores</td><td>pilares, programas, subprogramas, fontes, moeda, unidade de medida</td><td><code>PillarBean</code>, <code>ProgramBean</code>, <code>SubprogramBean</code>, <code>FundingSourceBean</code>, <code>CurrencyBean</code>, <code>MeasureUnitBean</code></td></tr>
+      <tr><td>Estratégia &amp; Indicadores</td><td>instrumentos, metas, indicadores impacto/resultado/produto/prioridade</td><td><code>StrategicInstrumentBean</code>, <code>TargetBean</code>, <code>Impact/Result/Product/PriorityIndicatorBean</code></td></tr>
+      <tr><td>Monitorização</td><td>acções, execução, planeamento/orçamento</td><td><code>ActionBean</code>, <code>ActionExecutionBean</code>, <code>ActionPlannedBean</code>, <code>ActionBudgetBean</code></td></tr>
+      <tr><td>Acessos</td><td>utilizadores, perfis, anos fiscais, utilizadores logados</td><td><code>UserAccountBean</code>, <code>RoleBean</code>, <code>FiscalYearBean</code>, <code>LoggedUsersBean</code></td></tr>
+      <tr><td>Auditoria / outros</td><td>histórico de auditoria, tagging, evidências, relatórios</td><td><code>AuditHistoryBean</code>, <code>ActionBiodiversityTaggingBean</code>, etc.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page chapter-start" id="a7">
+  <h2 class="chapter">7. Modelo de domínio</h2>
+  <p class="lead">O modelo cobre a cadeia completa de planeamento e monitoria: estrutura institucional, estrutura programática, indicadores, acções e execução financeira.</p>
+
+  <div class="diagram">
+    <div class="d-title">Figura C — Visão simplificada do domínio</div>
+    <div class="cols3">
+      <div class="box"><strong>Institution / MainUnit</strong><small>UGBs, unidades-mãe, nível, estado</small></div>
+      <div class="box"><strong>UserAccount / Role</strong><small>contas, perfis, associação a instituição</small></div>
+      <div class="box"><strong>FocalPoint</strong><small>contactos institucionais</small></div>
+      <div class="box"><strong>Pillar</strong><small>nível estratégico; associa indicadores de impacto</small></div>
+      <div class="box"><strong>Program</strong><small>pertence a pilar; tem indicadores de resultado e objectivos</small></div>
+      <div class="box"><strong>Subprogram</strong><small>pertence a programa; associa UGBs e indicadores de produto</small></div>
+      <div class="box"><strong>StrategicInstrument</strong><small>instrumento (ex.: ENB)</small></div>
+      <div class="box"><strong>Target</strong><small>metas do instrumento</small></div>
+      <div class="box"><strong>Indicators</strong><small>Impacto / Resultado / Produto / Prioritário + unidade de medida</small></div>
+      <div class="box blue"><strong>Action</strong><small>acção/projecto; UGB, tipo, indicador produto, subprograma, estado</small></div>
+      <div class="box blue"><strong>ActionPlanned / Budget / Target</strong><small>valores planificados, orçamentados e metas financeiras</small></div>
+      <div class="box blue"><strong>ActionExecution / Status</strong><small>execução e mudança de estado</small></div>
+    </div>
+  </div>
+
+  <h3>7.1 Entidades (amostra representativa)</h3>
+  <p>O pacote <code>model.entity</code> contém 56 entidades, incluindo: <code>ActionEntity</code>, <code>ActionBudgetEntity</code>, <code>ActionExecutionEntity</code>, <code>ActionPlannedEntity</code>, <code>ActionStatusEntity</code>, <code>ActionTargetEntity</code>, <code>InstitutionEntity</code>, <code>MainUnitEntity</code>, <code>UserAccountEntity</code>, <code>RoleEntity</code>, <code>PillarEntity</code>, <code>ProgramEntity</code>, <code>SubprogramEntity</code>, <code>StrategicInstrumentEntity</code>, <code>TargetEntity</code>, <code>ImpactIndicatorEntity</code>, <code>ResultIndicatorEntity</code>, <code>ProductIndicatorEntity</code>, <code>PriorityIndicatorEntity</code>, <code>FundingSourceEntity</code>, <code>CurrencyEntity</code>, <code>MeasureUnitEntity</code>, <code>FiscalYearEntity</code>, <code>AuditHistoryEntity</code>, entre outras.</p>
+
+  <div class="callout warn"><div class="title">Alinhamento modelo/BD</div><p>O README do scaffold indica que o mapeamento inicial usava IDs escalares para FKs e que a baseline SQL precisava de validação. A evolução do código introduziu mais entidades/serviços; antes de alterações estruturais deve confirmar-se o alinhamento entre entidades JPA, script SQL e base real (<code>ddl-auto=none</code>).</p></div>
+</section>
+
+<section class="page chapter-start" id="a8">
+  <h2 class="chapter">8. Arquitectura de segurança</h2>
+  <p class="lead">A segurança é baseada em Spring Security com autenticação por formulário, sessões HTTP e controlo de acesso por autenticação + regras de negócio no bean de utilizador.</p>
+
+  <div class="diagram">
+    <div class="d-title">Figura D — Fluxo de autenticação</div>
+    <div class="row">
+      <div class="box blue" style="max-width:200px"><strong>Utilizador</strong><small>email + password</small></div>
+      <div class="arrow" style="padding:0 8px">→</div>
+      <div class="box" style="max-width:240px"><strong>login.xhtml</strong><small>POST <code>/login</code></small></div>
+      <div class="arrow" style="padding:0 8px">→</div>
+      <div class="box" style="max-width:260px"><strong>Spring Security</strong><small><code>SecurityFilterChain</code></small></div>
+      <div class="arrow" style="padding:0 8px">→</div>
+      <div class="box" style="max-width:260px"><strong>PlatformUserDetailsService</strong><small>carrega <code>user_account</code> por email</small></div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="row">
+      <div class="box amber" style="max-width:300px"><strong>BCryptPasswordEncoder</strong><small>valida <code>password_hash</code></small></div>
+      <div class="box" style="max-width:300px"><strong>SessionRegistry</strong><small>regista sessão (Utilizadores Logados)</small></div>
+      <div class="box" style="max-width:260px"><strong>dashboard.xhtml</strong><small>sucesso: redirect</small></div>
+    </div>
+  </div>
+
+  <h3>8.1 Regras configuradas</h3>
+  <table>
+    <thead><tr><th>Regra</th><th>Configuração</th></tr></thead>
+    <tbody>
+      <tr><td>Público</td><td><code>/login.xhtml</code>, recursos JSF, <code>/css/**</code>, <code>/js/**</code>, <code>/images/**</code>.</td></tr>
+      <tr><td>Protegido</td><td>todas as restantes rotas requerem autenticação.</td></tr>
+      <tr><td>Login</td><td><code>/login</code> (POST), username=email, sucesso <code>/dashboard.xhtml</code>, falha <code>/login.xhtml?error=true</code>.</td></tr>
+      <tr><td>Logout</td><td><code>/logout</code>, invalida sessão, remove <code>JSESSIONID</code>, redirecciona para <code>/login.xhtml?logout=true</code>.</td></tr>
+      <tr><td>Sessões</td><td><code>SessionCreationPolicy.IF_REQUIRED</code>, <code>maximumSessions(-1)</code>, registo em <code>SessionRegistry</code>.</td></tr>
+      <tr><td>CSRF</td><td>activo com <code>XorCsrfTokenRequestAttributeHandler</code>; ignorado em <code>/dashboard.xhtml</code>, <code>/pages/**</code>, <code>/logout</code>.</td></tr>
+      <tr><td>Passwords</td><td>BCrypt (<code>BCryptPasswordEncoder</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 Controlo de acesso por perfil/UGB</h3>
+  <ul>
+    <li><b>Autenticação técnica</b>: Spring Security autentica qualquer utilizador activo (<code>ROLE_USER</code> técnico no <code>UserDetails</code>).</li>
+    <li><b>Perfil funcional</b>: o perfil real vem da BD (<code>role_id</code> / <code>role.code</code>) e é lido por <code>LoggedUserBean</code>.</li>
+    <li><b>Visibilidade de menu</b>: o <code>sidebar.xhtml</code> usa <code>loggedUserBean.loggedAdmin</code> e outras condições para mostrar/ocultar itens.</li>
+    <li><b>Regra de administrador especial</b>: <code>LoggedUserBean.isLoggedAdmin()</code> é verdadeiro apenas quando o perfil é <b>ADMINISTRADOR</b> e a instituição é <b>35A000141</b>.</li>
+    <li><b>Âmbito de dados</b>: beans como <code>ActionBean</code> aplicam filtro por UGB para utilizadores não-admin (mostram apenas acções da sua instituição).</li>
+  </ul>
+
+  <div class="callout warn"><div class="title">Ponto de atenção</div><p>O <code>PlatformUserDetailsService</code> atribui a autoridade técnica genérica <code>ROLE_USER</code> a todos os autenticados; a autorização funcional fina é aplicada na camada de apresentação/beans. Para evolução, recomenda-se mapear <code>role.code</code> para authorities Spring e reforçar regras no backend.</p></div>
+</section>
+
+<section class="page chapter-start" id="a9">
+  <h2 class="chapter">9. Navegação e interface web</h2>
+  <h3>9.1 Composição de página</h3>
+  <div class="diagram">
+    <div class="d-title">Figura E — Template principal</div>
+    <div class="box gray" style="padding:0;overflow:hidden">
+      <div style="background:#166534;color:#fff;padding:10px 14px;font-size:12px;text-align:left"><b>header.xhtml</b> — utilizador, perfil, UGB, NUIT, data/hora, idioma, notificações, logout</div>
+      <div style="display:flex;min-height:170px">
+        <div style="width:220px;background:#14532d;color:#e7f3ea;padding:14px;font-size:12px;text-align:left"><b>sidebar.xhtml</b><br/><br/>Painel<br/>Administração<br/>Classificadores<br/>Estratégia e Indicadores<br/>Monitorização<br/>Acessos<br/><br/>Terminar sessão</div>
+        <div style="flex:1;padding:18px;text-align:left;font-size:12px;background:#fff"><b>&lt;ui:insert name="content"&gt;</b><br/><br/>Página funcional (listagem / formulário / dashboard)<br/><small class="muted">Ex.: <code>/pages/monitoring/action.xhtml</code></small></div>
+      </div>
+      <div style="background:#f8fafc;padding:8px 14px;font-size:11px;color:#475569;border-top:1px solid #e2e8f0"><b>footer.xhtml</b> — rodapé</div>
+    </div>
+  </div>
+
+  <h3>9.2 Padrões de ecrã</h3>
+  <ul>
+    <li><b>Listagem</b>: cartões de resumo + tabela com pesquisa, ordenação, paginação e acções por linha.</li>
+    <li><b>Diálogo</b>: criação/edição rápida em modal PrimeFaces (ex.: moeda, indicadores, pilares).</li>
+    <li><b>Página de inclusão/edição</b>: formulário completo em <code>*-include.xhtml</code> com barra <code>.include-actions</code> (Cancelar verde claro, acção principal verde).</li>
+    <li><b>Dashboard</b>: cartões KPI, gráficos, tabelas agregadas e exportação.</li>
+  </ul>
+</section>
+
+<section class="page chapter-start" id="a10">
+  <h2 class="chapter">10. Fluxos principais</h2>
+  <h3>10.1 Autenticação e sessão</h3>
+  <ol>
+    <li>Utilizador submete credenciais em <code>/login.xhtml</code>.</li>
+    <li>Spring Security valida via <code>PlatformUserDetailsService</code> + BCrypt.</li>
+    <li>Sessão criada e registada no <code>SessionRegistry</code>.</li>
+    <li><code>LoggedUserBean</code> resolve o contexto funcional (role, instituição/UGB).</li>
+    <li>Menu e dados são renderizados conforme perfil/UGB.</li>
+  </ol>
+
+  <h3>10.2 Registo de acção (exemplo representativo)</h3>
+  <ol>
+    <li>Utilizador abre <code>action.xhtml</code> e clica <b>Nova Acção</b>.</li>
+    <li><code>ActionBean.prepareNew()</code> inicializa estado; para não-admin fixa a UGB da sessão.</li>
+    <li>Formulário <code>action-include.xhtml</code> carrega UGBs/indicadores conforme perfil.</li>
+    <li>Ao seleccionar indicador, o subprograma é preenchido automaticamente.</li>
+    <li>Ao gravar, o bean valida âmbito (UGB) e delega no <code>IActionService</code>.</li>
+    <li>Serviço persiste via repositório; lista é recarregada.</li>
+  </ol>
+
+  <h3>10.3 Execução de acção</h3>
+  <ol>
+    <li><code>ActionExecutionBean</code> lista acções elegíveis.</li>
+    <li>Utilizador altera estado no diálogo.</li>
+    <li>Serviço actualiza a entidade/estado; dashboard e listagens reflectem o novo valor.</li>
+  </ol>
+</section>
+
+<section class="page chapter-start" id="a11">
+  <h2 class="chapter">11. Dados e persistência</h2>
+  <h3>11.1 Base de dados</h3>
+  <table>
+    <thead><tr><th>Item</th><th>Valor</th></tr></thead>
+    <tbody>
+      <tr><td>SGBD</td><td>MySQL 8</td></tr>
+      <tr><td>Base</td><td><code>biodiversity_platform</code></td></tr>
+      <tr><td>URL</td><td><code>jdbc:mysql://localhost:3306/biodiversity_platform?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;serverTimezone=Africa/Maputo</code></td></tr>
+      <tr><td>Timezone</td><td><code>Africa/Maputo</code> (JDBC e Hibernate)</td></tr>
+      <tr><td>Migração baseline</td><td><code>src/main/resources/db/migration/V1__initial_schema.sql</code></td></tr>
+      <tr><td>DDL auto</td><td><code>none</code> (configuração actual)</td></tr>
+      <tr><td>Pool</td><td>HikariCP (minIdle=2, maxPoolSize=10, timeout 30s)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.2 Estratégia de esquema</h3>
+  <ul>
+    <li><b>Desenvolvimento:</b> esquema gerido manualmente/script SQL; <code>ddl-auto=none</code> e <code>show-sql=true</code>.</li>
+    <li><b>Teste/Produção (recomendado):</b> <code>ddl-auto=validate</code> e migrações controladas (Flyway), com credenciais por variáveis de ambiente e utilizador BD dedicado (não root).</li>
+  </ul>
+
+  <h3>11.3 Mapeamento</h3>
+  <ul>
+    <li>Entidades JPA no pacote <code>model.entity</code> (56 classes).</li>
+    <li>Repositórios Spring Data para CRUD/consultas e implementações custom para casos específicos.</li>
+    <li>Serviços encapsulam transacções e regras de negócio.</li>
+  </ul>
+
+  <div class="callout info"><div class="title">Recomendação</div><p>Evitar <code>ddl-auto=update/create</code> em ambientes partilhados. Qualquer alteração de esquema deve ser versionada por script de migração e validada contra as entidades JPA.</p></div>
+</section>
+
+<section class="page chapter-start" id="a12">
+  <h2 class="chapter">12. Implantação e topologia</h2>
+  <div class="diagram">
+    <div class="d-title">Figura F — Topologia de execução</div>
+    <div class="row">
+      <div class="box blue" style="max-width:240px"><strong>Browser</strong><small>Chrome / Edge / Firefox</small></div>
+      <div class="arrow" style="padding:0 8px">→ HTTP :8088 →</div>
+      <div class="box" style="max-width:320px"><strong>Tomcat 10.1</strong><small>embebido (dev) ou externo (prod)<br/>Contexto <code>/biodiversity</code></small></div>
+      <div class="arrow" style="padding:0 8px">→ JDBC 3306 →</div>
+      <div class="box amber" style="max-width:240px"><strong>MySQL 8</strong><small><code>biodiversity_platform</code></small></div>
+    </div>
+  </div>
+
+  <h3>12.1 Execução local (desenvolvimento)</h3>
+  <table>
+    <thead><tr><th>Aspecto</th><th>Detalhe</th></tr></thead>
+    <tbody>
+      <tr><td>Build</td><td><code>mvn clean package</code> (Java 21)</td></tr>
+      <tr><td>Artefacto</td><td><code>target/biodiversity.war</code></td></tr>
+      <tr><td>Execução</td><td>Spring Boot / Tomcat embebido ou deploy em Tomcat externo</td></tr>
+      <tr><td>URL</td><td><code>http://localhost:8088/biodiversity/login.xhtml</code></td></tr>
+      <tr><td>Configuração</td><td><code>src/main/resources/application.properties</code> (ou variáveis de ambiente)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>12.2 Considerações de produção</h3>
+  <ul>
+    <li>Usar Tomcat 10.1 externo (alvo do projecto) com WAR.</li>
+    <li>Configurar credenciais por variáveis de ambiente/secret manager; remover passwords do ficheiro de propriedades.</li>
+    <li>Definir utilizador MySQL dedicado com privilégios mínimos.</li>
+    <li>Activar HTTPS no reverse proxy/servidor.</li>
+    <li>Definir política de backup da BD e gestão de logs.</li>
+    <li>Usar <code>ddl-auto=validate</code> e migrações versionadas.</li>
+  </ul>
+</section>
+
+<section class="page chapter-start" id="a13">
+  <h2 class="chapter">13. Decisões, restrições e pontos de atenção</h2>
+  <table>
+    <thead><tr><th>Tema</th><th>Estado actual</th><th>Impacto / recomendação</th></tr></thead>
+    <tbody>
+      <tr><td>JSF + Spring Boot</td><td>JoinFaces/PrimeFaces integrado ao Spring Boot.</td><td>Produtividade em CRUDs; exige atenção a escopo de bean, estado de view e CSRF.</td></tr>
+      <tr><td>Beans <code>@Scope("session")</code></td><td>Vários beans de ecrã usam escopo de sessão (ex.: ActionBean).</td><td>Simples para estado de ecrã, mas aumenta memória por sessão; avaliar <code>@ViewScoped</code> onde adequado.</td></tr>
+      <tr><td>Autorizações finas</td><td>Spring Security garante autenticação; perfil funcional resolvido no <code>LoggedUserBean</code>.</td><td>Reforçar autorização no backend/serviço para regras críticas.</td></tr>
+      <tr><td>Segredo em properties</td><td>Password de BD presente em <code>application.properties</code>.</td><td>Migrar para variável de ambiente/secret.</td></tr>
+      <tr><td>Esquema BD</td><td><code>ddl-auto=none</code>, baseline SQL inicial.</td><td>Adoptar migrações Flyway e validar alinhamento modelo-BD.</td></tr>
+      <tr><td>Acções / UGB</td><td>Regra especial: admin + UGB 35A000141 vê campo/coluna UGB.</td><td>Regra de negócio crítica; cobrir com testes automatizados.</td></tr>
+      <tr><td>CSRF</td><td>Activo, mas ignorado para <code>/pages/**</code> e <code>/dashboard.xhtml</code>.</td><td>Rever excepções e garantir protecção adequada para operações sensíveis.</td></tr>
+      <tr><td>README desactualizado</td><td>README descreve scaffold inicial (30 entidades/IDs escalares).</td><td>Actualizar README para reflectir arquitectura real.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page chapter-start" id="a14">
+  <h2 class="chapter">14. Evolução recomendada</h2>
+  <ol>
+    <li><b>Segurança backend</b>: mapear roles para authorities Spring e aplicar <code>@PreAuthorize</code>/regras por serviço.</li>
+    <li><b>Gestão de segredos</b>: externalizar credenciais (env vars / vault).</li>
+    <li><b>Migrações BD</b>: activar Flyway e versionar alterações.</li>
+    <li><b>Testes</b>: ampliar testes unitários/integrados e E2E (Playwright) para fluxos críticos (login, acções, UGB).</li>
+    <li><b>Observabilidade</b>: logs estruturados, auditoria de operações e métricas.</li>
+    <li><b>Performance</b>: rever escopos de beans, queries do dashboard e índices de BD.</li>
+    <li><b>Documentação viva</b>: manter README e manuais alinhados com o código.</li>
+  </ol>
+  <div class="callout"><div class="title">Conclusão</div><p>A arquitectura actual é adequada para uma aplicação institucional web de gestão e monitoria, com separação clara em camadas e base tecnológica moderna (Java 21 / Spring Boot 3.5.6). As principais prioridades de evolução são endurecimento de segurança, gestão de migrações de BD e automatização de testes.</p></div>
+</section>
+
+</body></html>
