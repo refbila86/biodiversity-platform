@@ -385,8 +385,8 @@
 				</div>
 				<div>
 					<h1>#{actionBean.id == null ? 'Nova Acção' : 'Editar Acção'}</h1>
-					<p>#{actionBean.id == null ? 'Escolhe primeiro a UGB, depois o
-						tipo — o código é gerado sozinho.' : 'Altera os dados da acção.'}</p>
+					<p>#{actionBean.id == null ? (actionBean.loggedAdmin ? 'Escolhe primeiro a UGB, depois o
+						tipo — o código é gerado sozinho.' : 'Escolhe o tipo e descreve a acção — o código é gerado sozinho.') : 'Altera os dados da acção.'}</p>
 					<span class="ap-badge">BIODIVERSIDADE · MONITORIA</span>
 				</div>
 				<p:button value="Voltar" icon="pi pi-arrow-left"
@@ -422,11 +422,12 @@
 							<h3>Identificação</h3>
 							<span class="ap-pill">SECÇÃO 1</span>
 						</div>
-						<p class="ap-card-sub">UGB, tipo e descrição da acção.</p>
+						<p class="ap-card-sub">#{actionBean.loggedAdmin ? 'UGB, tipo e descrição da acção.' : 'Tipo e descrição da acção.'}</p>
 
 						<h:panelGroup id="fields" layout="block" styleClass="ap-grid">
 
-							<!-- 1º — UGB -->
+							<!-- 1º — UGB (só para o Administrador da 35A000141) -->
+							<ui:fragment rendered="#{actionBean.loggedAdmin}">
 							<div class="ap-field span-2">
 								<p:outputLabel for="f_ugb" value="UGB / Instituição *" />
 								<p:selectOneMenu id="f_ugb" value="#{actionBean.selectedUgbId}"
@@ -441,6 +442,7 @@
 								</p:selectOneMenu>
 								<p:message for="f_ugb" />
 							</div>
+							</ui:fragment>
 
 							<!-- Trigrama do Sector — só leitura, vem da UGB -->
 							<div class="ap-field">
@@ -564,11 +566,62 @@
 
 						<div class="ap-grid">
 
-							<div class="ap-field span-2">
-								<p:outputLabel for="f_location" value="Localização" />
-								<p:inputText id="f_location"
-									value="#{actionBean.selected.location}"
-									placeholder="Ex: Reserva Nacional de Maputo" />
+							<!-- LOCALIZAÇÃO (Província > Distrito > Posto Administrativo > Localidade) -->
+							<div class="ap-field">
+								<p:outputLabel for="f_province" value="Província" />
+								<p:selectOneMenu id="f_province" value="#{actionBean.selectedProvinceCode}"
+									filter="true" filterMatchMode="contains">
+									<f:selectItem itemLabel="Selecione a província..." itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.provinces}" var="p"
+										itemLabel="#{p.code} - #{p.name}" itemValue="#{p.code}" />
+									<p:ajax event="change" listener="#{actionBean.onProvinceChange}"
+										process="@this" update="f_district f_post f_locality f_location_label" />
+								</p:selectOneMenu>
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_district" value="Distrito" />
+								<p:selectOneMenu id="f_district" value="#{actionBean.selectedDistrictCode}"
+									filter="true" filterMatchMode="contains"
+									disabled="#{empty actionBean.selectedProvinceCode}">
+									<f:selectItem itemLabel="#{empty actionBean.selectedProvinceCode ? 'Selecione primeiro a província...' : 'Selecione o distrito...'}" itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.districts}" var="d"
+										itemLabel="#{d.code} - #{d.name}" itemValue="#{d.code}" />
+									<p:ajax event="change" listener="#{actionBean.onDistrictChange}"
+										process="@this" update="f_post f_locality f_location_label" />
+								</p:selectOneMenu>
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_post" value="Posto Administrativo" />
+								<p:selectOneMenu id="f_post" value="#{actionBean.selectedPostCode}"
+									filter="true" filterMatchMode="contains"
+									disabled="#{empty actionBean.selectedDistrictCode}">
+									<f:selectItem itemLabel="#{empty actionBean.selectedDistrictCode ? 'Selecione primeiro o distrito...' : 'Selecione o posto administrativo...'}" itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.administrativePosts}" var="pa"
+										itemLabel="#{pa.code} - #{pa.name}" itemValue="#{pa.code}" />
+									<p:ajax event="change" listener="#{actionBean.onPostChange}"
+										process="@this" update="f_locality f_location_label" />
+								</p:selectOneMenu>
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_locality" value="Localidade" />
+								<p:selectOneMenu id="f_locality" value="#{actionBean.selectedLocalityCode}"
+									filter="true" filterMatchMode="contains"
+									disabled="#{empty actionBean.selectedPostCode}">
+									<f:selectItem itemLabel="#{empty actionBean.selectedPostCode ? 'Selecione primeiro o posto administrativo...' : 'Selecione a localidade...'}" itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.localities}" var="l"
+										itemLabel="#{l.code} - #{l.name}" itemValue="#{l.code}" />
+									<p:ajax event="change" listener="#{actionBean.onLocalityChange}"
+										process="@this" update="f_location_label" />
+								</p:selectOneMenu>
+								<h:panelGroup id="f_location_label" layout="block">
+									<h:outputText styleClass="ap-hint" value="Código da localidade a gravar: #{actionBean.selectedLocalityCode}"
+										rendered="#{not empty actionBean.selectedLocalityCode}" />
+									<h:outputText styleClass="ap-hint" value="Seleccione a localidade para gravar o respectivo código."
+										rendered="#{empty actionBean.selectedLocalityCode}" />
+								</h:panelGroup>
 							</div>
 
 							<!-- ABRANGÊNCIA -->
@@ -582,7 +635,7 @@
 									<f:selectItem itemLabel="Central" itemValue="CENTRAL" />
 									<f:selectItem itemLabel="Provincial" itemValue="PROVINCIAL" />
 									<f:selectItem itemLabel="InterProvincial" itemValue="INTERPROVINCIAL" />
-									<f:selectItem itemLabel=Distrital itemValue="DISTRITAL" />
+									<f:selectItem itemLabel="Distrital" itemValue="DISTRITAL" />
 									<f:selectItem itemLabel="Interdistrital" itemValue="INTERDISTRITAL" />
 								</p:selectOneMenu>
 								<p:message for="f_abrangencia" />
@@ -629,11 +682,11 @@
 				</div>
 
 				<!-- BOTÕES -->
-				<div class="ap-actions">
+				<div class="include-actions">
 					<p:button value="Cancelar" icon="pi pi-times"
-						styleClass="btn-cancelar ui-button-flat" outcome="action" />
+						styleClass="ui-button-flat" outcome="action" />
 					<p:commandButton value="Próximo" icon="pi pi-arrow-right"
-						iconPos="right" styleClass="btn-proximo" process="@form"
+						iconPos="right" styleClass="primary-button" process="@form"
 						update="@form" action="#{actionBean.goToConfirm}" />
 				</div>
 			</h:form>

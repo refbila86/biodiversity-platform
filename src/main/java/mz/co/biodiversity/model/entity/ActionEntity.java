@@ -75,6 +75,10 @@ public class ActionEntity extends AbstractAuditableEntity
 	@Column(name = "location", length = 255)
 	private String location;
 
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "locality_code", referencedColumnName = "code")
+	private LocalityEntity locality;
+
 	@Column(name = "start_date")
 	private LocalDate startDate;
 
@@ -83,7 +87,7 @@ public class ActionEntity extends AbstractAuditableEntity
 
 	@Column(name = "responsible", length = 255)
 	private String responsible;
-	
+
 	@Column(name = "abrangencia", length = 20)
 	private String abrangencia;
 
@@ -168,6 +172,16 @@ public class ActionEntity extends AbstractAuditableEntity
 	public void setLocation(String location)
 	{
 		this.location = location;
+	}
+
+	public LocalityEntity getLocality()
+	{
+		return locality;
+	}
+
+	public void setLocality(LocalityEntity locality)
+	{
+		this.locality = locality;
 	}
 
 	public LocalDate getStartDate()

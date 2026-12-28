@@ -566,11 +566,62 @@
 
 						<div class="ap-grid">
 
-							<div class="ap-field span-2">
-								<p:outputLabel for="f_location" value="Localização" />
-								<p:inputText id="f_location"
-									value="#{actionBean.selected.location}"
-									placeholder="Ex: Reserva Nacional de Maputo" />
+							<!-- LOCALIZAÇÃO (Província > Distrito > Posto Administrativo > Localidade) -->
+							<div class="ap-field">
+								<p:outputLabel for="f_province" value="Província" />
+								<p:selectOneMenu id="f_province" value="#{actionBean.selectedProvinceCode}"
+									filter="true" filterMatchMode="contains">
+									<f:selectItem itemLabel="Selecione a província..." itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.provinces}" var="p"
+										itemLabel="#{p.code} - #{p.name}" itemValue="#{p.code}" />
+									<p:ajax event="change" listener="#{actionBean.onProvinceChange}"
+										process="@this" update="f_district f_post f_locality f_location_label" />
+								</p:selectOneMenu>
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_district" value="Distrito" />
+								<p:selectOneMenu id="f_district" value="#{actionBean.selectedDistrictCode}"
+									filter="true" filterMatchMode="contains"
+									disabled="#{empty actionBean.selectedProvinceCode}">
+									<f:selectItem itemLabel="#{empty actionBean.selectedProvinceCode ? 'Selecione primeiro a província...' : 'Selecione o distrito...'}" itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.districts}" var="d"
+										itemLabel="#{d.code} - #{d.name}" itemValue="#{d.code}" />
+									<p:ajax event="change" listener="#{actionBean.onDistrictChange}"
+										process="@this" update="f_post f_locality f_location_label" />
+								</p:selectOneMenu>
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_post" value="Posto Administrativo" />
+								<p:selectOneMenu id="f_post" value="#{actionBean.selectedPostCode}"
+									filter="true" filterMatchMode="contains"
+									disabled="#{empty actionBean.selectedDistrictCode}">
+									<f:selectItem itemLabel="#{empty actionBean.selectedDistrictCode ? 'Selecione primeiro o distrito...' : 'Selecione o posto administrativo...'}" itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.administrativePosts}" var="pa"
+										itemLabel="#{pa.code} - #{pa.name}" itemValue="#{pa.code}" />
+									<p:ajax event="change" listener="#{actionBean.onPostChange}"
+										process="@this" update="f_locality f_location_label" />
+								</p:selectOneMenu>
+							</div>
+
+							<div class="ap-field">
+								<p:outputLabel for="f_locality" value="Localidade" />
+								<p:selectOneMenu id="f_locality" value="#{actionBean.selectedLocalityCode}"
+									filter="true" filterMatchMode="contains"
+									disabled="#{empty actionBean.selectedPostCode}">
+									<f:selectItem itemLabel="#{empty actionBean.selectedPostCode ? 'Selecione primeiro o posto administrativo...' : 'Selecione a localidade...'}" itemValue="#{null}" noSelectionOption="true" />
+									<f:selectItems value="#{actionBean.localities}" var="l"
+										itemLabel="#{l.code} - #{l.name}" itemValue="#{l.code}" />
+									<p:ajax event="change" listener="#{actionBean.onLocalityChange}"
+										process="@this" update="f_location_label" />
+								</p:selectOneMenu>
+								<h:panelGroup id="f_location_label" layout="block">
+									<h:outputText styleClass="ap-hint" value="Código da localidade a gravar: #{actionBean.selectedLocalityCode}"
+										rendered="#{not empty actionBean.selectedLocalityCode}" />
+									<h:outputText styleClass="ap-hint" value="Seleccione a localidade para gravar o respectivo código."
+										rendered="#{empty actionBean.selectedLocalityCode}" />
+								</h:panelGroup>
 							</div>
 
 							<!-- ABRANGÊNCIA -->

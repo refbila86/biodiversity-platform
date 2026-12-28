@@ -142,6 +142,10 @@ public class DashboardBean implements Serializable
 	private List<IndicatorBreakdown> indicatorBreakdown = new ArrayList<>();
 	private List<RecentActivity> recentActivities = new ArrayList<>();
 	private transient List<ActionEntity> actions;
+
+	private String selectedProvinceCode;
+	private String selectedProvinceName;
+	private List<ActionEntity> selectedProvinceActions = new ArrayList<>();
 	private transient InstitutionEntity loggedInstitution;
 	private transient Set<Long> visibleActionIds = new HashSet<>(), visibleTargetIds = new HashSet<>();
 	private List<IndicatorRelationRow> impactIndicatorRelations = new ArrayList<>(), resultIndicatorRelations = new ArrayList<>(),
@@ -3386,6 +3390,60 @@ public class DashboardBean implements Serializable
 	{
 		return totalProjects;
 	}
+
+
+	public void openProvinceActions() {
+		try {
+			Map<String, String> params = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap();
+			String num = params.get("province");
+			selectedProvinceCode = normalizeProvinceCode(num);
+			selectedProvinceName = provinceNameByCode(selectedProvinceCode);
+			selectedProvinceActions = new ArrayList<>();
+			if (selectedProvinceCode == null) return;
+			List<ActionEntity> source = actions != null ? actions : Collections.emptyList();
+			for (ActionEntity a : source) {
+				if (a == null || a.getLocality() == null || a.getLocality().getCode() == null) continue;
+				String code = a.getLocality().getCode().trim();
+				if (code.length() >= 2 && selectedProvinceCode.equals(code.substring(0, 2))) {
+					selectedProvinceActions.add(a);
+				}
+			}
+		} catch (Exception e) {
+			selectedProvinceActions = new ArrayList<>();
+		}
+	}
+
+	private String normalizeProvinceCode(String num) {
+		if (num == null) return null;
+		String n = num.trim();
+		if (n.isEmpty()) return null;
+		if (n.length() == 1) return "0" + n;
+		if (n.length() == 2) return n;
+		if (n.length() > 2) return n.substring(0, 2);
+		return n;
+	}
+
+	private String provinceNameByCode(String code) {
+		if (code == null) return "Província";
+		switch (code) {
+			case "01": return "1 - Niassa";
+			case "02": return "2 - Cabo Delgado";
+			case "03": return "3 - Nampula";
+			case "04": return "4 - Zambezia";
+			case "05": return "5 - Tete";
+			case "06": return "6 - Manica";
+			case "07": return "7 - Sofala";
+			case "08": return "8 - Inhambane";
+			case "09": return "9 - Gaza";
+			case "10": return "10 - Província de Maputo";
+			case "11": return "11 - Cidade de Maputo";
+			default: return "Província " + code;
+		}
+	}
+
+	public String getSelectedProvinceCode() { return selectedProvinceCode; }
+	public String getSelectedProvinceName() { return selectedProvinceName; }
+	public List<ActionEntity> getSelectedProvinceActions() { return selectedProvinceActions; }
 
 	public long getTotalActions()
 	{

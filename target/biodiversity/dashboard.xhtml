@@ -703,7 +703,8 @@
 	window.dashToggleValues = function (key, on) { values[key] = on; render(key); };
 	window.dashToggleLegend = function (key, on) { legend[key] = on; render(key); };
 	var mzInfo = { '1': '1 - Niassa - norte-oeste, maior provincia em area.', '2': '2 - Cabo Delgado - norte, fronteira com a Tanzania.', '3': '3 - Nampula - norte, a provincia mais populosa.', '4': '4 - Zambezia - centro, vale do Zambeze e agricultura.', '5': '5 - Tete - centro-oeste, bacia do Zambeze.', '6': '6 - Manica - centro-oeste, fronteira com o Zimbabwe.', '7': '7 - Sofala - centro, cidade da Beira.', '8': '8 - Inhambane - sul, costa com praias e turismo.', '9': '9 - Gaza - sul, fronteira com a Africa do Sul e Zimbabwe.', '10': '10 - Provincia de Maputo - sul, a volta da capital.', '11': '11 - Cidade de Maputo - capital do pais.' };
-	window.mzSelect = function (num, el) { document.querySelectorAll('.mz-province-btn').forEach(function (b) { b.classList.remove('is-active'); }); if (el && el.classList) { el.classList.add('is-active'); } var detail = $id('mzDetail'); if (detail) { detail.innerHTML = '<strong>' + (mzInfo[num] || '') + '</strong><br/><span>Ve o numero no mapa ao lado.</span>'; } };
+	window.mzProvinceLoaded = function(){ var detail = $id('mzDetail'); if (detail) { detail.innerHTML = '<strong>' + (window._mzLastName || 'Província') + '</strong><br/><span>Lista de acções carregada. Clique noutra província para ver.</span>'; } };
+	window.mzSelect = function (num, el) { document.querySelectorAll('.mz-province-btn').forEach(function (b) { b.classList.remove('is-active'); }); if (el && el.classList) { el.classList.add('is-active'); } window._mzLastName = mzInfo[num] || ('Província ' + num); var detail = $id('mzDetail'); if (detail) { detail.innerHTML = '<strong>' + (window._mzLastName) + '</strong><br/><span>A carregar acções...</span>'; } if (window.openProvinceActions) { openProvinceActions([{name:'province', value:String(num)}]); } };
 	document.addEventListener('DOMContentLoaded', function () { countUp(); classifyStatus(); renderAll(); var table = document.querySelector('.dash-table.activities'); if (table) { new MutationObserver(classifyStatus).observe(table, { childList: true, subtree: true }); } });
 	if (window.PrimeFaces) { $(document).on('pfAjaxComplete', function (e, xhr, settings) { if (String(settings.source && (settings.source.id || settings.source)).indexOf('yearForm') === 0) { renderAll(); } classifyStatus(); }); }
 })();
@@ -1866,6 +1867,54 @@
 					</p>
 				</section>
 			</div>
+
+			<h:form id="provinceForm">
+				<p:remoteCommand name="openProvinceActions"
+					actionListener="#{dashboardBean.openProvinceActions}"
+					update="provinceActionsPanel provinceDialogHeader"
+					oncomplete="PF('provinceDlg').show(); if(window.mzProvinceLoaded){window.mzProvinceLoaded();}"
+					process="@this" />
+				<p:dialog id="provinceDlg" widgetVar="provinceDlg" modal="true"
+					width="1100" maxHeight="600" fitViewport="true" responsive="true"
+					closable="true" closeOnEscape="true" resizable="false"
+					header="Acções da Província">
+					<h:panelGroup id="provinceDialogHeader" layout="block" style="margin-bottom:10px;color:#475569;font-size:13px;">
+						<h:outputText value="#{dashboardBean.selectedProvinceName}" style="font-weight:700;color:#14532d;font-size:16px;" />
+						<h:outputText value=" — #{dashboardBean.selectedProvinceActions.size()} acção(ões)" />
+					</h:panelGroup>
+					<h:panelGroup id="provinceActionsPanel" layout="block">
+						<p:dataTable value="#{dashboardBean.selectedProvinceActions}" var="a"
+							paginator="true" rows="10" rowsPerPageTemplate="10,20,50"
+							emptyMessage="Nenhuma acção encontrada para esta província."
+							styleClass="dash-table" stripedRows="true" reflow="true">
+							<p:column headerText="Código" style="width:110px">
+								<h:outputText value="#{a.code}" />
+							</p:column>
+							<p:column headerText="Descrição">
+								<h:outputText value="#{a.description}" />
+							</p:column>
+							<p:column headerText="UGB" style="width:140px">
+								<h:outputText value="#{a.ugb != null ? a.ugb.code : '-'}" />
+							</p:column>
+							<p:column headerText="Tipo" style="width:120px">
+								<h:outputText value="#{a.type}" />
+							</p:column>
+							<p:column headerText="Estado" style="width:130px">
+								<h:outputText value="#{a.estado != null ? a.estado.label : (a.status != null ? a.status : '-') }" />
+							</p:column>
+							<p:column headerText="Localidade" style="width:220px">
+								<h:outputText value="#{a.locality != null ? a.locality.code : (a.location != null ? a.location : '-')}" />
+							</p:column>
+							<p:column headerText="Período" style="width:170px">
+								<h:outputText value="#{a.startDate}"><f:convertDateTime type="localDate" pattern="dd/MM/yyyy" /></h:outputText>
+								<h:outputText value=" - " rendered="#{a.startDate != null or a.endDate != null}" />
+								<h:outputText value="#{a.endDate}"><f:convertDateTime type="localDate" pattern="dd/MM/yyyy" /></h:outputText>
+							</p:column>
+						</p:dataTable>
+					</h:panelGroup>
+				</p:dialog>
+			</h:form>
+
 			<section class="content-card">
 				<h3>Actividades recentes</h3>
 				<div class="status-chips">

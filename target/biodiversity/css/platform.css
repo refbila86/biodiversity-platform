@@ -515,6 +515,69 @@ tr:last-child td {
 	border-color: var(--green-900);
 }
 
+/* ---------- Barra de acções dos formulários (páginas include) ---------- */
+.include-actions {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 12px;
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid var(--border);
+}
+
+.include-actions .ui-button {
+	min-width: 140px;
+	justify-content: center;
+	font-weight: 600;
+	border-radius: 8px;
+	background: var(--green-700);
+	border: 1px solid var(--green-700);
+	color: #fff;
+}
+
+.include-actions .ui-button:hover,
+.include-actions .ui-button:focus,
+.include-actions .ui-button:active,
+.include-actions .ui-button.ui-state-hover,
+.include-actions .ui-button.ui-state-focus,
+.include-actions .ui-button.ui-state-active {
+	background: var(--green-900);
+	border-color: var(--green-900);
+	color: #fff;
+}
+
+.include-actions .ui-button.ui-button-flat {
+	background: var(--green-100);
+	border: 1px solid var(--green-700);
+	color: var(--green-900);
+}
+
+.include-actions .ui-button.ui-button-flat:hover,
+.include-actions .ui-button.ui-button-flat:focus,
+.include-actions .ui-button.ui-button-flat:active,
+.include-actions .ui-button.ui-button-flat.ui-state-hover,
+.include-actions .ui-button.ui-button-flat.ui-state-focus,
+.include-actions .ui-button.ui-button-flat.ui-state-active {
+	background: #bbf7d0;
+	border-color: var(--green-900);
+	color: var(--green-900);
+}
+
+.include-actions .ui-button:focus,
+.include-actions .ui-button.ui-state-focus {
+	box-shadow: 0 0 0 2px rgba(21, 128, 61, .25);
+}
+
+@media ( max-width : 640px) {
+	.include-actions {
+		flex-wrap: wrap;
+	}
+	.include-actions .ui-button {
+		flex: 1 1 auto;
+	}
+}
+
 /* ---------- Páginas de gestão (listas e formulários) ---------- */
 .table-card {
 	padding: 0;

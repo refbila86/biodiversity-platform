@@ -271,45 +271,64 @@
 
 .mz-wrap {
 	display: flex;
-	gap: 14px;
+	gap: 28px;
 	flex-wrap: wrap;
-	align-items: flex-start;
-	margin-top: 12px
+	align-items: stretch;
+	margin-top: 16px
 }
 
 .mz-map {
-	flex: 0 0 220px;
-	min-width: 220px;
-	border: 1px solid #111827;
-	border-radius: 10px;
+	flex: 0 0 460px;
+	min-width: 320px;
+	max-width: 520px;
+	border: 1px solid #d1d5db;
+	border-radius: 18px;
 	overflow: hidden;
-	background: #fff
+	background: linear-gradient(180deg, #f8fffb 0%, #eef8f1 100%);
+	box-shadow: 0 10px 28px rgba(15, 23, 42, .08);
+	padding: 10px
 }
 
 .mz-map img {
 	width: 100%;
-	height: 100%;
-	object-fit: fill;
-	display: block
+	height: auto;
+	object-fit: contain;
+	display: block;
+	border-radius: 12px
 }
 
 .mz-side {
-	flex: 1 1 240px;
-	min-width: 220px
+	flex: 1 1 360px;
+	min-width: 300px;
+	display: flex;
+	flex-direction: column;
+}
+
+.mz-side-title {
+	font-size: 14px;
+	font-weight: 700;
+	color: #14532d;
+	margin-bottom: 4px;
+}
+
+.mz-side-sub {
+	font-size: 12px;
+	color: #64748b;
+	margin-bottom: 10px;
 }
 
 .mz-province-list {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	margin-top: 10px
+	display: grid;
+	grid-template-columns: repeat(2, minmax(180px, 1fr));
+	gap: 8px;
+	margin-top: 6px
 }
 
 .mz-province-btn {
 	border: 1px solid #e5e7eb;
 	background: #fff;
-	border-radius: 10px;
-	padding: 8px 12px;
+	border-radius: 12px;
+	padding: 10px 12px;
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
@@ -318,49 +337,58 @@
 	font-size: 13px;
 	text-align: left;
 	width: 100%;
-	color: #111827
+	color: #1f2937;
+	transition: all .15s ease;
+	box-shadow: 0 1px 2px rgba(15,23,42,.03);
 }
 
 .mz-province-btn:hover {
-	border-color: #15803d
+	border-color: #86efac;
+	background: #f7fef9;
+	transform: translateY(-1px);
+	box-shadow: 0 4px 10px rgba(21,128,61,.08);
 }
 
 .mz-province-btn.is-active {
-	background: #f0fdf4;
-	border-color: #15803d;
-	color: #15803d;
-	font-weight: 700
+	background: #ecfdf5;
+	border-color: #22c55e;
+	color: #166534;
+	font-weight: 700;
+	box-shadow: 0 0 0 2px rgba(34,197,94,.12);
 }
 
 .mz-num {
-	width: 26px;
-	height: 26px;
-	border-radius: 50%;
-	background: #111827;
+	width: 28px;
+	height: 28px;
+	border-radius: 9px;
+	background: #14532d;
 	color: #fff;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	font-size: 13px;
+	font-size: 12px;
 	font-weight: 800;
 	flex-shrink: 0
 }
 
 .mz-province-btn.is-active .mz-num {
-	background: #15803d
+	background: #16a34a
 }
 
 .mz-detail {
-	background: #f0fdf4;
+	background: linear-gradient(180deg,#f0fdf4 0%,#ecfdf5 100%);
 	border: 1px solid #bbf7d0;
-	border-radius: 10px;
-	padding: 12px 14px;
-	margin-top: 12px;
-	font-size: 13px
+	border-radius: 14px;
+	padding: 14px 16px;
+	margin-top: 14px;
+	font-size: 13px;
+	color: #475569;
+	min-height: 58px;
 }
 
 .mz-detail strong {
-	color: #15803d
+	color: #166534;
+	font-size: 14px;
 }
 
 .scope-badge {
@@ -703,7 +731,8 @@
 	window.dashToggleValues = function (key, on) { values[key] = on; render(key); };
 	window.dashToggleLegend = function (key, on) { legend[key] = on; render(key); };
 	var mzInfo = { '1': '1 - Niassa - norte-oeste, maior provincia em area.', '2': '2 - Cabo Delgado - norte, fronteira com a Tanzania.', '3': '3 - Nampula - norte, a provincia mais populosa.', '4': '4 - Zambezia - centro, vale do Zambeze e agricultura.', '5': '5 - Tete - centro-oeste, bacia do Zambeze.', '6': '6 - Manica - centro-oeste, fronteira com o Zimbabwe.', '7': '7 - Sofala - centro, cidade da Beira.', '8': '8 - Inhambane - sul, costa com praias e turismo.', '9': '9 - Gaza - sul, fronteira com a Africa do Sul e Zimbabwe.', '10': '10 - Provincia de Maputo - sul, a volta da capital.', '11': '11 - Cidade de Maputo - capital do pais.' };
-	window.mzSelect = function (num, el) { document.querySelectorAll('.mz-province-btn').forEach(function (b) { b.classList.remove('is-active'); }); if (el && el.classList) { el.classList.add('is-active'); } var detail = $id('mzDetail'); if (detail) { detail.innerHTML = '<strong>' + (mzInfo[num] || '') + '</strong><br/><span>Ve o numero no mapa ao lado.</span>'; } };
+	window.mzProvinceLoaded = function(){ var detail = $id('mzDetail'); if (detail) { detail.innerHTML = '<strong>' + (window._mzLastName || 'Província') + '</strong><br/><span>Lista de acções carregada. Clique noutra província para ver.</span>'; } };
+	window.mzSelect = function (num, el) { document.querySelectorAll('.mz-province-btn').forEach(function (b) { b.classList.remove('is-active'); }); if (el && el.classList) { el.classList.add('is-active'); } window._mzLastName = mzInfo[num] || ('Província ' + num); var detail = $id('mzDetail'); if (detail) { detail.innerHTML = '<strong>' + (window._mzLastName) + '</strong><br/><span>A carregar acções...</span>'; } if (window.openProvinceActions) { openProvinceActions([{name:'province', value:String(num)}]); } };
 	document.addEventListener('DOMContentLoaded', function () { countUp(); classifyStatus(); renderAll(); var table = document.querySelector('.dash-table.activities'); if (table) { new MutationObserver(classifyStatus).observe(table, { childList: true, subtree: true }); } });
 	if (window.PrimeFaces) { $(document).on('pfAjaxComplete', function (e, xhr, settings) { if (String(settings.source && (settings.source.id || settings.source)).indexOf('yearForm') === 0) { renderAll(); } classifyStatus(); }); }
 })();
@@ -1730,142 +1759,92 @@
 						UGB.</p>
 				</section>
 			</h:panelGroup>
-			<div class="charts-grid map-indicators">
-				<section class="content-card">
-					<h3>Mapa de Mocambique</h3>
-					<p class="card-hint">Os numeros no mapa sao as provincias.
-						Carrega num numero na lista para ver a descricao.</p>
-					<div class="mz-wrap">
-						<div class="mz-map">
-							<img src="#{request.contextPath}/images/moz-map.png"
-								alt="Mapa de Mocambique com as provincias numeradas de 1 a 11"
-								usemap="#mzmap" />
-							<map name="mzmap">
-								<area shape="rect" coords="120,60,260,170"
-									href="javascript:void(0)" onclick="mzSelect('1',null)"
-									alt="1 Niassa" />
-								<area shape="rect" coords="260,50,380,160"
-									href="javascript:void(0)" onclick="mzSelect('2',null)"
-									alt="2 Cabo Delgado" />
-								<area shape="rect" coords="250,170,380,280"
-									href="javascript:void(0)" onclick="mzSelect('3',null)"
-									alt="3 Nampula" />
-								<area shape="rect" coords="130,240,300,380"
-									href="javascript:void(0)" onclick="mzSelect('4',null)"
-									alt="4 Zambezia" />
-								<area shape="rect" coords="20,230,160,340"
-									href="javascript:void(0)" onclick="mzSelect('5',null)"
-									alt="5 Tete" />
-								<area shape="rect" coords="60,330,200,440"
-									href="javascript:void(0)" onclick="mzSelect('6',null)"
-									alt="6 Manica" />
-								<area shape="rect" coords="140,350,300,460"
-									href="javascript:void(0)" onclick="mzSelect('7',null)"
-									alt="7 Sofala" />
-								<area shape="rect" coords="180,460,320,560"
-									href="javascript:void(0)" onclick="mzSelect('8',null)"
-									alt="8 Inhambane" />
-								<area shape="rect" coords="180,560,320,650"
-									href="javascript:void(0)" onclick="mzSelect('9',null)"
-									alt="9 Gaza" />
-								<area shape="rect" coords="200,650,340,730"
-									href="javascript:void(0)" onclick="mzSelect('10',null)"
-									alt="10 Provincia de Maputo" />
-								<area shape="rect" coords="230,730,330,790"
-									href="javascript:void(0)" onclick="mzSelect('11',null)"
-									alt="11 Cidade de Maputo" />
-							</map>
+			<section class="content-card mz-section">
+				<div class="section-title" style="margin-bottom:4px">
+					<div>
+						<h3 style="margin:0">Mapa de Moçambique</h3>
+						<p class="card-hint" style="margin:6px 0 0">Clique numa província no mapa ou na lista para ver as acções registadas nessa província.</p>
+					</div>
+				</div>
+				<div class="mz-wrap">
+					<div class="mz-map">
+						<img src="#{request.contextPath}/images/moz-map.png"
+							alt="Mapa de Moçambique com as províncias numeradas de 1 a 11"
+							usemap="#mzmap" />
+						<map name="mzmap">
+							<area shape="rect" coords="120,60,260,170" href="javascript:void(0)" onclick="mzSelect('1',null)" alt="1 Niassa" />
+							<area shape="rect" coords="260,50,380,160" href="javascript:void(0)" onclick="mzSelect('2',null)" alt="2 Cabo Delgado" />
+							<area shape="rect" coords="250,170,380,280" href="javascript:void(0)" onclick="mzSelect('3',null)" alt="3 Nampula" />
+							<area shape="rect" coords="130,240,300,380" href="javascript:void(0)" onclick="mzSelect('4',null)" alt="4 Zambezia" />
+							<area shape="rect" coords="20,230,160,340" href="javascript:void(0)" onclick="mzSelect('5',null)" alt="5 Tete" />
+							<area shape="rect" coords="60,330,200,440" href="javascript:void(0)" onclick="mzSelect('6',null)" alt="6 Manica" />
+							<area shape="rect" coords="140,350,300,460" href="javascript:void(0)" onclick="mzSelect('7',null)" alt="7 Sofala" />
+							<area shape="rect" coords="180,460,320,560" href="javascript:void(0)" onclick="mzSelect('8',null)" alt="8 Inhambane" />
+							<area shape="rect" coords="180,560,320,650" href="javascript:void(0)" onclick="mzSelect('9',null)" alt="9 Gaza" />
+							<area shape="rect" coords="200,650,340,730" href="javascript:void(0)" onclick="mzSelect('10',null)" alt="10 Provincia de Maputo" />
+							<area shape="rect" coords="230,730,330,790" href="javascript:void(0)" onclick="mzSelect('11',null)" alt="11 Cidade de Maputo" />
+						</map>
+					</div>
+					<div class="mz-side">
+						<div class="mz-side-title">Províncias</div>
+						<div class="mz-side-sub">Selecione uma província para abrir a lista de acções.</div>
+						<div class="mz-province-list">
+							<button type="button" class="mz-province-btn" onclick="mzSelect('1',this)"><span><span class="mz-num">1</span> Niassa</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('2',this)"><span><span class="mz-num">2</span> Cabo Delgado</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('3',this)"><span><span class="mz-num">3</span> Nampula</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('4',this)"><span><span class="mz-num">4</span> Zambezia</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('5',this)"><span><span class="mz-num">5</span> Tete</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('6',this)"><span><span class="mz-num">6</span> Manica</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('7',this)"><span><span class="mz-num">7</span> Sofala</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('8',this)"><span><span class="mz-num">8</span> Inhambane</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('9',this)"><span><span class="mz-num">9</span> Gaza</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('10',this)"><span><span class="mz-num">10</span> Província de Maputo</span><i class="pi pi-chevron-right"></i></button>
+							<button type="button" class="mz-province-btn" onclick="mzSelect('11',this)"><span><span class="mz-num">11</span> Cidade de Maputo</span><i class="pi pi-chevron-right"></i></button>
 						</div>
-						<div class="mz-side">
-							<strong>Provincias</strong>
-							<div class="mz-province-list">
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('1',this)">
-									<span><span class="mz-num">1</span> Niassa</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('2',this)">
-									<span><span class="mz-num">2</span> Cabo Delgado</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('3',this)">
-									<span><span class="mz-num">3</span> Nampula</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('4',this)">
-									<span><span class="mz-num">4</span> Zambezia</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('5',this)">
-									<span><span class="mz-num">5</span> Tete</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('6',this)">
-									<span><span class="mz-num">6</span> Manica</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('7',this)">
-									<span><span class="mz-num">7</span> Sofala</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('8',this)">
-									<span><span class="mz-num">8</span> Inhambane</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('9',this)">
-									<span><span class="mz-num">9</span> Gaza</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('10',this)">
-									<span><span class="mz-num">10</span> Provincia de Maputo</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-								<button type="button" class="mz-province-btn"
-									onclick="mzSelect('11',this)">
-									<span><span class="mz-num">11</span> Cidade de Maputo</span><i
-										class="pi pi-chevron-right"></i>
-								</button>
-							</div>
-							<div class="mz-detail" id="mzDetail">
-								<strong>Escolhe uma provincia na lista.</strong><br /> <span>Ve
-									o numero no mapa ao lado.</span>
-							</div>
+						<div class="mz-detail" id="mzDetail">
+							<strong>Escolha uma província na lista ou no mapa.</strong><br />
+							<span>Será aberto um diálogo com as acções dessa província.</span>
 						</div>
 					</div>
-				</section>
-				<section class="content-card">
-					<h3>O que estamos a medir</h3>
-					<div class="indicator-list">
-						<ui:repeat value="#{dashboardBean.indicatorBreakdown}" var="ind">
-							<div class="indicator-block">
-								<div class="indicator-icon" style="background:#{ind.color}">
-									<i class="#{ind.icon}"></i>
-								</div>
-								<div class="indicator-block-body">
-									<div class="indicator-block-head">
-										<strong class="indicator-name">#{ind.rank}.
-											#{ind.name}</strong><span class="indicator-count"
-											style="color:#{ind.color}">#{ind.count}</span>
-									</div>
-									<div class="indicator-desc">#{ind.description}</div>
-								</div>
-							</div>
-						</ui:repeat>
-					</div>
-					<p class="read-hint">
-						Perfil: <strong>#{dashboardBean.perfilLabel}</strong><br />#{dashboardBean.perfilFuncao}
-					</p>
-				</section>
-			</div>
+				</div>
+			</section>
+
+			<h:form id="provinceForm">
+				<p:remoteCommand name="openProvinceActions"
+					actionListener="#{dashboardBean.openProvinceActions}"
+					update="provinceActionsPanel provinceDialogHeader"
+					oncomplete="PF('provinceDlg').show(); if(window.mzProvinceLoaded){window.mzProvinceLoaded();}"
+					process="@this" />
+				<p:dialog id="provinceDlg" widgetVar="provinceDlg" modal="true"
+					width="1100" maxHeight="600" fitViewport="true" responsive="true"
+					closable="true" closeOnEscape="true" resizable="false"
+					header="Acções da Província">
+					<h:panelGroup id="provinceDialogHeader" layout="block" style="margin-bottom:10px;color:#475569;font-size:13px;">
+						<h:outputText value="#{dashboardBean.selectedProvinceName}" style="font-weight:700;color:#14532d;font-size:16px;" />
+						<h:outputText value=" — #{dashboardBean.selectedProvinceActions.size()} acção(ões)" />
+					</h:panelGroup>
+					<h:panelGroup id="provinceActionsPanel" layout="block">
+						<p:dataTable value="#{dashboardBean.selectedProvinceActions}" var="a"
+							paginator="true" rows="10" rowsPerPageTemplate="10,20,50"
+							emptyMessage="Nenhuma acção encontrada para esta província."
+							styleClass="dash-table" stripedRows="true" reflow="true">
+							<p:column headerText="Código" style="width:130px">
+								<h:outputText value="#{a.code}" />
+							</p:column>
+							<p:column headerText="Descrição">
+								<h:outputText value="#{a.description}" />
+							</p:column>
+							<p:column headerText="UGB" style="width:140px" rendered="#{dashboardBean.admin}">
+								<h:outputText value="#{a.ugb != null ? a.ugb.code : '-'}" />
+							</p:column>
+							<p:column headerText="Localidade" style="width:260px">
+								<h:outputText value="#{a.locality != null ? a.locality.name : (a.location != null ? a.location : '-')}" />
+							</p:column>
+						</p:dataTable>
+					</h:panelGroup>
+				</p:dialog>
+			</h:form>
+
 			<section class="content-card">
 				<h3>Actividades recentes</h3>
 				<div class="status-chips">

@@ -458,7 +458,8 @@
 							<div class="cell-main">#{item.description}</div>
 						</p:column>
 						<p:column headerText="UGB" sortBy="#{item.ugb.code}"
-							filterBy="#{item.ugb.code}" filterMatchMode="contains">
+							filterBy="#{item.ugb.code}" filterMatchMode="contains"
+							rendered="#{actionBean.loggedAdmin}">
 							<h:outputText value="#{item.ugb.code}"
 								rendered="#{item.ugb != null}" />
 							<h:outputText value="-" rendered="#{item.ugb == null}"

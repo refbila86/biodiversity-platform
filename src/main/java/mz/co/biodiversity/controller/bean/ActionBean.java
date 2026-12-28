@@ -41,6 +41,7 @@ import mz.co.biodiversity.service.IStrategicInstrumentService;
 import mz.co.biodiversity.service.ISubprogramProductIndicatorService;
 import mz.co.biodiversity.service.ISubprogramService;
 import mz.co.biodiversity.service.ISubprogramUnitService;
+import mz.co.biodiversity.service.ITerritoryService;
 import mz.co.biodiversity.service.ITargetService;
 import mz.co.biodiversity.service.IUserAccountService;
 
@@ -94,6 +95,19 @@ public class ActionBean implements Serializable
 	private transient ITargetService targetService;
 	@Autowired
 	private transient IStrategicInstrumentService strategicInstrumentService;
+
+	@Autowired
+	private transient ITerritoryService territoryService;
+
+	// Localização em cascata (província > distrito > posto > localidade)
+	private String selectedProvinceCode;
+	private String selectedDistrictCode;
+	private String selectedPostCode;
+	private String selectedLocalityCode;
+	private java.util.List<mz.co.biodiversity.model.entity.ProvinceEntity> provinces;
+	private java.util.List<mz.co.biodiversity.model.entity.DistrictEntity> districts;
+	private java.util.List<mz.co.biodiversity.model.entity.AdministrativePostEntity> administrativePosts;
+	private java.util.List<mz.co.biodiversity.model.entity.LocalityEntity> localities;
 
 	public ActionBean(IActionService actionService, ISubprogramService subprogramService, IInstitutionService institutionService,
 			ISubprogramProductIndicatorService subprogramProductIndicatorService, ISubprogramUnitService subprogramUnitService)
@@ -1108,6 +1122,235 @@ public class ActionBean implements Serializable
 		return subprograms;
 	}
 
+	// ===================== LOCALIZAÇÃO (CASCATA) =====================
+
+	public java.util.List<mz.co.biodiversity.model.entity.ProvinceEntity> getProvinces()
+	{
+		if (provinces == null)
+		{
+			provinces = territoryService.listProvinces();
+		}
+		return provinces;
+	}
+
+	public java.util.List<mz.co.biodiversity.model.entity.DistrictEntity> getDistricts()
+	{
+		if (districts == null)
+		{
+			districts = selectedProvinceCode == null ? java.util.Collections.emptyList() : territoryService.listDistricts(selectedProvinceCode);
+		}
+		return districts;
+	}
+
+	public java.util.List<mz.co.biodiversity.model.entity.AdministrativePostEntity> getAdministrativePosts()
+	{
+		if (administrativePosts == null)
+		{
+			administrativePosts = selectedDistrictCode == null ? java.util.Collections.emptyList() : territoryService.listPosts(selectedDistrictCode);
+		}
+		return administrativePosts;
+	}
+
+	public java.util.List<mz.co.biodiversity.model.entity.LocalityEntity> getLocalities()
+	{
+		if (localities == null)
+		{
+			localities = selectedPostCode == null ? java.util.Collections.emptyList() : territoryService.listLocalities(selectedPostCode);
+		}
+		return localities;
+	}
+
+	public void onProvinceChange()
+	{
+		selectedDistrictCode = null;
+		selectedPostCode = null;
+		selectedLocalityCode = null;
+		districts = null;
+		administrativePosts = null;
+		localities = null;
+		selected.setLocality(null);
+		syncLocationLabel();
+	}
+
+	public void onDistrictChange()
+	{
+		selectedPostCode = null;
+		selectedLocalityCode = null;
+		administrativePosts = null;
+		localities = null;
+		selected.setLocality(null);
+		syncLocationLabel();
+	}
+
+	public void onPostChange()
+	{
+		selectedLocalityCode = null;
+		localities = null;
+		selected.setLocality(null);
+		syncLocationLabel();
+	}
+
+	public void onLocalityChange()
+	{
+		applySelectedLocality();
+		syncLocationLabel();
+	}
+
+	private void applySelectedLocality()
+	{
+		if (selectedLocalityCode == null || selectedLocalityCode.trim().isEmpty())
+		{
+			selected.setLocality(null);
+			return;
+		}
+		// garante que a localidade pertence ao posto seleccionado
+		mz.co.biodiversity.model.entity.LocalityEntity loc = getLocalities().stream().filter(l -> selectedLocalityCode.equals(l.getCode())).findFirst()
+				.orElse(null);
+		if (loc == null)
+		{
+			// tenta carregar directamente (ex.: edição)
+			loc = getLocalities().stream().filter(l -> selectedLocalityCode.equals(l.getCode())).findFirst().orElse(null);
+		}
+		if (loc == null)
+		{
+			// fallback: cria referência por código
+			loc = new mz.co.biodiversity.model.entity.LocalityEntity();
+			loc.setCode(selectedLocalityCode);
+		}
+		selected.setLocality(loc);
+	}
+
+	private void syncLocationLabel()
+	{
+		// guarda também um texto legível no campo location (compatibilidade)
+		if (selectedLocalityCode == null)
+		{
+			return;
+		}
+		String prov = findProvinceName(provinces, selectedProvinceCode);
+		String dist = findDistrictName(districts, selectedDistrictCode);
+		String post = findPostName(administrativePosts, selectedPostCode);
+		String loc = findLocalityName(localities, selectedLocalityCode);
+		StringBuilder sb = new StringBuilder();
+		appendPart(sb, prov);
+		appendPart(sb, dist);
+		appendPart(sb, post);
+		appendPart(sb, loc);
+		if (sb.length() > 0)
+		{
+			selected.setLocation(sb.toString());
+		}
+	}
+
+	private void appendPart(StringBuilder sb, String part)
+	{
+		if (part == null || part.trim().isEmpty())
+			return;
+		if (sb.length() > 0)
+			sb.append(" > ");
+		sb.append(part.trim());
+	}
+
+	private String findProvinceName(java.util.List<mz.co.biodiversity.model.entity.ProvinceEntity> list, String code)
+	{
+		if (list == null || code == null)
+			return code;
+		return list.stream().filter(p -> code.equals(p.getCode())).map(mz.co.biodiversity.model.entity.ProvinceEntity::getName).findFirst().orElse(code);
+	}
+
+	private String findDistrictName(java.util.List<mz.co.biodiversity.model.entity.DistrictEntity> list, String code)
+	{
+		if (list == null || code == null)
+			return code;
+		return list.stream().filter(p -> code.equals(p.getCode())).map(mz.co.biodiversity.model.entity.DistrictEntity::getName).findFirst().orElse(code);
+	}
+
+	private String findPostName(java.util.List<mz.co.biodiversity.model.entity.AdministrativePostEntity> list, String code)
+	{
+		if (list == null || code == null)
+			return code;
+		return list.stream().filter(p -> code.equals(p.getCode())).map(mz.co.biodiversity.model.entity.AdministrativePostEntity::getName).findFirst()
+				.orElse(code);
+	}
+
+	private String findLocalityName(java.util.List<mz.co.biodiversity.model.entity.LocalityEntity> list, String code)
+	{
+		if (list == null || code == null)
+			return code;
+		return list.stream().filter(p -> code.equals(p.getCode())).map(mz.co.biodiversity.model.entity.LocalityEntity::getName).findFirst().orElse(code);
+	}
+
+	private void clearLocationCascade()
+	{
+		selectedProvinceCode = null;
+		selectedDistrictCode = null;
+		selectedPostCode = null;
+		selectedLocalityCode = null;
+		districts = null;
+		administrativePosts = null;
+		localities = null;
+	}
+
+	private void preloadLocationCascade()
+	{
+		clearLocationCascade();
+		if (selected == null || selected.getLocality() == null || selected.getLocality().getCode() == null)
+		{
+			return;
+		}
+		String code = selected.getLocality().getCode().trim();
+		if (code.length() < 8)
+			return;
+		selectedProvinceCode = code.substring(0, 2);
+		selectedDistrictCode = code.substring(0, 4);
+		selectedPostCode = code.substring(0, 6);
+		selectedLocalityCode = code;
+		// pré-carrega listas para os selects mostrarem valores
+		districts = territoryService.listDistricts(selectedProvinceCode);
+		administrativePosts = territoryService.listPosts(selectedDistrictCode);
+		localities = territoryService.listLocalities(selectedPostCode);
+	}
+
+	public String getSelectedProvinceCode()
+	{
+		return selectedProvinceCode;
+	}
+
+	public void setSelectedProvinceCode(String selectedProvinceCode)
+	{
+		this.selectedProvinceCode = selectedProvinceCode;
+	}
+
+	public String getSelectedDistrictCode()
+	{
+		return selectedDistrictCode;
+	}
+
+	public void setSelectedDistrictCode(String selectedDistrictCode)
+	{
+		this.selectedDistrictCode = selectedDistrictCode;
+	}
+
+	public String getSelectedPostCode()
+	{
+		return selectedPostCode;
+	}
+
+	public void setSelectedPostCode(String selectedPostCode)
+	{
+		this.selectedPostCode = selectedPostCode;
+	}
+
+	public String getSelectedLocalityCode()
+	{
+		return selectedLocalityCode;
+	}
+
+	public void setSelectedLocalityCode(String selectedLocalityCode)
+	{
+		this.selectedLocalityCode = selectedLocalityCode;
+	}
+
 	public List<InstitutionEntity> getUgbs()
 	{
 		if (ugbs == null)
@@ -1209,6 +1452,7 @@ public class ActionBean implements Serializable
 		selectedSubprogramId = selected.getSubprogram() != null ? selected.getSubprogram().getId() : null;
 		selectedUgbId = selected.getUgb() != null ? selected.getUgb().getId() : null;
 		selectedProductIndicatorId = selected.getProductIndicator() != null ? selected.getProductIndicator().getId() : null;
+		preloadLocationCascade();
 		if (selectedUgbId != null)
 		{
 			productIndicators = null;
@@ -1294,6 +1538,7 @@ public class ActionBean implements Serializable
 		this.sectorAcronym = null;
 		this.subprograms = null;
 		this.ugbs = null;
+		clearLocationCascade();
 		if ("ACTIVIDADE".equalsIgnoreCase(type))
 			selected.setType(ActionTypeEnum.ACTIVIDADE);
 		else if ("PROJECTO".equalsIgnoreCase(type))
@@ -1474,6 +1719,17 @@ public class ActionBean implements Serializable
 			selected.setUgb(institutionService.findById(selectedUgbId).orElse(null));
 		else
 			selected.setUgb(null);
+		// Localidade (cascata)
+		if (selectedLocalityCode != null && !selectedLocalityCode.trim().isEmpty())
+		{
+			mz.co.biodiversity.model.entity.LocalityEntity loc = new mz.co.biodiversity.model.entity.LocalityEntity();
+			loc.setCode(selectedLocalityCode.trim());
+			selected.setLocality(loc);
+			syncLocationLabel();
+		} else
+		{
+			selected.setLocality(null);
+		}
 		applyResponsibleFromUgb();
 		if (selected.getYear() == null)
 			selected.setYear(currentYear);
