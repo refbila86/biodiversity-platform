@@ -233,6 +233,11 @@
 							#{loggedUserBean.loggedUsersCount}
 						</span>
 					</h:link>
+					<h:link outcome="/pages/audit/audit-history"
+						rendered="#{loggedUserBean.loggedAdmin}"
+						styleClass="sb-link sb-sub #{view.viewId.contains('/audit/audit-history') ? 'active' : ''}">
+						<span>Auditoria</span>
+					</h:link>
 				</div>
 			</details>
 		</nav>

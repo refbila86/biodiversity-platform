@@ -268,6 +268,7 @@
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/UserAccountRepositoryImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/repository/impl/ValidationStatusRepositoryImpl.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/security/CurrentUserProvider.java
+/home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/security/LoginSuccessHandler.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/security/PlatformUserDetailsService.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionBiodiversityTaggingService.java
 /home/refinado/Documents/JAVA/JAVA-PROJECTS/biodiversity-platform/src/main/java/mz/co/biodiversity/service/IActionBudgetService.java

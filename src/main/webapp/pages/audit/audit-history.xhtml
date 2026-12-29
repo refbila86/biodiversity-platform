@@ -4,103 +4,245 @@
 	xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
 	xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui"
 	template="/WEB-INF/views/templates/main-template.xhtml">
-	<ui:define name="title">Histórico de Auditoria</ui:define>
+
+	<f:metadata>
+		<f:viewAction action="#{loggedUserBean.checkAccess}" />
+	</f:metadata>
+
+	<ui:define name="title">Auditoria</ui:define>
+
+	<ui:define name="head">
+		<style type="text/css">
+.inst-page .statistics-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.inst-page .stat-card { display:flex; align-items:center; gap:16px; border-left:4px solid var(--green-600); transition: box-shadow .15s, transform .15s; }
+.inst-page .stat-card:hover { box-shadow:0 8px 20px rgba(0,0,0,.08); transform: translateY(-2px); }
+.inst-page .stat-card.is-gray { border-left-color:#9ca3af; }
+.inst-page .stat-card.is-blue { border-left-color:#3b82f6; }
+.inst-page .stat-card.is-amber { border-left-color:#f59e0b; }
+.inst-page .stat-card span { margin-top:0; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; }
+.inst-page .stat-card h2 { margin:2px 0 0; line-height:1.1; }
+.inst-page .stat-icon.gray { background:#f3f4f6; color:#6b7280; }
+.inst-page .stat-icon.amber { background:#fffbeb; color:#d97706; }
+.audit-filters { display:grid; grid-template-columns: 2fr 1.2fr 1.2fr 1.4fr 1fr 1fr auto; gap:12px; align-items:end; margin-bottom:16px; }
+.audit-filters .field label { display:block; margin-bottom:6px; font-size:12px; font-weight:600; color:#475569; }
+.audit-filters .field .ui-inputfield, .audit-filters .field .ui-selectonemenu { width:100%; }
+.audit-filters .filter-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.audit-filters .ui-button { height:40px; }
+@media (max-width: 1200px) { .audit-filters { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 760px) { .audit-filters { grid-template-columns: 1fr; } }
+.op-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.02em; white-space:nowrap; }
+.op-pill.success { background:#ecfdf5; color:#166534; border:1px solid #bbf7d0; }
+.op-pill.warn { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
+.op-pill.danger { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; }
+.op-pill.info { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+.detail-grid { display:grid; grid-template-columns: 180px 1fr; gap:10px 16px; }
+.detail-label { font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.04em; }
+.detail-value { font-size:14px; color:#1f2937; white-space:pre-wrap; word-break:break-word; }
+.detail-block { margin-top:14px; }
+.detail-block h4 { margin:0 0 8px; font-size:13px; color:#334155; }
+.detail-pre { margin:0; padding:12px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; font-size:12px; line-height:1.6; white-space:pre-wrap; word-break:break-word; max-height:220px; overflow:auto; color:#334155; }
+.table-search { position:relative; width:300px; max-width:100%; }
+.table-search .ui-inputfield { width:100%; padding-left:2.1rem; }
+.table-search .pi-search { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:#94a3b8; }
+.table-header { flex-wrap:wrap; gap:12px; }
+.table-heading-left { display:flex; align-items:center; gap:10px; }
+.heading-actions { display:flex; gap:10px; flex-wrap:wrap; }
+		</style>
+	</ui:define>
 
 	<ui:define name="content">
-		<h2>Histórico de Auditoria</h2>
-
 		<h:form id="listForm">
-			<p:toolbar styleClass="mb-2">
-				<p:toolbarGroup>
-					<p:commandButton value="Novo" icon="pi pi-plus" process="@this"
-						actionListener="#{auditHistoryBean.prepareNew}"
-						update=":editForm:fields" oncomplete="PF('editDlg').show()" />
-				</p:toolbarGroup>
-			</p:toolbar>
+			<div class="inst-page">
 
-			<p:dataTable id="table" var="item" value="#{auditHistoryBean.items}"
-				rowKey="#{item.id}" paginator="true" rows="10"
-				rowsPerPageTemplate="10,25,50" emptyMessage="Sem registos."
-				reflow="true">
-				<p:column headerText="ID" sortBy="#{item.id}" width="70">
-					<h:outputText value="#{item.id}" />
-				</p:column>
-				<p:column headerText="Utilizador (ID)" sortBy="#{item.user_id}">
-					<h:outputText value="#{item.user_id}" />
-				</p:column>
-				<p:column headerText="Entidade Nome" sortBy="#{item.entity_name}">
-					<h:outputText value="#{item.entity_name}" />
-				</p:column>
-				<p:column headerText="Registo (ID)" sortBy="#{item.record_id}">
-					<h:outputText value="#{item.record_id}" />
-				</p:column>
-				<p:column headerText="Operação" sortBy="#{item.operation}">
-					<h:outputText value="#{item.operation}" />
-				</p:column>
-				<p:column headerText="Data/hora da operação"
-					sortBy="#{item.operation_at}">
-					<h:outputText value="#{item.operation_at}" />
-				</p:column>
-				<p:column headerText="Acções" width="110" exportable="false">
-					<p:commandButton icon="pi pi-pencil" title="Editar" process="@this"
-						update=":editForm:fields" oncomplete="PF('editDlg').show()">
-						<f:setPropertyActionListener value="#{item}"
-							target="#{auditHistoryBean.selected}" />
-					</p:commandButton>
-					<p:commandButton icon="pi pi-trash" title="Eliminar"
-						process="@this" update="table" styleClass="ui-button-danger"
-						action="#{auditHistoryBean.delete(item.id)}">
-						<p:confirm header="Confirmação" message="Eliminar este registo?"
-							icon="pi pi-exclamation-triangle" />
-					</p:commandButton>
-				</p:column>
-			</p:dataTable>
+				<div class="page-heading">
+					<div>
+						<h1>Auditoria</h1>
+						<p>Histórico de operações registadas no sistema.</p>
+					</div>
+					<div class="heading-actions">
+						<p:commandButton value="Actualizar" icon="pi pi-refresh"
+							action="#{auditHistoryBean.refresh}" update="table statsPanel :growl"
+							styleClass="btn-action btn-refresh ui-button-outlined" />
+					</div>
+				</div>
+
+				<h:panelGroup id="statsPanel" layout="block" styleClass="statistics-grid">
+					<div class="stat-card is-blue">
+						<div class="stat-icon blue"><i class="pi pi-history"></i></div>
+						<div>
+							<span>Total de registos</span>
+							<h2>#{auditHistoryBean.totalCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card">
+						<div class="stat-icon green"><i class="pi pi-calendar"></i></div>
+						<div>
+							<span>Registos hoje</span>
+							<h2>#{auditHistoryBean.todayCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card is-amber">
+						<div class="stat-icon amber"><i class="pi pi-shield"></i></div>
+						<div>
+							<span>Eventos de sessão/login</span>
+							<h2>#{auditHistoryBean.sessionEventsCount}</h2>
+						</div>
+					</div>
+					<div class="stat-card is-gray">
+						<div class="stat-icon gray"><i class="pi pi-user"></i></div>
+						<div>
+							<span>Utilizadores distintos</span>
+							<h2>#{auditHistoryBean.distinctUsersCount}</h2>
+						</div>
+					</div>
+				</h:panelGroup>
+
+				<div class="content-card" style="margin-bottom:16px;">
+					<div class="audit-filters">
+						<div class="field">
+							<label for="fText">Pesquisar</label>
+							<p:inputText id="fText" value="#{auditHistoryBean.filterText}"
+								placeholder="Entidade, registo, comentário..." />
+						</div>
+						<div class="field">
+							<label for="fEntity">Entidade</label>
+							<p:selectOneMenu id="fEntity" value="#{auditHistoryBean.filterEntity}">
+								<f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true" />
+								<f:selectItems value="#{auditHistoryBean.entityOptions}" var="en"
+									itemLabel="#{auditHistoryBean.entityLabel(en)}" itemValue="#{en}" />
+							</p:selectOneMenu>
+						</div>
+						<div class="field">
+							<label for="fOp">Operação</label>
+							<p:selectOneMenu id="fOp" value="#{auditHistoryBean.filterOperation}">
+								<f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true" />
+								<f:selectItems value="#{auditHistoryBean.operationOptions}" var="op"
+									itemLabel="#{auditHistoryBean.operationLabel(op)}" itemValue="#{op}" />
+							</p:selectOneMenu>
+						</div>
+						<div class="field">
+							<label for="fUser">Utilizador</label>
+							<p:selectOneMenu id="fUser" value="#{auditHistoryBean.filterUserId}">
+								<f:selectItem itemLabel="Todos" itemValue="#{null}" noSelectionOption="true" />
+								<f:selectItems value="#{auditHistoryBean.userOptions.entrySet()}" var="ue"
+									itemLabel="#{ue.value}" itemValue="#{ue.key}" />
+							</p:selectOneMenu>
+						</div>
+						<div class="field">
+							<label for="fFrom">De</label>
+							<p:datePicker id="fFrom" value="#{auditHistoryBean.filterFrom}" pattern="dd/MM/yyyy"
+								showIcon="true" showButtonBar="true" />
+						</div>
+						<div class="field">
+							<label for="fTo">Até</label>
+							<p:datePicker id="fTo" value="#{auditHistoryBean.filterTo}" pattern="dd/MM/yyyy"
+								showIcon="true" showButtonBar="true" />
+						</div>
+						<div class="filter-actions">
+							<p:commandButton value="Filtrar" icon="pi pi-filter"
+								action="#{auditHistoryBean.refresh}" update="table statsPanel" />
+							<p:commandButton value="Limpar" icon="pi pi-times"
+								action="#{auditHistoryBean.clearFilters}" update="@form"
+								styleClass="ui-button-outlined ui-button-secondary" />
+						</div>
+					</div>
+				</div>
+
+				<div class="content-card table-card">
+					<p:dataTable id="table" widgetVar="auditTable" var="item"
+						value="#{auditHistoryBean.items}" rowKey="#{item.id}" paginator="true" rows="10"
+						rowsPerPageTemplate="10,25,50" paginatorPosition="bottom"
+						emptyMessage="Nenhum registo de auditoria encontrado." reflow="true"
+						sortBy="#{item.id}" sortOrder="descending"
+						currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+						paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+						<f:facet name="header">
+							<div class="table-header">
+								<div class="table-heading-left">
+									<span class="table-title">Registos de auditoria</span>
+									<span class="table-count">#{auditHistoryBean.totalCount} registos</span>
+								</div>
+							</div>
+						</f:facet>
+
+						<p:column headerText="Data/Hora" sortBy="#{item.operationAt}" style="width:170px">
+							<h:outputText value="#{auditHistoryBean.formatDateTime(item)}" />
+						</p:column>
+
+						<p:column headerText="Utilizador" sortBy="#{item.userId}">
+							<div class="cell-main">#{auditHistoryBean.resolveUser(item)}</div>
+						</p:column>
+
+						<p:column headerText="Operação" sortBy="#{item.operation}" style="width:150px">
+							<span class="op-pill #{auditHistoryBean.operationSeverity(item.operation)}">
+								#{auditHistoryBean.operationLabel(item.operation)}
+							</span>
+						</p:column>
+
+						<p:column headerText="Entidade" sortBy="#{item.entityName}" style="width:170px">
+							<h:outputText value="#{auditHistoryBean.entityLabel(item.entityName)}" />
+						</p:column>
+
+						<p:column headerText="Registo" sortBy="#{item.recordId}" style="width:110px">
+							<span class="code-badge">#{empty item.recordId ? '-' : item.recordId}</span>
+						</p:column>
+
+						<p:column headerText="Comentário">
+							<h:outputText value="#{auditHistoryBean.shortValue(item.comment)}" />
+						</p:column>
+
+						<p:column headerText="Acções" exportable="false" style="width:90px; text-align:center">
+							<p:commandButton icon="pi pi-eye" title="Ver detalhe" process="@this"
+								actionListener="#{auditHistoryBean.prepareView(item)}"
+								update=":detailForm" oncomplete="PF('detailDlg').show()"
+								styleClass="ui-button-flat" />
+						</p:column>
+					</p:dataTable>
+				</div>
+
+			</div>
 		</h:form>
 
-		<p:dialog id="editDlg" widgetVar="editDlg"
-			header="Histórico de Auditoria" modal="true" resizable="false"
-			closeOnEscape="true" responsive="true" width="640">
-			<h:form id="editForm">
-				<p:panelGrid id="fields" columns="2" layout="grid"
-					styleClass="ui-fluid"
-					columnClasses="col-12 md:col-4,col-12 md:col-8">
-					<p:outputLabel for="f_user_id" value="Utilizador (ID)" />
-					<p:inputNumber id="f_user_id"
-						value="#{auditHistoryBean.selected.user_id}" decimalPlaces="0"
-						thousandSeparator="" />
-					<p:outputLabel for="f_entity_name" value="Entidade Nome" />
-					<p:inputText id="f_entity_name"
-						value="#{auditHistoryBean.selected.entity_name}" />
-					<p:outputLabel for="f_record_id" value="Registo (ID)" />
-					<p:inputText id="f_record_id"
-						value="#{auditHistoryBean.selected.record_id}" />
-					<p:outputLabel for="f_operation" value="Operação" />
-					<p:inputText id="f_operation"
-						value="#{auditHistoryBean.selected.operation}" />
-					<p:outputLabel for="f_previous_value" value="Anterior Valor" />
-					<p:inputTextarea id="f_previous_value"
-						value="#{auditHistoryBean.selected.previous_value}" rows="3"
-						autoResize="false" />
-					<p:outputLabel for="f_new_value" value="Novo Valor" />
-					<p:inputTextarea id="f_new_value"
-						value="#{auditHistoryBean.selected.new_value}" rows="3"
-						autoResize="false" />
-					<p:outputLabel for="f_comment" value="Comentário" />
-					<p:inputTextarea id="f_comment"
-						value="#{auditHistoryBean.selected.comment}" rows="3"
-						autoResize="false" />
-					<p:outputLabel for="f_operation_at" value="Data/hora da operação" />
-					<p:inputText id="f_operation_at"
-						value="#{auditHistoryBean.selected.operation_at}"
-						placeholder="dd/MM/aaaa HH:mm" />
-				</p:panelGrid>
-				<div class="dialog-actions">
-					<p:commandButton value="Guardar" icon="pi pi-check" process="@form"
-						actionListener="#{auditHistoryBean.save}"
-						update="fields :listForm:table :growl"
-						oncomplete="if (!args.validationFailed) PF('editDlg').hide()" />
-					<p:commandButton value="Cancelar" icon="pi pi-times" type="button"
-						styleClass="ui-button-flat" onclick="PF('editDlg').hide()" />
+		<p:dialog id="detailDlg" widgetVar="detailDlg" header="Detalhe da auditoria"
+			modal="true" resizable="false" closeOnEscape="true" responsive="true" width="860">
+			<h:form id="detailForm">
+				<h:panelGroup rendered="#{not empty auditHistoryBean.selected}">
+					<div class="detail-grid">
+						<div class="detail-label">Data/Hora</div>
+						<div class="detail-value">#{auditHistoryBean.formatDateTime(auditHistoryBean.selected)}</div>
+
+						<div class="detail-label">Utilizador</div>
+						<div class="detail-value">#{auditHistoryBean.resolveUser(auditHistoryBean.selected)}</div>
+
+						<div class="detail-label">Operação</div>
+						<div class="detail-value">#{auditHistoryBean.operationLabel(auditHistoryBean.selected.operation)}</div>
+
+						<div class="detail-label">Entidade</div>
+						<div class="detail-value">#{auditHistoryBean.entityLabel(auditHistoryBean.selected.entityName)} (#{empty auditHistoryBean.selected.entityName ? '-' : auditHistoryBean.selected.entityName})</div>
+
+						<div class="detail-label">ID do registo</div>
+						<div class="detail-value">#{empty auditHistoryBean.selected.recordId ? '-' : auditHistoryBean.selected.recordId}</div>
+
+						<div class="detail-label">Comentário</div>
+						<div class="detail-value">#{empty auditHistoryBean.selected.comment ? '-' : auditHistoryBean.selected.comment}</div>
+					</div>
+
+					<div class="detail-block">
+						<h4>Valor anterior</h4>
+						<pre class="detail-pre">#{empty auditHistoryBean.selected.previousValue ? '-' : auditHistoryBean.selected.previousValue}</pre>
+					</div>
+					<div class="detail-block">
+						<h4>Valor novo</h4>
+						<pre class="detail-pre">#{empty auditHistoryBean.selected.newValue ? '-' : auditHistoryBean.selected.newValue}</pre>
+					</div>
+				</h:panelGroup>
+				<h:panelGroup rendered="#{empty auditHistoryBean.selected}">
+					<p>Sem registo seleccionado.</p>
+				</h:panelGroup>
+				<div class="dialog-actions" style="margin-top:16px; text-align:right;">
+					<p:commandButton value="Fechar" icon="pi pi-times" type="button"
+						styleClass="ui-button-flat" onclick="PF('detailDlg').hide()" />
 				</div>
 			</h:form>
 		</p:dialog>

@@ -362,6 +362,7 @@ mz/co/biodiversity/repository/impl/SubprogramProductIndicatorRepositoryImpl.clas
 mz/co/biodiversity/model/entity/LocationEntity.class
 mz/co/biodiversity/service/IImpactIndicatorService.class
 mz/co/biodiversity/repository/impl/ValidationStatusRepositoryImpl.class
+mz/co/biodiversity/security/LoginSuccessHandler.class
 mz/co/biodiversity/repository/IImpactIndicatorRepository.class
 mz/co/biodiversity/repository/BiodiversityClassificationRepository.class
 mz/co/biodiversity/service/IPillarSpecificObjectiveService.class

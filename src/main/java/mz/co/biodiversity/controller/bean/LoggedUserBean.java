@@ -26,6 +26,8 @@ import mz.co.biodiversity.model.entity.InstitutionEntity;
 import mz.co.biodiversity.model.entity.RoleEntity;
 import mz.co.biodiversity.model.entity.UserAccountEntity;
 import mz.co.biodiversity.repository.RoleRepository;
+import mz.co.biodiversity.security.CurrentUserProvider;
+import mz.co.biodiversity.service.IAuditHistoryService;
 import mz.co.biodiversity.service.IInstitutionService;
 import mz.co.biodiversity.service.IUserAccountService;
 
@@ -40,6 +42,8 @@ public class LoggedUserBean implements Serializable
 	private final RoleRepository roleRepository;
 	private final IInstitutionService institutionService;
 	private final transient SessionRegistry sessionRegistry;
+	private final IAuditHistoryService auditHistoryService;
+	private final CurrentUserProvider currentUserProvider;
 
 	private UserAccountDTO cachedUser;
 	private String cachedPerfilLabel;
@@ -59,12 +63,14 @@ public class LoggedUserBean implements Serializable
 	private String filterText = "";
 
 	public LoggedUserBean(IUserAccountService userAccountService, RoleRepository roleRepository, IInstitutionService institutionService,
-			SessionRegistry sessionRegistry)
+			SessionRegistry sessionRegistry, IAuditHistoryService auditHistoryService, CurrentUserProvider currentUserProvider)
 	{
 		this.userAccountService = userAccountService;
 		this.roleRepository = roleRepository;
 		this.institutionService = institutionService;
 		this.sessionRegistry = sessionRegistry;
+		this.auditHistoryService = auditHistoryService;
+		this.currentUserProvider = currentUserProvider;
 	}
 
 	public UserAccountDTO getLoggedUser()
@@ -459,6 +465,9 @@ public class LoggedUserBean implements Serializable
 			if (info != null)
 			{
 				info.expireNow();
+				recordAudit("SESSION_TERMINATED", "UserSession", row.getSessionId(), null,
+						"username=" + safe(row.getUsername()) + ", institution=" + safe(row.getInstitutionCode()),
+						"Sessão terminada pelo administrador para o utilizador " + safe(row.getUsername()) + ".");
 				FacesContext.getCurrentInstance().addMessage(null,
 						new FacesMessage(FacesMessage.SEVERITY_INFO, "Sessão terminada.", "O utilizador " + row.getUsername() + " foi desconectado."));
 			}
@@ -472,6 +481,7 @@ public class LoggedUserBean implements Serializable
 	public void logoutAllExceptMine()
 	{
 		String myUsername = getUsername();
+		int terminated = 0;
 		try
 		{
 			for (LoggedUserRow row : new ArrayList<>(loggedUsers))
@@ -480,8 +490,17 @@ public class LoggedUserBean implements Serializable
 					continue;
 				SessionInformation info = sessionRegistry.getSessionInformation(row.getSessionId());
 				if (info != null)
+				{
 					info.expireNow();
+					terminated++;
+					recordAudit("SESSION_TERMINATED", "UserSession", row.getSessionId(), null,
+							"username=" + safe(row.getUsername()) + ", institution=" + safe(row.getInstitutionCode()),
+							"Sessão terminada pelo administrador (terminar outras sessões) para " + safe(row.getUsername()) + ".");
+				}
 			}
+			recordAudit("SESSION_TERMINATED_ALL", "UserSession", myUsername, null,
+					"terminatedCount=" + terminated,
+					"Administrador terminou " + terminated + " sessão(ões) activa(s), excepto a sua.");
 			FacesContext.getCurrentInstance().addMessage(null,
 					new FacesMessage(FacesMessage.SEVERITY_INFO, "Sessões terminadas.", "Todos os outros utilizadores foram desconectados."));
 		} catch (Exception e)
@@ -489,6 +508,23 @@ public class LoggedUserBean implements Serializable
 			FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "Erro ao terminar sessões.", e.getMessage()));
 		}
 		loadLoggedUsers();
+	}
+
+	private void recordAudit(String operation, String entityName, String recordId, String previousValue, String newValue, String comment)
+	{
+		try
+		{
+			Long actorId = currentUserProvider != null ? currentUserProvider.getCurrentUserId() : null;
+			auditHistoryService.record(actorId, entityName, recordId, operation, previousValue, newValue, comment);
+		} catch (Exception ignored)
+		{
+			// auditoria não deve bloquear a acção principal
+		}
+	}
+
+	private String safe(String v)
+	{
+		return v == null ? "-" : v;
 	}
 
 	private String principalName(Object principal)

@@ -12,9 +12,18 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 
+import mz.co.biodiversity.security.LoginSuccessHandler;
+
 @Configuration
 public class SecurityConfig
 {
+
+	private final LoginSuccessHandler loginSuccessHandler;
+
+	public SecurityConfig(LoginSuccessHandler loginSuccessHandler)
+	{
+		this.loginSuccessHandler = loginSuccessHandler;
+	}
 
 	// ===== Utilizadores Logados: regista as sessões no SessionRegistry =====
 	// Sem estes 2 beans o LoggedUsersBean vem sempre vazio.
@@ -46,6 +55,7 @@ public class SecurityConfig
 
 						.requestMatchers(
 								"/login.xhtml",
+								"/session-terminated.xhtml",
 								"/javax.faces.resource/**",
 								"/jakarta.faces.resource/**",
 								"/css/**",
@@ -63,6 +73,7 @@ public class SecurityConfig
 				.sessionManagement(session -> session
 						.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
 						.maximumSessions(-1)
+						.expiredUrl("/session-terminated.xhtml")
 						.sessionRegistry(sessionRegistry()))
 
 				// Proteção CSRF
@@ -79,7 +90,7 @@ public class SecurityConfig
 						.loginProcessingUrl("/login")
 						.usernameParameter("username")
 						.passwordParameter("password")
-						.defaultSuccessUrl("/dashboard.xhtml", true)
+						.successHandler(loginSuccessHandler)
 						.failureUrl("/login.xhtml?error=true")
 						.permitAll())
 
